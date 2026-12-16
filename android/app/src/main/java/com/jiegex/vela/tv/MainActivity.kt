@@ -116,7 +116,7 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.TRANSPARENT)
             isFocusable = true
         }
-        panel.addView(routeList, LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        panel.addView(routeList, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
 
         status = label("等待输入播放地址", 13, Color.rgb(98, 213, 199)).apply {
             setPadding(0, dp(10), 0, 0)
@@ -134,7 +134,7 @@ class MainActivity : Activity() {
         screen.addView(label("VIDEO OUTPUT · SurfaceView", 14, Color.LTGRAY).apply {
             setPadding(0, 0, 0, dp(8))
         })
-        screen.addView(surface, LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        screen.addView(surface, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         screen.addView(label("遥控器：方向键切换焦点 · 返回键停止 / 退出", 12, Color.GRAY).apply {
             setPadding(0, dp(8), 0, 0)
         })
