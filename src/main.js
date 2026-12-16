@@ -1,92 +1,70 @@
 import './style.css'
+import Hls from 'hls.js'
 
-const categories = ['为你推荐', '电影', '电视剧', '综艺', '动漫']
-const samples = [
-  { title: '内容将在这里呈现', meta: '电影 · 待接入片源', tone: 'poster-a', tag: 'FEATURED' },
-  { title: '探索你的下一部', meta: '电视剧 · 待接入片源', tone: 'poster-b', tag: 'SERIES' },
-  { title: '发现更多可能', meta: '纪录片 · 待接入片源', tone: 'poster-c', tag: 'DISCOVER' },
-  { title: '把好故事收藏起来', meta: '精选 · 待接入片源', tone: 'poster-d', tag: 'COLLECTION' },
+const LIVE_URL = 'https://raw.githubusercontent.com/jiegex/jieiptv/main/JIEGEX-IPTV.m3u'
+const groups = [
+  ['📺央视频道','央视'],['📡卫视频道','卫视'],['🌏港澳频道','港澳'],
+  ['🏅体育频道','体育'],['🏀篮球直播','篮球'],['⚽足球频道','足球']
 ]
-
+const pages = ['首页','电视直播','电影','电视剧','综艺','动漫','体育']
 const app = document.querySelector('#app')
 app.innerHTML = `
-  <div class="shell">
-    <header class="topbar">
-      <a class="brand" href="#" aria-label="VELA 首页">
-        <span class="brand-mark">V</span>
-        <span class="brand-name">VELA</span>
-        <span class="brand-by">BY JIEGEX</span>
-      </a>
-      <nav class="nav" aria-label="主导航">
-        ${categories.map((item, i) => `<button class="nav-item ${i === 0 ? 'active' : ''}" data-category="${item}">${item}</button>`).join('')}
-      </nav>
-      <label class="search">
-        <span aria-hidden="true">⌕</span>
-        <input id="search" type="search" placeholder="搜索片名" aria-label="搜索片名" />
-        <kbd>/</kbd>
-      </label>
-    </header>
-
-    <main>
-      <section class="hero">
-        <div class="hero-copy">
-          <p class="eyebrow"><span></span> YOUR PERSONAL CINEMA</p>
-          <h1>好内容，<br /><em>值得慢慢看。</em></h1>
-          <p class="hero-note">一个安静、简单的观影空间。<br />从发现开始，到沉浸其中。</p>
-          <button class="discover" id="discover">开始探索 <span>↗</span></button>
-        </div>
-        <div class="hero-art" aria-hidden="true">
-          <div class="orb orb-one"></div>
-          <div class="orb orb-two"></div>
-          <div class="art-line"></div>
-          <span class="art-word">V</span>
-          <span class="art-caption">VISUAL · ENTERTAINMENT · LIBRARY</span>
-        </div>
-        <div class="hero-index"><span>01</span><i></i><span>04</span></div>
-      </section>
-
-      <section class="section">
-        <div class="section-heading">
-          <div><p class="eyebrow">CURATED FOR YOU</p><h2 id="section-title">正在发现</h2></div>
-          <span class="section-count">COLLECTION <b> / 04</b></span>
-        </div>
-        <div class="cards" id="cards"></div>
-      </section>
-    </main>
-
-    <footer><span>© 2026 JIEGEX · VELA</span><span>MADE FOR THE BIG SCREEN</span></footer>
-  </div>
-`
-
-const cards = document.querySelector('#cards')
-const search = document.querySelector('#search')
-const renderCards = (query = '') => {
-  const filtered = samples.filter(item => `${item.title} ${item.meta} ${item.tag}`.toLowerCase().includes(query.toLowerCase()))
-  cards.innerHTML = filtered.length ? filtered.map(item => `
-    <article class="media-card" tabindex="0">
-      <div class="poster ${item.tone}">
-        <span class="poster-tag">${item.tag}</span>
-        <span class="poster-symbol">V</span>
-        <span class="poster-foot">JIEGEX&nbsp; / &nbsp;VELA</span>
-      </div>
-      <div class="card-info"><h3>${item.title}</h3><p>${item.meta}</p></div>
-    </article>
-  `).join('') : '<p class="empty">没有找到匹配内容</p>'
+<div class="shell">
+<header class="topbar">
+<a class="brand" href="#"><span class="brand-mark">V</span><span class="brand-name">VELA</span><span class="brand-by">BY JIEGEX</span></a>
+<nav class="nav">${pages.map((p,i)=>'<button class="nav-item '+(i===0?'active':'')+'" data-page="'+p+'">'+p+'</button>').join('')}</nav>
+<label class="search">⌕ <input id="search" placeholder="搜索频道 / 片名" aria-label="搜索频道或片名"><kbd>/</kbd></label>
+</header>
+<main>
+<section class="hero" id="home-view"><div class="hero-copy"><p class="eyebrow">YOUR PERSONAL ENTERTAINMENT</p><h1>好内容，<br><em>值得慢慢看。</em></h1><p class="hero-note">电影、剧集与电视直播，一个入口。<br>为大屏而生，让观看回归简单。</p><button class="discover" id="go-live">打开电视直播　▶</button></div><div class="hero-art"><div class="orb"></div><span>V</span></div></section>
+<section class="section" id="quick-view"><div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>快速进入</h2></div></div><div class="quick-grid">${pages.slice(1).map(p=>'<button class="quick-card" data-page="'+p+'"><b>'+p+'</b><small>进入'+p+'频道</small></button>').join('')}</div></section>
+<section class="section" id="live-view" hidden><div class="section-heading"><div><p class="eyebrow">LIVE TELEVISION</p><h2>电视直播</h2></div><button id="refresh-live" class="refresh">↻ 重新加载</button></div><div class="live-layout"><aside id="group-list"></aside><div><div class="channel-heading"><h3 id="group-title">全部频道</h3><span id="channel-count"></span></div><div class="channel-grid" id="channel-grid"><p>正在读取直播列表…</p></div></div></div><p class="source-note">直播列表来自 JIEGEX-IPTV；线路可用性取决于源站与网络。</p></section>
+<section class="section" id="catalog-view" hidden><p class="eyebrow">COMING INTO VIEW</p><h2 id="catalog-title"></h2><div class="empty-catalog"><b>影视内容源接入中</b><p>完成订阅配置与可播放性验证后，将在这里展示内容。</p></div></section>
+</main><footer>© 2026 JIEGEX · VELA <span>MADE FOR THE BIG SCREEN</span></footer></div>
+<div class="player-overlay" id="player-overlay" hidden><div class="player-window"><div class="player-top"><b id="playing-name">正在播放</b><button id="close-player">✕</button></div><video id="video" controls autoplay playsinline></video><p id="player-message">正在连接线路…</p></div></div>`
+const $ = s => document.querySelector(s)
+let channels=[], selectedGroup='全部', hls=null
+function parseM3U(raw){
+ const lines=raw.replace(/^\uFEFF/,'').split(/\r?\n/), out=[]
+ for(let i=0;i<lines.length;i++){const line=lines[i].trim();if(!line.startsWith('#EXTINF:'))continue
+ const url=lines.slice(i+1).find(x=>x.trim()&&!x.trim().startsWith('#'))?.trim();if(!url)continue
+ out.push({name:line.split(',').slice(1).join(',').trim()||'未命名频道',group:(line.match(/group-title="([^"]*)"/i)||[])[1]||'未分类',logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url})}
+ return out
 }
-renderCards()
-
-document.querySelectorAll('.nav-item').forEach(button => {
-  button.addEventListener('click', () => {
-    document.querySelector('.nav-item.active')?.classList.remove('active')
-    button.classList.add('active')
-    document.querySelector('#section-title').textContent = button.dataset.category === '为你推荐' ? '正在发现' : button.dataset.category
-  })
-})
-search.addEventListener('input', event => renderCards(event.target.value))
-document.querySelector('#discover').addEventListener('click', () => document.querySelector('#cards').scrollIntoView({ behavior: 'smooth', block: 'center' }))
-document.addEventListener('keydown', event => {
-  if (event.key === '/' && document.activeElement !== search) {
-    event.preventDefault()
-    search.focus()
-  }
-})
+function page(p){
+ document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===p))
+ $('#home-view').hidden=p!=='首页';$('#quick-view').hidden=p!=='首页'
+ $('#live-view').hidden=p!=='电视直播';$('#catalog-view').hidden=!['电影','电视剧','综艺','动漫','体育'].includes(p)
+ if(!$('#catalog-view').hidden)$('#catalog-title').textContent=p
+ if(p==='电视直播')loadLive()
+}
+document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)))
+$('#go-live').addEventListener('click',()=>page('电视直播'))
+function render(){
+ const list=channels.filter(c=>(selectedGroup==='全部'||c.group===selectedGroup)&&(!$('#search').value||c.name.toLowerCase().includes($('#search').value.toLowerCase())))
+ const known=groups.filter(g=>channels.some(c=>c.group===g[0]))
+ const extra=[...new Set(channels.map(c=>c.group))].filter(g=>!groups.some(x=>x[0]===g)).map(g=>[g,g])
+ const all=[['全部','全部频道'],...known,...extra]
+ $('#group-list').innerHTML=all.map(g=>'<button class="group-button '+(selectedGroup===g[0]?'selected':'')+'" data-group="'+g[0]+'">'+g[1]+' <small>'+(g[0]==='全部'?channels.length:channels.filter(c=>c.group===g[0]).length)+'</small></button>').join('')
+ document.querySelectorAll('[data-group]').forEach(b=>b.addEventListener('click',()=>{selectedGroup=b.dataset.group;render()}))
+ $('#group-title').textContent=(all.find(g=>g[0]===selectedGroup)||all[0])[1];$('#channel-count').textContent=list.length+' 个频道'
+ $('#channel-grid').innerHTML=list.length?list.map(c=>'<button class="channel-card" data-url="'+encodeURIComponent(c.url)+'" data-name="'+c.name.replace(/"/g,'&quot;')+'"><span class="channel-logo">'+(c.logo?'<img src="'+c.logo+'" alt="">':'TV')+'</span><b>'+c.name+'</b><i>▶</i></button>').join(''):'<p>没有找到频道</p>'
+ document.querySelectorAll('.channel-card').forEach(b=>b.addEventListener('click',()=>play(decodeURIComponent(b.dataset.url),b.dataset.name)))
+}
+async function loadLive(force=false){
+ if(channels.length&&!force){render();return}
+ $('#channel-grid').innerHTML='<p>正在读取直播列表…</p>'
+ try{const r=await fetch(LIVE_URL,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);channels=parseM3U(await r.text());if(!channels.length)throw Error('列表为空');selectedGroup='全部';render()}
+ catch(e){$('#channel-grid').innerHTML='<div class="load-error">直播列表读取失败：'+e.message+' <button id="retry">重试</button></div>';$('#retry')?.addEventListener('click',()=>loadLive(true))}
+}
+$('#refresh-live').addEventListener('click',()=>loadLive(true));$('#search').addEventListener('input',()=>{if(!$('#live-view').hidden)render()})
+function play(url,name){
+ const v=$('#video');$('#player-overlay').hidden=false;$('#playing-name').textContent=name;$('#player-message').textContent='正在连接直播线路…'
+ if(hls){hls.destroy();hls=null}v.pause();v.removeAttribute('src');v.load()
+ if(Hls.isSupported()){hls=new Hls({enableWorker:true,backBufferLength:30});hls.loadSource(url);hls.attachMedia(v);hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>$('#player-message').textContent='请按播放键开始观看'));hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)$('#player-message').textContent='线路播放失败，请返回切换其他频道。'})}
+ else if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=url;v.play().catch(()=>$('#player-message').textContent='请按播放键开始观看')}
+ else $('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'
+}
+function close(){if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-overlay').hidden=true}
+$('#close-player').addEventListener('click',close)
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#player-overlay').hidden)close();if(e.key==='/'&&document.activeElement!==$('#search')){$('#search').focus();e.preventDefault()}})
