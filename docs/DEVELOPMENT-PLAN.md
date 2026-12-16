@@ -5,10 +5,12 @@
 - [x] Confirm Android native UI direction: Kotlin + Jetpack Compose for TV.
 - [x] Confirm Android Media3 primary engine and libmpv compatibility path.
 - [x] Create isolated feature branch.
-- [ ] Establish shared media and player contracts.
-- [ ] Add playback session and coordinator state machine.
-- [ ] Add source registry and route resolver interfaces.
-- [ ] Define deep-space blue design tokens.
+- [x] Establish shared media, route, queue and player contracts.
+- [x] Add monotonically increasing playback session primitive (full coordinator state machine remains pending).
+- [x] Add SourceManager adapter registry and validated stream route resolver.
+- [x] Define deep-space blue design tokens.
+- [ ] Add playback coordinator, engine selection, serialized switching and route fallback.
+- [ ] Add source persistence/registry configuration and M3U adapter migration.
 
 ## Phase 2 — UI reconstruction
 
