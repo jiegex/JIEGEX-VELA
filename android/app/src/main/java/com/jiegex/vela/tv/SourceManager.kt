@@ -63,10 +63,20 @@ class SourceManager(context: Context) {
         copy(enabled = false, isDeleted = true, updatedAtMs = System.currentTimeMillis())
     }
 
-    @Synchronized fun updateRefreshTime(id: String) = mutate(id) {
-        copy(config = JSONObject(config.toString()).put("lastCheckedAtMs", System.currentTimeMillis()),
-            updatedAtMs = System.currentTimeMillis())
+    @Synchronized fun hardDelete(id: String) {
+        persist(all(true).filterNot { it.id == id })
     }
+
+    @Synchronized fun updateRefreshResult(id: String, status: String, channelCount: Int? = null, error: String? = null) = mutate(id) {
+        val next = JSONObject(config.toString())
+            .put("lastCheckedAtMs", System.currentTimeMillis())
+            .put("lastRefreshStatus", status)
+        if (channelCount != null) next.put("lastChannelCount", channelCount)
+        if (error != null) next.put("lastRefreshError", error.take(500)) else next.remove("lastRefreshError")
+        copy(config = next, updatedAtMs = System.currentTimeMillis())
+    }
+
+    @Synchronized fun updateRefreshTime(id: String) = updateRefreshResult(id, "成功")
 
     private fun mutate(id: String, transform: VelaSource.() -> VelaSource) {
         persist(all(true).map { if (it.id == id) it.transform() else it })
