@@ -68,3 +68,21 @@ function play(url,name){
 function close(){if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-overlay').hidden=true}
 $('#close-player').addEventListener('click',close)
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#player-overlay').hidden)close();if(e.key==='/'&&document.activeElement!==$('#search')){$('#search').focus();e.preventDefault()}})
+
+document.addEventListener('keydown',e=>{
+ if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)||!$('#player-overlay').hidden)return
+ if(document.activeElement===$('#search'))return
+ const nodes=[...document.querySelectorAll('button:not(:disabled)')].filter(n=>n.getClientRects().length)
+ const current=document.activeElement
+ if(!nodes.includes(current)){nodes[0]?.focus();e.preventDefault();return}
+ const a=current.getBoundingClientRect(), ax=a.left+a.width/2, ay=a.top+a.height/2
+ const horizontal=e.key==='ArrowLeft'||e.key==='ArrowRight'
+ const candidates=nodes.filter(n=>n!==current).map(n=>{const r=n.getBoundingClientRect();return {n,x:r.left+r.width/2,y:r.top+r.height/2}})
+ .filter(p=>e.key==='ArrowLeft'?p.x<ax:e.key==='ArrowRight'?p.x>ax:e.key==='ArrowUp'?p.y<ay:p.y>ay)
+ .sort((p,q)=>{
+  const pd=horizontal?Math.abs(p.x-ax):Math.abs(p.y-ay),qd=horizontal?Math.abs(q.x-ax):Math.abs(q.y-ay)
+  const pc=horizontal?Math.abs(p.y-ay):Math.abs(p.x-ax),qc=horizontal?Math.abs(q.y-ay):Math.abs(q.x-ax)
+  return pd+pc*1.8-(qd+qc*1.8)
+ })
+ if(candidates[0]){e.preventDefault();candidates[0].n.focus()}
+})
