@@ -15,6 +15,14 @@ data class CmsEpisodeLine(val lineName: String, val episodes: List<Pair<String, 
 object LiveSourceParser {
     fun parse(text: String): List<ParsedChannel> {
         require(text.isNotBlank()) { "订阅内容为空" }
+        val single = text.trim().removePrefix("\uFEFF")
+        if ((single.startsWith("http://", true) || single.startsWith("https://", true)) &&
+            !single.contains('\n') && !single.contains('\r')) {
+            val path = runCatching { java.net.URL(single).path.lowercase() }.getOrDefault(single.substringBefore('?').lowercase())
+            if (listOf(".m3u8", ".mp4", ".flv", ".ts", ".m4v", ".mpd", ".mov", ".mkv").any { path.endsWith(it) }) {
+                return listOf(ParsedChannel("快速测试直播", "快速测试", listOf(ParsedRoute(single))))
+            }
+        }
         val channels = linkedMapOf<String, MutableList<ParsedRoute>>()
         val metadata = linkedMapOf<String, Pair<String, String>>()
         var pendingName = ""
@@ -128,17 +136,47 @@ object CmsJsonParser {
 }
 
 object SourceHttp {
-    fun get(url: String, timeoutMs: Int = 12000): String {
-        val request = okhttp3.Request.Builder().url(url)
-            .header("User-Agent", "JIEGEX-VELA/0.1")
-            .build()
-        val client = NetworkCompat.httpClient().newBuilder()
-            .callTimeout(timeoutMs.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
-            .build()
-        client.newCall(request).execute().use { response ->
-            if (!response.isSuccessful) error("HTTP ${response.code}: ${response.message}")
-            return response.body?.string() ?: error("服务器返回空内容")
+    fun get(url: String, timeoutMs: Int = 15000): String {
+        val candidates = mutableListOf(url)
+        val host = runCatching { java.net.URL(url).host.lowercase() }.getOrDefault("")
+        val isPublicGithubRaw = host == "raw.githubusercontent.com" ||
+            host == "raw.github.com" || host == "githubusercontent.com" ||
+            host.endsWith(".githubusercontent.com")
+        if (isPublicGithubRaw) {
+            // Public-file proxies only: never forward credentials or private API URLs.
+            candidates += "https://ghproxy.net/$url"
+            candidates += "https://gh-proxy.com/$url"
         }
+        var lastFailure: java.io.IOException? = null
+        candidates.forEachIndexed { index, candidate ->
+            try {
+                val request = okhttp3.Request.Builder().url(candidate)
+                    .header("User-Agent", "JIEGEX-VELA/0.1")
+                    .header("Accept", "*/*")
+                    .build()
+                val client = NetworkCompat.httpClient().newBuilder()
+                    .connectTimeout(timeoutMs.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
+                    .readTimeout(timeoutMs.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
+                    .callTimeout(timeoutMs.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
+                    .build()
+                client.newCall(request).execute().use { response ->
+                    if (response.isSuccessful) return response.body?.string() ?: error("服务器返回空内容")
+                    val failure = java.io.IOException("HTTP ${response.code}: ${response.message}")
+                    if (response.code in 500..599 && index < candidates.lastIndex) {
+                        lastFailure = failure
+                    } else {
+                        throw failure
+                    }
+                }
+            } catch (failure: java.io.IOException) {
+                lastFailure = failure
+                if (index == candidates.lastIndex) {
+                    val route = if (candidates.size > 1) "（原地址及 GitHub 镜像均失败）" else ""
+                    throw java.io.IOException("拉取失败$route：${failure.message}", failure)
+                }
+            }
+        }
+        throw java.io.IOException("拉取失败：${lastFailure?.message ?: "未知网络错误"}", lastFailure)
     }
 }
 
