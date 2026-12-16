@@ -15,6 +15,7 @@ Current schema version: `1.0.0`. Every exported file and every sync envelope MUS
 - `schemas/playback-session-event.schema.json`: ordered playback lifecycle events.
 - `schemas/sync-envelope.schema.json`: cross-device change envelope for favorites, history, source settings and session state.
 - `schemas/watch-history.schema.json`: normalized cross-source watch progress record.
+- `schemas/favorite.schema.json`: soft-deletable favorite record.
 
 ## Time, identity and deletion rules (mandatory)
 
