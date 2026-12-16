@@ -462,7 +462,7 @@ class MainActivity : Activity() {
             actionButton("刷新") { refreshSource(source) }
             actionButton("删除") {
                 AlertDialog.Builder(this).setTitle("删除订阅源").setMessage("确定删除「${source.name}」？")
-                    .setPositiveButton("删除") { _, _ -> sourceManager.hardDelete(source.id); showSourceManager() }
+                    .setPositiveButton("删除") { _, _ -> sourceManager.hardDelete(source.id); sourceManagerDialog?.dismiss(); showSourceManager() }
                     .setNegativeButton("取消", null).show()
             }
             row.addView(actions)
@@ -747,6 +747,7 @@ class MainActivity : Activity() {
             if (outcome.isFailure) sourceManager.updateRefreshResult(source.id, "失败", error = outcome.exceptionOrNull()?.message ?: "未知错误")
             runOnUiThread {
                 Toast.makeText(this, outcome.getOrElse { "刷新失败：${it.message}" }, Toast.LENGTH_LONG).show()
+                sourceManagerDialog?.dismiss()
                 showSourceManager()
             }
         }
