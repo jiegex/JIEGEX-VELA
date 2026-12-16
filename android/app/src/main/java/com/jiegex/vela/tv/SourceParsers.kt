@@ -95,13 +95,16 @@ object CmsJsonParser {
 
 object SourceHttp {
     fun get(url: String, timeoutMs: Int = 12000): String {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        return try {
-            connection.connectTimeout = timeoutMs
-            connection.readTimeout = timeoutMs
-            connection.setRequestProperty("User-Agent", "JIEGEX-VELA/0.1")
-            connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() }
-        } finally { connection.disconnect() }
+        val request = okhttp3.Request.Builder().url(url)
+            .header("User-Agent", "JIEGEX-VELA/0.1")
+            .build()
+        val client = NetworkCompat.httpClient().newBuilder()
+            .callTimeout(timeoutMs.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
+            .build()
+        client.newCall(request).execute().use { response ->
+            if (!response.isSuccessful) error("HTTP ${response.code}: ${response.message}")
+            return response.body?.string() ?: error("服务器返回空内容")
+        }
     }
 }
 
