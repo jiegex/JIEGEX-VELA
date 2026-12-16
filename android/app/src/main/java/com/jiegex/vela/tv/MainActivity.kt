@@ -44,6 +44,10 @@ class MainActivity : Activity() {
     private val io = Executors.newSingleThreadExecutor()
     private var sessionStartedAtMs = 0L
     private var progressTask: Runnable? = null
+    private var currentPlaybackTitle = ""
+    private var currentPlaybackYear = 0
+    private var currentEpisodeIndex = 0
+    private var currentSourceId: String? = null
     private var player: ExoPlayer? = null
     private var activeSessionId: String? = null
     private var sessionGeneration = 0L
@@ -375,8 +379,9 @@ class MainActivity : Activity() {
                 val session = activeSessionId
                 if (exo != null && session != null && exo.isPlaying) {
                     val raw = routes.getOrNull(routeIndex).orEmpty()
-                    val title = raw.substringBefore('?').substringAfterLast('/').substringBeforeLast('.').ifBlank { "直播线路" }
-                    watchHistory.save(title, 0, 0, exo.currentPosition, exo.duration.takeIf { it > 0 })
+                    val title = currentPlaybackTitle.ifBlank { raw.substringBefore('?').substringAfterLast('/').substringBeforeLast('.').ifBlank { "直播线路" } }
+                    watchHistory.save(title, currentPlaybackYear, currentEpisodeIndex, exo.currentPosition,
+                        exo.duration.takeIf { it > 0 }, currentSourceId)
                     diagnostics.log(session, "PROGRESS_SAVED", title, exo.currentPosition)
                 }
                 if (activeSessionId != null) handler.postDelayed(this, 10000L)
@@ -412,11 +417,12 @@ class MainActivity : Activity() {
                     if (which == entries.size) { chooseSourceKind(); return@setItems }
                     val source = entries[which]
                     AlertDialog.Builder(this).setTitle(source.name)
-                        .setItems(arrayOf(if (source.enabled) "禁用" else "启用", "一键刷新", "删除（软删除）")) { _, action ->
+                        .setItems(arrayOf("浏览 / 播放内容", if (source.enabled) "禁用" else "启用", "一键刷新", "删除（软删除）")) { _, action ->
                             when (action) {
-                                0 -> { sourceManager.setEnabled(source.id, !source.enabled); showSourceManager() }
-                                1 -> refreshSource(source); 
-                                2 -> { sourceManager.softDelete(source.id); showSourceManager() }
+                                0 -> browseSource(source)
+                                1 -> { sourceManager.setEnabled(source.id, !source.enabled); showSourceManager() }
+                                2 -> refreshSource(source)
+                                3 -> { sourceManager.softDelete(source.id); showSourceManager() }
                             }
                         }.setNegativeButton("返回") { _, _ -> showSourceManager() }.show()
                 }.setNegativeButton("关闭", null).show()
@@ -441,6 +447,98 @@ class MainActivity : Activity() {
                     .onSuccess { Toast.makeText(this, "已添加订阅源", Toast.LENGTH_SHORT).show(); showSourceManager() }
                     .onFailure { Toast.makeText(this, it.message ?: "导入失败", Toast.LENGTH_LONG).show() }
             }.setNegativeButton("取消", null).show()
+    }
+
+    private fun browseSource(source: VelaSource) {
+        if (!source.enabled) {
+            Toast.makeText(this, "该订阅源已禁用，请先启用", Toast.LENGTH_SHORT).show()
+            return
+        }
+        Toast.makeText(this, "正在拉取：${source.name}", Toast.LENGTH_SHORT).show()
+        io.execute {
+            val result = runCatching {
+                val url = source.config.getString("url")
+                if (source.kind == "M3U") M3UParser.parse(SourceHttp.get(url)) else emptyList()
+            }
+            runOnUiThread {
+                if (source.kind == "M3U") {
+                    result.onSuccess { channels ->
+                        if (channels.isEmpty()) Toast.makeText(this, "没有解析到频道", Toast.LENGTH_LONG).show()
+                        else AlertDialog.Builder(this).setTitle("${source.name} · ${channels.size} 个频道")
+                            .setItems(channels.map { "${it.group}  ·  ${it.name}" }.toTypedArray()) { _, which ->
+                                val channel = channels[which]
+                                routeInput.setText(channel.route.url)
+                                userAgentInput.setText(channel.route.userAgent.orEmpty())
+                                refererInput.setText(channel.route.referer.orEmpty())
+                                currentPlaybackTitle = channel.name; currentPlaybackYear = 0; currentEpisodeIndex = 0
+                                currentSourceId = source.id
+                                beginPlayback()
+                            }.setNegativeButton("关闭", null).show()
+                    }.onFailure { Toast.makeText(this, "拉取失败：${it.message}", Toast.LENGTH_LONG).show() }
+                } else showCmsBrowser(source)
+            }
+        }
+    }
+
+    private fun showCmsBrowser(source: VelaSource) {
+        val baseUrl = source.config.optString("url")
+        AlertDialog.Builder(this).setTitle("${source.name} · CMS JSON")
+            .setItems(arrayOf("浏览影片分类", "搜索影片")) { _, which ->
+                if (which == 0) io.execute {
+                    val result = runCatching { CmsApiClient.categories(baseUrl) }
+                    runOnUiThread {
+                        result.onSuccess { categories ->
+                            AlertDialog.Builder(this).setTitle("选择影片分类")
+                                .setItems(categories.map { it.name }.toTypedArray()) { _, index ->
+                                    val category = categories[index]
+                                    io.execute {
+                                        val items = runCatching { CmsApiClient.categoryItems(baseUrl, category.id) }
+                                        runOnUiThread { items.onSuccess { showCmsItems(source, it) }
+                                            .onFailure { Toast.makeText(this, "分类加载失败：${it.message}", Toast.LENGTH_LONG).show() } }
+                                    }
+                                }.setNegativeButton("关闭", null).show()
+                        }.onFailure { Toast.makeText(this, "分类获取失败：${it.message}", Toast.LENGTH_LONG).show() }
+                    }
+                } else showCmsSearch(source)
+            }.setNegativeButton("返回", null).show()
+    }
+
+    private fun showCmsSearch(source: VelaSource) {
+        val input = EditText(this).apply { hint = "输入影片名称"; setSingleLine(true) }
+        AlertDialog.Builder(this).setTitle("搜索影片").setView(input)
+            .setPositiveButton("搜索") { _, _ ->
+                val keyword = input.text.toString().trim()
+                if (keyword.isNotEmpty()) io.execute {
+                    val result = runCatching { CmsApiClient.search(source.config.getString("url"), keyword) }
+                    runOnUiThread { result.onSuccess { showCmsItems(source, it) }
+                        .onFailure { Toast.makeText(this, "搜索失败：${it.message}", Toast.LENGTH_LONG).show() } }
+                }
+            }.setNegativeButton("取消", null).show()
+    }
+
+    private fun showCmsItems(source: VelaSource, items: List<CmsVodItem>) {
+        if (items.isEmpty()) { Toast.makeText(this, "没有找到影片", Toast.LENGTH_SHORT).show(); return }
+        AlertDialog.Builder(this).setTitle("影片列表 · ${items.size} 条")
+            .setItems(items.map { "${it.name}  ${it.year.takeIf { y -> y > 0 }?.toString().orEmpty()}  ${it.remarks}" }.toTypedArray()) { _, index ->
+                val item = items[index]
+                io.execute {
+                    val result = runCatching { CmsApiClient.detail(source.config.getString("url"), item.id) }
+                    runOnUiThread { result.onSuccess { lines ->
+                        val episodes = lines.flatMap { line -> line.episodes.map { Triple(line.lineName, it.first, it.second) } }
+                        if (episodes.isEmpty()) Toast.makeText(this, "影片没有可播放集数", Toast.LENGTH_LONG).show()
+                        else AlertDialog.Builder(this).setTitle(item.name + " · 选择线路 / 集数")
+                            .setItems(episodes.map { "${it.first}  ·  ${it.second}" }.toTypedArray()) { _, episodeIndex ->
+                                val episode = episodes[episodeIndex]
+                                val playUrl = runCatching { java.net.URL(java.net.URL(source.config.getString("url")), episode.third).toString() }.getOrDefault(episode.third)
+                                routeInput.setText(playUrl)
+                                userAgentInput.setText(""); refererInput.setText(source.config.optString("referer"))
+                                currentPlaybackTitle = item.name; currentPlaybackYear = item.year
+                                currentEpisodeIndex = episodeIndex + 1; currentSourceId = source.id
+                                beginPlayback()
+                            }.setNegativeButton("关闭", null).show()
+                    }.onFailure { Toast.makeText(this, "影片详情失败：${it.message}", Toast.LENGTH_LONG).show() } }
+                }
+            }.setNegativeButton("关闭", null).show()
     }
 
     private fun refreshSource(source: VelaSource) {
