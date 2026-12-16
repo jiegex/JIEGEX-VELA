@@ -2,48 +2,82 @@ package com.jiegex.vela.tv
 
 import org.json.JSONArray
 import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
 
 data class ParsedRoute(val url: String, val userAgent: String? = null, val referer: String? = null)
-data class ParsedChannel(val name: String, val group: String, val route: ParsedRoute)
+data class ParsedChannel(val name: String, val group: String, val routes: List<ParsedRoute>) {
+    val route: ParsedRoute get() = routes.first()
+}
 data class CmsCategory(val id: String, val name: String)
 data class CmsVodItem(val id: String, val name: String, val year: Int = 0, val remarks: String = "")
 data class CmsEpisodeLine(val lineName: String, val episodes: List<Pair<String, String>>)
 
-object M3UParser {
+/** Parses common IPTV M3U and TXT/#genre# playlists and merges duplicate channel names into failover routes. */
+object LiveSourceParser {
     fun parse(text: String): List<ParsedChannel> {
-        val result = mutableListOf<ParsedChannel>()
-        var name = ""
+        require(text.isNotBlank()) { "订阅内容为空" }
+        val channels = linkedMapOf<String, MutableList<ParsedRoute>>()
+        val metadata = linkedMapOf<String, Pair<String, String>>()
+        var pendingName = ""
         var group = "未分类"
         var userAgent: String? = null
         var referer: String? = null
-        text.lineSequence().forEach { raw ->
+
+        fun add(nameValue: String, urlValue: String) {
+            val url = urlValue.trim().trim('"', '\'')
+            if (!(url.startsWith("http://", true) || url.startsWith("https://", true))) return
+            val name = nameValue.trim().ifBlank { url.substringAfterLast('/').substringBefore('?').ifBlank { "未命名频道" } }
+            val key = "$group\u0000$name"
+            val routes = channels.getOrPut(key) { mutableListOf() }
+            val route = ParsedRoute(url, userAgent?.takeIf { it.isNotBlank() }, referer?.takeIf { it.isNotBlank() })
+            if (routes.none { it.url == route.url }) routes += route
+            metadata[key] = group to name
+            pendingName = ""
+            userAgent = null
+            referer = null
+        }
+
+        text.removePrefix("\uFEFF").lineSequence().forEach { raw ->
             val line = raw.trim()
+            if (line.isEmpty()) return@forEach
             when {
                 line.startsWith("#EXTINF", true) -> {
-                    name = line.substringAfterLast(',', "").trim().ifBlank { "未命名频道" }
+                    pendingName = line.substringAfterLast(',', "").trim().ifBlank { "未命名频道" }
                     group = Regex("""group-title=["']([^"']*)["']""", RegexOption.IGNORE_CASE)
                         .find(line)?.groupValues?.get(1)?.ifBlank { "未分类" } ?: "未分类"
                 }
                 line.startsWith("#EXTVLCOPT:", true) -> {
                     val option = line.substringAfter(':')
                     when {
-                        option.startsWith("http-user-agent=", true) ->
-                            userAgent = option.substringAfter('=').trim().trim('"')
+                        option.startsWith("http-user-agent=", true) -> userAgent = option.substringAfter('=').trim().trim('"', '\'')
                         option.startsWith("http-referrer=", true) || option.startsWith("http-referer=", true) ->
-                            referer = option.substringAfter('=').trim().trim('"')
+                            referer = option.substringAfter('=').trim().trim('"', '\'')
                     }
                 }
-                line.isNotEmpty() && !line.startsWith("#") && (line.startsWith("http://") || line.startsWith("https://")) -> {
-                    result += ParsedChannel(name.ifBlank { line.substringAfterLast('/') }, group,
-                        ParsedRoute(line, userAgent, referer))
-                    name = ""; group = "未分类"; userAgent = null; referer = null
+                line.startsWith("#") && line.contains("#genre#", true) -> {
+                    group = line.substringBefore(',').trim().ifBlank { "未分类" }
+                    pendingName = ""
+                    userAgent = null
+                    referer = null
                 }
+                line.startsWith("#") -> Unit
+                line.contains(',') -> {
+                    val name = line.substringBefore(',').trim()
+                    val value = line.substringAfter(',').trim()
+                    if (value.startsWith("http://", true) || value.startsWith("https://", true)) add(name, value)
+                }
+                line.startsWith("http://", true) || line.startsWith("https://", true) -> add(pendingName, line)
             }
         }
-        return result
+        return channels.mapNotNull { (key, routes) ->
+            val (channelGroup, name) = metadata[key] ?: return@mapNotNull null
+            if (routes.isEmpty()) null else ParsedChannel(name, channelGroup, routes.toList())
+        }
     }
+}
+
+/** Compatibility facade retained for callers from earlier VELA revisions. */
+object M3UParser {
+    fun parse(text: String): List<ParsedChannel> = LiveSourceParser.parse(text)
 }
 
 object CmsJsonParser {
