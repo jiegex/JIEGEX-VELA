@@ -69,8 +69,9 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        NetworkCompat.install(this)
-        useTextureView = getSharedPreferences("vela_settings", MODE_PRIVATE).getBoolean("texture_view", false)
+        val settings = getSharedPreferences("vela_settings", MODE_PRIVATE)
+        NetworkCompat.install(this, settings.getBoolean("legacy_tls", true))
+        useTextureView = settings.getBoolean("texture_view", false)
         window.statusBarColor = Color.rgb(16, 21, 29)
         window.navigationBarColor = Color.rgb(16, 21, 29)
         buildDebugScreen()
@@ -166,6 +167,20 @@ class MainActivity : Activity() {
             }
         }
         panel.addView(rendererButton, LinearLayout.LayoutParams.MATCH_PARENT, dp(46))
+
+        val tlsCompatibility = CheckBox(this).apply {
+            text = "老设备 HTTPS / TLS 1.2 兼容模式"
+            setTextColor(Color.WHITE)
+            textSize = 13f
+            isChecked = getSharedPreferences("vela_settings", MODE_PRIVATE).getBoolean("legacy_tls", true)
+            setOnCheckedChangeListener { _, enabled ->
+                getSharedPreferences("vela_settings", MODE_PRIVATE).edit().putBoolean("legacy_tls", enabled).apply()
+                runCatching { NetworkCompat.configure(this@MainActivity, enabled) }
+                    .onSuccess { Toast.makeText(this@MainActivity, if (enabled) "已启用 TLS 1.2 兼容" else "已恢复系统默认 TLS", Toast.LENGTH_SHORT).show() }
+                    .onFailure { Toast.makeText(this@MainActivity, "网络设置失败：${it.message}", Toast.LENGTH_LONG).show() }
+            }
+        }
+        panel.addView(tlsCompatibility)
 
         val sourceButton = Button(this).apply {
             text = "订阅源管理"
