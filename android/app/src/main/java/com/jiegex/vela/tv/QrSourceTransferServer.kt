@@ -15,7 +15,7 @@ import java.net.ServerSocket
 import java.net.Socket
 import java.net.URL
 import java.security.SecureRandom
-import java.util.Base64
+import android.util.Base64
 import java.util.Collections
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
@@ -39,7 +39,7 @@ class QrSourceTransferServer(
         private const val MAX_REQUESTS = 20
     }
 
-    private val executor = Executors.newSingleThreadExecutor()
+    private val executor = Executors.newCachedThreadPool()
     @Volatile private var running = false
     @Volatile private var submitted = false
     private var server: ServerSocket? = null
@@ -53,7 +53,7 @@ class QrSourceTransferServer(
         stop()
         val ip = localIpv4() ?: error("未找到局域网 IPv4 地址，请确认电视已连接 Wi-Fi 或网线")
         val secret = ByteArray(24).also { SecureRandom().nextBytes(it) }
-        token = Base64.getUrlEncoder().withoutPadding().encodeToString(secret)
+        token = Base64.encodeToString(secret, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
         val socket = ServerSocket(0, 8, java.net.InetAddress.getByName("0.0.0.0"))
         socket.soTimeout = 1000
         server = socket
@@ -62,7 +62,7 @@ class QrSourceTransferServer(
         submitted = false
         running = true
         pairingUrl = "http://$ip:${socket.localPort}/$token/"
-        executor.execute { acceptLoop(socket) }
+        Thread({ acceptLoop(socket) }, "VELA-QR-Acceptor").start()
         return pairingUrl
     }
 
