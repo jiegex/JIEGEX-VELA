@@ -51,7 +51,7 @@ A native Android TV project is scaffolded under `android/`. The first milestone 
 - Each play request receives a new `sessionId` and generation guard so callbacks from an older playback cannot affect the current session.
 - Optional live first-frame protection switches to the next route after 6 seconds without a rendered frame; player errors also advance to the next route.
 - Remote Back stops/releases the active player first; a second Back exits the screen.
-- Paste one playback URL per line to test primary and fallback routes.
+- Paste one playback URL per line to test primary and fallback routes; HTTP and HTTPS are accepted for legacy IPTV compatibility (prefer HTTPS where available).
 
 Build locally with JDK 17 and Gradle 8.9:
 
