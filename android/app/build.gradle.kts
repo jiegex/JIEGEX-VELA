@@ -9,7 +9,7 @@ android {
 
     defaultConfig {
         applicationId = "com.jiegex.vela.tv"
-        minSdk = 23
+        minSdk = 21
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
@@ -28,4 +28,5 @@ android {
 dependencies {
     implementation("androidx.media3:media3-exoplayer:1.6.1")
     implementation("androidx.media3:media3-exoplayer-hls:1.6.1")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
 }
