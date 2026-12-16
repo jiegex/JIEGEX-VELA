@@ -812,6 +812,12 @@ class MainActivity : Activity() {
                 view.elevation = dp(if (focused) 9 else 1).toFloat()
                 if (view is TextView) view.setTextColor(Color.WHITE)
             }
+            root.background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(9).toFloat()
+                setColor(Color.rgb(35, 48, 65))
+                setStroke(dp(1), Color.rgb(75, 94, 116))
+            }
             root.isSelected = root.hasFocus()
         }
         if (root is ViewGroup) {
@@ -838,6 +844,12 @@ class MainActivity : Activity() {
                     view.scaleX = if (focused) 1.025f else 1f
                     view.scaleY = if (focused) 1.025f else 1f
                     view.elevation = dp(if (focused) 8 else 0).toFloat()
+                }
+                row.background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(7).toFloat()
+                    setColor(Color.rgb(35, 48, 65))
+                    setStroke(dp(1), Color.rgb(75, 94, 116))
                 }
                 return row
             }
