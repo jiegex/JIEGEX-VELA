@@ -3,6 +3,7 @@ package com.jiegex.vela.tv
 import android.app.Activity
 import android.app.AlertDialog
 import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
@@ -239,6 +240,7 @@ class MainActivity : Activity() {
         root.addView(panel)
         root.addView(screen, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
         setContentView(root)
+        root.post { styleRemoteControls(root) }
         playButton.requestFocus()
     }
 
@@ -262,11 +264,7 @@ class MainActivity : Activity() {
         diagnostics.log(activeSessionId!!, "SESSION_START", "routes=${parsed.size}")
         routes = parsed
         routeIndex = 0
-        routeList.adapter = ArrayAdapter(
-            this,
-            android.R.layout.simple_list_item_1,
-            routes.mapIndexed { index, url -> "${index + 1}. ${url.take(54)}" }
-        )
+        routeList.adapter = remoteListAdapter(routes.mapIndexed { index, url -> "${index + 1}. ${url.take(54)}" })
 
         val requestHeaders = linkedMapOf<String, String>().apply {
             userAgentInput.text.toString().trim().takeIf { it.isNotEmpty() }?.let { put("User-Agent", it) }
@@ -492,12 +490,10 @@ class MainActivity : Activity() {
                 outcome.onSuccess { channels ->
                     loadedLiveChannels = channels
                     val groups = channels.map { it.group }.distinct()
-                    groupList.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1,
-                        groups.map { group -> "$group  ·  ${channels.count { it.group == group }}" })
+                    groupList.adapter = remoteListAdapter(groups.map { group -> "$group  ·  ${channels.count { it.group == group }}" })
                     fun showGroup(position: Int) {
                         val rows = channels.filter { it.group == groups.getOrNull(position) }
-                        channelList.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1,
-                            rows.map { "${it.name}  ·  ${it.routes.size} 条线路" })
+                        channelList.adapter = remoteListAdapter(rows.map { "${it.name}  ·  ${it.routes.size} 条线路" })
                         channelList.setOnItemClickListener { _, _, index, _ -> rows.getOrNull(index)?.let { playLiveChannel(it) } }
                     }
                     groupList.setOnItemClickListener { _, _, position, _ -> showGroup(position) }
@@ -784,6 +780,60 @@ class MainActivity : Activity() {
         handler.removeCallbacksAndMessages(null)
         io.shutdownNow()
         super.onDestroy()
+    }
+
+    private fun styleRemoteControls(root: View?) {
+        if (root == null) return
+        if (root is Button || root is CheckBox || root is ListView || (root is TextView && root.isFocusable)) {
+            root.isFocusable = true
+            root.isFocusableInTouchMode = true
+            root.setOnFocusChangeListener { view, focused ->
+                val fill = if (focused) Color.rgb(30, 136, 229) else Color.rgb(35, 48, 65)
+                val stroke = if (focused) Color.rgb(255, 213, 79) else Color.rgb(75, 94, 116)
+                view.background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(9).toFloat()
+                    setColor(fill)
+                    setStroke(dp(if (focused) 3 else 1), stroke)
+                }
+                view.scaleX = if (focused) 1.035f else 1f
+                view.scaleY = if (focused) 1.035f else 1f
+                view.elevation = dp(if (focused) 9 else 1).toFloat()
+                if (view is TextView) view.setTextColor(Color.WHITE)
+            }
+            root.isSelected = root.hasFocus()
+        }
+        if (root is ViewGroup) {
+            for (index in 0 until root.childCount) styleRemoteControls(root.getChildAt(index))
+        }
+    }
+
+    private fun remoteListAdapter(items: List<String>): ArrayAdapter<String> =
+        object : ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, items) {
+            override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
+                val row = super.getView(position, convertView, parent) as TextView
+                row.setTextColor(Color.WHITE)
+                row.setPadding(dp(10), dp(8), dp(8), dp(8))
+                row.isFocusable = true
+                row.isFocusableInTouchMode = true
+                row.setOnFocusChangeListener { view, focused ->
+                    view.background = GradientDrawable().apply {
+                        shape = GradientDrawable.RECTANGLE
+                        cornerRadius = dp(7).toFloat()
+                        setColor(if (focused) Color.rgb(30, 136, 229) else Color.rgb(35, 48, 65))
+                        setStroke(dp(if (focused) 3 else 1),
+                            if (focused) Color.rgb(255, 213, 79) else Color.rgb(75, 94, 116))
+                    }
+                    view.scaleX = if (focused) 1.025f else 1f
+                    view.scaleY = if (focused) 1.025f else 1f
+                    view.elevation = dp(if (focused) 8 else 0).toFloat()
+                }
+                return row
+            }
+        }
+
+    private fun styleDialog(dialog: AlertDialog) {
+        dialog.setOnShowListener { styleRemoteControls(dialog.window?.decorView) }
     }
 
     private fun label(text: String, size: Int, color: Int) = TextView(this).apply {
