@@ -7,6 +7,8 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
+import android.view.TextureView
+import android.widget.FrameLayout
 import android.view.KeyEvent
 import android.view.SurfaceView
 import android.view.View
@@ -25,6 +27,7 @@ import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import java.util.UUID
 import java.util.concurrent.Executors
@@ -50,6 +53,9 @@ class MainActivity : Activity() {
     private var firstFrameTimeout: Runnable? = null
 
     private lateinit var surface: SurfaceView
+    private lateinit var videoContainer: FrameLayout
+    private var textureView: TextureView? = null
+    private var useTextureView = false
     private lateinit var routeInput: EditText
     private lateinit var liveGuard: CheckBox
     private lateinit var userAgentInput: EditText
@@ -59,6 +65,8 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        NetworkCompat.install(this)
+        useTextureView = getSharedPreferences("vela_settings", MODE_PRIVATE).getBoolean("texture_view", false)
         window.statusBarColor = Color.rgb(16, 21, 29)
         window.navigationBarColor = Color.rgb(16, 21, 29)
         buildDebugScreen()
@@ -144,6 +152,17 @@ class MainActivity : Activity() {
         }
         panel.addView(stopButton, LinearLayout.LayoutParams.MATCH_PARENT, dp(48))
 
+        val rendererButton = Button(this).apply {
+            text = if (useTextureView) "渲染模式：TextureView（点击切换）" else "渲染模式：SurfaceView（点击切换）"
+            setOnClickListener {
+                useTextureView = !useTextureView
+                getSharedPreferences("vela_settings", MODE_PRIVATE).edit().putBoolean("texture_view", useTextureView).apply()
+                text = if (useTextureView) "渲染模式：TextureView（点击切换）" else "渲染模式：SurfaceView（点击切换）"
+                attachVideoOutput(player)
+            }
+        }
+        panel.addView(rendererButton, LinearLayout.LayoutParams.MATCH_PARENT, dp(46))
+
         val sourceButton = Button(this).apply {
             text = "订阅源管理"
             setOnClickListener { showSourceManager() }
@@ -170,10 +189,8 @@ class MainActivity : Activity() {
         }
         panel.addView(status)
 
-        surface = SurfaceView(this).apply {
-            setBackgroundColor(Color.BLACK)
-            isFocusable = false
-        }
+        videoContainer = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        attachVideoOutput(null)
         val screen = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), 0, dp(12))
@@ -181,7 +198,7 @@ class MainActivity : Activity() {
         screen.addView(label("VIDEO OUTPUT · SurfaceView", 14, Color.LTGRAY).apply {
             setPadding(0, 0, 0, dp(8))
         })
-        screen.addView(surface, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        screen.addView(videoContainer, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         screen.addView(label("遥控器：方向键切换焦点 · 返回键停止 / 退出", 12, Color.GRAY).apply {
             setPadding(0, dp(8), 0, 0)
         })
@@ -227,11 +244,17 @@ class MainActivity : Activity() {
             .setDefaultRequestProperties(requestHeaders)
         val dataSourceFactory = DefaultDataSource.Factory(this, httpFactory)
         val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
+        val loadControl = DefaultLoadControl.Builder()
+            .setBufferDurationsMs(12000, 30000, 1000, 2500)
+            .setTargetBufferBytes(16 * 1024 * 1024)
+            .setPrioritizeTimeOverSizeThresholds(true)
+            .build()
         val exo = ExoPlayer.Builder(this)
+            .setLoadControl(loadControl)
             .setMediaSourceFactory(mediaSourceFactory)
             .build()
         player = exo
-        exo.setVideoSurfaceView(surface)
+        attachVideoOutput(exo)
         exo.addListener(object : Player.Listener {
             override fun onRenderedFirstFrame() {
                 if (generation != sessionGeneration || activeSessionId == null) return
@@ -326,6 +349,22 @@ class MainActivity : Activity() {
             it.release()
         }
         player = null
+    }
+
+    private fun attachVideoOutput(exo: ExoPlayer?) {
+        videoContainer.removeAllViews()
+        if (useTextureView) {
+            textureView = TextureView(this).apply { isFocusable = false }
+            videoContainer.addView(textureView, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            if (exo != null) exo.setVideoTextureView(textureView)
+        } else {
+            textureView = null
+            surface = SurfaceView(this).apply { setBackgroundColor(Color.BLACK); isFocusable = false }
+            videoContainer.addView(surface, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            if (exo != null) exo.setVideoSurfaceView(surface)
+        }
     }
 
     private fun startProgressRecorder() {
