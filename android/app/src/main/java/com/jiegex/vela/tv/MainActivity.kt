@@ -471,7 +471,7 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams.MATCH_PARENT, dp(48))
         val scroll = android.widget.ScrollView(this).apply { addView(content) }
         sourceManagerDialog = AlertDialog.Builder(this).setTitle("订阅源管理 · ${entries.size} 个")
-            .setView(scroll).setNegativeButton("关闭", null).create().also { it.show() }
+            .setView(scroll).setNegativeButton("关闭", null).create().also { styleDialog(it); it.show() }
     }
 
     private fun loadLiveSource(source: VelaSource) {
@@ -559,7 +559,7 @@ class MainActivity : Activity() {
                     .setNegativeButton("关闭") { _, _ -> stopQrSourceTransfer() }
                     .create()
                 qrTransferDialog?.setOnDismissListener { stopQrSourceTransfer() }
-                qrTransferDialog?.show()
+                qrTransferDialog?.let { styleDialog(it); it.show() }
             }
         }.onFailure {
             qrTransferServer?.stop()
@@ -592,7 +592,7 @@ class MainActivity : Activity() {
                             .onFailure { Toast.makeText(this, "添加失败：${it.message}", Toast.LENGTH_LONG).show() }
                     }
                     .setNegativeButton("取消", null)
-                    .show()
+                    .create().also { styleDialog(it); it.show() }
             }
             is TransferPayload.QuickPlay -> {
                 val detail = "名称：${payload.name}\n地址：${runCatching { java.net.URL(payload.url).host }.getOrDefault("播放地址")}\nUser-Agent：${if (payload.userAgent.isBlank()) "播放器默认" else "已填写"}\nReferer：${if (payload.referer.isBlank()) "未填写" else "已填写"}"
@@ -609,7 +609,7 @@ class MainActivity : Activity() {
                         beginPlayback()
                     }
                     .setNegativeButton("取消", null)
-                    .show()
+                    .create().also { styleDialog(it); it.show() }
             }
         }
     }
