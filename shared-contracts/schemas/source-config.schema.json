@@ -56,13 +56,13 @@
     },
     "createdAtMs": {
       "type": "integer",
-      "minimum": 0,
-      "description": "UTC Unix epoch milliseconds."
+      "minimum": 1000000000000,
+      "description": "UTC Unix epoch milliseconds. UTC Unix epoch milliseconds; minimum rejects second-based timestamps."
     },
     "updatedAtMs": {
       "type": "integer",
-      "minimum": 0,
-      "description": "UTC Unix epoch milliseconds."
+      "minimum": 1000000000000,
+      "description": "UTC Unix epoch milliseconds. UTC Unix epoch milliseconds; minimum rejects second-based timestamps."
     },
     "isDeleted": {
       "type": "boolean"
