@@ -300,8 +300,9 @@ class MainActivity : Activity() {
 
             override fun onPlayerError(error: PlaybackException) {
                 if (generation != sessionGeneration || activeSessionId == null) return
-                diagnostics.log(activeSessionId!!, "PLAYER_ERROR", error.errorCodeName)
-                switchToNextRoute(generation, "播放错误：${error.errorCodeName}")
+                val detail = error.message ?: error.cause?.message ?: error.errorCodeName
+                diagnostics.log(activeSessionId!!, "PLAYER_ERROR", "${error.errorCodeName}: $detail")
+                switchToNextRoute(generation, "播放失败 [${error.errorCodeName}]：$detail")
             }
         })
         startRoute(generation)
