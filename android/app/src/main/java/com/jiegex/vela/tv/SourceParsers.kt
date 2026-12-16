@@ -53,7 +53,7 @@ object LiveSourceParser {
                             referer = option.substringAfter('=').trim().trim('"', '\'')
                     }
                 }
-                line.startsWith("#") && line.contains("#genre#", true) -> {
+                line.contains("#genre#", true) -> {
                     group = line.substringBefore(',').trim().ifBlank { "未分类" }
                     pendingName = ""
                     userAgent = null
