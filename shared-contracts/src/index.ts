@@ -70,7 +70,7 @@ export interface VelaLiveChannelDocument {
   isFavorite?: boolean;
   sortOrder?: number;
   routes: VelaRouteDocument[];
-  updatedAt: string;
+  updatedAtMs: VelaEpochMs;
 }
 
 export interface VelaSourceConfigDocument {
