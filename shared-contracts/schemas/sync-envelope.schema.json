@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jiegex.github.io/JIEGEX-VELA/schemas/sync-envelope.schema.json",
+  "title": "VelaSyncEnvelope",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "messageId", "deviceId", "entityType", "entityId", "operation", "occurredAt", "payload"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "messageId": { "type": "string", "minLength": 1 },
+    "deviceId": { "type": "string", "minLength": 1 },
+    "entityType": { "enum": ["FAVORITE", "WATCH_HISTORY", "SOURCE_CONFIG", "PLAYBACK_SESSION"] },
+    "entityId": { "type": "string", "minLength": 1 },
+    "operation": { "enum": ["UPSERT", "DELETE"] },
+    "occurredAt": { "type": "string", "format": "date-time" },
+    "revision": { "type": "integer", "minimum": 0 },
+    "payload": { "type": ["object", "null"] }
+  }
+}
