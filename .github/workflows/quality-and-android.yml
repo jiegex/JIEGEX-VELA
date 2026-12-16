@@ -1,6 +1,7 @@
 name: VELA quality and Android TV build
 
 on:
+  workflow_dispatch:
   push:
     branches: [feat/native-dual-platform-foundation]
   pull_request:
