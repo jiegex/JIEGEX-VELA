@@ -1,0 +1,308 @@
+package com.jiegex.vela.tv
+
+import android.app.Activity
+import android.graphics.Color
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.view.Gravity
+import android.view.KeyEvent
+import android.view.SurfaceView
+import android.view.View
+import android.view.ViewGroup
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.CheckBox
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.ListView
+import android.widget.TextView
+import androidx.media3.common.MediaItem
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import java.util.UUID
+
+/**
+ * Minimal TV-first playback harness. It deliberately avoids decorative home UI until
+ * native playback, first-frame recovery, session isolation and remote Back are proven.
+ */
+class MainActivity : Activity() {
+    private val handler = Handler(Looper.getMainLooper())
+    private var player: ExoPlayer? = null
+    private var activeSessionId: String? = null
+    private var sessionGeneration = 0L
+    private var routeIndex = 0
+    private var routes: List<String> = emptyList()
+    private var firstFrameRendered = false
+    private var firstFrameTimeout: Runnable? = null
+
+    private lateinit var surface: SurfaceView
+    private lateinit var routeInput: EditText
+    private lateinit var liveGuard: CheckBox
+    private lateinit var status: TextView
+    private lateinit var routeList: ListView
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        window.statusBarColor = Color.rgb(16, 21, 29)
+        window.navigationBarColor = Color.rgb(16, 21, 29)
+        buildDebugScreen()
+    }
+
+    private fun buildDebugScreen() {
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(24), dp(20), dp(24), dp(20))
+            setBackgroundColor(Color.rgb(16, 21, 29))
+            isFocusableInTouchMode = true
+        }
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(12), dp(16), dp(12))
+            setBackgroundColor(Color.rgb(26, 34, 46))
+        }
+        panel.layoutParams = LinearLayout.LayoutParams(dp(380), ViewGroup.LayoutParams.MATCH_PARENT)
+
+        panel.addView(label("VELA · ANDROID TV CORE", 20, Color.WHITE))
+        panel.addView(label("原生播放调试台", 14, Color.LTGRAY).apply {
+            setPadding(0, dp(8), 0, dp(12))
+        })
+
+        routeInput = EditText(this).apply {
+            hint = "粘贴 HLS / MP4 地址，每行一条备用线路"
+            setHintTextColor(Color.GRAY)
+            setTextColor(Color.WHITE)
+            textSize = 14f
+            minLines = 4
+            maxLines = 6
+            gravity = Gravity.TOP
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_FLAG_MULTI_LINE or
+                android.text.InputType.TYPE_TEXT_VARIATION_URI
+            setPadding(dp(10), dp(10), dp(10), dp(10))
+            setBackgroundColor(Color.rgb(39, 49, 64))
+        }
+        panel.addView(routeInput, LinearLayout.LayoutParams.MATCH_PARENT, dp(126))
+
+        liveGuard = CheckBox(this).apply {
+            text = "赛事直播：6 秒无首帧自动切源"
+            setTextColor(Color.WHITE)
+            isChecked = true
+            textSize = 13f
+        }
+        panel.addView(liveGuard)
+
+        val playButton = Button(this).apply {
+            text = "播放 / 开始测试"
+            isFocusable = true
+            isFocusableInTouchMode = true
+            setOnClickListener { beginPlayback() }
+        }
+        panel.addView(playButton, LinearLayout.LayoutParams.MATCH_PARENT, dp(54))
+
+        val stopButton = Button(this).apply {
+            text = "停止播放"
+            isFocusable = true
+            setOnClickListener { stopPlayback("已停止") }
+        }
+        panel.addView(stopButton, LinearLayout.LayoutParams.MATCH_PARENT, dp(48))
+
+        panel.addView(label("备用线路顺序", 14, Color.LTGRAY).apply {
+            setPadding(0, dp(10), 0, dp(4))
+        })
+        routeList = ListView(this).apply {
+            divider = null
+            setBackgroundColor(Color.TRANSPARENT)
+            isFocusable = true
+        }
+        panel.addView(routeList, LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+
+        status = label("等待输入播放地址", 13, Color.rgb(98, 213, 199)).apply {
+            setPadding(0, dp(10), 0, 0)
+        }
+        panel.addView(status)
+
+        surface = SurfaceView(this).apply {
+            setBackgroundColor(Color.BLACK)
+            isFocusable = false
+        }
+        val screen = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(12), 0, dp(12))
+        }
+        screen.addView(label("VIDEO OUTPUT · SurfaceView", 14, Color.LTGRAY).apply {
+            setPadding(0, 0, 0, dp(8))
+        })
+        screen.addView(surface, LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        screen.addView(label("遥控器：方向键切换焦点 · 返回键停止 / 退出", 12, Color.GRAY).apply {
+            setPadding(0, dp(8), 0, 0)
+        })
+
+        root.addView(panel)
+        root.addView(screen, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+        setContentView(root)
+        playButton.requestFocus()
+    }
+
+    private fun beginPlayback() {
+        val parsed = routeInput.text.toString()
+            .lineSequence()
+            .map { it.trim() }
+            .filter { it.startsWith("https://") || it.startsWith("http://") }
+            .distinct()
+            .toList()
+        if (parsed.isEmpty()) {
+            updateStatus("请先输入至少一条 http(s) 播放地址")
+            routeInput.requestFocus()
+            return
+        }
+
+        invalidateSession()
+        val generation = sessionGeneration
+        activeSessionId = UUID.randomUUID().toString()
+        routes = parsed
+        routeIndex = 0
+        routeList.adapter = ArrayAdapter(
+            this,
+            android.R.layout.simple_list_item_1,
+            routes.mapIndexed { index, url -> "${index + 1}. ${url.take(54)}" }
+        )
+
+        val exo = ExoPlayer.Builder(this).build()
+        player = exo
+        exo.setVideoSurfaceView(surface)
+        exo.addListener(object : Player.Listener {
+            override fun onRenderedFirstFrame() {
+                if (generation != sessionGeneration || activeSessionId == null) return
+                firstFrameRendered = true
+                cancelFirstFrameTimeout()
+                updateStatus("首帧成功 · 线路 ${routeIndex + 1}/${routes.size} · 会话隔离正常")
+            }
+
+            override fun onPlayerError(error: PlaybackException) {
+                if (generation != sessionGeneration || activeSessionId == null) return
+                switchToNextRoute(generation, "播放错误：${error.errorCodeName}")
+            }
+        })
+        startRoute(generation)
+    }
+
+    private fun startRoute(generation: Long) {
+        if (generation != sessionGeneration || activeSessionId == null) return
+        if (routeIndex !in routes.indices) {
+            updateStatus("所有线路均未能播放，请检查源地址或网络")
+            releasePlayerOnly()
+            activeSessionId = null
+            return
+        }
+
+        firstFrameRendered = false
+        cancelFirstFrameTimeout()
+        val url = routes[routeIndex]
+        updateStatus("正在准备线路 ${routeIndex + 1}/${routes.size} …")
+        val exo = player ?: return
+        exo.stop()
+        exo.clearMediaItems()
+        exo.setMediaItem(MediaItem.fromUri(url))
+        exo.prepare()
+        exo.playWhenReady = true
+
+        if (liveGuard.isChecked) {
+            val expectedRoute = routeIndex
+            val timeout = Runnable {
+                if (generation == sessionGeneration &&
+                    activeSessionId != null &&
+                    routeIndex == expectedRoute &&
+                    !firstFrameRendered
+                ) {
+                    switchToNextRoute(generation, "6 秒未收到首帧，熔断切换")
+                }
+            }
+            firstFrameTimeout = timeout
+            handler.postDelayed(timeout, FIRST_FRAME_TIMEOUT_MS)
+        }
+    }
+
+    private fun switchToNextRoute(generation: Long, reason: String) {
+        if (generation != sessionGeneration || activeSessionId == null) return
+        cancelFirstFrameTimeout()
+        routeIndex += 1
+        if (routeIndex >= routes.size) {
+            updateStatus("$reason；备用线路已耗尽")
+            releasePlayerOnly()
+            activeSessionId = null
+            return
+        }
+        updateStatus("$reason；切换到线路 ${routeIndex + 1}")
+        startRoute(generation)
+    }
+
+    private fun stopPlayback(message: String) {
+        invalidateSession()
+        releasePlayerOnly()
+        activeSessionId = null
+        routes = emptyList()
+        routeList.adapter = null
+        updateStatus(message)
+    }
+
+    private fun invalidateSession() {
+        sessionGeneration += 1
+        activeSessionId = null
+        cancelFirstFrameTimeout()
+    }
+
+    private fun releasePlayerOnly() {
+        cancelFirstFrameTimeout()
+        player?.let {
+            it.clearVideoSurface()
+            it.release()
+        }
+        player = null
+    }
+
+    private fun cancelFirstFrameTimeout() {
+        firstFrameTimeout?.let(handler::removeCallbacks)
+        firstFrameTimeout = null
+    }
+
+    private fun updateStatus(message: String) {
+        if (::status.isInitialized) status.text = message
+    }
+
+    override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_BACK) {
+            if (activeSessionId != null || player != null) {
+                stopPlayback("播放已停止 · 再按返回键退出")
+                return true
+            }
+            finish()
+            return true
+        }
+        return super.onKeyDown(keyCode, event)
+    }
+
+    override fun onStop() {
+        stopPlayback("应用进入后台，播放器已释放")
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        stopPlayback("播放器已释放")
+        handler.removeCallbacksAndMessages(null)
+        super.onDestroy()
+    }
+
+    private fun label(text: String, size: Int, color: Int) = TextView(this).apply {
+        this.text = text
+        textSize = size.toFloat()
+        setTextColor(color)
+    }
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
+
+    companion object {
+        private const val FIRST_FRAME_TIMEOUT_MS = 6_000L
+    }
+}
