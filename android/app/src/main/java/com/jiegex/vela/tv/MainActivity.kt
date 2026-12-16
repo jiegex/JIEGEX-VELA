@@ -834,9 +834,9 @@ class MainActivity : Activity() {
                 setStroke(dp(1), Color.rgb(75, 94, 116))
             }
             root.isSelected = root.hasFocus()
-            root.setOnKeyListener { view, event ->
-                val confirmKey = event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
-                    event.keyCode == KeyEvent.KEYCODE_ENTER || event.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+            root.setOnKeyListener { view, keyCode, event ->
+                val confirmKey = keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+                    keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
                 if (!confirmKey || event.action != KeyEvent.ACTION_UP || event.repeatCount > 0) return@setOnKeyListener false
                 if (view is ListView) {
                     val position = view.selectedItemPosition
@@ -847,7 +847,7 @@ class MainActivity : Activity() {
                 } else view.performClick()
             }
             if (root is ListView) {
-                root.isItemsCanFocus = false
+                root.itemsCanFocus = true
                 root.descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
             }
         }
