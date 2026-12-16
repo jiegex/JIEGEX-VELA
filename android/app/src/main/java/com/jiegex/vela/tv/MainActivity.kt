@@ -229,8 +229,28 @@ class MainActivity : Activity() {
             setPadding(0, 0, 0, dp(6))
         })
         val liveBrowser = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        groupList = ListView(this).apply { divider = null; isFocusable = true; setBackgroundColor(Color.rgb(26, 34, 46)) }
-        channelList = ListView(this).apply { divider = null; isFocusable = true; setBackgroundColor(Color.rgb(26, 34, 46)) }
+        groupList = ListView(this).apply {
+            id = View.generateViewId()
+            divider = null
+            isFocusable = true
+            isFocusableInTouchMode = true
+            itemsCanFocus = false
+            choiceMode = ListView.CHOICE_MODE_SINGLE
+            setBackgroundColor(Color.rgb(26, 34, 46))
+        }
+        channelList = ListView(this).apply {
+            id = View.generateViewId()
+            divider = null
+            isFocusable = true
+            isFocusableInTouchMode = true
+            itemsCanFocus = false
+            choiceMode = ListView.CHOICE_MODE_SINGLE
+            setBackgroundColor(Color.rgb(26, 34, 46))
+            nextFocusLeftId = groupList.id
+        }
+        groupList.nextFocusRightId = channelList.id
+        liveBrowser.clipChildren = false
+        liveBrowser.clipToPadding = false
         liveBrowser.addView(groupList, LinearLayout.LayoutParams(dp(180), dp(142)))
         liveBrowser.addView(channelList, LinearLayout.LayoutParams(0, dp(142), 1f))
         screen.addView(liveBrowser)
@@ -516,12 +536,18 @@ class MainActivity : Activity() {
                     channelList.adapter = remoteListAdapter(rows.map {
                         "${it.channel.name}  ·  ${it.channel.routes.size} 条线路"
                     })
+                    channelList.setSelection(0)
                     channelList.setOnItemClickListener { _, _, index, _ ->
                         rows.getOrNull(index)?.let { playLiveChannel(it.channel, it.sourceId) }
                     }
                 }
                 groupList.setOnItemClickListener { _, _, position, _ -> showGroup(position) }
-                if (groups.isNotEmpty()) showGroup(0) else channelList.adapter = null
+                if (groups.isNotEmpty()) {
+                    groupList.setSelection(0)
+                    showGroup(0)
+                } else {
+                    channelList.adapter = null
+                }
                 val count = loaded.size
                 val summary = "已汇总 ${enabledSources.size} 个启用源：${groups.size} 个分组 / $count 个频道"
                 updateStatus(if (failures.isEmpty()) summary else "$summary；失败 ${failures.size} 个源")
@@ -837,19 +863,50 @@ class MainActivity : Activity() {
             }
             root.isSelected = root.hasFocus()
             root.setOnKeyListener { view, keyCode, event ->
-                val confirmKey = keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
-                    keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
-                if (!confirmKey || event.action != KeyEvent.ACTION_UP || event.repeatCount > 0) return@setOnKeyListener false
-                if (view is ListView) {
-                    val position = view.selectedItemPosition
-                    if (position >= 0 && position < (view.adapter?.count ?: 0)) {
-                        view.performItemClick(view.getChildAt(position - view.firstVisiblePosition), position, view.adapter.getItemId(position))
-                        true
-                    } else false
-                } else view.performClick()
+                if (view is ListView && event.action == KeyEvent.ACTION_DOWN) {
+                    val count = view.adapter?.count ?: 0
+                    when (keyCode) {
+                        KeyEvent.KEYCODE_DPAD_LEFT -> if (view === channelList) {
+                            groupList.requestFocus()
+                            if (groupList.selectedItemPosition < 0 && (groupList.adapter?.count ?: 0) > 0) groupList.setSelection(0)
+                            true
+                        } else false
+                        KeyEvent.KEYCODE_DPAD_RIGHT -> if (view === groupList && count > 0) {
+                            channelList.requestFocus()
+                            if (channelList.selectedItemPosition < 0) channelList.setSelection(0)
+                            true
+                        } else false
+                        KeyEvent.KEYCODE_DPAD_UP -> if (view === channelList) {
+                            val position = view.selectedItemPosition
+                            if (position > 0) {
+                                view.setSelection(position - 1)
+                            } else if (position == 0 && (groupList.adapter?.count ?: 0) > 0) {
+                                groupList.requestFocus()
+                            }
+                            true
+                        } else false
+                        else -> false
+                    }
+                } else {
+                    val confirmKey = keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+                        keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+                    if (!confirmKey || event.action != KeyEvent.ACTION_UP || event.repeatCount > 0) return@setOnKeyListener false
+                    if (view is ListView) {
+                        val position = view.selectedItemPosition
+                        val adapter = view.adapter
+                        if (position >= 0 && position < (adapter?.count ?: 0)) {
+                            view.performItemClick(
+                                view.getChildAt(position - view.firstVisiblePosition),
+                                position,
+                                adapter!!.getItemId(position)
+                            )
+                            true
+                        } else false
+                    } else view.performClick()
+                }
             }
             if (root is ListView) {
-                root.itemsCanFocus = true
+                root.itemsCanFocus = false
                 root.descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
             }
         }
@@ -861,26 +918,21 @@ class MainActivity : Activity() {
     private fun remoteListAdapter(items: List<String>): ArrayAdapter<String> =
         object : ArrayAdapter<String>(this, android.R.layout.simple_list_item_1, items) {
             override fun getView(position: Int, convertView: View?, parent: ViewGroup): View {
-                val row = super.getView(position, convertView, parent) as TextView
+                val row = (convertView as? TextView) ?: TextView(this@MainActivity)
+                row.layoutParams = android.widget.AbsListView.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    dp(44)
+                )
+                row.setSingleLine(true)
+                row.ellipsize = android.text.TextUtils.TruncateAt.END
+                row.gravity = Gravity.CENTER_VERTICAL
+                row.textSize = 14f
+                row.setText(getItem(position).orEmpty())
                 row.setTextColor(Color.WHITE)
-                row.setPadding(dp(10), dp(8), dp(8), dp(8))
+                row.setPadding(dp(10), 0, dp(8), 0)
                 row.isFocusable = false
                 row.isFocusableInTouchMode = false
-                row.setOnFocusChangeListener { view, focused ->
-                    view.background = GradientDrawable(
-                        if (focused) GradientDrawable.Orientation.TOP_BOTTOM else GradientDrawable.Orientation.LEFT_RIGHT,
-                        if (focused) intArrayOf(Color.rgb(30, 136, 229), Color.rgb(13, 71, 161))
-                        else intArrayOf(Color.rgb(22, 34, 56), Color.rgb(22, 34, 56))
-                    ).apply {
-                        shape = GradientDrawable.RECTANGLE
-                        cornerRadius = dp(7).toFloat()
-                        setStroke((resources.displayMetrics.density * if (focused) 2.5f else 1f).toInt().coerceAtLeast(1),
-                            if (focused) Color.WHITE else Color.rgb(75, 94, 116))
-                    }
-                    view.scaleX = if (focused) 1.04f else 1f
-                    view.scaleY = if (focused) 1.04f else 1f
-                    view.elevation = dp(if (focused) 9 else 0).toFloat()
-                }
+                row.isClickable = false
                 row.background = GradientDrawable(
                     GradientDrawable.Orientation.LEFT_RIGHT,
                     intArrayOf(Color.rgb(22, 34, 56), Color.rgb(22, 34, 56))
