@@ -81,11 +81,11 @@ object CmsJsonParser {
         val root = JSONObject(json)
         val vod = rows(root.opt("list") ?: root.opt("data")).firstOrNull()
             ?: root.optJSONObject("data") ?: root
-        val names = vod.optString("vod_play_from").split("\\$\\$\\$")
-        val urls = vod.optString("vod_play_url").split("\\$\\$\\$")
+        val names = vod.optString("vod_play_from").split("\$\$\$")
+        val urls = vod.optString("vod_play_url").split("\$\$\$")
         return urls.mapIndexedNotNull { index, raw ->
             val episodes = raw.split("#").mapNotNull { entry ->
-                val pair = entry.split("\\$", limit = 2)
+                val pair = entry.split("\$", limit = 2)
                 if (pair.size != 2 || pair[1].isBlank()) null else pair[0].trim() to pair[1].trim()
             }
             if (episodes.isEmpty()) null else CmsEpisodeLine(names.getOrNull(index) ?: "线路 ${index + 1}", episodes)
