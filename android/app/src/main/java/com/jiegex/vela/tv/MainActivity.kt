@@ -69,6 +69,9 @@ class MainActivity : Activity() {
     private lateinit var refererInput: EditText
     private lateinit var status: TextView
     private lateinit var routeList: ListView
+    private lateinit var groupList: ListView
+    private lateinit var channelList: ListView
+    private var loadedLiveChannels: List<ParsedChannel> = emptyList()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -217,9 +220,16 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), 0, dp(12))
         }
-        screen.addView(label("VIDEO OUTPUT · SurfaceView", 14, Color.LTGRAY).apply {
-            setPadding(0, 0, 0, dp(8))
+        screen.addView(label("直播频道 · 分组 / 频道", 15, Color.WHITE).apply {
+            setPadding(0, 0, 0, dp(6))
         })
+        val liveBrowser = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        groupList = ListView(this).apply { divider = null; isFocusable = true; setBackgroundColor(Color.rgb(26, 34, 46)) }
+        channelList = ListView(this).apply { divider = null; isFocusable = true; setBackgroundColor(Color.rgb(26, 34, 46)) }
+        liveBrowser.addView(groupList, LinearLayout.LayoutParams(dp(180), dp(142)))
+        liveBrowser.addView(channelList, LinearLayout.LayoutParams(0, dp(142), 1f))
+        screen.addView(liveBrowser)
+        screen.addView(label("VIDEO OUTPUT · Media3", 14, Color.LTGRAY).apply { setPadding(0, dp(8), 0, dp(8)) })
         screen.addView(videoContainer, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         screen.addView(label("遥控器：方向键切换焦点 · 返回键停止 / 退出", 12, Color.GRAY).apply {
             setPadding(0, dp(8), 0, 0)
@@ -426,28 +436,93 @@ class MainActivity : Activity() {
     }
 
     private fun showSourceManager() {
-        fun render() {
-            val entries = sourceManager.all()
-            val labels = entries.map { "${if (it.enabled) "●" else "○"} ${it.name} · ${it.kind}" }.toMutableList()
-            labels += "▦ 手机扫码传源"
-            labels += "＋ 添加订阅源"
-            AlertDialog.Builder(this).setTitle("订阅源管理")
-                .setItems(labels.toTypedArray()) { _, which ->
-                    if (which == entries.size) { startQrSourceTransfer(); return@setItems }
-                    if (which == entries.size + 1) { chooseSourceKind(); return@setItems }
-                    val source = entries[which]
-                    AlertDialog.Builder(this).setTitle(source.name)
-                        .setItems(arrayOf("浏览 / 播放内容", if (source.enabled) "禁用" else "启用", "一键刷新", "删除（软删除）")) { _, action ->
-                            when (action) {
-                                0 -> browseSource(source)
-                                1 -> { sourceManager.setEnabled(source.id, !source.enabled); showSourceManager() }
-                                2 -> refreshSource(source)
-                                3 -> { sourceManager.softDelete(source.id); showSourceManager() }
-                            }
-                        }.setNegativeButton("返回") { _, _ -> showSourceManager() }.show()
-                }.setNegativeButton("关闭", null).show()
+        val entries = sourceManager.all()
+        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(8), dp(16), dp(8)) }
+        content.addView(Button(this).apply {
+            text = "📱 扫码新增源"; isFocusable = true
+            setOnClickListener { startQrSourceTransfer() }
+        }, LinearLayout.LayoutParams.MATCH_PARENT, dp(50))
+        if (entries.isEmpty()) content.addView(label("暂无已添加订阅源。可扫码新增，或手动添加。", 14, Color.LTGRAY))
+        entries.forEach { source ->
+            val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(10), dp(10), dp(10)); setBackgroundColor(Color.rgb(26, 34, 46)) }
+            val count = source.config.optInt("lastChannelCount", -1)
+            val statusText = source.config.optString("lastRefreshStatus", "尚未拉取")
+            row.addView(label("\${if (source.enabled) "●" else "○"} \${source.name}  ·  \${source.kind}", 15, Color.WHITE))
+            row.addView(label(source.config.optString("url"), 11, Color.LTGRAY).apply { setPadding(0, dp(4), 0, dp(4)) })
+            row.addView(label("状态：$statusText  ·  \${if (count >= 0) "$count 个频道" else "频道数未知"}", 12, if (statusText == "成功") Color.rgb(98, 213, 199) else Color.LTGRAY))
+            source.config.optString("lastRefreshError").takeIf { it.isNotBlank() }?.let { row.addView(label("错误：$it", 11, Color.rgb(255, 170, 130))) }
+            val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+            fun actionButton(title: String, click: () -> Unit) {
+                actions.addView(Button(this@MainActivity).apply { text = title; isFocusable = true; setOnClickListener { click() } },
+                    LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(4) })
+            }
+            actionButton("立即加载 / 切换") { loadLiveSource(source) }
+            actionButton("刷新") { refreshSource(source) }
+            actionButton("删除") {
+                AlertDialog.Builder(this).setTitle("删除订阅源").setMessage("确定删除「\${source.name}」？")
+                    .setPositiveButton("删除") { _, _ -> sourceManager.hardDelete(source.id); showSourceManager() }
+                    .setNegativeButton("取消", null).show()
+            }
+            row.addView(actions)
+            content.addView(row, LinearLayout.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+            content.addView(View(this), LinearLayout.LayoutParams(1, dp(8)))
         }
-        render()
+        content.addView(Button(this).apply { text = "＋ 手动添加订阅源"; isFocusable = true; setOnClickListener { chooseSourceKind() } },
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(48))
+        val scroll = android.widget.ScrollView(this).apply { addView(content) }
+        AlertDialog.Builder(this).setTitle("订阅源管理 · \${entries.size} 个")
+            .setView(scroll).setNegativeButton("关闭", null).show()
+    }
+
+    private fun loadLiveSource(source: VelaSource) {
+        if (!source.enabled) { Toast.makeText(this, "该源已停用，请先启用", Toast.LENGTH_SHORT).show(); return }
+        updateStatus("正在拉取订阅源：\${source.name}")
+        io.execute {
+            val outcome = runCatching {
+                val body = SourceHttp.get(source.config.getString("url"))
+                if (source.kind != "M3U") error("该源为 CMS JSON，请通过点播浏览入口使用")
+                LiveSourceParser.parse(body).also {
+                    if (it.isEmpty()) error("未识别到频道：请检查 M3U 或频道名,地址/#genre# 格式")
+                }
+            }
+            runOnUiThread {
+                outcome.onSuccess { channels ->
+                    loadedLiveChannels = channels
+                    val groups = channels.map { it.group }.distinct()
+                    groupList.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1,
+                        groups.map { group -> "$group  ·  \${channels.count { it.group == group }}" })
+                    fun showGroup(position: Int) {
+                        val rows = channels.filter { it.group == groups.getOrNull(position) }
+                        channelList.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1,
+                            rows.map { "\${it.name}  ·  \${it.routes.size} 条线路" })
+                        channelList.setOnItemClickListener { _, _, index, _ -> rows.getOrNull(index)?.let { playLiveChannel(it) } }
+                    }
+                    groupList.setOnItemClickListener { _, _, position, _ -> showGroup(position) }
+                    if (groups.isNotEmpty()) showGroup(0)
+                    sourceManager.updateRefreshResult(source.id, "成功", channels.size)
+                    updateStatus("已加载 \${source.name}：\${groups.size} 个分组 / \${channels.size} 个频道")
+                    Toast.makeText(this, "直播源已加载：\${groups.size} 个分组 · \${channels.size} 个频道", Toast.LENGTH_LONG).show()
+                }.onFailure { error ->
+                    val reason = error.message ?: error.javaClass.simpleName
+                    sourceManager.updateRefreshResult(source.id, "失败", error = reason)
+                    updateStatus("加载失败：$reason")
+                    Toast.makeText(this, "加载失败：$reason", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    private fun playLiveChannel(channel: ParsedChannel) {
+        if (channel.routes.isEmpty()) return
+        routeInput.setText(channel.routes.joinToString("\n") { it.url })
+        userAgentInput.setText(channel.route.userAgent.orEmpty())
+        refererInput.setText(channel.route.referer.orEmpty())
+        currentPlaybackTitle = channel.name
+        currentPlaybackYear = 0
+        currentEpisodeIndex = 0
+        currentSourceId = null
+        liveGuard.isChecked = true
+        beginPlayback()
     }
 
     private fun startQrSourceTransfer() {
