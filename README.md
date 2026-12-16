@@ -41,3 +41,22 @@ npm run build
 2. Add detail pages, episode navigation and watch history.
 3. Improve remote-control focus management and player error recovery.
 4. Build the Android TV application and evaluate native playback engines.
+
+
+## Android TV native playback (foundation)
+
+A native Android TV project is scaffolded under `android/`. The first milestone is intentionally a minimal debug screen rather than the final home UI:
+
+- Media3 ExoPlayer renders video through a dedicated `SurfaceView`.
+- Each play request receives a new `sessionId` and generation guard so callbacks from an older playback cannot affect the current session.
+- Optional live first-frame protection switches to the next route after 6 seconds without a rendered frame; player errors also advance to the next route.
+- Remote Back stops/releases the active player first; a second Back exits the screen.
+- Paste one playback URL per line to test primary and fallback routes.
+
+Build locally with JDK 17 and Gradle 8.9:
+
+```sh
+gradle -p android :app:assembleDebug
+```
+
+The generated debug APK is not yet a release build. Device testing is still required for codec compatibility, remote navigation, live-stream startup and route failover.
