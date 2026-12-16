@@ -30,7 +30,7 @@ Current schema version: `1.0.0`. Every exported file and every sync envelope MUS
 - Normalize titles consistently on both platforms (Unicode NFKC, trim, lowercase Latin, collapse whitespace and punctuation to a stable separator). The same normalization algorithm and test vectors must be shared by Kotlin and TypeScript.
 - Preserve original `sourceId` and `vodId` as provenance, but never use them as the only cross-source identity. If source IDs differ, use `matchKey` to find the same work/episode on another source.
 - Store `title`, `year`, `episodeIndex`, `positionMs`, `durationMs`, `updatedAtMs` and `isDeleted`. Resume should select a matching playable route from the available sources and seek to the latest valid checkpoint; it must not assume the original source is still available.
-- For movies use episodeIndex `0`; for episodic content use a stable 1-based episode index. Missing year must be represented explicitly as `0` in the key convention, not omitted.
+- For movies use episodeIndex `0`; for episodic content use a stable 1-based episode index. Missing year must be represented explicitly as the four-digit value `0000` in the key (while the numeric `year` field is `0`), not omitted.
 
 ## Stable identifiers
 
