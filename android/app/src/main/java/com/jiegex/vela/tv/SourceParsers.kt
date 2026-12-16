@@ -104,3 +104,22 @@ object SourceHttp {
         } finally { connection.disconnect() }
     }
 }
+
+object CmsApiClient {
+    private fun requestUrl(baseUrl: String, query: Map<String, String>): String {
+        val separator = if (baseUrl.contains("?")) "&" else "?"
+        val encoded = query.entries.joinToString("&") { (key, value) ->
+            java.net.URLEncoder.encode(key, "UTF-8") + "=" + java.net.URLEncoder.encode(value, "UTF-8")
+        }
+        return baseUrl + separator + encoded
+    }
+
+    fun categories(baseUrl: String): List<CmsCategory> =
+        CmsJsonParser.categories(SourceHttp.get(requestUrl(baseUrl, mapOf("ac" to "list"))))
+
+    fun search(baseUrl: String, keyword: String): List<CmsVodItem> =
+        CmsJsonParser.searchResults(SourceHttp.get(requestUrl(baseUrl, mapOf("wd" to keyword))))
+
+    fun detail(baseUrl: String, vodId: String): List<CmsEpisodeLine> =
+        CmsJsonParser.detailLines(SourceHttp.get(requestUrl(baseUrl, mapOf("ac" to "detail", "ids" to vodId))))
+}
