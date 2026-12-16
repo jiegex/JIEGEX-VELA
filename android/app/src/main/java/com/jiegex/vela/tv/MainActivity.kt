@@ -39,6 +39,8 @@ import java.util.concurrent.Executors
  * native playback, first-frame recovery, session isolation and remote Back are proven.
  */
 class MainActivity : Activity() {
+    private data class LiveChannelEntry(val sourceId: String, val channel: ParsedChannel)
+
     private val handler = Handler(Looper.getMainLooper())
     private val sourceManager by lazy { SourceManager(this) }
     private val watchHistory by lazy { WatchHistory(this) }
@@ -73,7 +75,8 @@ class MainActivity : Activity() {
     private lateinit var routeList: ListView
     private lateinit var groupList: ListView
     private lateinit var channelList: ListView
-    private var loadedLiveChannels: List<ParsedChannel> = emptyList()
+    private var loadedLiveChannels: List<LiveChannelEntry> = emptyList()
+    private var playbackRequestLabel: String? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -244,7 +247,8 @@ class MainActivity : Activity() {
         playButton.requestFocus()
     }
 
-    private fun beginPlayback() {
+    private fun beginPlayback(connectingTitle: String? = null) {
+        playbackRequestLabel = connectingTitle?.takeIf { it.isNotBlank() }
         val parsed = routeInput.text.toString()
             .lineSequence()
             .map { it.trim() }
@@ -318,7 +322,8 @@ class MainActivity : Activity() {
         firstFrameRendered = false
         cancelFirstFrameTimeout()
         val url = routes[routeIndex]
-        updateStatus("正在准备线路 ${routeIndex + 1}/${routes.size} …")
+        updateStatus(playbackRequestLabel?.let { "正在连接播放：$it · 线路 ${routeIndex + 1}/${routes.size}" }
+            ?: "正在准备线路 ${routeIndex + 1}/${routes.size} …")
         val exo = player ?: return
         exo.stop()
         exo.clearMediaItems()
@@ -477,41 +482,51 @@ class MainActivity : Activity() {
     private fun loadLiveSource(source: VelaSource) {
         if (!source.enabled) { Toast.makeText(this, "该源已停用，请先启用", Toast.LENGTH_SHORT).show(); return }
         sourceManagerDialog?.dismiss()
-        updateStatus("正在拉取订阅源：${source.name}")
+        updateStatus("正在汇总已启用订阅源（包含：${source.name}）…")
         io.execute {
-            val outcome = runCatching {
-                val sourceUrl = source.config.getString("url")
-                if (source.kind != "M3U") error("该源为 CMS JSON，请通过点播浏览入口使用")
-                if (isDirectMediaUrl(sourceUrl)) {
-                    listOf(ParsedChannel("快速测试直播", "快速测试", listOf(ParsedRoute(sourceUrl))))
-                } else {
-                    val body = SourceHttp.get(sourceUrl)
-                    LiveSourceParser.parse(body).also {
-                        if (it.isEmpty()) error("未识别到频道：请检查 M3U 或频道名,地址/#genre# 格式")
+            val enabledSources = sourceManager.all().filter { it.enabled && it.kind == "M3U" }
+            val loaded = mutableListOf<LiveChannelEntry>()
+            val failures = mutableListOf<String>()
+            enabledSources.forEach { enabled ->
+                runCatching {
+                    val sourceUrl = enabled.config.getString("url")
+                    val channels = if (isDirectMediaUrl(sourceUrl)) {
+                        listOf(ParsedChannel(enabled.name, enabled.name, listOf(ParsedRoute(sourceUrl))))
+                    } else {
+                        LiveSourceParser.parse(SourceHttp.get(sourceUrl)).map { channel ->
+                            channel.copy(group = "${enabled.name} · ${channel.group}")
+                        }.also { if (it.isEmpty()) error("未识别到频道") }
                     }
+                    loaded += channels.map { LiveChannelEntry(enabled.id, it) }
+                    sourceManager.updateRefreshResult(enabled.id, "成功", channels.size)
+                }.onFailure { error ->
+                    val reason = error.message ?: error.javaClass.simpleName
+                    sourceManager.updateRefreshResult(enabled.id, "失败", error = reason)
+                    failures += "${enabled.name}：$reason"
                 }
             }
             runOnUiThread {
-                outcome.onSuccess { channels ->
-                    loadedLiveChannels = channels
-                    val groups = channels.map { it.group }.distinct()
-                    groupList.adapter = remoteListAdapter(groups.map { group -> "$group  ·  ${channels.count { it.group == group }}" })
-                    fun showGroup(position: Int) {
-                        val rows = channels.filter { it.group == groups.getOrNull(position) }
-                        channelList.adapter = remoteListAdapter(rows.map { "${it.name}  ·  ${it.routes.size} 条线路" })
-                        channelList.setOnItemClickListener { _, _, index, _ -> rows.getOrNull(index)?.let { playLiveChannel(it) } }
+                loadedLiveChannels = loaded
+                val groups = loaded.map { it.channel.group }.distinct()
+                groupList.adapter = remoteListAdapter(groups.map { group ->
+                    "$group  ·  ${loaded.count { it.channel.group == group }}"
+                })
+                fun showGroup(position: Int) {
+                    val rows = loaded.filter { it.channel.group == groups.getOrNull(position) }
+                    channelList.adapter = remoteListAdapter(rows.map {
+                        "${it.channel.name}  ·  ${it.channel.routes.size} 条线路"
+                    })
+                    channelList.setOnItemClickListener { _, _, index, _ ->
+                        rows.getOrNull(index)?.let { playLiveChannel(it.channel, it.sourceId) }
                     }
-                    groupList.setOnItemClickListener { _, _, position, _ -> showGroup(position) }
-                    if (groups.isNotEmpty()) showGroup(0)
-                    sourceManager.updateRefreshResult(source.id, "成功", channels.size)
-                    updateStatus("已加载 ${source.name}：${groups.size} 个分组 / ${channels.size} 个频道")
-                    Toast.makeText(this, "直播源已加载：${groups.size} 个分组 · ${channels.size} 个频道", Toast.LENGTH_LONG).show()
-                }.onFailure { error ->
-                    val reason = error.message ?: error.javaClass.simpleName
-                    sourceManager.updateRefreshResult(source.id, "失败", error = reason)
-                    updateStatus("加载失败：$reason")
-                    Toast.makeText(this, "加载失败：$reason", Toast.LENGTH_LONG).show()
                 }
+                groupList.setOnItemClickListener { _, _, position, _ -> showGroup(position) }
+                if (groups.isNotEmpty()) showGroup(0) else channelList.adapter = null
+                val count = loaded.size
+                val summary = "已汇总 ${enabledSources.size} 个启用源：${groups.size} 个分组 / $count 个频道"
+                updateStatus(if (failures.isEmpty()) summary else "$summary；失败 ${failures.size} 个源")
+                Toast.makeText(this, summary, Toast.LENGTH_LONG).show()
+                if (failures.isNotEmpty()) Toast.makeText(this, failures.joinToString("\n"), Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -521,7 +536,7 @@ class MainActivity : Activity() {
         return listOf(".m3u8", ".mp4", ".flv", ".ts", ".m4v", ".mpd", ".mov", ".mkv").any { path.endsWith(it) }
     }
 
-    private fun playLiveChannel(channel: ParsedChannel) {
+    private fun playLiveChannel(channel: ParsedChannel, sourceId: String? = null) {
         if (channel.routes.isEmpty()) return
         routeInput.setText(channel.routes.joinToString("\n") { it.url })
         userAgentInput.setText(channel.route.userAgent.orEmpty())
@@ -529,9 +544,9 @@ class MainActivity : Activity() {
         currentPlaybackTitle = channel.name
         currentPlaybackYear = 0
         currentEpisodeIndex = 0
-        currentSourceId = null
+        currentSourceId = sourceId
         liveGuard.isChecked = true
-        beginPlayback()
+        beginPlayback(channel.name)
     }
 
     private fun startQrSourceTransfer() {
@@ -616,7 +631,7 @@ class MainActivity : Activity() {
                         currentPlaybackYear = 0
                         currentEpisodeIndex = 0
                         currentSourceId = null
-                        beginPlayback()
+                        beginPlayback(payload.name)
                     }
                     .setNegativeButton("取消", null)
                     .create().also { styleDialog(it); it.show() }
@@ -819,6 +834,22 @@ class MainActivity : Activity() {
                 setStroke(dp(1), Color.rgb(75, 94, 116))
             }
             root.isSelected = root.hasFocus()
+            root.setOnKeyListener { view, event ->
+                val confirmKey = event.keyCode == KeyEvent.KEYCODE_DPAD_CENTER ||
+                    event.keyCode == KeyEvent.KEYCODE_ENTER || event.keyCode == KeyEvent.KEYCODE_NUMPAD_ENTER
+                if (!confirmKey || event.action != KeyEvent.ACTION_UP || event.repeatCount > 0) return@setOnKeyListener false
+                if (view is ListView) {
+                    val position = view.selectedItemPosition
+                    if (position >= 0 && position < (view.adapter?.count ?: 0)) {
+                        view.performItemClick(view.getChildAt(position - view.firstVisiblePosition), position, view.adapter.getItemId(position))
+                        true
+                    } else false
+                } else view.performClick()
+            }
+            if (root is ListView) {
+                root.isItemsCanFocus = false
+                root.descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
+            }
         }
         if (root is ViewGroup) {
             for (index in 0 until root.childCount) styleRemoteControls(root.getChildAt(index))
@@ -831,8 +862,8 @@ class MainActivity : Activity() {
                 val row = super.getView(position, convertView, parent) as TextView
                 row.setTextColor(Color.WHITE)
                 row.setPadding(dp(10), dp(8), dp(8), dp(8))
-                row.isFocusable = true
-                row.isFocusableInTouchMode = true
+                row.isFocusable = false
+                row.isFocusableInTouchMode = false
                 row.setOnFocusChangeListener { view, focused ->
                     view.background = GradientDrawable().apply {
                         shape = GradientDrawable.RECTANGLE
