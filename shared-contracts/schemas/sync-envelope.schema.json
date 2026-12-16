@@ -4,27 +4,114 @@
   "title": "VelaSyncEnvelope",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "messageId", "deviceId", "entityType", "entityId", "operation", "updatedAtMs", "isDeleted", "revision", "payload"],
+  "required": [
+    "schemaVersion",
+    "messageId",
+    "deviceId",
+    "entityType",
+    "entityId",
+    "operation",
+    "updatedAtMs",
+    "isDeleted",
+    "revision",
+    "payload"
+  ],
   "properties": {
-    "schemaVersion": { "const": "1.0.0" },
-    "messageId": { "type": "string", "minLength": 1 },
-    "deviceId": { "type": "string", "minLength": 1 },
-    "entityType": { "enum": ["FAVORITE", "WATCH_HISTORY", "SOURCE_CONFIG", "PLAYBACK_SESSION"] },
-    "entityId": { "type": "string", "minLength": 1 },
-    "operation": { "enum": ["UPSERT", "DELETE"] },
-    "updatedAtMs": { "type": "integer", "minimum": 0, "description": "UTC Unix epoch milliseconds; never ISO text or seconds." },
-    "isDeleted": { "type": "boolean" },
-    "revision": { "type": "integer", "minimum": 0 },
-    "payload": { "type": ["object", "null"] }
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "messageId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "deviceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "entityType": {
+      "enum": [
+        "FAVORITE",
+        "WATCH_HISTORY",
+        "SOURCE_CONFIG",
+        "PLAYBACK_SESSION"
+      ]
+    },
+    "entityId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "operation": {
+      "enum": [
+        "UPSERT",
+        "DELETE"
+      ]
+    },
+    "updatedAtMs": {
+      "type": "integer",
+      "minimum": 1000000000000,
+      "description": "UTC Unix epoch milliseconds; never ISO text or seconds. UTC Unix epoch milliseconds; minimum rejects second-based timestamps."
+    },
+    "isDeleted": {
+      "type": "boolean"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "payload": {
+      "type": [
+        "object",
+        "null"
+      ]
+    }
   },
   "allOf": [
     {
-      "if": { "properties": { "operation": { "const": "DELETE" } }, "required": ["operation"] },
-      "then": { "properties": { "isDeleted": { "const": true }, "payload": { "type": ["object", "null"] } } }
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "DELETE"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "isDeleted": {
+            "const": true
+          },
+          "payload": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      }
     },
     {
-      "if": { "properties": { "operation": { "const": "UPSERT" } }, "required": ["operation"] },
-      "then": { "properties": { "isDeleted": { "const": false }, "payload": { "type": "object" } } }
+      "if": {
+        "properties": {
+          "operation": {
+            "const": "UPSERT"
+          }
+        },
+        "required": [
+          "operation"
+        ]
+      },
+      "then": {
+        "properties": {
+          "isDeleted": {
+            "const": false
+          },
+          "payload": {
+            "type": "object"
+          }
+        }
+      }
     }
   ]
 }
