@@ -29,7 +29,7 @@ export interface VelaRouteDocument {
   userAgent?: string;
   referer?: string;
   priority?: number;
-  lastCheckedAt?: string;
+  lastCheckedAtMs?: VelaEpochMs;
   lastKnownHealthy?: boolean;
 }
 
@@ -54,7 +54,7 @@ export interface VelaMediaItemDocument {
     durationMs?: number;
   }>;
   routes: VelaRouteDocument[];
-  updatedAt: string;
+  updatedAtMs: VelaEpochMs;
   metadata?: Record<string, string | number | boolean>;
 }
 
@@ -81,8 +81,9 @@ export interface VelaSourceConfigDocument {
   enabled: boolean;
   config: Record<string, string | number | boolean>;
   credentialRef?: string;
-  createdAt: string;
-  updatedAt: string;
+  createdAtMs: VelaEpochMs;
+  updatedAtMs: VelaEpochMs;
+  isDeleted: boolean;
 }
 
 export interface VelaWatchHistoryDocument extends VelaSyncMetadata {
@@ -111,7 +112,7 @@ export interface VelaPlaybackSessionEvent {
   sessionId: string;
   deviceId: string;
   sequence?: number;
-  occurredAt: string;
+  occurredAtMs: VelaEpochMs;
   type: VelaPlaybackEventType;
   status: VelaPlaybackStatus;
   contentId?: string;
