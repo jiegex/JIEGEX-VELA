@@ -86,6 +86,14 @@ export interface VelaSourceConfigDocument {
   isDeleted: boolean;
 }
 
+export interface VelaFavoriteDocument extends VelaSyncMetadata {
+  id: string;
+  contentId: string;
+  title: string;
+  matchKey?: string;
+  posterUrl?: string;
+}
+
 export interface VelaWatchHistoryDocument extends VelaSyncMetadata {
   id: string;
   /** Stable cross-source identity: normalizedTitle_year_episodeIndex. */
