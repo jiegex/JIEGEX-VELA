@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jiegex.github.io/JIEGEX-VELA/schemas/media-item.schema.json",
+  "title": "VelaMediaItem",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "title", "contentType", "routes", "updatedAt"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "id": { "type": "string", "minLength": 1 },
+    "sourceContentId": { "type": "string" },
+    "title": { "type": "string", "minLength": 1 },
+    "originalTitle": { "type": "string" },
+    "year": { "type": "integer", "minimum": 1888, "maximum": 2200 },
+    "contentType": { "enum": ["MOVIE", "SERIES", "VARIETY", "ANIME", "SPORTS", "SHORT_DRAMA"] },
+    "description": { "type": "string" },
+    "posterUrl": { "type": "string", "format": "uri" },
+    "backdropUrl": { "type": "string", "format": "uri" },
+    "durationMs": { "type": "integer", "minimum": 0 },
+    "genres": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "episodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "title"],
+        "properties": {
+          "id": { "type": "string", "minLength": 1 },
+          "title": { "type": "string" },
+          "seasonNumber": { "type": "integer", "minimum": 0 },
+          "episodeNumber": { "type": "integer", "minimum": 0 },
+          "durationMs": { "type": "integer", "minimum": 0 }
+        }
+      }
+    },
+    "routes": {
+      "type": "array",
+      "items": { "$ref": "route.schema.json" }
+    },
+    "updatedAt": { "type": "string", "format": "date-time" },
+    "metadata": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] } }
+  }
+}
