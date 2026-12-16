@@ -189,7 +189,7 @@ class QrSourceTransferServer(
                     val url = validateUrl(json.optString("url"))
                     val ua = json.optString("userAgent").trim().take(512)
                     val referer = json.optString("referer").trim().take(2048)
-                    require(ua.none { it == '\\r' || it == '\\n' } && referer.none { it == '\\r' || it == '\\n' }) {
+                    require(ua.none { it == '\r' || it == '\n' } && referer.none { it == '\\r' || it == '\\n' }) {
                         "User-Agent / Referer 格式不正确"
                     }
                     TransferPayload.QuickPlay(name, url, ua, referer)
