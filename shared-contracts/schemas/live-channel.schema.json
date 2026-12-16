@@ -4,23 +4,61 @@
   "title": "VelaLiveChannel",
   "type": "object",
   "additionalProperties": false,
-  "required": ["schemaVersion", "id", "name", "groupId", "routes", "updatedAt"],
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "groupId",
+    "routes",
+    "updatedAtMs"
+  ],
   "properties": {
-    "schemaVersion": { "const": "1.0.0" },
-    "id": { "type": "string", "minLength": 1 },
-    "name": { "type": "string", "minLength": 1 },
-    "groupId": { "type": "string", "minLength": 1 },
-    "tvgId": { "type": "string" },
-    "logoUrl": { "type": "string", "format": "uri" },
-    "country": { "type": "string" },
-    "language": { "type": "string" },
-    "isFavorite": { "type": "boolean", "default": false },
-    "sortOrder": { "type": "integer" },
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "groupId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tvgId": {
+      "type": "string"
+    },
+    "logoUrl": {
+      "type": "string",
+      "format": "uri"
+    },
+    "country": {
+      "type": "string"
+    },
+    "language": {
+      "type": "string"
+    },
+    "isFavorite": {
+      "type": "boolean",
+      "default": false
+    },
+    "sortOrder": {
+      "type": "integer"
+    },
     "routes": {
       "type": "array",
       "minItems": 1,
-      "items": { "$ref": "route.schema.json" }
+      "items": {
+        "$ref": "route.schema.json"
+      }
     },
-    "updatedAt": { "type": "string", "format": "date-time" }
+    "updatedAtMs": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "UTC Unix epoch milliseconds."
+    }
   }
 }
