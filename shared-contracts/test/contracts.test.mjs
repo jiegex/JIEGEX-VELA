@@ -12,6 +12,7 @@ const mediaValidator = ajv.compile(await load("media-item.schema.json"));
 const liveValidator = ajv.compile(await load("live-channel.schema.json"));
 const sourceValidator = ajv.compile(await load("source-config.schema.json"));
 const historyValidator = ajv.compile(await load("watch-history.schema.json"));
+const favoriteValidator = ajv.compile(await load("favorite.schema.json"));
 const syncValidator = ajv.compile(await load("sync-envelope.schema.json"));
 const route = { id: "route-1", sourceId: "source-1", label: "主线路", url: "https://media.example/live.m3u8", protocol: "HLS" };
 
@@ -29,6 +30,8 @@ test("合法全量样本：电影、电视剧、足球直播、短剧通过 sche
   assert.equal(sourceValidator(source), true, JSON.stringify(sourceValidator.errors));
   const history = { schemaVersion: "1.0.0", id: "history-1", matchKey: "哪吒之魔童闹海_2025_1", title: "哪吒之魔童闹海", year: 2025, episodeIndex: 1, sourceId: "source-1", vodId: "vod-9", positionMs: 420000, completed: false, updatedAtMs: 1797420000000, isDeleted: false };
   assert.equal(historyValidator(history), true, JSON.stringify(historyValidator.errors));
+  const favorite = { schemaVersion: "1.0.0", id: "favorite-1", contentId: "movie-1", title: "哪吒之魔童闹海", matchKey: "哪吒之魔童闹海_2025_0", updatedAtMs: 1797420000000, isDeleted: false };
+  assert.equal(favoriteValidator(favorite), true, JSON.stringify(favoriteValidator.errors));
 });
 
 test("非法时间戳：秒级数值和 ISO 字符串均被拦截", () => {
