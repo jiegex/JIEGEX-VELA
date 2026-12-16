@@ -7,7 +7,7 @@
         android:allowBackup="false"
         android:label="JIEGEX-VELA"
         android:theme="@style/VELATheme"
-        android:usesCleartextTraffic="false">
+        android:usesCleartextTraffic="true">
         <activity
             android:name=".MainActivity"
             android:configChanges="keyboard|keyboardHidden|navigation|orientation|screenSize"
