@@ -480,10 +480,15 @@ class MainActivity : Activity() {
         updateStatus("正在拉取订阅源：${source.name}")
         io.execute {
             val outcome = runCatching {
-                val body = SourceHttp.get(source.config.getString("url"))
+                val sourceUrl = source.config.getString("url")
                 if (source.kind != "M3U") error("该源为 CMS JSON，请通过点播浏览入口使用")
-                LiveSourceParser.parse(body).also {
-                    if (it.isEmpty()) error("未识别到频道：请检查 M3U 或频道名,地址/#genre# 格式")
+                if (isDirectMediaUrl(sourceUrl)) {
+                    listOf(ParsedChannel("快速测试直播", "快速测试", listOf(ParsedRoute(sourceUrl))))
+                } else {
+                    val body = SourceHttp.get(sourceUrl)
+                    LiveSourceParser.parse(body).also {
+                        if (it.isEmpty()) error("未识别到频道：请检查 M3U 或频道名,地址/#genre# 格式")
+                    }
                 }
             }
             runOnUiThread {
@@ -509,6 +514,11 @@ class MainActivity : Activity() {
                 }
             }
         }
+    }
+
+    private fun isDirectMediaUrl(value: String): Boolean {
+        val path = runCatching { java.net.URL(value).path.lowercase() }.getOrDefault(value.substringBefore('?').lowercase())
+        return listOf(".m3u8", ".mp4", ".flv", ".ts", ".m4v", ".mpd", ".mov", ".mkv").any { path.endsWith(it) }
     }
 
     private fun playLiveChannel(channel: ParsedChannel) {
@@ -729,12 +739,13 @@ class MainActivity : Activity() {
         Toast.makeText(this, "正在刷新：${source.name}", Toast.LENGTH_SHORT).show()
         io.execute {
             val outcome = runCatching {
-                val body = SourceHttp.get(source.config.getString("url"))
+                val sourceUrl = source.config.getString("url")
                 if (source.kind == "M3U") {
-                    val count = LiveSourceParser.parse(body).size
+                    val count = if (isDirectMediaUrl(sourceUrl)) 1 else LiveSourceParser.parse(SourceHttp.get(sourceUrl)).size
                     sourceManager.updateRefreshResult(source.id, "成功", count)
-                    "解析成功：$count 个频道"
+                    if (isDirectMediaUrl(sourceUrl)) "识别为单条直链：1 个频道" else "解析成功：$count 个频道"
                 } else {
+                    val body = SourceHttp.get(sourceUrl)
                     val count = CmsJsonParser.categories(body).size
                     sourceManager.updateRefreshResult(source.id, "成功", count)
                     "解析成功：$count 个分类"
