@@ -10,6 +10,15 @@ export type VelaPlaybackStatus =
   | "IDLE" | "RESOLVING" | "PREPARING" | "BUFFERING" | "PLAYING"
   | "PAUSED" | "ENDED" | "ERROR" | "RELEASING";
 
+/** UTC Unix epoch milliseconds. Kotlin counterpart: Long. */
+export type VelaEpochMs = number;
+
+export interface VelaSyncMetadata {
+  schemaVersion: typeof VELA_CONTRACT_VERSION;
+  updatedAtMs: VelaEpochMs;
+  isDeleted: boolean;
+}
+
 export interface VelaRouteDocument {
   id: string;
   sourceId: string;
@@ -76,6 +85,21 @@ export interface VelaSourceConfigDocument {
   updatedAt: string;
 }
 
+export interface VelaWatchHistoryDocument extends VelaSyncMetadata {
+  id: string;
+  /** Stable cross-source identity: normalizedTitle_year_episodeIndex. */
+  matchKey: string;
+  title: string;
+  year: number;
+  /** 0 for movies; 1-based for episodes. */
+  episodeIndex: number;
+  sourceId?: string;
+  vodId?: string;
+  positionMs: number;
+  durationMs?: number;
+  completed: boolean;
+}
+
 export type VelaPlaybackEventType =
   | "SESSION_CREATED" | "SOURCE_RESOLVING" | "PREPARING" | "BUFFERING"
   | "FIRST_FRAME_RENDERED" | "PLAYING" | "PAUSED" | "SEEKED"
@@ -109,7 +133,9 @@ export interface VelaSyncEnvelope<T extends object = Record<string, unknown>> {
   entityType: "FAVORITE" | "WATCH_HISTORY" | "SOURCE_CONFIG" | "PLAYBACK_SESSION";
   entityId: string;
   operation: "UPSERT" | "DELETE";
-  occurredAt: string;
-  revision?: number;
+  /** UTC Unix epoch milliseconds; mirrors the entity's updatedAtMs. */
+  updatedAtMs: VelaEpochMs;
+  isDeleted: boolean;
+  revision: number;
   payload: T | null;
 }
