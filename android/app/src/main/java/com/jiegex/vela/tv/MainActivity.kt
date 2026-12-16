@@ -58,6 +58,7 @@ class MainActivity : Activity() {
     private var firstFrameTimeout: Runnable? = null
     private var qrTransferServer: QrSourceTransferServer? = null
     private var qrTransferDialog: AlertDialog? = null
+    private var sourceManagerDialog: AlertDialog? = null
 
     private lateinit var surface: SurfaceView
     private lateinit var videoContainer: FrameLayout
@@ -583,10 +584,14 @@ class MainActivity : Activity() {
                 val detail = "类型：${payload.kind}\n名称：${payload.name.ifBlank { "自动命名" }}\n地址：${runCatching { java.net.URL(payload.url).host }.getOrDefault("订阅地址")}"
                 AlertDialog.Builder(this).setTitle("收到手机订阅源")
                     .setMessage("$detail\n\n确认后保存到订阅源管理。")
-                    .setPositiveButton("确认添加") { _, _ ->
+                    .setPositiveButton("确认添加并加载") { _, _ ->
                         runCatching { sourceManager.add(payload.name, payload.kind, payload.url) }
-                            .onSuccess { Toast.makeText(this, "订阅源已添加", Toast.LENGTH_LONG).show(); showSourceManager() }
-                            .onFailure { Toast.makeText(this, "添加失败：${it.message}", Toast.LENGTH_LONG).show() }
+                            .onSuccess { source ->
+                                sourceManagerDialog?.dismiss()
+                                Toast.makeText(this, "订阅源已添加，正在自动拉取…", Toast.LENGTH_LONG).show()
+                                loadLiveSource(source)
+                            }
+                            .onFailure { Toast.makeText(this, "添加失败：\${it.message}", Toast.LENGTH_LONG).show() }
                     }
                     .setNegativeButton("取消", null)
                     .show()
@@ -723,17 +728,23 @@ class MainActivity : Activity() {
     }
 
     private fun refreshSource(source: VelaSource) {
-        Toast.makeText(this, "正在刷新：${source.name}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "正在刷新：\${source.name}", Toast.LENGTH_SHORT).show()
         io.execute {
             val outcome = runCatching {
                 val body = SourceHttp.get(source.config.getString("url"))
-                val summary = if (source.kind == "M3U") "解析到 ${M3UParser.parse(body).size} 个频道"
-                    else "解析到 ${CmsJsonParser.categories(body).size} 个分类 / ${CmsJsonParser.searchResults(body).size} 个条目"
-                sourceManager.updateRefreshTime(source.id)
-                summary
+                if (source.kind == "M3U") {
+                    val count = LiveSourceParser.parse(body).size
+                    sourceManager.updateRefreshResult(source.id, "成功", count)
+                    "解析成功：$count 个频道"
+                } else {
+                    val count = CmsJsonParser.categories(body).size
+                    sourceManager.updateRefreshResult(source.id, "成功", count)
+                    "解析成功：$count 个分类"
+                }
             }
+            if (outcome.isFailure) sourceManager.updateRefreshResult(source.id, "失败", error = outcome.exceptionOrNull()?.message ?: "未知错误")
             runOnUiThread {
-                Toast.makeText(this, outcome.getOrElse { "刷新失败：${it.message}" }, Toast.LENGTH_LONG).show()
+                Toast.makeText(this, outcome.getOrElse { "刷新失败：\${it.message}" }, Toast.LENGTH_LONG).show()
                 showSourceManager()
             }
         }
