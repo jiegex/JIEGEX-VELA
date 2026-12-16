@@ -38,7 +38,7 @@ IDs are opaque strings, not array indexes or display names. A content ID should 
 
 ## Playback event ordering
 
-A session gets a fresh ID for every play request, route switch or engine switch. Events carry `sessionId`, `deviceId`, `sequence` and `occurredAt`. Consumers ignore events from older sessions and duplicate/out-of-order sequence numbers. A first-frame event is valid only when video width and height are both greater than zero. A session is not considered visually playing merely because a URL resolved or prepare completed.
+A session gets a fresh ID for every play request, route switch or engine switch. Events carry `sessionId`, `deviceId`, `sequence` and `occurredAtMs` (UTC Unix epoch milliseconds). Consumers ignore events from older sessions and duplicate/out-of-order sequence numbers. A first-frame event is valid only when video width and height are both greater than zero. A session is not considered visually playing merely because a URL resolved or prepare completed.
 
 Playback events are primarily diagnostic and for current-device UI state. Do not blindly replay remote PLAY/PAUSE events onto another device; cross-device resume is represented by watch-history checkpoints and requires explicit user action.
 
