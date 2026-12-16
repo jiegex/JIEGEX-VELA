@@ -19,6 +19,7 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ListView
+import android.widget.ImageView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.media3.common.MediaItem
@@ -55,6 +56,8 @@ class MainActivity : Activity() {
     private var routes: List<String> = emptyList()
     private var firstFrameRendered = false
     private var firstFrameTimeout: Runnable? = null
+    private var qrTransferServer: QrSourceTransferServer? = null
+    private var qrTransferDialog: AlertDialog? = null
 
     private lateinit var surface: SurfaceView
     private lateinit var videoContainer: FrameLayout
@@ -426,10 +429,12 @@ class MainActivity : Activity() {
         fun render() {
             val entries = sourceManager.all()
             val labels = entries.map { "${if (it.enabled) "●" else "○"} ${it.name} · ${it.kind}" }.toMutableList()
+            labels += "▦ 手机扫码传源"
             labels += "＋ 添加订阅源"
             AlertDialog.Builder(this).setTitle("订阅源管理")
                 .setItems(labels.toTypedArray()) { _, which ->
-                    if (which == entries.size) { chooseSourceKind(); return@setItems }
+                    if (which == entries.size) { startQrSourceTransfer(); return@setItems }
+                    if (which == entries.size + 1) { chooseSourceKind(); return@setItems }
                     val source = entries[which]
                     AlertDialog.Builder(this).setTitle(source.name)
                         .setItems(arrayOf("浏览 / 播放内容", if (source.enabled) "禁用" else "启用", "一键刷新", "删除（软删除）")) { _, action ->
@@ -443,6 +448,92 @@ class MainActivity : Activity() {
                 }.setNegativeButton("关闭", null).show()
         }
         render()
+    }
+
+    private fun startQrSourceTransfer() {
+        runCatching {
+            qrTransferServer?.stop()
+            QrSourceTransferServer(this) { payload ->
+                runOnUiThread { handleIncomingTransfer(payload) }
+            }.also { server ->
+                qrTransferServer = server
+                val address = server.start()
+                val content = LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    gravity = Gravity.CENTER
+                    setPadding(dp(20), dp(12), dp(20), dp(8))
+                    addView(ImageView(this@MainActivity).apply {
+                        setImageBitmap(server.qrBitmap(640))
+                        adjustViewBounds = true
+                        scaleType = ImageView.ScaleType.FIT_CENTER
+                    }, LinearLayout.LayoutParams(dp(280), dp(280)))
+                    addView(label("手机与电视连接同一 Wi-Fi 后扫码", 15, Color.WHITE).apply {
+                        gravity = Gravity.CENTER
+                        setPadding(0, dp(8), 0, dp(8))
+                    })
+                    addView(label(address, 11, Color.LTGRAY).apply {
+                        gravity = Gravity.CENTER
+                    })
+                    addView(label("有效期 5 分钟 · 每次配对仅处理一条待确认请求", 11, Color.rgb(98, 213, 199)).apply {
+                        gravity = Gravity.CENTER
+                        setPadding(0, dp(8), 0, 0)
+                    })
+                }
+                qrTransferDialog = AlertDialog.Builder(this)
+                    .setTitle("VELA · 手机扫码传源")
+                    .setView(content)
+                    .setNegativeButton("关闭") { _, _ -> stopQrSourceTransfer() }
+                    .create()
+                qrTransferDialog?.setOnDismissListener { stopQrSourceTransfer() }
+                qrTransferDialog?.show()
+            }
+        }.onFailure {
+            qrTransferServer?.stop()
+            qrTransferServer = null
+            Toast.makeText(this, "无法开启扫码传源：${it.message}", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun stopQrSourceTransfer() {
+        qrTransferServer?.stop()
+        qrTransferServer = null
+        qrTransferDialog = null
+    }
+
+    private fun handleIncomingTransfer(payload: TransferPayload) {
+        qrTransferDialog?.dismiss()
+        stopQrSourceTransfer()
+        when (payload) {
+            is TransferPayload.Subscription -> {
+                val detail = "类型：${payload.kind}\n名称：${payload.name.ifBlank { "自动命名" }}\n地址：${runCatching { java.net.URL(payload.url).host }.getOrDefault("订阅地址")}"
+                AlertDialog.Builder(this).setTitle("收到手机订阅源")
+                    .setMessage("$detail\n\n确认后保存到订阅源管理。")
+                    .setPositiveButton("确认添加") { _, _ ->
+                        runCatching { sourceManager.add(payload.name, payload.kind, payload.url) }
+                            .onSuccess { Toast.makeText(this, "订阅源已添加", Toast.LENGTH_LONG).show(); showSourceManager() }
+                            .onFailure { Toast.makeText(this, "添加失败：${it.message}", Toast.LENGTH_LONG).show() }
+                    }
+                    .setNegativeButton("取消", null)
+                    .show()
+            }
+            is TransferPayload.QuickPlay -> {
+                val detail = "名称：${payload.name}\n地址：${runCatching { java.net.URL(payload.url).host }.getOrDefault("播放地址")}\nUser-Agent：${if (payload.userAgent.isBlank()) "播放器默认" else "已填写"}\nReferer：${if (payload.referer.isBlank()) "未填写" else "已填写"}"
+                AlertDialog.Builder(this).setTitle("收到手机直链试播请求")
+                    .setMessage("$detail\n\n确认后直接交给播放器测试，不会保存为订阅源。")
+                    .setPositiveButton("确认试播") { _, _ ->
+                        routeInput.setText(payload.url)
+                        userAgentInput.setText(payload.userAgent)
+                        refererInput.setText(payload.referer)
+                        currentPlaybackTitle = payload.name
+                        currentPlaybackYear = 0
+                        currentEpisodeIndex = 0
+                        currentSourceId = null
+                        beginPlayback()
+                    }
+                    .setNegativeButton("取消", null)
+                    .show()
+            }
+        }
     }
 
     private fun chooseSourceKind() {
