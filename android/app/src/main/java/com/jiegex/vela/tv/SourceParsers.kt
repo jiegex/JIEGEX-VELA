@@ -30,7 +30,7 @@ object LiveSourceParser {
             val routes = channels.getOrPut(key) { mutableListOf() }
             val route = ParsedRoute(url, userAgent?.takeIf { it.isNotBlank() }, referer?.takeIf { it.isNotBlank() })
             if (routes.none { it.url == route.url }) routes += route
-            metadata[key] = group to name
+            if (key !in metadata) metadata[key] = group to name
             pendingName = ""
             userAgent = null
             referer = null
