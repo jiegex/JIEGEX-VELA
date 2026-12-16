@@ -1,0 +1,80 @@
+package com.jiegex.vela.tv
+
+import android.content.Context
+import org.json.JSONArray
+import org.json.JSONObject
+import java.util.UUID
+
+data class VelaSource(
+    val schemaVersion: String = "1.0.0",
+    val id: String,
+    val name: String,
+    val kind: String,
+    val enabled: Boolean,
+    val config: JSONObject,
+    val createdAtMs: Long,
+    val updatedAtMs: Long,
+    val isDeleted: Boolean = false
+) {
+    fun toJson() = JSONObject().apply {
+        put("schemaVersion", schemaVersion); put("id", id); put("name", name)
+        put("kind", kind); put("enabled", enabled); put("config", config)
+        put("createdAtMs", createdAtMs); put("updatedAtMs", updatedAtMs)
+        put("isDeleted", isDeleted)
+    }
+}
+
+class SourceManager(context: Context) {
+    private val prefs = context.getSharedPreferences("vela_source_manager", Context.MODE_PRIVATE)
+
+    @Synchronized fun all(includeDeleted: Boolean = false): List<VelaSource> {
+        val array = runCatching { JSONArray(prefs.getString("sources", "[]")) }.getOrElse { JSONArray() }
+        return (0 until array.length()).mapNotNull { i ->
+            runCatching {
+                val o = array.getJSONObject(i)
+                VelaSource(
+                    id = o.getString("id"), name = o.getString("name"), kind = o.getString("kind"),
+                    enabled = o.getBoolean("enabled"), config = o.optJSONObject("config") ?: JSONObject(),
+                    createdAtMs = o.getLong("createdAtMs"), updatedAtMs = o.getLong("updatedAtMs"),
+                    isDeleted = o.optBoolean("isDeleted", false)
+                )
+            }.getOrNull()
+        }.filter { includeDeleted || !it.isDeleted }
+    }
+
+    @Synchronized fun add(name: String, kind: String, url: String): VelaSource {
+        require(kind in setOf("M3U", "CMS_JSON"))
+        require(url.startsWith("https://") || url.startsWith("http://")) { "只接受 HTTP(S) 地址" }
+        val now = System.currentTimeMillis()
+        val source = VelaSource(
+            id = UUID.randomUUID().toString(), name = name.ifBlank { url.substringAfter("://").take(48) },
+            kind = kind, enabled = true, config = JSONObject().put("url", url),
+            createdAtMs = now, updatedAtMs = now
+        )
+        persist(all(true) + source)
+        return source
+    }
+
+    @Synchronized fun setEnabled(id: String, enabled: Boolean) = mutate(id) {
+        copy(enabled = enabled, updatedAtMs = System.currentTimeMillis())
+    }
+
+    @Synchronized fun softDelete(id: String) = mutate(id) {
+        copy(enabled = false, isDeleted = true, updatedAtMs = System.currentTimeMillis())
+    }
+
+    @Synchronized fun updateRefreshTime(id: String) = mutate(id) {
+        copy(config = JSONObject(config.toString()).put("lastCheckedAtMs", System.currentTimeMillis()),
+            updatedAtMs = System.currentTimeMillis())
+    }
+
+    private fun mutate(id: String, transform: VelaSource.() -> VelaSource) {
+        persist(all(true).map { if (it.id == id) it.transform() else it })
+    }
+
+    private fun persist(sources: List<VelaSource>) {
+        val array = JSONArray()
+        sources.forEach { array.put(it.toJson()) }
+        check(prefs.edit().putString("sources", array.toString()).commit()) { "源配置保存失败" }
+    }
+}
