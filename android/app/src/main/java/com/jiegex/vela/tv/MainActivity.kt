@@ -1,6 +1,7 @@
 package com.jiegex.vela.tv
 
 import android.app.Activity
+import android.app.AlertDialog
 import android.graphics.Color
 import android.os.Bundle
 import android.os.Handler
@@ -17,6 +18,7 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.TextView
+import android.widget.Toast
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
@@ -25,6 +27,7 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import java.util.UUID
+import java.util.concurrent.Executors
 
 /**
  * Minimal TV-first playback harness. It deliberately avoids decorative home UI until
@@ -32,6 +35,12 @@ import java.util.UUID
  */
 class MainActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
+    private val sourceManager by lazy { SourceManager(this) }
+    private val watchHistory by lazy { WatchHistory(this) }
+    private val diagnostics by lazy { Diagnostics(this) }
+    private val io = Executors.newSingleThreadExecutor()
+    private var sessionStartedAtMs = 0L
+    private var progressTask: Runnable? = null
     private var player: ExoPlayer? = null
     private var activeSessionId: String? = null
     private var sessionGeneration = 0L
@@ -135,6 +144,17 @@ class MainActivity : Activity() {
         }
         panel.addView(stopButton, LinearLayout.LayoutParams.MATCH_PARENT, dp(48))
 
+        val sourceButton = Button(this).apply {
+            text = "订阅源管理"
+            setOnClickListener { showSourceManager() }
+        }
+        panel.addView(sourceButton, LinearLayout.LayoutParams.MATCH_PARENT, dp(46))
+        val diagnosticsButton = Button(this).apply {
+            text = "播放诊断日志"
+            setOnClickListener { showDiagnostics() }
+        }
+        panel.addView(diagnosticsButton, LinearLayout.LayoutParams.MATCH_PARENT, dp(46))
+
         panel.addView(label("备用线路顺序", 14, Color.LTGRAY).apply {
             setPadding(0, dp(10), 0, dp(4))
         })
@@ -188,6 +208,8 @@ class MainActivity : Activity() {
         invalidateSession()
         val generation = sessionGeneration
         activeSessionId = UUID.randomUUID().toString()
+        sessionStartedAtMs = System.currentTimeMillis()
+        diagnostics.log(activeSessionId!!, "SESSION_START", "routes=${parsed.size}")
         routes = parsed
         routeIndex = 0
         routeList.adapter = ArrayAdapter(
@@ -215,11 +237,14 @@ class MainActivity : Activity() {
                 if (generation != sessionGeneration || activeSessionId == null) return
                 firstFrameRendered = true
                 cancelFirstFrameTimeout()
+                diagnostics.log(activeSessionId!!, "FIRST_FRAME", "route=${routeIndex + 1}", System.currentTimeMillis() - sessionStartedAtMs)
+                startProgressRecorder()
                 updateStatus("首帧成功 · 线路 ${routeIndex + 1}/${routes.size} · 会话隔离正常")
             }
 
             override fun onPlayerError(error: PlaybackException) {
                 if (generation != sessionGeneration || activeSessionId == null) return
+                diagnostics.log(activeSessionId!!, "PLAYER_ERROR", error.errorCodeName)
                 switchToNextRoute(generation, "播放错误：${error.errorCodeName}")
             }
         })
@@ -265,6 +290,7 @@ class MainActivity : Activity() {
     private fun switchToNextRoute(generation: Long, reason: String) {
         if (generation != sessionGeneration || activeSessionId == null) return
         cancelFirstFrameTimeout()
+        diagnostics.log(activeSessionId!!, "ROUTE_SWITCH", reason + " -> ${routeIndex + 2}")
         routeIndex += 1
         if (routeIndex >= routes.size) {
             updateStatus("$reason；备用线路已耗尽")
@@ -277,6 +303,8 @@ class MainActivity : Activity() {
     }
 
     private fun stopPlayback(message: String) {
+        activeSessionId?.let { diagnostics.log(it, "SESSION_STOP", message) }
+        stopProgressRecorder()
         invalidateSession()
         releasePlayerOnly()
         activeSessionId = null
@@ -298,6 +326,99 @@ class MainActivity : Activity() {
             it.release()
         }
         player = null
+    }
+
+    private fun startProgressRecorder() {
+        stopProgressRecorder()
+        val task = object : Runnable {
+            override fun run() {
+                val exo = player
+                val session = activeSessionId
+                if (exo != null && session != null && exo.isPlaying) {
+                    val raw = routes.getOrNull(routeIndex).orEmpty()
+                    val title = raw.substringBefore('?').substringAfterLast('/').substringBeforeLast('.').ifBlank { "直播线路" }
+                    watchHistory.save(title, 0, 0, exo.currentPosition, exo.duration.takeIf { it > 0 })
+                    diagnostics.log(session, "PROGRESS_SAVED", title, exo.currentPosition)
+                }
+                if (activeSessionId != null) handler.postDelayed(this, 10000L)
+            }
+        }
+        progressTask = task
+        handler.postDelayed(task, 10000L)
+    }
+
+    private fun stopProgressRecorder() {
+        progressTask?.let(handler::removeCallbacks)
+        progressTask = null
+    }
+
+    private fun showDiagnostics() {
+        AlertDialog.Builder(this).setTitle("播放诊断日志")
+            .setMessage(diagnostics.dump())
+            .setPositiveButton("关闭", null)
+            .setNeutralButton("复制") { _, _ ->
+                val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("VELA diagnostics", diagnostics.dump()))
+                Toast.makeText(this, "诊断日志已复制", Toast.LENGTH_SHORT).show()
+            }.show()
+    }
+
+    private fun showSourceManager() {
+        fun render() {
+            val entries = sourceManager.all()
+            val labels = entries.map { "${if (it.enabled) "●" else "○"} ${it.name} · ${it.kind}" }.toMutableList()
+            labels += "＋ 添加订阅源"
+            AlertDialog.Builder(this).setTitle("订阅源管理")
+                .setItems(labels.toTypedArray()) { _, which ->
+                    if (which == entries.size) { chooseSourceKind(); return@setItems }
+                    val source = entries[which]
+                    AlertDialog.Builder(this).setTitle(source.name)
+                        .setItems(arrayOf(if (source.enabled) "禁用" else "启用", "一键刷新", "删除（软删除）")) { _, action ->
+                            when (action) {
+                                0 -> { sourceManager.setEnabled(source.id, !source.enabled); showSourceManager() }
+                                1 -> refreshSource(source); 
+                                2 -> { sourceManager.softDelete(source.id); showSourceManager() }
+                            }
+                        }.setNegativeButton("返回") { _, _ -> showSourceManager() }.show()
+                }.setNegativeButton("关闭", null).show()
+        }
+        render()
+    }
+
+    private fun chooseSourceKind() {
+        AlertDialog.Builder(this).setTitle("选择订阅源类型")
+            .setItems(arrayOf("M3U / TXT 直播源", "CMS JSON 点播接口")) { _, which -> showAddSourceDialog(if (which == 0) "M3U" else "CMS_JSON") }
+            .setNegativeButton("取消", null).show()
+    }
+
+    private fun showAddSourceDialog(kind: String) {
+        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
+        val name = EditText(this).apply { hint = "源名称（可选）" }
+        val url = EditText(this).apply { hint = "粘贴订阅 URL"; inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI }
+        box.addView(name); box.addView(url)
+        AlertDialog.Builder(this).setTitle(if (kind == "M3U") "导入直播源" else "导入 CMS JSON")
+            .setView(box).setPositiveButton("导入") { _, _ ->
+                runCatching { sourceManager.add(name.text.toString(), kind, url.text.toString().trim()) }
+                    .onSuccess { Toast.makeText(this, "已添加订阅源", Toast.LENGTH_SHORT).show(); showSourceManager() }
+                    .onFailure { Toast.makeText(this, it.message ?: "导入失败", Toast.LENGTH_LONG).show() }
+            }.setNegativeButton("取消", null).show()
+    }
+
+    private fun refreshSource(source: VelaSource) {
+        Toast.makeText(this, "正在刷新：${source.name}", Toast.LENGTH_SHORT).show()
+        io.execute {
+            val outcome = runCatching {
+                val body = SourceHttp.get(source.config.getString("url"))
+                val summary = if (source.kind == "M3U") "解析到 ${M3UParser.parse(body).size} 个频道"
+                    else "解析到 ${CmsJsonParser.categories(body).size} 个分类 / ${CmsJsonParser.searchResults(body).size} 个条目"
+                sourceManager.updateRefreshTime(source.id)
+                summary
+            }
+            runOnUiThread {
+                Toast.makeText(this, outcome.getOrElse { "刷新失败：${it.message}" }, Toast.LENGTH_LONG).show()
+                showSourceManager()
+            }
+        }
     }
 
     private fun cancelFirstFrameTimeout() {
@@ -329,6 +450,7 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         stopPlayback("播放器已释放")
         handler.removeCallbacksAndMessages(null)
+        io.shutdownNow()
         super.onDestroy()
     }
 
