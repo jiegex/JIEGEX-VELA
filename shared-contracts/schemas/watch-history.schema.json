@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jiegex.github.io/JIEGEX-VELA/schemas/watch-history.schema.json",
+  "title": "VelaWatchHistory",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "id", "matchKey", "title", "year", "episodeIndex", "positionMs", "completed", "updatedAtMs", "isDeleted"],
+  "properties": {
+    "schemaVersion": { "const": "1.0.0" },
+    "id": { "type": "string", "minLength": 1 },
+    "matchKey": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^.+_[0-9]{4}_[0-9]+$",
+      "description": "Normalized title_year_episodeIndex; movies use episodeIndex 0."
+    },
+    "title": { "type": "string", "minLength": 1 },
+    "year": { "type": "integer", "minimum": 0, "maximum": 2200 },
+    "episodeIndex": { "type": "integer", "minimum": 0 },
+    "sourceId": { "type": "string" },
+    "vodId": { "type": "string" },
+    "positionMs": { "type": "integer", "minimum": 0 },
+    "durationMs": { "type": "integer", "minimum": 0 },
+    "completed": { "type": "boolean" },
+    "updatedAtMs": { "type": "integer", "minimum": 0 },
+    "isDeleted": { "type": "boolean" }
+  }
+}
