@@ -1,12 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import Ajv from "ajv";
+import Ajv2020 from "ajv/dist/2020.js";
 import { readFile } from "node:fs/promises";
 import { assertSafeSyncEnvelope, mergeSyncRecords } from "../src/sync-merge.mjs";
 
 const schemaDir = new URL("../schemas/", import.meta.url);
 const load = async (name) => JSON.parse(await readFile(new URL(name, schemaDir), "utf8"));
-const ajv = new Ajv({ allErrors: true, strict: false, validateFormats: false });
+const ajv = new Ajv2020({ allErrors: true, strict: false, validateFormats: false });
 ajv.addSchema(await load("route.schema.json"));
 const mediaValidator = ajv.compile(await load("media-item.schema.json"));
 const liveValidator = ajv.compile(await load("live-channel.schema.json"));
