@@ -814,13 +814,15 @@ class MainActivity : Activity() {
             root.isFocusable = true
             root.isFocusableInTouchMode = true
             root.setOnFocusChangeListener { view, focused ->
-                val fill = if (focused) Color.rgb(30, 136, 229) else Color.rgb(35, 48, 65)
-                val stroke = if (focused) Color.rgb(255, 213, 79) else Color.rgb(75, 94, 116)
-                view.background = GradientDrawable().apply {
+                view.background = GradientDrawable(
+                    if (focused) GradientDrawable.Orientation.TOP_BOTTOM else GradientDrawable.Orientation.LEFT_RIGHT,
+                    if (focused) intArrayOf(Color.rgb(30, 136, 229), Color.rgb(13, 71, 161))
+                    else intArrayOf(Color.rgb(22, 34, 56), Color.rgb(22, 34, 56))
+                ).apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = dp(9).toFloat()
-                    setColor(fill)
-                    setStroke(dp(if (focused) 3 else 1), stroke)
+                    setStroke((resources.displayMetrics.density * if (focused) 2.5f else 1f).toInt().coerceAtLeast(1),
+                        if (focused) Color.WHITE else Color.rgb(75, 94, 116))
                 }
                 view.scaleX = if (focused) 1.035f else 1f
                 view.scaleY = if (focused) 1.035f else 1f
@@ -865,21 +867,26 @@ class MainActivity : Activity() {
                 row.isFocusable = false
                 row.isFocusableInTouchMode = false
                 row.setOnFocusChangeListener { view, focused ->
-                    view.background = GradientDrawable().apply {
+                    view.background = GradientDrawable(
+                        if (focused) GradientDrawable.Orientation.TOP_BOTTOM else GradientDrawable.Orientation.LEFT_RIGHT,
+                        if (focused) intArrayOf(Color.rgb(30, 136, 229), Color.rgb(13, 71, 161))
+                        else intArrayOf(Color.rgb(22, 34, 56), Color.rgb(22, 34, 56))
+                    ).apply {
                         shape = GradientDrawable.RECTANGLE
                         cornerRadius = dp(7).toFloat()
-                        setColor(if (focused) Color.rgb(30, 136, 229) else Color.rgb(35, 48, 65))
-                        setStroke(dp(if (focused) 3 else 1),
-                            if (focused) Color.rgb(255, 213, 79) else Color.rgb(75, 94, 116))
+                        setStroke((resources.displayMetrics.density * if (focused) 2.5f else 1f).toInt().coerceAtLeast(1),
+                            if (focused) Color.WHITE else Color.rgb(75, 94, 116))
                     }
-                    view.scaleX = if (focused) 1.025f else 1f
-                    view.scaleY = if (focused) 1.025f else 1f
-                    view.elevation = dp(if (focused) 8 else 0).toFloat()
+                    view.scaleX = if (focused) 1.04f else 1f
+                    view.scaleY = if (focused) 1.04f else 1f
+                    view.elevation = dp(if (focused) 9 else 0).toFloat()
                 }
-                row.background = GradientDrawable().apply {
+                row.background = GradientDrawable(
+                    GradientDrawable.Orientation.LEFT_RIGHT,
+                    intArrayOf(Color.rgb(22, 34, 56), Color.rgb(22, 34, 56))
+                ).apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = dp(7).toFloat()
-                    setColor(Color.rgb(35, 48, 65))
                     setStroke(dp(1), Color.rgb(75, 94, 116))
                 }
                 return row
