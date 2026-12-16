@@ -123,6 +123,9 @@ object CmsApiClient {
     fun search(baseUrl: String, keyword: String): List<CmsVodItem> =
         CmsJsonParser.searchResults(SourceHttp.get(requestUrl(baseUrl, mapOf("wd" to keyword))))
 
+    fun categoryItems(baseUrl: String, categoryId: String): List<CmsVodItem> =
+        CmsJsonParser.searchResults(SourceHttp.get(requestUrl(baseUrl, mapOf("ac" to "list", "t" to categoryId))))
+
     fun detail(baseUrl: String, vodId: String): List<CmsEpisodeLine> =
         CmsJsonParser.detailLines(SourceHttp.get(requestUrl(baseUrl, mapOf("ac" to "detail", "ids" to vodId))))
 }
