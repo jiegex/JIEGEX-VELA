@@ -448,9 +448,9 @@ class MainActivity : Activity() {
             val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(10), dp(10), dp(10)); setBackgroundColor(Color.rgb(26, 34, 46)) }
             val count = source.config.optInt("lastChannelCount", -1)
             val statusText = source.config.optString("lastRefreshStatus", "尚未拉取")
-            row.addView(label("\${if (source.enabled) "●" else "○"} \${source.name}  ·  \${source.kind}", 15, Color.WHITE))
+            row.addView(label("${if (source.enabled) "●" else "○"} ${source.name}  ·  ${source.kind}", 15, Color.WHITE))
             row.addView(label(source.config.optString("url"), 11, Color.LTGRAY).apply { setPadding(0, dp(4), 0, dp(4)) })
-            row.addView(label("状态：$statusText  ·  \${if (count >= 0) "$count 个频道" else "频道数未知"}", 12, if (statusText == "成功") Color.rgb(98, 213, 199) else Color.LTGRAY))
+            row.addView(label("状态：$statusText  ·  ${if (count >= 0) "$count 个频道" else "频道数未知"}", 12, if (statusText == "成功") Color.rgb(98, 213, 199) else Color.LTGRAY))
             source.config.optString("lastRefreshError").takeIf { it.isNotBlank() }?.let { row.addView(label("错误：$it", 11, Color.rgb(255, 170, 130))) }
             val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
             fun actionButton(title: String, click: () -> Unit) {
@@ -460,7 +460,7 @@ class MainActivity : Activity() {
             actionButton("立即加载 / 切换") { loadLiveSource(source) }
             actionButton("刷新") { refreshSource(source) }
             actionButton("删除") {
-                AlertDialog.Builder(this).setTitle("删除订阅源").setMessage("确定删除「\${source.name}」？")
+                AlertDialog.Builder(this).setTitle("删除订阅源").setMessage("确定删除「${source.name}」？")
                     .setPositiveButton("删除") { _, _ -> sourceManager.hardDelete(source.id); showSourceManager() }
                     .setNegativeButton("取消", null).show()
             }
@@ -471,13 +471,14 @@ class MainActivity : Activity() {
         content.addView(Button(this).apply { text = "＋ 手动添加订阅源"; isFocusable = true; setOnClickListener { chooseSourceKind() } },
             LinearLayout.LayoutParams.MATCH_PARENT, dp(48))
         val scroll = android.widget.ScrollView(this).apply { addView(content) }
-        AlertDialog.Builder(this).setTitle("订阅源管理 · \${entries.size} 个")
-            .setView(scroll).setNegativeButton("关闭", null).show()
+        sourceManagerDialog = AlertDialog.Builder(this).setTitle("订阅源管理 · ${entries.size} 个")
+            .setView(scroll).setNegativeButton("关闭", null).create().also { it.show() }
     }
 
     private fun loadLiveSource(source: VelaSource) {
         if (!source.enabled) { Toast.makeText(this, "该源已停用，请先启用", Toast.LENGTH_SHORT).show(); return }
-        updateStatus("正在拉取订阅源：\${source.name}")
+        sourceManagerDialog?.dismiss()
+        updateStatus("正在拉取订阅源：${source.name}")
         io.execute {
             val outcome = runCatching {
                 val body = SourceHttp.get(source.config.getString("url"))
@@ -491,18 +492,18 @@ class MainActivity : Activity() {
                     loadedLiveChannels = channels
                     val groups = channels.map { it.group }.distinct()
                     groupList.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1,
-                        groups.map { group -> "$group  ·  \${channels.count { it.group == group }}" })
+                        groups.map { group -> "$group  ·  ${channels.count { it.group == group }}" })
                     fun showGroup(position: Int) {
                         val rows = channels.filter { it.group == groups.getOrNull(position) }
                         channelList.adapter = ArrayAdapter(this, android.R.layout.simple_list_item_1,
-                            rows.map { "\${it.name}  ·  \${it.routes.size} 条线路" })
+                            rows.map { "${it.name}  ·  ${it.routes.size} 条线路" })
                         channelList.setOnItemClickListener { _, _, index, _ -> rows.getOrNull(index)?.let { playLiveChannel(it) } }
                     }
                     groupList.setOnItemClickListener { _, _, position, _ -> showGroup(position) }
                     if (groups.isNotEmpty()) showGroup(0)
                     sourceManager.updateRefreshResult(source.id, "成功", channels.size)
-                    updateStatus("已加载 \${source.name}：\${groups.size} 个分组 / \${channels.size} 个频道")
-                    Toast.makeText(this, "直播源已加载：\${groups.size} 个分组 · \${channels.size} 个频道", Toast.LENGTH_LONG).show()
+                    updateStatus("已加载 ${source.name}：${groups.size} 个分组 / ${channels.size} 个频道")
+                    Toast.makeText(this, "直播源已加载：${groups.size} 个分组 · ${channels.size} 个频道", Toast.LENGTH_LONG).show()
                 }.onFailure { error ->
                     val reason = error.message ?: error.javaClass.simpleName
                     sourceManager.updateRefreshResult(source.id, "失败", error = reason)
@@ -591,7 +592,7 @@ class MainActivity : Activity() {
                                 Toast.makeText(this, "订阅源已添加，正在自动拉取…", Toast.LENGTH_LONG).show()
                                 loadLiveSource(source)
                             }
-                            .onFailure { Toast.makeText(this, "添加失败：\${it.message}", Toast.LENGTH_LONG).show() }
+                            .onFailure { Toast.makeText(this, "添加失败：${it.message}", Toast.LENGTH_LONG).show() }
                     }
                     .setNegativeButton("取消", null)
                     .show()
@@ -728,7 +729,7 @@ class MainActivity : Activity() {
     }
 
     private fun refreshSource(source: VelaSource) {
-        Toast.makeText(this, "正在刷新：\${source.name}", Toast.LENGTH_SHORT).show()
+        Toast.makeText(this, "正在刷新：${source.name}", Toast.LENGTH_SHORT).show()
         io.execute {
             val outcome = runCatching {
                 val body = SourceHttp.get(source.config.getString("url"))
@@ -744,7 +745,7 @@ class MainActivity : Activity() {
             }
             if (outcome.isFailure) sourceManager.updateRefreshResult(source.id, "失败", error = outcome.exceptionOrNull()?.message ?: "未知错误")
             runOnUiThread {
-                Toast.makeText(this, outcome.getOrElse { "刷新失败：\${it.message}" }, Toast.LENGTH_LONG).show()
+                Toast.makeText(this, outcome.getOrElse { "刷新失败：${it.message}" }, Toast.LENGTH_LONG).show()
                 showSourceManager()
             }
         }
