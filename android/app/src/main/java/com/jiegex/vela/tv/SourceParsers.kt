@@ -26,7 +26,7 @@ object LiveSourceParser {
             val url = urlValue.trim().trim('"', '\'')
             if (!(url.startsWith("http://", true) || url.startsWith("https://", true))) return
             val name = nameValue.trim().ifBlank { url.substringAfterLast('/').substringBefore('?').ifBlank { "未命名频道" } }
-            val key = "$group\u0000$name"
+            val key = name.lowercase()
             val routes = channels.getOrPut(key) { mutableListOf() }
             val route = ParsedRoute(url, userAgent?.takeIf { it.isNotBlank() }, referer?.takeIf { it.isNotBlank() })
             if (routes.none { it.url == route.url }) routes += route
