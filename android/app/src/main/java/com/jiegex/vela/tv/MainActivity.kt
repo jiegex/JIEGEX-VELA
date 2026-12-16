@@ -20,7 +20,10 @@ import android.widget.TextView
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import java.util.UUID
 
 /**
@@ -40,6 +43,8 @@ class MainActivity : Activity() {
     private lateinit var surface: SurfaceView
     private lateinit var routeInput: EditText
     private lateinit var liveGuard: CheckBox
+    private lateinit var userAgentInput: EditText
+    private lateinit var refererInput: EditText
     private lateinit var status: TextView
     private lateinit var routeList: ListView
 
@@ -84,6 +89,28 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.rgb(39, 49, 64))
         }
         panel.addView(routeInput, LinearLayout.LayoutParams.MATCH_PARENT, dp(126))
+
+        userAgentInput = EditText(this).apply {
+            hint = "自定义 User-Agent（可留空）"
+            setHintTextColor(Color.GRAY)
+            setTextColor(Color.WHITE)
+            textSize = 13f
+            singleLine = true
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+            setBackgroundColor(Color.rgb(39, 49, 64))
+        }
+        panel.addView(userAgentInput, LinearLayout.LayoutParams.MATCH_PARENT, dp(46))
+
+        refererInput = EditText(this).apply {
+            hint = "自定义 Referer（可留空）"
+            setHintTextColor(Color.GRAY)
+            setTextColor(Color.WHITE)
+            textSize = 13f
+            singleLine = true
+            setPadding(dp(10), dp(6), dp(10), dp(6))
+            setBackgroundColor(Color.rgb(39, 49, 64))
+        }
+        panel.addView(refererInput, LinearLayout.LayoutParams.MATCH_PARENT, dp(46))
 
         liveGuard = CheckBox(this).apply {
             text = "赛事直播：6 秒无首帧自动切源"
@@ -169,7 +196,18 @@ class MainActivity : Activity() {
             routes.mapIndexed { index, url -> "${index + 1}. ${url.take(54)}" }
         )
 
-        val exo = ExoPlayer.Builder(this).build()
+        val requestHeaders = linkedMapOf<String, String>().apply {
+            userAgentInput.text.toString().trim().takeIf { it.isNotEmpty() }?.let { put("User-Agent", it) }
+            refererInput.text.toString().trim().takeIf { it.isNotEmpty() }?.let { put("Referer", it) }
+        }
+        val httpFactory = DefaultHttpDataSource.Factory()
+            .setAllowCrossProtocolRedirects(true)
+            .setDefaultRequestProperties(requestHeaders)
+        val dataSourceFactory = DefaultDataSource.Factory(this, httpFactory)
+        val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
+        val exo = ExoPlayer.Builder(this)
+            .setMediaSourceFactory(mediaSourceFactory)
+            .build()
         player = exo
         exo.setVideoSurfaceView(surface)
         exo.addListener(object : Player.Listener {
