@@ -1,0 +1,45 @@
+name: VELA Windows desktop build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/native-dual-platform-foundation, feat/qr-source-transfer, feat/smart-buffer-first-frame]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: vela-windows-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  windows-desktop:
+    name: Windows x64 installer and portable build
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install dependencies
+        run: npm install
+      - name: Run shared contract tests
+        run: npm test
+      - name: Build VELA renderer and Windows packages
+        run: npm run build:windows
+      - name: Verify Windows artifacts
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem release -File
+          if (-not ($files | Where-Object { $_.Extension -eq '.exe' })) {
+            throw 'No Windows executable artifact was produced.'
+          }
+          if ($files.Count -lt 2) {
+            throw 'Expected both installer and portable Windows artifacts.'
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vela-windows-x64
+          path: release/*.exe
+          if-no-files-found: error
