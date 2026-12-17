@@ -1,5 +1,6 @@
 import './style.css'
 import Hls from 'hls.js'
+import { createPlaybackSessionGuard } from './playback-session.js'
 import { OpenListClient, detectCloudProvider } from './openlist-client.js'
 import { mountVodCatalog } from './vod-catalog.js'
 
@@ -48,6 +49,7 @@ app.innerHTML = `
 <div class="player-overlay" id="player-overlay" hidden><div class="player-window"><div class="player-top"><b id="playing-name">正在播放</b><div class="player-actions"><button id="switch-route" hidden>切换线路</button><button id="close-player">✕</button></div></div><video id="video" controls autoplay playsinline></video><div id="route-bar" class="route-bar"></div><p id="player-message">正在连接线路…</p></div></div>`
 const $ = s => document.querySelector(s)
 let channels=[], selectedGroup='📺 央视频道', hls=null, currentRoutes=[], currentRouteIndex=0, routeLatencies=new Map(), autoRoute=true
+const playbackSession = createPlaybackSessionGuard()
 const favorites=new Set()
 try{const savedFavorites=JSON.parse(localStorage.getItem('vela-favorites')||'[]');if(Array.isArray(savedFavorites))savedFavorites.forEach(name=>{if(typeof name==='string')favorites.add(name)})}catch{}
 function parseM3U(raw){
@@ -127,13 +129,17 @@ async function probeRoute(url){
  try{const response=await fetch(url,{headers:{Range:'bytes=0-0'},cache:'no-store',signal:AbortSignal.timeout(1800)});if(!response.ok)return null;return Math.round(performance.now()-start)}catch{return null}
 }
 function play(url,name,routes=[url],mode='live'){
+ const sessionToken=playbackSession.begin()
  currentRoutes=routes.length?routes:[url];currentRouteIndex=Math.max(0,currentRoutes.indexOf(url));renderRouteBar()
- if(autoRoute&&currentRoutes.length>1){
-  Promise.all(currentRoutes.map(async route=>{if(!routeLatencies.has(route)){const ms=await probeRoute(route);if(ms!==null)routeLatencies.set(route,ms)}})).then(()=>{
-   currentRoutes.sort((a,b)=>(routeLatencies.get(a)??99999)-(routeLatencies.get(b)??99999))
+ const routesForProbe=[...currentRoutes]
+ if(autoRoute&&routesForProbe.length>1){
+  Promise.all(routesForProbe.map(async route=>{if(!routeLatencies.has(route)){const ms=await probeRoute(route);if(ms!==null)routeLatencies.set(route,ms)}})).then(()=>{
+   if(!playbackSession.isCurrent(sessionToken))return
+   routesForProbe.sort((a,b)=>(routeLatencies.get(a)??99999)-(routeLatencies.get(b)??99999))
+   currentRoutes=routesForProbe
    const best=currentRoutes[0];currentRouteIndex=currentRoutes.indexOf(url);renderRouteBar()
    if(autoRoute&&best&&best!==url&&$('#player-overlay').hidden===false)play(best,name,currentRoutes,mode)
-   else if(best==url)$('#player-message').textContent='测速完成 · 已优选最快线路'
+   else if(best===url)$('#player-message').textContent='测速完成 · 已优选最快线路'
   })
  }
  $('#switch-route').hidden=currentRoutes.length<2
@@ -153,7 +159,7 @@ function play(url,name,routes=[url],mode='live'){
  else $('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'
 }
 window.addEventListener('vela:play-vod',event=>{const detail=event.detail||{};if(detail.url)play(detail.url,detail.title||'影视播放',[detail.url],'vod')})
-function close(){if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-overlay').hidden=true}
+function close(){playbackSession.invalidate();if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-overlay').hidden=true}
 $('#close-player').addEventListener('click',close)
 $('#switch-route').addEventListener('click',()=>{if(currentRoutes.length<2)return;autoRoute=false;currentRouteIndex=(currentRouteIndex+1)%currentRoutes.length;play(currentRoutes[currentRouteIndex],$('#playing-name').textContent,currentRoutes)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#player-overlay').hidden)close();if(e.key==='/'&&document.activeElement!==$('#search')){$('#search').focus();e.preventDefault()}})
