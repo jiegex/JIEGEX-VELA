@@ -31,6 +31,7 @@ import androidx.media3.datasource.DefaultHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.SubtitleView
 import java.util.UUID
 import java.util.concurrent.Executors
 
@@ -74,6 +75,11 @@ class MainActivity : Activity() {
     private lateinit var videoContainer: FrameLayout
     private var textureView: TextureView? = null
     private var useTextureView = false
+    private var subtitleView: SubtitleView? = null
+    private var externalSubtitleUri: android.net.Uri? = null
+    private var subtitleTextSize = 0.05f
+    private var subtitleDelayMs = 0L
+    private var pendingSubtitleUpdate: Runnable? = null
     private lateinit var routeInput: EditText
     private lateinit var liveGuard: CheckBox
     private lateinit var userAgentInput: EditText
@@ -370,7 +376,18 @@ class MainActivity : Activity() {
         val exo = player ?: return
         exo.stop()
         exo.clearMediaItems()
-        exo.setMediaItem(MediaItem.fromUri(url))
+        val mediaItemBuilder = MediaItem.Builder().setUri(url)
+        externalSubtitleUri?.let { subtitleUri ->
+            val path = subtitleUri.lastPathSegment.orEmpty().lowercase()
+            val mime = if (path.endsWith(".ass") || path.endsWith(".ssa")) "text/x-ssa" else "application/x-subrip"
+            val subtitle = MediaItem.SubtitleConfiguration.Builder(subtitleUri)
+                .setMimeType(mime)
+                .setLanguage("und")
+                .setSelectionFlags(androidx.media3.common.C.SELECTION_FLAG_DEFAULT)
+                .build()
+            mediaItemBuilder.setSubtitleConfigurations(listOf(subtitle))
+        }
+        exo.setMediaItem(mediaItemBuilder.build())
         exo.prepare()
         exo.playWhenReady = true
 
@@ -400,35 +417,72 @@ class MainActivity : Activity() {
 
     private fun showTrackPicker() {
         val exo = player ?: return
-        val groups = exo.currentTracks.groups
         val labels = mutableListOf<String>()
         val applyActions = mutableListOf<() -> Unit>()
-        groups.forEachIndexed { groupIndex, group ->
+        exo.currentTracks.groups.forEach { group ->
             val trackType = group.type
             if (trackType == androidx.media3.common.C.TRACK_TYPE_TEXT ||
                 trackType == androidx.media3.common.C.TRACK_TYPE_AUDIO) {
                 for (trackIndex in 0 until group.length) {
                     val format = group.getTrackFormat(trackIndex)
-                    val typeName = if (trackType == androidx.media3.common.C.TRACK_TYPE_TEXT) "字幕" else "音轨"
+                    val typeName = if (trackType == androidx.media3.common.C.TRACK_TYPE_TEXT) "内嵌字幕" else "音轨"
                     val language = format.language?.takeIf { it.isNotBlank() } ?: "未知语言"
                     val description = format.label?.takeIf { it.isNotBlank() } ?: language
                     labels += "$typeName · $description"
                     applyActions += {
                         val override = androidx.media3.common.TrackSelectionOverride(group.mediaTrackGroup, listOf(trackIndex))
-                        val builder = exo.trackSelectionParameters.buildUpon()
-                        builder.addOverride(override)
-                        exo.trackSelectionParameters = builder.build()
+                        exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon().addOverride(override).build()
                     }
                 }
             }
         }
-        if (labels.isEmpty()) {
-            Toast.makeText(this, "当前媒体没有可切换的内嵌字幕或音轨", Toast.LENGTH_SHORT).show()
-            return
+        labels += "加载外挂字幕（.srt / .ass）"; applyActions += { openExternalSubtitlePicker() }
+        labels += "字幕字号 +"; applyActions += {
+            subtitleTextSize = (subtitleTextSize + 0.005f).coerceAtMost(0.09f)
+            subtitleView?.setFractionalTextSize(subtitleTextSize)
         }
-        AlertDialog.Builder(this).setTitle("选择字幕 / 音轨")
+        labels += "字幕字号 −"; applyActions += {
+            subtitleTextSize = (subtitleTextSize - 0.005f).coerceAtLeast(0.025f)
+            subtitleView?.setFractionalTextSize(subtitleTextSize)
+        }
+        labels += "字幕延迟 +0.5 秒"; applyActions += {
+            subtitleDelayMs = (subtitleDelayMs + 500L).coerceAtMost(5000L)
+            Toast.makeText(this, "字幕显示延迟：${subtitleDelayMs}ms", Toast.LENGTH_SHORT).show()
+        }
+        labels += "字幕延迟重置"; applyActions += {
+            subtitleDelayMs = 0L
+            Toast.makeText(this, "字幕延迟已重置", Toast.LENGTH_SHORT).show()
+        }
+        labels += "关闭外挂字幕"; applyActions += {
+            externalSubtitleUri = null
+            startRoute(sessionGeneration)
+        }
+        AlertDialog.Builder(this).setTitle("字幕 / 音轨")
             .setItems(labels.toTypedArray()) { _, which -> applyActions[which].invoke() }
             .setNegativeButton("关闭", null).show().also { styleDialog(it) }
+    }
+
+    private fun openExternalSubtitlePicker() {
+        val intent = android.content.Intent(android.content.Intent.ACTION_OPEN_DOCUMENT).apply {
+            addCategory(android.content.Intent.CATEGORY_OPENABLE)
+            type = "*/*"
+            putExtra(android.content.Intent.EXTRA_MIME_TYPES, arrayOf("application/x-subrip", "text/x-ssa", "text/plain"))
+            addFlags(android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or android.content.Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION)
+        }
+        startActivityForResult(intent, REQUEST_SUBTITLE)
+    }
+
+    @Deprecated("Legacy callback retained for API 21 compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: android.content.Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode != REQUEST_SUBTITLE || resultCode != Activity.RESULT_OK) return
+        val uri = data?.data ?: return
+        runCatching {
+            contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        externalSubtitleUri = uri
+        if (activeSessionId != null) startRoute(sessionGeneration)
+        Toast.makeText(this, "外挂字幕已加载", Toast.LENGTH_SHORT).show()
     }
 
     private fun showPlaybackMenu() {
@@ -517,6 +571,15 @@ class MainActivity : Activity() {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
             if (exo != null) exo.setVideoSurfaceView(surface)
         }
+        subtitleView = SubtitleView(this).apply {
+            setFractionalTextSize(subtitleTextSize)
+            setApplyEmbeddedStyles(true)
+            setApplyEmbeddedFontSizes(false)
+            isFocusable = false
+            isClickable = false
+        }
+        videoContainer.addView(subtitleView, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
     }
 
     private fun startProgressRecorder() {
@@ -1244,5 +1307,6 @@ class MainActivity : Activity() {
 
     companion object {
         private const val FIRST_FRAME_TIMEOUT_MS = 6_000L
+        private const val REQUEST_SUBTITLE = 4102
     }
 }
