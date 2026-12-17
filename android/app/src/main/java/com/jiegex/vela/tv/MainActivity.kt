@@ -1886,10 +1886,101 @@ class MainActivity : Activity() {
                         Toast.makeText(this, "当前目录为空", Toast.LENGTH_SHORT).show()
                         return@onSuccess
                     }
-                    AlertDialog.Builder(this)
-                        .setTitle("${source.name} · 网盘目录")
-                        .setItems(rows.map { it.first }.toTypedArray()) { _, index ->
-                            val entry = rows[index].second ?: return@setItems
+                    val dialog = Dialog(this)
+                    val root = LinearLayout(this).apply {
+                        orientation = LinearLayout.VERTICAL
+                        setPadding(dp(18), dp(14), dp(18), dp(14))
+                        background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                            intArrayOf(Color.rgb(7, 20, 39), Color.rgb(15, 37, 62)))
+                    }
+                    val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+                    header.addView(label("${source.name} · 私人影院", 20, Color.WHITE),
+                        LinearLayout.LayoutParams(0, dp(48), 1f))
+                    header.addView(Button(this).apply {
+                        text = "设置海报刮削"
+                        isAllCaps = false
+                        setOnClickListener {
+                            val input = EditText(this@MainActivity).apply {
+                                hint = "TMDB Read Access Token"
+                                setSingleLine(true)
+                                setText(PosterScraper.token(this@MainActivity))
+                            }
+                            AlertDialog.Builder(this@MainActivity).setTitle("海报与简介匹配")
+                                .setMessage("可选：填写自己的 TMDB Read Access Token。凭据仅保存在本机；未配置时使用文件名和深空蓝默认封面。")
+                                .setView(input).setPositiveButton("保存") { _, _ ->
+                                    PosterScraper.saveToken(this@MainActivity, input.text.toString())
+                                    dialog.dismiss()
+                                    browseWebDav(source, folderUrl)
+                                }.setNegativeButton("取消", null).show().also { styleDialog(it) }
+                        }
+                    }, LinearLayout.LayoutParams(dp(142), dp(42)))
+                    root.addView(header)
+                    val scroll = ScrollView(this).apply { isFillViewport = true }
+                    val grid = GridLayout(this).apply {
+                        columnCount = (resources.displayMetrics.widthPixels / dp(190)).coerceIn(2, 6)
+                        useDefaultMargins = false
+                    }
+                    rows.forEach { (rowTitle, entry) ->
+                        if (entry == null) return@forEach
+                        val card = LinearLayout(this).apply {
+                            orientation = LinearLayout.VERTICAL
+                            isFocusable = true
+                            isFocusableInTouchMode = true
+                            isClickable = true
+                            setPadding(dp(7), dp(7), dp(7), dp(8))
+                            background = GradientDrawable().apply {
+                                cornerRadius = dp(10).toFloat()
+                                setColor(Color.rgb(14, 34, 56))
+                                setStroke(dp(1), Color.argb(100, 69, 133, 181))
+                            }
+                        }
+                        val cover = FrameLayout(this).apply {
+                            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                                intArrayOf(Color.rgb(19, 57, 88), Color.rgb(5, 17, 34)))
+                        }
+                        val poster = ImageView(this).apply {
+                            scaleType = ImageView.ScaleType.CENTER_CROP
+                            contentDescription = entry.name
+                            tag = entry.url
+                        }
+                        cover.addView(poster, FrameLayout.LayoutParams(
+                            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+                        val fallback = label(if (entry.isCollection) "📁" else "VELA", 22, Color.rgb(104, 160, 199)).apply {
+                            gravity = Gravity.CENTER
+                        }
+                        cover.addView(fallback, FrameLayout.LayoutParams(
+                            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+                        card.addView(cover, LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, dp(176)))
+                        val parsed = if (entry.isPlayableMedia) PosterScraper.parseFileName(entry.name) else entry.name to 0
+                        val titleView = label(parsed.first, 13, Color.WHITE).apply {
+                            maxLines = 2
+                            ellipsize = android.text.TextUtils.TruncateAt.END
+                            setPadding(dp(2), dp(7), dp(2), dp(2))
+                        }
+                        card.addView(titleView)
+                        val metaView = label(if (entry.isCollection) "文件夹" else if (parsed.second > 0) parsed.second.toString() else "本地片库", 10, Color.rgb(139, 177, 207))
+                        card.addView(metaView)
+                        if (entry.isPlayableMedia) {
+                            io.execute {
+                                val metadata = PosterScraper.lookup(this, entry.name)
+                                runOnUiThread {
+                                    if (poster.tag == entry.url) {
+                                        if (metadata.posterUrl.isNotBlank()) {
+                                            loadCmsPoster(metadata.posterUrl, poster)
+                                            fallback.visibility = View.GONE
+                                        }
+                                        titleView.text = metadata.title
+                                        metaView.text = listOfNotNull(
+                                            metadata.year.takeIf { it > 0 }?.toString(),
+                                            metadata.rating.takeIf { it.isNotBlank() }?.let { "★ $it" },
+                                            metadata.overview.takeIf { it.isNotBlank() }?.take(48)
+                                        ).joinToString(" · ").ifBlank { "未匹配 · 文件名回退" }
+                                    }
+                                }
+                            }
+                        }
+                        card.setOnClickListener {
                             if (entry.isCollection) browseWebDav(source, entry.url)
                             else if (entry.isPlayableMedia) {
                                 AlertDialog.Builder(this).setTitle(entry.name)
@@ -1899,8 +1990,24 @@ class MainActivity : Activity() {
                                     }.setNegativeButton("取消", null).show().also { styleDialog(it) }
                             } else Toast.makeText(this, "暂不支持此文件格式", Toast.LENGTH_SHORT).show()
                         }
-                        .setNegativeButton("关闭", null)
-                        .show().also { styleDialog(it) }
+                        grid.addView(card, GridLayout.LayoutParams().apply {
+                            width = dp(164); height = dp(246)
+                            setMargins(dp(5), dp(6), dp(5), dp(6))
+                            columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                        })
+                        styleRemoteControls(card)
+                    }
+                    scroll.addView(grid)
+                    root.addView(scroll, LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+                    dialog.setContentView(root)
+                    dialog.show()
+                    dialog.window?.apply {
+                        setBackgroundDrawableResource(android.R.color.transparent)
+                        setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                    }
+                    styleRemoteControls(root)
+                    grid.getChildAt(0)?.requestFocus()
                 }.onFailure { failure ->
                     sourceManager.updateRefreshResult(source.id, "失败", error = failure.message ?: "WebDAV 读取失败")
                     Toast.makeText(this, "网盘读取失败：${failure.message}", Toast.LENGTH_LONG).show()
