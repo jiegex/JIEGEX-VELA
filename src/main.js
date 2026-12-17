@@ -1,5 +1,6 @@
 import './style.css'
 import Hls from 'hls.js'
+import { mountVodCatalog } from './vod-catalog.js'
 
 const LIVE_URL = 'https://velatv.jiegex.workers.dev/JIEGEX-IPTV.m3u'
 const groups = [
@@ -52,7 +53,7 @@ function page(p){
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===p))
  $('#home-view').hidden=p!=='首页';$('#quick-view').hidden=p!=='首页'
  $('#live-view').hidden=p!=='电视直播';$('#catalog-view').hidden=!['电影','电视剧','综艺','动漫','体育'].includes(p)
- if(!$('#catalog-view').hidden)$('#catalog-title').textContent=p
+ if(!$('#catalog-view').hidden){$('#catalog-title').textContent=p;mountVodCatalog(p,$('#catalog-view'))}
  if(p==='电视直播')loadLive()
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)))
