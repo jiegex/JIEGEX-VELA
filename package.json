@@ -30,7 +30,8 @@
     "files": [
       "dist/**/*",
       "electron/main.cjs",
-      "electron/preload.cjs"
+      "electron/preload.cjs",
+      "electron/assets/jiegex.ico"
     ],
     "asar": true,
     "win": {
@@ -48,13 +49,17 @@
           ]
         }
       ],
-      "artifactName": "JIEGEX-VELA-${version}-${arch}.${ext}"
+      "artifactName": "JIEGEX-VELA-${version}-${arch}.${ext}",
+      "icon": "build/icon.ico"
     },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
-      "createStartMenuShortcut": true
+      "createStartMenuShortcut": true,
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "installerHeaderIcon": "build/icon.ico"
     }
   }
 }
