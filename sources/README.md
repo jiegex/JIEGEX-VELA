@@ -5,8 +5,9 @@
 - The configured upstream endpoints are treated as untrusted input.
 - Only declarative HTTP(S) source metadata is retained.
 - Entries that explicitly require cookies or login are excluded.
+- TVBox type-3/CSP entries that depend on executable plugin/JAR code are excluded from the native CMS list; they are not treated as direct-play sources.
 - Remote JARs, JavaScript, parser extensions and shell code are never executed.
 - A temporarily unreachable upstream does not erase its last-known-good source metadata.
-- A source being reachable does not guarantee that every title or stream can play.
+- A source configuration being reachable does not guarantee that its individual API endpoints, titles or streams can play; client-side playback checks remain mandatory.
 
 The generated JSON is committed to the repository so it can be served as a static asset. Cloudflare must expose the repository's built/static asset directory at `/sources/vod.json`; this repository currently has no Worker routing configuration, so the public `workers.dev` URL cannot be confirmed from source code alone.
