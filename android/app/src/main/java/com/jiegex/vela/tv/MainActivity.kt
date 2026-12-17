@@ -376,6 +376,7 @@ class MainActivity : Activity() {
     private fun beginPlayback(connectingTitle: String? = null) {
         liveBrowserPanel?.visibility = View.GONE
         videoContainer.visibility = View.VISIBLE
+        videoContainer.post { videoContainer.requestFocus() }
         playbackRequestLabel = connectingTitle?.takeIf { it.isNotBlank() }
         val parsed = routeInput.text.toString()
             .lineSequence()
@@ -481,6 +482,7 @@ class MainActivity : Activity() {
             updateStatus("所有线路均未能播放，请检查源地址或网络")
             releasePlayerOnly()
             activeSessionId = null
+            restoreLiveHome()
             return
         }
 
@@ -856,6 +858,7 @@ class MainActivity : Activity() {
             updateStatus("$reason；备用线路已耗尽")
             releasePlayerOnly()
             activeSessionId = null
+            restoreLiveHome()
             return
         }
         updateStatus("$reason；切换到线路 ${routeIndex + 1}")
@@ -872,9 +875,13 @@ class MainActivity : Activity() {
         routes = emptyList()
         routeList.adapter = null
         updateStatus(message)
+        restoreLiveHome()
+    }
+
+    private fun restoreLiveHome() {
         liveBrowserPanel?.visibility = View.VISIBLE
         videoContainer.visibility = View.GONE
-        groupList.requestFocus()
+        if (::groupList.isInitialized) groupList.requestFocus()
     }
 
     private fun invalidateSession() {
@@ -991,7 +998,7 @@ class MainActivity : Activity() {
         }
     
         private fun showStoredDanmakuForCurrentEpisode() {
-        if (routeIndex != 0 || currentEpisodeIndex <= 0) return
+        if (currentEpisodeIndex <= 0) return
         danmakuStore.recent(currentPlaybackTitle, currentPlaybackYear, 10).forEachIndexed { index, message ->
             handler.postDelayed({ showDanmaku(message) }, index * 900L)
         }
