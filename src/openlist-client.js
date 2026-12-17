@@ -49,7 +49,11 @@ export class OpenListClient {
   async ensureCacheDirectory(mountPath) {
     const root = cacheRootForMount(mountPath);
     try { await this.list(root); }
-    catch (error) { await this.mkdir(root); await this.list(root); }
+    catch (error) {
+      if (!/404|not found|不存在|no such/i.test(String(error?.message || error))) throw error;
+      await this.mkdir(root);
+      await this.list(root);
+    }
     return root;
   }
   async enqueueDirectTransfer(mountPath, mediaUrl) {
