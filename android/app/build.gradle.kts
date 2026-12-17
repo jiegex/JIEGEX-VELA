@@ -68,7 +68,35 @@ val prepareMpvNativeLibs by tasks.registering {
         }
     }
 }
-tasks.named("preBuild").configure { dependsOn(prepareMpvNativeLibs) }
+val verifyMpvNativeLibs by tasks.registering {
+    dependsOn(prepareMpvNativeLibs)
+    doLast {
+        val expected = mapOf("arm64-v8a" to Pair(2, 183), "armeabi-v7a" to Pair(1, 40))
+        expected.forEach { (abi, signature) ->
+            val dir = File(file("src/main/jniLibs"), abi)
+            val libraries = dir.listFiles()?.filter { it.isFile && it.name.endsWith(".so") }.orEmpty()
+            check(libraries.any { it.name == "libmpv.so" } && libraries.any { it.name == "libplayer.so" }) {
+                "Missing libmpv JNI libraries for $abi"
+            }
+            libraries.forEach { library ->
+                java.io.RandomAccessFile(library, "r").use { elf ->
+                    val header = ByteArray(20)
+                    elf.readFully(header)
+                    check(header[0] == 0x7f.toByte() && header[1] == 'E'.code.toByte() &&
+                        header[2] == 'L'.code.toByte() && header[3] == 'F'.code.toByte()) {
+                        "Invalid ELF native library: ${library.name}"
+                    }
+                    val elfClass = header[4].toInt() and 0xff
+                    val machine = (header[18].toInt() and 0xff) or ((header[19].toInt() and 0xff) shl 8)
+                    check(elfClass == signature.first && machine == signature.second) {
+                        "Wrong ELF ABI for ${library.name} in $abi (class=$elfClass, machine=$machine)"
+                    }
+                }
+            }
+        }
+    }
+}
+tasks.named("preBuild").configure { dependsOn(verifyMpvNativeLibs) }
 
 dependencies {
     implementation("androidx.media3:media3-exoplayer:1.6.1")
