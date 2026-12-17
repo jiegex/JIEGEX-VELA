@@ -93,6 +93,7 @@ class MainActivity : Activity() {
     private var liveDrawerDialog: AlertDialog? = null
     private var drawerHideTask: Runnable? = null
     private var playbackControls: LinearLayout? = null
+    private var routeStatusControl: Button? = null
     private var controlsHideTask: Runnable? = null
     private var shellHeader: View? = null
     private var homeScreen: LinearLayout? = null
@@ -563,6 +564,9 @@ class MainActivity : Activity() {
         cancelFirstFrameTimeout()
         val url = routes[routeIndex]
         val routeInfo = routeMetadata.getOrNull(routeIndex)
+        routeStatusControl?.text = "线路${routeIndex + 1}" +
+            (routeInfo?.latencyMs?.let { " · ${it}ms" } ?: "") +
+            if (routeIndex == 0) " · 极速" else ""
         val requestHeaders = linkedMapOf<String, String>().apply {
             routeInfo?.userAgent?.takeIf { it.isNotBlank() }?.let { put("User-Agent", it) }
             routeInfo?.referer?.takeIf { it.isNotBlank() }?.let { put("Referer", it) }
@@ -1024,8 +1028,8 @@ class MainActivity : Activity() {
                     setStroke(dp(1), Color.argb(120, 75, 160, 220))
                 }
             }
-            fun control(title: String, action: () -> Unit) {
-                controls.addView(Button(this).apply {
+            fun control(title: String, action: () -> Unit): Button {
+                val button = Button(this).apply {
                     text = title
                     isAllCaps = false
                     textSize = 11f
@@ -1033,15 +1037,18 @@ class MainActivity : Activity() {
                     setPadding(dp(9), 0, dp(9), 0)
                     setTextColor(Color.WHITE)
                     setOnClickListener { action() }
-                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)).apply {
+                }
+                controls.addView(button, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)).apply {
                     marginStart = dp(3); marginEnd = dp(3)
                 })
+                return button
             }
+            routeStatusControl = null
             if (livePlaybackSession) {
                 control("选台") { showLiveDrawer() }
-                control("线路") { showRoutePicker() }
+                routeStatusControl = control("线路1 · 极速") { showRoutePicker() }
             } else {
-                control("线路") { showRoutePicker() }
+                routeStatusControl = control("线路") { showRoutePicker() }
                 if (currentEpisodeIndex > 0) {
                     control("设片头结束点") { setCurrentIntroMarker() }
                     control("设片尾开始点") { setCurrentOutroMarker() }
