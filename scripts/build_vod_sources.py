@@ -56,7 +56,12 @@ def cookie_required(item: dict[str, Any]) -> bool:
 def normalize_site(item: Any, base_url: str) -> dict[str, Any] | None:
     if not isinstance(item, dict) or item.get("disabled") is True or item.get("enabled") is False:
         return None
-    if cookie_required(item):
+    if cookie_required(item) or item.get("jar") or item.get("spider"):
+        return None
+    # Only standard declarative CMS/JSON APIs are usable by the native client.
+    # TVBox type=3/CSP entries require executable plugin code and are not direct sources.
+    source_type = str(item.get("type") or "1").lower()
+    if source_type not in ("0", "1", "cms", "json", "api"):
         return None
     api = item.get("api") or item.get("url") or item.get("source")
     if not is_http_url(api, base_url):
@@ -69,7 +74,7 @@ def normalize_site(item: Any, base_url: str) -> dict[str, Any] | None:
     result: dict[str, Any] = {
         "name": name[:100],
         "api": api,
-        "type": str(item.get("type") or "cms").lower()[:24],
+        "type": source_type[:24],
         "searchable": bool(item.get("searchable", True)),
         "quickSearch": bool(item.get("quickSearch", item.get("quick_search", True))),
         "filterable": bool(item.get("filterable", True)),
