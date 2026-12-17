@@ -798,12 +798,9 @@ class MainActivity : Activity() {
         items += "极客播放参数"; actions += { showGeekPanelInfo() }
         items += if (geekPanelVisible) "折叠极客面板" else "展开极客面板"; actions += { toggleGeekPanel() }
         items += if (danmakuEnabled) "关闭弹幕" else "开启弹幕"; actions += { toggleDanmaku() }
-        items += "弹幕透明度 +"; actions += { danmakuAlpha = (danmakuAlpha + 0.1f).coerceAtMost(1f) }
-        items += "弹幕透明度 −"; actions += { danmakuAlpha = (danmakuAlpha - 0.1f).coerceAtLeast(0.2f) }
-        items += "弹幕显示区域"; actions += {
-            danmakuRegion = (danmakuRegion + 1) % 3
-            Toast.makeText(this, arrayOf("顶部 1/3", "中部 1/3", "底部 1/3")[danmakuRegion], Toast.LENGTH_SHORT).show()
-        }
+        items += "弹幕透明度 +"; actions += { setDanmakuAlpha(danmakuAlpha + 0.1f) }
+        items += "弹幕透明度 −"; actions += { setDanmakuAlpha(danmakuAlpha - 0.1f) }
+        items += "弹幕显示区域"; actions += { cycleDanmakuRegion() }
         items += "手机扫码发送弹幕"; actions += { startQrSourceTransfer() }
         AlertDialog.Builder(this).setTitle("JIEGEX-VELA 播放控制")
             .setItems(items.toTypedArray()) { _, which -> actions[which].invoke() }
@@ -1013,7 +1010,23 @@ class MainActivity : Activity() {
             }
         }
     
-        private fun toggleDanmaku() {
+        private fun setDanmakuAlpha(value: Float) {
+        danmakuAlpha = value.coerceIn(0.2f, 1f)
+        danmakuViews.forEach { it.alpha = danmakuAlpha }
+        Toast.makeText(this, "弹幕透明度：${(danmakuAlpha * 100).toInt()}%", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun cycleDanmakuRegion() {
+        danmakuRegion = (danmakuRegion + 1) % 3
+        danmakuViews.forEachIndexed { index, view ->
+            val params = view.layoutParams as? FrameLayout.LayoutParams ?: return@forEachIndexed
+            params.topMargin = (videoContainer.height * danmakuRegion / 3) + dp(18 + (index % 3) * 34)
+            view.layoutParams = params
+        }
+        Toast.makeText(this, arrayOf("顶部 1/3", "中部 1/3", "底部 1/3")[danmakuRegion], Toast.LENGTH_SHORT).show()
+    }
+
+    private fun toggleDanmaku() {
             danmakuEnabled = !danmakuEnabled
             if (!danmakuEnabled) {
                 danmakuViews.toList().forEach(videoContainer::removeView)
