@@ -10,6 +10,7 @@ A TV-first personal entertainment client for Android TV, browser-based big scree
 - Android TV native player under `android/`: Media3 hardware decoding, SurfaceView default rendering, TextureView option and libmpv software fallback.
 - CMS VOD poster wall using poster/rating metadata when supplied by the configured CMS source.
 - Native YouTube search/browse page using NewPipe Extractor.
+- Generic WebDAV/OpenList mounts with Android Keystore-encrypted credentials, directory browsing, authenticated playback and offline download queue.
 - Daily generated VOD source metadata catalogue under `sources/vod.json`, copied to `public/sources/vod.json` for static hosting.
 
 ## Live playlist
@@ -74,5 +75,5 @@ GitHub Actions runs shared-contract tests, the Web production build and Android 
 
 - The native Android app is still being iterated; the full finished TV home experience is not yet feature-complete.
 - Global public movie rankings require a stable metadata provider/API credential. The current VOD catalogue only indexes supported source metadata.
-- OpenList/WebDAV multi-cloud account mounting and secure credential storage are not yet implemented.
+- Android can mount a standard WebDAV endpoint. To access Baidu Netdisk, Google Drive and OneDrive together, those accounts still need to be mounted in OpenList on the X220/NAS first; the Windows OpenList server setup is not part of this Android client change.
 - The permanent `jiegex/jieiptv/logos/` library still needs its own PR because that repository enforces PR-only changes.
