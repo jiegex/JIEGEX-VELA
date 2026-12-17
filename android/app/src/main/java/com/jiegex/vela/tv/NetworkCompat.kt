@@ -19,11 +19,13 @@ import javax.net.ssl.X509TrustManager
  */
 object NetworkCompat {
     @Volatile private var client: OkHttpClient? = null
+    @Volatile private var applicationContext: Context? = null
     private var platformSocketFactory: SSLSocketFactory? = null
     @Volatile var legacyTlsEnabled: Boolean = true
         private set
 
     @Synchronized fun install(context: Context, enabled: Boolean = true) {
+        applicationContext = context.applicationContext
         if (platformSocketFactory == null) platformSocketFactory = HttpsURLConnection.getDefaultSSLSocketFactory()
         configure(context, enabled)
     }
@@ -55,6 +57,16 @@ object NetworkCompat {
             .connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
             .readTimeout(18, java.util.concurrent.TimeUnit.SECONDS)
             .build()
+    }
+
+    fun sourceCacheFile(key: String): java.io.File? {
+        val context = applicationContext ?: return null
+        val digest = java.security.MessageDigest.getInstance("SHA-256")
+            .digest(key.toByteArray(Charsets.UTF_8))
+            .joinToString("") { "%02x".format(it) }
+        val directory = java.io.File(context.filesDir, "vela-source-cache")
+        if (!directory.exists() && !directory.mkdirs()) return null
+        return java.io.File(directory, digest + ".txt")
     }
 
     fun httpClient(): OkHttpClient =
