@@ -13,9 +13,10 @@ export function detectCloudProvider(value) {
   catch { return null; }
 }
 export function cacheRootForMount(mountPath) {
-  const mount = String(mountPath || "").trim().replace(/\\/g, "/").replace(/\/+$/, "");
-  if (!mount.startsWith("/") || mount.startsWith("//") || mount.split("/").some(part => part === "." || part === "..")) throw new Error("OpenList mount path must be an absolute, normalized path");
+  const raw = String(mountPath || "").trim().replace(/\\/g, "/");
+  const mount = raw.length > 1 ? raw.replace(/\/+$/, "") : raw;
   if (mount === "/") throw new Error("A storage mount path is required; root-wide cache operations are forbidden");
+  if (!mount.startsWith("/") || mount.startsWith("//") || mount.split("/").some(part => part === "." || part === "..")) throw new Error("OpenList mount path must be an absolute, normalized path");
   return mount + "/VELA_Cache";
 }
 export function isInsideCache(cacheRoot, candidate) {
