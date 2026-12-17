@@ -2245,26 +2245,66 @@ class MainActivity : Activity() {
             }
             runOnUiThread {
                 result.onSuccess { providers ->
-                    if (providers.isEmpty()) {
-                        AlertDialog.Builder(this)
-                            .setTitle("影视源目录已加载")
-                            .setMessage("JSON 结构解析成功，但当前目录没有通过样本播放验证的公开 CMS 接口。五大分类海报墙使用每日目录数据；实际播放请添加可用的 CMS JSON API。")
-                            .setPositiveButton("添加自定义 CMS 源") { _, _ -> showAddSourceDialog("CMS_JSON") }
-                            .setNegativeButton("关闭", null)
-                            .show().also { styleDialog(it) }
-                    } else {
-                        AlertDialog.Builder(this).setTitle("选择已验证影视接口")
-                            .setItems(providers.map { it.name }.toTypedArray()) { _, index ->
-                                val provider = providers[index]
+                    val options = listOf("五大分类海报墙") + providers.map { it.name }
+                    AlertDialog.Builder(this).setTitle("影视源目录")
+                        .setItems(options.toTypedArray()) { _, index ->
+                            if (index == 0) showDailyVodCatalog(source)
+                            else {
+                                val provider = providers[index - 1]
                                 showCmsBrowser(source.copy(
                                     name = provider.name,
                                     kind = "CMS_JSON",
                                     config = JSONObject().put("url", provider.api)
                                 ))
+                            }
+                        }
+                        .setPositiveButton("添加自定义 CMS 源") { _, _ -> showAddSourceDialog("CMS_JSON") }
+                        .setNegativeButton("关闭", null).show().also { styleDialog(it) }
+                }.onFailure {
+                    Toast.makeText(this, "影视目录读取失败：${it.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    private fun showDailyVodCatalog(source: VelaSource) {
+        io.execute {
+            val result = runCatching {
+                val root = JSONObject(SourceHttp.get("https://vela.jiegex.workers.dev/data/daily-catalog.json"))
+                val categories = root.optJSONObject("categories") ?: JSONObject()
+                val names = listOf("电影", "电视剧", "综艺", "动漫", "短剧")
+                names.mapNotNull { name ->
+                    val rows = categories.optJSONArray(name) ?: return@mapNotNull null
+                    val items = (0 until rows.length()).mapNotNull { index ->
+                        val row = rows.optJSONObject(index) ?: return@mapNotNull null
+                        val title = row.optString("title").trim()
+                        if (title.isBlank()) return@mapNotNull null
+                        CmsVodItem(
+                            id = row.optString("id", title),
+                            name = title,
+                            year = row.optString("year").toIntOrNull() ?: 0,
+                            remarks = row.optString("overview"),
+                            posterUrl = row.optString("poster"),
+                            score = row.optString("rating")
+                        )
+                    }
+                    name to items
+                }.toMap()
+            }
+            runOnUiThread {
+                result.onSuccess { categories ->
+                    val names = listOf("电影", "电视剧", "综艺", "动漫", "短剧").filter { !categories[it].isNullOrEmpty() }
+                    if (names.isEmpty()) {
+                        Toast.makeText(this, "每日影视目录暂时没有可展示的海报", Toast.LENGTH_LONG).show()
+                    } else {
+                        AlertDialog.Builder(this).setTitle("五大影视分类")
+                            .setItems(names.toTypedArray()) { _, index ->
+                                val name = names[index]
+                                showCmsItems(source, categories[name].orEmpty(), allowDetail = false, title = name)
                             }.setNegativeButton("关闭", null).show().also { styleDialog(it) }
                     }
                 }.onFailure {
-                    Toast.makeText(this, "影视目录读取失败：${it.message}", Toast.LENGTH_LONG).show()
+                    Toast.makeText(this, "每日影视目录读取失败：${it.message}", Toast.LENGTH_LONG).show()
                 }
             }
         }
@@ -2306,7 +2346,7 @@ class MainActivity : Activity() {
             }.setNegativeButton("取消", null).show()
     }
 
-    private fun showCmsItems(source: VelaSource, items: List<CmsVodItem>) {
+    private fun showCmsItems(source: VelaSource, items: List<CmsVodItem>, allowDetail: Boolean = true, title: String = "精选影视") {
         if (items.isEmpty()) {
             Toast.makeText(this, "没有找到影片", Toast.LENGTH_SHORT).show()
             return
@@ -2322,7 +2362,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        header.addView(label("精选影视 · ${items.size} 部", 21, Color.WHITE),
+        header.addView(label("${title} · ${items.size} 部", 21, Color.WHITE),
             LinearLayout.LayoutParams(0, dp(48), 1f))
         header.addView(Button(this).apply {
             text = "关闭"
@@ -2350,6 +2390,10 @@ class MainActivity : Activity() {
                     setStroke(dp(1), Color.argb(90, 86, 151, 205))
                 }
                 setOnClickListener {
+                    if (!allowDetail) {
+                        Toast.makeText(this@MainActivity, "这是公开海报目录；当前没有已验证的播放接口，请添加可用 CMS JSON 源。", Toast.LENGTH_LONG).show()
+                        return@setOnClickListener
+                    }
                     dialog.dismiss()
                     io.execute {
                         val result = runCatching { CmsApiClient.detail(source.config.getString("url"), item.id) }
