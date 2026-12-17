@@ -1770,21 +1770,63 @@ class MainActivity : Activity() {
     }
 
     private fun chooseSourceKind() {
-        AlertDialog.Builder(this).setTitle("选择订阅源类型")
-            .setItems(arrayOf("M3U / TXT 直播源", "CMS JSON 点播接口")) { _, which -> showAddSourceDialog(if (which == 0) "M3U" else "CMS_JSON") }
-            .setNegativeButton("取消", null).show()
+        AlertDialog.Builder(this).setTitle("选择添加类型")
+            .setItems(arrayOf("M3U / TXT 直播源", "CMS JSON 点播接口", "我的网盘（WebDAV / OpenList）")) { _, which ->
+                showAddSourceDialog(when (which) {
+                    0 -> "M3U"
+                    1 -> "CMS_JSON"
+                    else -> "WEBDAV"
+                })
+            }.setNegativeButton("取消", null).show()
     }
 
     private fun showAddSourceDialog(kind: String) {
-        val box = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(20), dp(8), dp(20), 0) }
-        val name = EditText(this).apply { hint = "源名称（可选）" }
-        val url = EditText(this).apply { hint = "粘贴订阅 URL"; inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI }
-        box.addView(name); box.addView(url)
-        AlertDialog.Builder(this).setTitle(if (kind == "M3U") "导入直播源" else "导入 CMS JSON")
-            .setView(box).setPositiveButton("导入") { _, _ ->
-                runCatching { sourceManager.add(name.text.toString(), kind, url.text.toString().trim()) }
-                    .onSuccess { Toast.makeText(this, "已添加订阅源", Toast.LENGTH_SHORT).show(); showSourceManager() }
-                    .onFailure { Toast.makeText(this, it.message ?: "导入失败", Toast.LENGTH_LONG).show() }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), 0)
+        }
+        val name = EditText(this).apply { hint = "名称（可选）" }
+        val url = EditText(this).apply {
+            hint = if (kind == "WEBDAV") "WebDAV 地址，例如 https://nas.example/dav/" else "粘贴订阅 URL"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_URI
+        }
+        box.addView(name)
+        box.addView(url)
+        val username = if (kind == "WEBDAV") EditText(this).apply {
+            hint = "用户名（可留空）"
+            setSingleLine(true)
+        } else null
+        val password = if (kind == "WEBDAV") EditText(this).apply {
+            hint = "密码（使用 Android Keystore 加密保存）"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            setSingleLine(true)
+        } else null
+        username?.let(box::addView)
+        password?.let(box::addView)
+        val title = when (kind) {
+            "M3U" -> "导入直播源"
+            "CMS_JSON" -> "导入 CMS JSON"
+            else -> "挂载私人网盘"
+        }
+        AlertDialog.Builder(this).setTitle(title)
+            .setView(box).setPositiveButton("保存") { _, _ ->
+                runCatching {
+                    if (kind == "WEBDAV") {
+                        sourceManager.addWebDav(
+                            name.text.toString(),
+                            url.text.toString().trim(),
+                            username?.text?.toString().orEmpty(),
+                            password?.text?.toString().orEmpty()
+                        )
+                    } else {
+                        sourceManager.add(name.text.toString(), kind, url.text.toString().trim())
+                    }
+                }.onSuccess {
+                    Toast.makeText(this, if (kind == "WEBDAV") "网盘挂载已加密保存" else "已添加订阅源", Toast.LENGTH_SHORT).show()
+                    showSourceManager()
+                }.onFailure {
+                    Toast.makeText(this, it.message ?: "保存失败", Toast.LENGTH_LONG).show()
+                }
             }.setNegativeButton("取消", null).show()
     }
 
