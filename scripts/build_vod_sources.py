@@ -7,6 +7,7 @@ remote JavaScript, JARs, Python, shell commands, or parser extensions.
 from __future__ import annotations
 
 import json
+from concurrent.futures import ThreadPoolExecutor
 import os
 import re
 import time
@@ -148,6 +149,19 @@ def fetch(url: str) -> tuple[int, str, Any, int]:
         return 0, "", None, int((time.monotonic() - started) * 1000)
 
 
+def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any] | None, int]:
+    api = site["api"]
+    separator = "&" if "?" in api else "?"
+    probe_url = api + separator + "ac=list"
+    status, content_type, payload, elapsed = fetch(probe_url)
+    if 200 <= status < 400 and isinstance(payload, (dict, list)):
+        checked = dict(site)
+        checked["status"] = "online"
+        checked["responseMs"] = elapsed
+        return checked, elapsed
+    return None, elapsed
+
+
 def build() -> dict[str, Any]:
     previous: dict[str, Any] = {}
     if OUTPUT.exists():
@@ -159,7 +173,11 @@ def build() -> dict[str, Any]:
     providers: list[dict[str, Any]] = []
     for name, url in PROVIDERS:
         status, content_type, payload, elapsed = fetch(url)
-        sites = collect_sites(payload, url) if payload is not None else []
+        candidates = collect_sites(payload, url) if payload is not None else []
+        # Probe up to 50 standard CMS APIs concurrently; configuration reachability alone is not enough.
+        with ThreadPoolExecutor(max_workers=8) as pool:
+            probed = list(pool.map(probe_cms_site, candidates[:50]))
+        sites = [site for site, _ in probed if site is not None]
         record: dict[str, Any] = {
             "name": name,
             "configUrl": url,
@@ -167,6 +185,8 @@ def build() -> dict[str, Any]:
             "httpStatus": status or None,
             "responseMs": elapsed,
             "contentType": content_type[:100],
+            "testedSites": len(probed),
+            "deadSites": sum(1 for site, _ in probed if site is None),
             "cookieFreeSites": len(sites),
             "excludedPluginOrCookieSources": count_excluded_plugins(payload),
             "sites": sites,
