@@ -111,6 +111,7 @@ class MainActivity : Activity() {
     private lateinit var channelList: ListView
     private var loadedLiveChannels: List<LiveChannelEntry> = emptyList()
     private var playbackRequestLabel: String? = null
+    private lateinit var sourceUpdatedLabel: TextView
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -314,7 +315,20 @@ class MainActivity : Activity() {
         groupList.nextFocusRightId = channelList.id
         liveBrowser.clipChildren = false
         liveBrowser.clipToPadding = false
-        liveBrowser.addView(groupList, LinearLayout.LayoutParams(dp(180), ViewGroup.LayoutParams.MATCH_PARENT))
+        val groupColumn = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        groupColumn.addView(label("VELATV", 19, Color.WHITE).apply {
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
+            letterSpacing = 0.12f
+            setPadding(dp(12), dp(12), dp(8), dp(4))
+        })
+        sourceUpdatedLabel = label("最近更新：等待首次拉取", 10, Color.rgb(132, 190, 226)).apply {
+            setPadding(dp(12), 0, dp(8), dp(12))
+            maxLines = 1
+            ellipsize = android.text.TextUtils.TruncateAt.END
+        }
+        groupColumn.addView(sourceUpdatedLabel)
+        groupColumn.addView(groupList, LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        liveBrowser.addView(groupColumn, LinearLayout.LayoutParams(dp(190), ViewGroup.LayoutParams.MATCH_PARENT))
         liveBrowser.addView(channelList, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
         liveBrowserPanel = liveBrowser
         screen.addView(liveBrowser, LinearLayout.LayoutParams(
@@ -1189,7 +1203,7 @@ class MainActivity : Activity() {
                             listOf(ParsedChannel(enabled.name, enabled.name, listOf(ParsedRoute(sourceUrl))))
                         } else {
                             LiveSourceParser.parse(SourceHttp.get(sourceUrl)).map { channel ->
-                                channel.copy(group = "${enabled.name} · ${channel.group}")
+                                channel.copy(group = channel.group.removePrefix("${enabled.name} · ").trim())
                             }.also { if (it.isEmpty()) error("未识别到频道") }
                         }
                         loaded += channels.map { LiveChannelEntry(enabled.id, it) }
@@ -1235,9 +1249,7 @@ class MainActivity : Activity() {
                 })
                 fun showGroup(position: Int) {
                     val rows = aggregated.filter { it.channel.group == groups.getOrNull(position) }
-                    channelList.adapter = remoteListAdapter(rows.map {
-                        "${it.channel.name}  ·  ${it.channel.routes.size} 条线路"
-                    })
+                    channelList.adapter = remoteListAdapter(rows.map { it.channel.name })
                     val selectedChannel = rows.indexOfFirst { it.channel.name == previousChannelName }
                     channelList.setSelection(selectedChannel.coerceAtLeast(0))
                     channelList.setOnItemClickListener { _, _, index, _ ->
@@ -1261,6 +1273,9 @@ class MainActivity : Activity() {
                 }
                 updateStatus(if (failures.isEmpty()) summary else "$summary；失败 ${failures.size} 个源")
                 if (final) {
+                    val refreshedAt = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
+                    sourceUpdatedLabel.text = "最近更新：$refreshedAt"
+                    getSharedPreferences("vela_settings", MODE_PRIVATE).edit().putString("live_last_refresh", refreshedAt).apply()
                     Toast.makeText(this, summary, Toast.LENGTH_LONG).show()
                     if (failures.isNotEmpty()) Toast.makeText(this, failures.joinToString("\n"), Toast.LENGTH_LONG).show()
                 }
@@ -1320,9 +1335,7 @@ class MainActivity : Activity() {
         groupsView.adapter = remoteListAdapter(groups)
         fun showGroup(position: Int) {
             val rows = loadedLiveChannels.filter { it.channel.group == groups.getOrNull(position) }
-            channelsView.adapter = remoteListAdapter(rows.map {
-                "${it.channel.name}    ·    ${it.channel.routes.size}条线路"
-            })
+            channelsView.adapter = remoteListAdapter(rows.map { it.channel.name })
             channelsView.setSelection(0)
             channelsView.setOnItemClickListener { _, _, index, _ ->
                 rows.getOrNull(index)?.let { entry ->
@@ -1874,11 +1887,11 @@ class MainActivity : Activity() {
                 ).apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = dp(9).toFloat()
-                    setStroke((resources.displayMetrics.density * if (focused) 2.5f else 1f).toInt().coerceAtLeast(1),
-                        if (focused) Color.rgb(137, 220, 255) else Color.rgb(75, 94, 116))
+                    setStroke(dp(if (focused) 3 else 1),
+                        if (focused) Color.WHITE else Color.rgb(75, 94, 116))
                 }
-                view.scaleX = if (focused) 1.04f else 1f
-                view.scaleY = if (focused) 1.04f else 1f
+                view.animate().scaleX(if (focused) 1.04f else 1f).scaleY(if (focused) 1.04f else 1f)
+                    .setDuration(140L).start()
                 view.elevation = dp(if (focused) 12 else 1).toFloat()
                 if (view is TextView) view.setTextColor(Color.WHITE)
             }
@@ -1935,6 +1948,12 @@ class MainActivity : Activity() {
             if (root is ListView) {
                 root.itemsCanFocus = false
                 root.descendantFocusability = ViewGroup.FOCUS_BEFORE_DESCENDANTS
+                root.setSelector(GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                    intArrayOf(Color.rgb(35, 151, 245), Color.rgb(10, 91, 190))).apply {
+                    cornerRadius = dp(8).toFloat()
+                    setStroke(dp(3), Color.WHITE)
+                })
+                root.setDrawSelectorOnTop(false)
             }
         }
         if (root is ViewGroup) {
