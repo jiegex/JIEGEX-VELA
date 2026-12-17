@@ -678,7 +678,8 @@ class MainActivity : Activity() {
 
     private fun adjustSubtitleDelay(deltaMs: Long, reset: Boolean = false) {
         subtitleDelayMs = if (reset) 0L else (subtitleDelayMs + deltaMs).coerceIn(-10_000L, 10_000L)
-        applySubtitleOffset()
+        if (usingMpvFallback && subtitleSourceUri == null) mpvFallbackView?.setSubtitleDelay(subtitleDelayMs)
+        else applySubtitleOffset(reset = reset)
         Toast.makeText(this, "字幕时间轴：${subtitleDelayMs}ms", Toast.LENGTH_SHORT).show()
     }
 
