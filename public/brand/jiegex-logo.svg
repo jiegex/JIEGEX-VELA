@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">JIEGEX</title>
+  <desc id="desc">Black geometric jie wordmark with a golden smile.</desc>
+  <rect width="512" height="512" rx="72" fill="#ffffff"/>
+  <g fill="#090909">
+    <path d="M154 178h92v112c0 50-29 79-81 79h-23v-37h20c28 0 43-15 43-43v-73h-51z"/>
+    <path d="M270 178h38v190h-38z"/>
+    <path d="M345 178h92v37h-54v24h54v37h-54c0 35 18 55 54 55v38c-61 0-92-35-92-96z"/>
+    <path d="M270 121h38v38h-38z"/>
+  </g>
+  <path d="M172 388c22 48 70 75 125 75s103-27 125-75" fill="none" stroke="#E2A326" stroke-width="26" stroke-linecap="butt"/>
+</svg>
