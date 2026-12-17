@@ -1,0 +1,54 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": null,
+  "policy": {
+    "defaultMode": "smart",
+    "cookieRequiredSources": "excluded",
+    "remoteCodeExecution": "disabled",
+    "note": "Daily generated source metadata. No remote scripts, JARs, or parser code are executed."
+  },
+  "providers": [
+    {
+      "name": "饭太硬",
+      "configUrl": "http://www.饭太硬.net/tv",
+      "status": "pending",
+      "cookieFreeSites": 0,
+      "sites": []
+    },
+    {
+      "name": "饭太硬备用",
+      "configUrl": "http://fty.xxooo.cf/tv",
+      "status": "pending",
+      "cookieFreeSites": 0,
+      "sites": []
+    },
+    {
+      "name": "肥猫",
+      "configUrl": "http://肥猫.net",
+      "status": "pending",
+      "cookieFreeSites": 0,
+      "sites": []
+    },
+    {
+      "name": "摸鱼儿",
+      "configUrl": "http://我不是.摸鱼儿.top",
+      "status": "pending",
+      "cookieFreeSites": 0,
+      "sites": []
+    },
+    {
+      "name": "王二小",
+      "configUrl": "http://tvbox.王二小放牛娃.top",
+      "status": "pending",
+      "cookieFreeSites": 0,
+      "sites": []
+    },
+    {
+      "name": "王二小新接口",
+      "configUrl": "https://9280.kstore.vip/newwex.json",
+      "status": "pending",
+      "cookieFreeSites": 0,
+      "sites": []
+    }
+  ]
+}
