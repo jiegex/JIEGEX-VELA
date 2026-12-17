@@ -25,6 +25,7 @@ data class VelaSource(
 }
 
 class SourceManager(context: Context) {
+    private val appContext = context.applicationContext
     private val prefs = context.getSharedPreferences("vela_source_manager", Context.MODE_PRIVATE)
 
     @Synchronized fun all(includeDeleted: Boolean = false): List<VelaSource> {
@@ -43,13 +44,35 @@ class SourceManager(context: Context) {
     }
 
     @Synchronized fun add(name: String, kind: String, url: String): VelaSource {
-        require(kind in setOf("M3U", "CMS_JSON"))
+        require(kind in setOf("M3U", "CMS_JSON", "WEBDAV"))
         require(url.startsWith("https://") || url.startsWith("http://")) { "只接受 HTTP(S) 地址" }
         val now = System.currentTimeMillis()
         val source = VelaSource(
             id = UUID.randomUUID().toString(), name = name.ifBlank { url.substringAfter("://").take(48) },
             kind = kind, enabled = true, config = JSONObject().put("url", url),
             createdAtMs = now, updatedAtMs = now
+        )
+        persist(all(true) + source)
+        return source
+    }
+
+    @Synchronized fun addWebDav(name: String, url: String, username: String, password: String): VelaSource {
+        require(url.startsWith("https://") || url.startsWith("http://")) { "WebDAV 只接受 HTTP(S) 地址" }
+        require(url.length <= 1800) { "WebDAV 地址过长" }
+        val now = System.currentTimeMillis()
+        val config = JSONObject()
+            .put("url", url.trim().trimEnd('/') + "/")
+            .put("usernameEncrypted", SecureCredentialStore.encrypt(appContext, username))
+            .put("passwordEncrypted", SecureCredentialStore.encrypt(appContext, password))
+            .put("credentialEncryption", "AndroidKeyStore-RSA")
+        val source = VelaSource(
+            id = UUID.randomUUID().toString(),
+            name = name.ifBlank { "我的网盘" },
+            kind = "WEBDAV",
+            enabled = true,
+            config = config,
+            createdAtMs = now,
+            updatedAtMs = now
         )
         persist(all(true) + source)
         return source
