@@ -394,8 +394,10 @@ class MainActivity : Activity() {
         capsule("直播") { groupList.requestFocus() }
         capsule("电影") { showCmsSourcePicker("电影") }
         capsule("电视剧") { showCmsSourcePicker("电视剧") }
-        capsule("YouTube") { showYouTubeHub() }
+        capsule("综艺") { showCmsSourcePicker("综艺") }
+        capsule("动漫") { showCmsSourcePicker("动漫") }
         capsule("短剧") { showCmsSourcePicker("短剧") }
+        capsule("YouTube") { showYouTubeHub() }
         capsule("搜索") { showYouTubeSearch() }
         capsule("源管理") { showSourceManager() }
         shellHeader = header
@@ -1229,6 +1231,11 @@ class MainActivity : Activity() {
             val entries = sourceManager.all()
             val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(8), dp(16), dp(8)) }
             content.addView(Button(this).apply {
+                text = "＋ 自定义点播源（输入 CMS JSON API）"
+                isFocusable = true
+                setOnClickListener { showAddSourceDialog("CMS_JSON") }
+            }, LinearLayout.LayoutParams.MATCH_PARENT, dp(50))
+            content.addView(Button(this).apply {
                 text = "📱 扫码新增源"; isFocusable = true
                 setOnClickListener { startQrSourceTransfer() }
             }, LinearLayout.LayoutParams.MATCH_PARENT, dp(50))
@@ -1265,7 +1272,7 @@ class MainActivity : Activity() {
                 content.addView(row, LinearLayout.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 content.addView(View(this), LinearLayout.LayoutParams(1, dp(8)))
             }
-            content.addView(Button(this).apply { text = "＋ 手动添加订阅源"; isFocusable = true; setOnClickListener { chooseSourceKind() } },
+            content.addView(Button(this).apply { text = "＋ 添加直播源 / WebDAV 网盘"; isFocusable = true; setOnClickListener { chooseSourceKind() } },
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(48))
             val scroll = android.widget.ScrollView(this).apply { addView(content) }
             sourceManagerDialog = AlertDialog.Builder(this).setTitle("订阅源管理 · ${entries.size} 个")
