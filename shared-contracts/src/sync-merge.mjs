@@ -1,6 +1,9 @@
 const SECRET_KEY = /(password|passwd|token|secret|cookie|authorization|api[_-]?key|access[_-]?key)/i;
 
 export function assertSafeSyncEnvelope(value, path = "$") {
+  if (path === "$" && value && typeof value === "object" && value.entityType === "SOURCE_CONFIG") {
+    throw new Error("Private source configurations are device-local and must never enter cross-device sync");
+  }
   if (Array.isArray(value)) {
     value.forEach((item, index) => assertSafeSyncEnvelope(item, `${path}[${index}]`));
     return;
