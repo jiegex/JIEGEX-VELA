@@ -33,7 +33,7 @@ dependencies {
     // Pure-Java QR encoder; no Google Play Services dependency (Android 5.0+).
     implementation("com.google.zxing:core:3.5.3")
     // NewPipe Extractor v0.27.1 is Java 17 based and does not depend on Google Play Services.
-    implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1")
+    implementation("com.github.teamnewpipe:NewPipeExtractor:v0.27.1")
     // NewPipe uses java.nio APIs; NIO desugaring keeps API 21 devices supported.
     coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
 }
