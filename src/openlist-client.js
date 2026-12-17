@@ -45,12 +45,20 @@ export class OpenListClient {
   }
   list(path, page = 1, perPage = 0) { return this.request("list", { path, password: "", page, per_page: perPage, refresh: true }); }
   get(path) { return this.request("get", { path, password: "" }); }
+  mkdir(path) { return this.request("mkdir", { path }); }
+  async ensureCacheDirectory(mountPath) {
+    const root = cacheRootForMount(mountPath);
+    try { await this.list(root); }
+    catch (error) { await this.mkdir(root); await this.list(root); }
+    return root;
+  }
   async enqueueDirectTransfer(mountPath, mediaUrl) {
     const cachePath = cacheRootForMount(mountPath);
     const provider = detectCloudProvider(mediaUrl);
     if (provider) return { status: "manual-required", provider, cachePath, reason: "Provider share links require that provider's own authorization/driver; a share page is not a direct media URL." };
     const url = new URL(mediaUrl);
     if (!["http:", "https:"].includes(url.protocol) || !MEDIA_EXT.test(url.href)) throw new Error("Only a direct HTTP(S) media URL can use OpenList SimpleHttp offline download");
+    await this.ensureCacheDirectory(mountPath);
     const data = await this.request("add_offline_download", { path: cachePath, urls: [url.toString()], tool: "SimpleHttp", delete_policy: "delete_never" });
     return { status: "queued", cachePath, data };
   }
