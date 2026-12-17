@@ -24,6 +24,7 @@ class MpvFallbackView(
     private var pendingUrl: String? = null
     private var pendingUserAgent = ""
     private var pendingReferer = ""
+    private var pendingAuthorization = ""
 
     private val observer = object : MPVLib.EventObserver {
         override fun eventProperty(property: String) {}
@@ -99,7 +100,7 @@ class MpvFallbackView(
         holder.addCallback(this)
     }
 
-    fun play(url: String, userAgent: String = "", referer: String = "") {
+    fun play(url: String, userAgent: String = "", referer: String = "", authorization: String = "") {
         check(initialized && !destroyed) { "libmpv fallback is not initialized" }
         ready = false
         videoOutputConfigured = false
@@ -107,6 +108,7 @@ class MpvFallbackView(
         pendingUrl = url
         pendingUserAgent = userAgent
         pendingReferer = referer
+        pendingAuthorization = authorization
         if (hasSurface) loadPending()
     }
 
@@ -153,6 +155,9 @@ class MpvFallbackView(
         runCatching {
             if (pendingUserAgent.isNotBlank()) MPVLib.setPropertyString("user-agent", pendingUserAgent)
             if (pendingReferer.isNotBlank()) MPVLib.setPropertyString("referrer", pendingReferer)
+            if (pendingAuthorization.isNotBlank()) {
+                MPVLib.setOptionString("http-header-fields", "Authorization: " + pendingAuthorization)
+            }
             MPVLib.command(arrayOf("loadfile", url, "replace"))
             pendingUrl = null
         }.onFailure { post { onPlaybackError(it.message ?: "libmpv 无法打开媒体") } }
