@@ -54,6 +54,7 @@ class MainActivity : Activity() {
     private var currentEpisodeIndex = 0
     private var currentEpisodeUrls: List<String> = emptyList()
     private var outroAdvanceTriggered = false
+    private var lastHistorySavedAtMs = 0L
     private var currentSourceId: String? = null
     private var player: ExoPlayer? = null
     private var activeSessionId: String? = null
@@ -384,6 +385,54 @@ class MainActivity : Activity() {
         startRoute(sessionGeneration)
     }
 
+    private fun showTrackPicker() {
+        val exo = player ?: return
+        val groups = exo.currentTracks.groups
+        val labels = mutableListOf<String>()
+        val applyActions = mutableListOf<() -> Unit>()
+        groups.forEachIndexed { groupIndex, group ->
+            val trackType = group.type
+            if (trackType == androidx.media3.common.C.TRACK_TYPE_TEXT ||
+                trackType == androidx.media3.common.C.TRACK_TYPE_AUDIO) {
+                for (trackIndex in 0 until group.length) {
+                    val format = group.getTrackFormat(trackIndex)
+                    val typeName = if (trackType == androidx.media3.common.C.TRACK_TYPE_TEXT) "字幕" else "音轨"
+                    val language = format.language?.takeIf { it.isNotBlank() } ?: "未知语言"
+                    val description = format.label?.takeIf { it.isNotBlank() } ?: language
+                    labels += "$typeName · $description"
+                    applyActions += {
+                        val override = androidx.media3.common.TrackSelectionOverride(group.mediaTrackGroup, listOf(trackIndex))
+                        val builder = exo.trackSelectionParameters.buildUpon()
+                        builder.addOverride(override)
+                        exo.trackSelectionParameters = builder.build()
+                    }
+                }
+            }
+        }
+        if (labels.isEmpty()) {
+            Toast.makeText(this, "当前媒体没有可切换的内嵌字幕或音轨", Toast.LENGTH_SHORT).show()
+            return
+        }
+        AlertDialog.Builder(this).setTitle("选择字幕 / 音轨")
+            .setItems(labels.toTypedArray()) { _, which -> applyActions[which].invoke() }
+            .setNegativeButton("关闭", null).show().also { styleDialog(it) }
+    }
+
+    private fun showPlaybackMenu() {
+        if (activeSessionId == null) return
+        val items = mutableListOf("选择播放线路")
+        val actions = mutableListOf<() -> Unit>({ showRoutePicker() })
+        if (currentEpisodeIndex > 0) {
+            items += "设为片头结束点"; actions += { setCurrentIntroMarker() }
+            items += "设为片尾开始点"; actions += { setCurrentOutroMarker() }
+        }
+        items += "字幕 / 音轨设置"; actions += { showTrackPicker() }
+        AlertDialog.Builder(this).setTitle("JIEGEX-VELA 播放控制")
+            .setItems(items.toTypedArray()) { _, which -> actions[which].invoke() }
+            .setNegativeButton("关闭", null)
+            .show().also { styleDialog(it) }
+    }
+
     private fun showRoutePicker() {
         if (activeSessionId == null || routes.isEmpty()) return
         AlertDialog.Builder(this)
@@ -464,8 +513,11 @@ class MainActivity : Activity() {
                 if (exo != null && session != null && exo.isPlaying) {
                     val raw = routes.getOrNull(routeIndex).orEmpty()
                     val title = currentPlaybackTitle.ifBlank { raw.substringBefore('?').substringAfterLast('/').substringBeforeLast('.').ifBlank { "直播线路" } }
-                    watchHistory.save(title, currentPlaybackYear, currentEpisodeIndex, exo.currentPosition,
-                        exo.duration.takeIf { it > 0 }, currentSourceId)
+                    if (System.currentTimeMillis() - lastHistorySavedAtMs >= 10_000L) {
+                        watchHistory.save(title, currentPlaybackYear, currentEpisodeIndex, exo.currentPosition,
+                            exo.duration.takeIf { it > 0 }, currentSourceId)
+                        lastHistorySavedAtMs = System.currentTimeMillis()
+                    }
                     if (currentEpisodeIndex > 0 && !outroAdvanceTriggered) {
                         val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
                         if (marker.outroStartMs > 0 && exo.currentPosition >= marker.outroStartMs) {
@@ -474,11 +526,12 @@ class MainActivity : Activity() {
                     }
                     diagnostics.log(session, "PROGRESS_SAVED", title, exo.currentPosition)
                 }
-                if (activeSessionId != null) handler.postDelayed(this, 10000L)
+                if (activeSessionId != null) handler.postDelayed(this, 1000L)
             }
         }
         progressTask = task
-        handler.postDelayed(task, 10000L)
+        lastHistorySavedAtMs = 0L
+        handler.postDelayed(task, 1000L)
     }
 
     private fun maybeSkipIntro(exo: ExoPlayer) {
@@ -915,7 +968,7 @@ class MainActivity : Activity() {
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (keyCode == KeyEvent.KEYCODE_MENU || keyCode == KeyEvent.KEYCODE_SETTINGS) {
             if (activeSessionId != null) {
-                showRoutePicker()
+                showPlaybackMenu()
                 return true
             }
         }
