@@ -28,7 +28,7 @@ function parseM3U(raw){
  const lines=raw.replace(/^\uFEFF/,'').split(/\r?\n/), merged=new Map()
  for(let i=0;i<lines.length;i++){const line=lines[i].trim();if(!line.startsWith('#EXTINF:'))continue
  const url=lines.slice(i+1).find(x=>x.trim()&&!x.trim().startsWith('#'))?.trim();if(!url)continue
- const name=line.split(',').slice(1).join(',').trim()||'未命名频道', key=name.toLocaleLowerCase()
+ const name=line.split(',').slice(1).join(',').trim()||'未命名频道', key=name.toLocaleLowerCase().replace(/[\\s_-]+/g,'').replace(/[（）()]/g,'')
  const item=merged.get(key)
  if(item){if(!item.routes.includes(url))item.routes.push(url)}
  else merged.set(key,{name,group:(line.match(/group-title="([^"]*)"/i)||[])[1]||'未分类',logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})
