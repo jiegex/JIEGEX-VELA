@@ -2,6 +2,7 @@ package com.jiegex.vela.tv
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.app.Dialog
 import android.graphics.Color
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
@@ -57,6 +58,8 @@ class MainActivity : Activity() {
     private var currentEpisodeUrls: List<String> = emptyList()
     private var outroAdvanceTriggered = false
     private var lastHistorySavedAtMs = 0L
+    private var cmsDetailDialog: Dialog? = null
+    private var cmsEpisodeListView: ListView? = null
     private var geekPanel: View? = null
     private var geekPanelVisible = true
     private var activeVideoDecoderName = "未知"
@@ -1531,26 +1534,114 @@ class MainActivity : Activity() {
                 val item = items[index]
                 io.execute {
                     val result = runCatching { CmsApiClient.detail(source.config.getString("url"), item.id) }
-                    runOnUiThread { result.onSuccess { lines ->
-                        val episodes = lines.flatMap { line -> line.episodes.map { Triple(line.lineName, it.first, it.second) } }
-                        if (episodes.isEmpty()) Toast.makeText(this, "影片没有可播放集数", Toast.LENGTH_LONG).show()
-                        else {
-                            val resolvedEpisodes = episodes.map { episode ->
-                                runCatching { java.net.URL(java.net.URL(source.config.getString("url")), episode.third).toString() }.getOrDefault(episode.third)
-                            }
-                            AlertDialog.Builder(this).setTitle(item.name + " · 选择线路 / 集数")
-                                .setItems(episodes.map { "${it.first}  ·  ${it.second}" }.toTypedArray()) { _, episodeIndex ->
-                                    routeInput.setText(resolvedEpisodes[episodeIndex])
-                                    userAgentInput.setText(""); refererInput.setText(source.config.optString("referer"))
-                                    currentPlaybackTitle = item.name; currentPlaybackYear = item.year
-                                    currentEpisodeUrls = resolvedEpisodes
-                                    currentEpisodeIndex = episodeIndex + 1; currentSourceId = source.id
-                                    beginPlayback()
-                                }.setNegativeButton("关闭", null).show()
-                        }
-                    }.onFailure { Toast.makeText(this, "影片详情失败：${it.message}", Toast.LENGTH_LONG).show() } }
+                    runOnUiThread { result.onSuccess { lines -> showCmsDetailPage(source, item, lines) }
+                        .onFailure { Toast.makeText(this, "影片详情失败：${it.message}", Toast.LENGTH_LONG).show() } }
                 }
-            }.setNegativeButton("关闭", null).show()
+            }.setNegativeButton("关闭", null).show().also { styleDialog(it) }
+    }
+
+    /** Two-column detail view with the live player surface reparented into a small preview window. */
+    private fun showCmsDetailPage(source: VelaSource, item: CmsVodItem, lines: List<CmsEpisodeLine>) {
+        val episodes = lines.flatMap { line -> line.episodes.map { Triple(line.lineName, it.first, it.second) } }
+        if (episodes.isEmpty()) {
+            Toast.makeText(this, "影片没有可播放集数", Toast.LENGTH_LONG).show()
+            return
+        }
+        val resolvedEpisodes = episodes.map { episode ->
+            runCatching { java.net.URL(java.net.URL(source.config.getString("url")), episode.third).toString() }.getOrDefault(episode.third)
+        }
+        val originalParent = videoContainer.parent as? ViewGroup ?: return
+        val originalIndex = originalParent.indexOfChild(videoContainer)
+        val originalParams = videoContainer.layoutParams
+        cmsDetailDialog?.dismiss()
+        originalParent.removeView(videoContainer)
+
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            setPadding(dp(18), dp(18), dp(18), dp(18))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(11, 19, 43), Color.rgb(28, 37, 65)))
+        }
+        val left = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(12), dp(12), dp(12), dp(12))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(16).toFloat()
+                setColor(Color.argb(205, 20, 36, 62))
+                setStroke(dp(1), Color.argb(120, 80, 150, 210))
+            }
+        }
+        left.addView(label("正在播放预览", 15, Color.WHITE))
+        val previewHolder = FrameLayout(this).apply {
+            setBackgroundColor(Color.BLACK)
+            addView(videoContainer, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        }
+        left.addView(previewHolder, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(250)))
+        left.addView(label(item.name, 20, Color.WHITE).apply { setPadding(0, dp(12), 0, dp(5)) })
+        left.addView(label("${item.year.takeIf { it > 0 }?.toString().orEmpty()}  ·  ${item.remarks}  ·  ${episodes.size} 集",
+            12, Color.LTGRAY))
+        left.addView(Button(this).apply {
+            text = "收起详情"
+            isAllCaps = false
+            setOnClickListener { cmsDetailDialog?.dismiss() }
+        }, LinearLayout.LayoutParams.MATCH_PARENT, dp(46))
+        root.addView(left, LinearLayout.LayoutParams(dp(470), LinearLayout.LayoutParams.MATCH_PARENT))
+
+        val right = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(16), dp(8), dp(8), dp(8))
+        }
+        right.addView(label("选集播放 · ${episodes.size} 集", 18, Color.WHITE).apply {
+            setPadding(dp(4), dp(4), 0, dp(12))
+        })
+        val episodeList = ListView(this).apply {
+            divider = null
+            isFocusable = true
+            isFocusableInTouchMode = true
+            adapter = remoteListAdapter(episodes.mapIndexed { index, ep ->
+                "${index + 1}. ${ep.second}    ·    ${ep.first}"
+            })
+        }
+        cmsEpisodeListView = episodeList
+        right.addView(episodeList, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        root.addView(right, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+
+        val dialog = Dialog(this)
+        cmsDetailDialog = dialog
+        dialog.setContentView(root)
+        dialog.setOnDismissListener {
+            cmsEpisodeListView = null
+            if (videoContainer.parent is ViewGroup) (videoContainer.parent as ViewGroup).removeView(videoContainer)
+            if (videoContainer.parent == null) {
+                originalParent.addView(videoContainer, originalIndex.coerceAtMost(originalParent.childCount), originalParams)
+            }
+            cmsDetailDialog = null
+        }
+        dialog.show()
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            setDimAmount(0.2f)
+        }
+        episodeList.setOnItemClickListener { _, _, episodeIndex, _ ->
+            routeMetadata = emptyList()
+            routeInput.setText(resolvedEpisodes[episodeIndex])
+            userAgentInput.setText("")
+            refererInput.setText(source.config.optString("referer"))
+            currentPlaybackTitle = item.name
+            currentPlaybackYear = item.year
+            currentEpisodeUrls = resolvedEpisodes
+            currentEpisodeIndex = episodeIndex + 1
+            currentSourceId = source.id
+            episodeList.setSelection(episodeIndex)
+            beginPlayback("${item.name} · ${episodes[episodeIndex].second}")
+        }
+        episodeList.setSelection(0)
+        episodeList.requestFocus()
+        styleRemoteControls(root)
     }
 
     private fun refreshSource(source: VelaSource) {
