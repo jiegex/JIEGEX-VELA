@@ -118,8 +118,9 @@ function play(url,name,routes=[url],mode='live'){
  if(autoRoute&&currentRoutes.length>1){
   Promise.all(currentRoutes.map(async route=>{if(!routeLatencies.has(route)){const ms=await probeRoute(route);if(ms!==null)routeLatencies.set(route,ms)}})).then(()=>{
    currentRoutes.sort((a,b)=>(routeLatencies.get(a)??99999)-(routeLatencies.get(b)??99999))
-   const best=currentRoutes[0];renderRouteBar()
-   if(best!==url&&$('#player-overlay').hidden===false&&currentRouteIndex===0)$('#player-message').textContent='测速完成 · 已优选最快线路'
+   const best=currentRoutes[0];currentRouteIndex=currentRoutes.indexOf(url);renderRouteBar()
+   if(autoRoute&&best&&best!==url&&$('#player-overlay').hidden===false)play(best,name,currentRoutes,mode)
+   else if(best==url)$('#player-message').textContent='测速完成 · 已优选最快线路'
   })
  }
  $('#switch-route').hidden=currentRoutes.length<2
