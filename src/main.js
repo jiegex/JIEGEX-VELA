@@ -7,12 +7,22 @@ const groups = [
   ['📺 央视频道','📺 央视频道'],['📡 卫视频道','📡 卫视频道'],['🌏 港澳频道','🌏 港澳频道'],
   ['🏅 体育频道','🏅 体育频道'],['⚽ 赛事直播','⚽ 赛事直播']
 ]
+function normalizeChannelName(value){
+ let name=String(value||'').trim().replace(/\\s+/g,'')
+ name=name.replace(/(高清|超清|FHD|HD|4K|备用)$/i,'')
+ if(/^CCTV[-_ ]?5\\+?$/i.test(name))return name.includes('+')?'CCTV-5+':'CCTV-5'
+ const cctv=name.match(/^CCTV[-_ ]?(\\d{1,2})$/i);if(cctv)return 'CCTV-'+cctv[1]
+ if(/^RTHK ?31$/i.test(name)||name==='港台31')return '香港31台'
+ if(/^RTHK ?32$/i.test(name)||name==='港台32')return '香港32台'
+ if(/^TVB新闻$/i.test(name))return '无线新闻台'
+ return name
+}
 function normalizeGroup(value,name=''){
  const group=String(value||'')
  const channel=String(name||'')
  if(/足球|篮球|赛事/.test(group)||/英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯|NBA赛事|CBA赛事/.test(channel))return '⚽ 赛事直播'
- if(/体育/.test(group)||/CCTV[- ]?5\+?|广东体育|五星体育|纬来体育|东森体育|ELTA体育|Now Sports/i.test(channel))return '🏅 体育频道'
- if(/央视频道|央视/.test(group)||/^CCTV[- ]?\d+/i.test(channel))return /^CCTV[- ]?5\+?/i.test(channel)?'🏅 体育频道':'📺 央视频道'
+ if(/体育/.test(group)||/CCTV[- ]?5\\+?|广东体育|五星体育|纬来体育|东森体育|ELTA体育|Now Sports/i.test(channel))return '🏅 体育频道'
+ if(/央视频道|央视/.test(group)||/^CCTV[- ]?\\d+/i.test(channel))return /^CCTV[- ]?5\\+?/i.test(channel)?'🏅 体育频道':'📺 央视频道'
  if(/卫视/.test(group))return '📡 卫视频道'
  if(/港澳|香港|澳门|台湾|港台|TVB|TVBS|东森|纬来|Now News|无线新闻|星空/.test(group+' '+channel))return '🌏 港澳频道'
  return ''
@@ -42,7 +52,7 @@ function parseM3U(raw){
  const lines=raw.replace(/^\uFEFF/,'').split(/\r?\n/), merged=new Map()
  for(let i=0;i<lines.length;i++){const line=lines[i].trim();if(!line.startsWith('#EXTINF:'))continue
  const url=lines.slice(i+1).find(x=>x.trim()&&!x.trim().startsWith('#'))?.trim();if(!url)continue
- const name=line.split(',').slice(1).join(',').trim()||'未命名频道', key=name.toLocaleLowerCase().replace(/[\s_-]+/g,'').replace(/[（）()]/g,'')
+ const name=normalizeChannelName(line.split(',').slice(1).join(',').trim()||'未命名频道'), key=name.toLocaleLowerCase().replace(/[\s_-]+/g,'').replace(/[（）()]/g,'')
  const item=merged.get(key)
  if(item){if(!item.routes.includes(url))item.routes.push(url)}
  else merged.set(key,{name,group:normalizeGroup((line.match(/group-title="([^"]*)"/i)||[])[1]||'',name),logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})
