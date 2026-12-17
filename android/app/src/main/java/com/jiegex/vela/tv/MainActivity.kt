@@ -1024,12 +1024,17 @@ class MainActivity : Activity() {
                     marginStart = dp(3); marginEnd = dp(3)
                 })
             }
-            if (currentEpisodeIndex > 0) {
-                control("设片头结束点") { setCurrentIntroMarker() }
-                control("设片尾开始点") { setCurrentOutroMarker() }
-            } else {
+            if (livePlaybackSession) {
                 control("选台") { showLiveDrawer() }
                 control("线路") { showRoutePicker() }
+            } else {
+                control("线路") { showRoutePicker() }
+                if (currentEpisodeIndex > 0) {
+                    control("设片头结束点") { setCurrentIntroMarker() }
+                    control("设片尾开始点") { setCurrentOutroMarker() }
+                } else {
+                    control("返回") { stopPlayback("已退出当前播放") }
+                }
             }
             control("渲染：" + if (useTextureView) "Texture" else "Surface") {
                 useTextureView = !useTextureView
@@ -2149,7 +2154,7 @@ class MainActivity : Activity() {
             if (videoContainer.isFocused) {
                 when (keyCode) {
                     KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
-                        showLiveDrawer()
+                        if (livePlaybackSession) showLiveDrawer() else showPlaybackControls()
                         return true
                     }
                     KeyEvent.KEYCODE_DPAD_RIGHT -> {
