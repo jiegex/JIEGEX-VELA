@@ -19,7 +19,7 @@ data class WebDavEntry(
 ) {
     val isPlayableMedia: Boolean
         get() = !isCollection && url.substringBefore('?').substringAfterLast('.', "").lowercase() in setOf(
-            "mkv", "mp4", "m4v", "mov", "avi", "ts", "m2ts", "mpg", "mpeg", "webm", "mp3", "flac", "m4a", "aac"
+            "mkv", "mp4", "m4v", "mov", "avi", "ts", "m2ts", "mpg", "mpeg", "webm", "m3u8", "mpd", "mp3", "flac", "m4a", "aac"
         )
 }
 
