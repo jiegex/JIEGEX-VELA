@@ -135,12 +135,16 @@ class MainActivity : Activity() {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), dp(16), dp(12))
-            setBackgroundColor(Color.argb(218, 26, 37, 61))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.argb(228, 20, 43, 70), Color.argb(218, 12, 25, 47))).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.argb(130, 90, 158, 205))
+            }
         }
         panel.layoutParams = LinearLayout.LayoutParams(dp(380), ViewGroup.LayoutParams.MATCH_PARENT)
 
         panel.addView(label("VELA · ANDROID TV CORE", 20, Color.WHITE))
-        panel.addView(label("原生播放调试台", 14, Color.LTGRAY).apply {
+        panel.addView(label("极客参数面板 · 高级设置", 14, Color.LTGRAY).apply {
             setPadding(0, dp(8), 0, dp(12))
         })
 
@@ -313,8 +317,8 @@ class MainActivity : Activity() {
         liveBrowser.addView(groupList, LinearLayout.LayoutParams(dp(180), ViewGroup.LayoutParams.MATCH_PARENT))
         liveBrowser.addView(channelList, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
         liveBrowserPanel = liveBrowser
-        screen.addView(liveBrowser, LinearLayout.LayoutParams.MATCH_PARENT, 0).also { /* weighted below */ }
-        (liveBrowser.layoutParams as? LinearLayout.LayoutParams)?.let { it.height = 0; it.weight = 1f; liveBrowser.layoutParams = it }
+        screen.addView(liveBrowser, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         videoContainer.visibility = View.GONE
         screen.addView(videoContainer, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         screen.addView(label("遥控器：方向键切换焦点 · 返回键停止 / 退出", 12, Color.GRAY).apply {
@@ -797,7 +801,7 @@ class MainActivity : Activity() {
     private fun toggleGeekPanel() {
         geekPanelVisible = !geekPanelVisible
         geekPanel?.visibility = if (geekPanelVisible) View.VISIBLE else View.GONE
-        if (geekPanelVisible) routeInput.requestFocus() else videoContainer.requestFocus()
+        if (geekPanelVisible) routeList.requestFocus() else videoContainer.requestFocus()
         Toast.makeText(this, if (geekPanelVisible) "极客参数面板已展开" else "极客参数面板已折叠", Toast.LENGTH_SHORT).show()
     }
 
