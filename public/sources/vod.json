@@ -1,54 +1,839 @@
 {
   "schemaVersion": 1,
-  "updatedAt": null,
+  "updatedAt": "2026-12-17T06:23:31+00:00",
   "policy": {
     "defaultMode": "smart",
     "cookieRequiredSources": "excluded",
     "remoteCodeExecution": "disabled",
-    "note": "Daily generated source metadata. No remote scripts, JARs, or parser code are executed."
+    "note": "Source metadata only; upstream availability and playback compatibility must be verified by the client."
   },
   "providers": [
     {
       "name": "饭太硬",
       "configUrl": "http://www.饭太硬.net/tv",
-      "status": "pending",
+      "status": "unavailable",
+      "httpStatus": null,
+      "responseMs": 6,
+      "contentType": "",
       "cookieFreeSites": 0,
       "sites": []
     },
     {
       "name": "饭太硬备用",
       "configUrl": "http://fty.xxooo.cf/tv",
-      "status": "pending",
+      "status": "unavailable",
+      "httpStatus": null,
+      "responseMs": 213,
+      "contentType": "",
       "cookieFreeSites": 0,
       "sites": []
     },
     {
       "name": "肥猫",
       "configUrl": "http://肥猫.net",
-      "status": "pending",
+      "status": "unavailable",
+      "httpStatus": null,
+      "responseMs": 0,
+      "contentType": "",
       "cookieFreeSites": 0,
       "sites": []
     },
     {
       "name": "摸鱼儿",
       "configUrl": "http://我不是.摸鱼儿.top",
-      "status": "pending",
+      "status": "unavailable",
+      "httpStatus": null,
+      "responseMs": 0,
+      "contentType": "",
       "cookieFreeSites": 0,
       "sites": []
     },
     {
       "name": "王二小",
       "configUrl": "http://tvbox.王二小放牛娃.top",
-      "status": "pending",
+      "status": "unavailable",
+      "httpStatus": null,
+      "responseMs": 0,
+      "contentType": "",
       "cookieFreeSites": 0,
       "sites": []
     },
     {
       "name": "王二小新接口",
       "configUrl": "https://9280.kstore.vip/newwex.json",
-      "status": "pending",
-      "cookieFreeSites": 0,
-      "sites": []
+      "status": "online",
+      "httpStatus": 200,
+      "responseMs": 892,
+      "contentType": "application/json",
+      "cookieFreeSites": 85,
+      "sites": [
+        {
+          "name": "🐮【免费分享】🐮",
+          "api": "https://9280.kstore.vip/csp_NewDouBanGuard",
+          "type": "3",
+          "searchable": false,
+          "quickSearch": false,
+          "filterable": false,
+          "cookieFree": true,
+          "ext": "https://cdn.waimaimingtang.com/file/images/bwc/20260414181247-ae51abfbfe.txt"
+        },
+        {
+          "name": "🐮配置┃中心🐮",
+          "api": "https://9280.kstore.vip/csp_PanConfigGuard",
+          "type": "3",
+          "searchable": false,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🐮我的┃网盘🐮",
+          "api": "https://9280.kstore.vip/csp_MyPanGuard",
+          "type": "3",
+          "searchable": false,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓花卷┃4K💓‍",
+          "api": "https://9280.kstore.vip/csp_AiNewHuaJuanGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓‍玩偶┃4K💓‍",
+          "api": "https://9280.kstore.vip/csp_AiNewWoggGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓‍观影┃4K💓‍",
+          "api": "https://9280.kstore.vip/csp_AiNewGuanYingGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓‍七味┃4K💓‍",
+          "api": "https://9280.kstore.vip/csp_AiQwMkvGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓盘库┃4K💓",
+          "api": "https://9280.kstore.vip/csp_AiNewPianKuGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓虎斑┃4K💓",
+          "api": "https://9280.kstore.vip/csp_AiNewHuBanGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓木偶┃4K💓",
+          "api": "https://9280.kstore.vip/csp_AiNewMuOuGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓多多┃4K💓",
+          "api": "https://9280.kstore.vip/csp_AiNewDuoDuoGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓快影┃4K💓",
+          "api": "https://9280.kstore.vip/csp_AiNewKuaiYingGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓蜡笔┃4K💓",
+          "api": "https://9280.kstore.vip/csp_AiNewLaBiGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓剧透┃4K💓",
+          "api": "https://9280.kstore.vip/csp_AiNewJuTouGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓立播┃4K💓",
+          "api": "https://9280.kstore.vip/csp_AiNewLibvioGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓‍原盘┃4K💓‍",
+          "api": "https://9280.kstore.vip/csp_AiNewZhiNan4KGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓‍蜗牛┃4K💓‍",
+          "api": "https://9280.kstore.vip/csp_AiNewWoNiu4KGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓盘迷┃4K💓",
+          "api": "https://9280.kstore.vip/csp_AiPan1MeGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓逸动┃4K💓",
+          "api": "https://9280.kstore.vip/csp_AiNewYiDong4KGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💥韩剧┃秒播💥",
+          "api": "https://9280.kstore.vip/csp_WexAiHanXiaoQuanGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💥瓜子┃秒播💥",
+          "api": "https://9280.kstore.vip/csp_WexAiGuaZiGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💥咕噜┃秒播💥",
+          "api": "https://9280.kstore.vip/csp_WexAiGuLuGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💥独播┃秒播💥",
+          "api": "https://9280.kstore.vip/csp_WexAiDuBoKuGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💥闪电┃秒播💥",
+          "api": "https://9280.kstore.vip/csp_WexAiYueYueGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💥文才┃秒播💥",
+          "api": "https://9280.kstore.vip/csp_WexAiWenCaiGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💥小枫┃秒播💥",
+          "api": "https://9280.kstore.vip/csp_WexFengYe4KGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💥贱片┃秒播💥",
+          "api": "https://9280.kstore.vip/csp_WexAiJianPianGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💥苹果┃秒播💥",
+          "api": "https://9280.kstore.vip/csp_WexAiPingGuoGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💥橘汁┃秒播💥",
+          "api": "https://9280.kstore.vip/csp_WexAiJuZhiGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💥下饭┃秒播💥",
+          "api": "https://9280.kstore.vip/csp_WexAiJuXiaFanGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💥师兄┃秒播💥",
+          "api": "https://9280.kstore.vip/csp_WexAppV7Guard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💥伊影┃秒播💥",
+          "api": "https://9280.kstore.vip/csp_WexAiYiYsGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💥热播┃秒播💥",
+          "api": "https://9280.kstore.vip/csp_WexAiReBoGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎇伯伯┃秒播🎇",
+          "api": "https://9280.kstore.vip/csp_WexAiBoBoGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎇爱看┃采集🎇",
+          "api": "https://9280.kstore.vip/csp_WexAiIkanBotGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🐯‍虎牙┃直播🐯‍",
+          "api": "https://9280.kstore.vip/csp_LiveAiHuYaGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🐳斗鱼┃直播🐳",
+          "api": "https://9280.kstore.vip/csp_LiveAiDouYuGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🍉漫短┃小红🍉",
+          "api": "https://9280.kstore.vip/csp_ManJuAiHongGuoGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🍉漫剧┃小龙🍉",
+          "api": "https://9280.kstore.vip/csp_ManJuAiHuoLongGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🍉漫剧┃小猫🍉",
+          "api": "https://9280.kstore.vip/csp_ManJuAiQiMaoGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🍉漫短┃小喜🍉",
+          "api": "https://9280.kstore.vip/csp_ManJuAiXiFanGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🍉漫短┃小马🍉",
+          "api": "https://9280.kstore.vip/csp_ManJuAiHeMaGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🍉短剧┃好看🍉",
+          "api": "https://9280.kstore.vip/csp_DuanJuAiHaoKanGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🍉短剧┃小猫🍉",
+          "api": "https://9280.kstore.vip/csp_DuanJuAiQiMiaoGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🍉短剧┃星星🍉",
+          "api": "https://9280.kstore.vip/csp_DuanJuAiXingYaGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🍉短剧┃小薇🍉",
+          "api": "https://9280.kstore.vip/csp_DuanJuAiWeiGuanGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🤡共和┃动漫🤡",
+          "api": "https://9280.kstore.vip/csp_AnimeAiGongHeGuoGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🤡稀饭┃动漫🤡",
+          "api": "https://9280.kstore.vip/csp_AnimeXiFanGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🤡次元┃动漫🤡",
+          "api": "https://9280.kstore.vip/csp_AnimeCiYuanChengGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🤡魔都┃动漫🤡",
+          "api": "https://9280.kstore.vip/csp_AnimeAiMoDuGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎃‍小红┃听书🎃",
+          "api": "https://9280.kstore.vip/csp_BookHongGuoGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎃‍小马┃听书🎃",
+          "api": "https://9280.kstore.vip/csp_BookHeMaGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎃‍悦庭┃听书🎃",
+          "api": "https://9280.kstore.vip/csp_BookAiYueTingGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎃‍爱上┃听书🎃",
+          "api": "https://9280.kstore.vip/csp_BookAi23TingShuGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "👼宝宝┃儿歌👼",
+          "api": "https://9280.kstore.vip/csp_ChildrenAiBaoBaoGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "👼贝贝┃儿歌👼",
+          "api": "https://9280.kstore.vip/csp_ChildrenAiBeiWaGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "👼兔兔┃儿歌👼",
+          "api": "https://9280.kstore.vip/csp_ChildrenAiTuTuGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💃跳舞┃教学💃",
+          "api": "https://9280.kstore.vip/csp_MusicAiTangDouGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎎戏曲┃秒播🎎",
+          "api": "https://9280.kstore.vip/csp_MusicAiLiYuanGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎼蜻蜓┃电台🎼",
+          "api": "https://9280.kstore.vip/csp_MusicAiQingTingGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎼KTV┃音乐🎼",
+          "api": "https://9280.kstore.vip/csp_MusicAiIKtvGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎼小酷┃音乐🎼",
+          "api": "https://9280.kstore.vip/csp_MusicAiKuWoaGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎼易听┃音乐🎼",
+          "api": "https://9280.kstore.vip/csp_MusicAi163Guard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎼酷听┃音乐🎼",
+          "api": "https://9280.kstore.vip/csp_MusicAiKuWoGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎼轮回┃舞曲🎼",
+          "api": "https://9280.kstore.vip/csp_MusicAiLunHuiGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🌐飞球┃体育🌐",
+          "api": "https://9280.kstore.vip/csp_SportAiFeiQiuGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🌐瓜子┃体育🌐",
+          "api": "https://9280.kstore.vip/csp_SportAiGuaZiGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🌐球通┃体育🌐",
+          "api": "https://9280.kstore.vip/csp_SportAiKanQiuTongGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🌐八八┃体育🌐",
+          "api": "https://9280.kstore.vip/csp_SportAiKanqiuGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🌐咖啡┃体育🌐",
+          "api": "https://9280.kstore.vip/csp_SportAiKaFeiGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🌐WWE┃体育🌐",
+          "api": "https://9280.kstore.vip/csp_SportAiWweGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓115┃分享💓‍",
+          "api": "https://9280.kstore.vip/csp_FakeAi115ShareGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓Emby┃4K💓",
+          "api": "https://9280.kstore.vip/csp_EmbyGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "💓Emby001┃4K💓",
+          "api": "https://9280.kstore.vip/csp_EmbyDiyGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "👁️Alist┃DIY👁️",
+          "api": "https://9280.kstore.vip/csp_AListGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "👁️WebDav┃DIY👁️",
+          "api": "https://9280.kstore.vip/csp_WebDAVGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "👁Vod┃DIY👁️",
+          "api": "https://9280.kstore.vip/csp_DiyVodGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🅱哔哩┃影视🅱",
+          "api": "https://9280.kstore.vip/csp_BiliYsGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🅱‍哔哩┃合集🅱‍",
+          "api": "https://9280.kstore.vip/csp_BiliGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎠盘搜┃综合🎠",
+          "api": "https://9280.kstore.vip/csp_SoAiHaiYinGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎠九七┃综合🎠",
+          "api": "https://9280.kstore.vip/csp_SoAiPanSooGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎠爱盘┃综合🎠",
+          "api": "https://9280.kstore.vip/csp_SoAiAiPanSoGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎠卡卡┃综合🎠",
+          "api": "https://9280.kstore.vip/csp_SoKaKaGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "🎠全盘┃综合🎠",
+          "api": "https://9280.kstore.vip/csp_SoAiQuanPanGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        },
+        {
+          "name": "推送",
+          "api": "https://9280.kstore.vip/csp_PushGuard",
+          "type": "3",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true
+        }
+      ]
     }
   ]
 }
