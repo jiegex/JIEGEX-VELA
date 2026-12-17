@@ -37,7 +37,7 @@ class QrSourceTransferServer(
     companion object {
         private const val SESSION_MS = 5 * 60 * 1000L
         private const val MAX_BODY = 16 * 1024
-        private const val MAX_REQUESTS = 20
+        private const val MAX_REQUESTS = 240
     }
 
     private val executor = Executors.newCachedThreadPool()
@@ -206,14 +206,16 @@ class QrSourceTransferServer(
                 }
             }
             payload.onSuccess { value ->
-                synchronized(this) {
-                    if (submitted) {
-                        respond(client, 409, "Conflict", "电视已有一条待确认请求，请先处理", "text/plain; charset=utf-8")
-                        return
+                if (value !is TransferPayload.Danmaku) {
+                    synchronized(this) {
+                        if (submitted) {
+                            respond(client, 409, "Conflict", "电视已有一条待确认请求，请先处理", "text/plain; charset=utf-8")
+                            return
+                        }
+                        submitted = true
                     }
-                    submitted = true
                 }
-                respond(client, 202, "Accepted", "{\"ok\":true,\"message\":\"已发送到电视，请在电视上确认。\"}", "application/json; charset=utf-8")
+                respond(client, 202, "Accepted", "{\"ok\":true,\"message\":\"已发送到电视。\"}", "application/json; charset=utf-8")
                 onPayload(value)
             }.onFailure {
                 respond(client, 400, "Bad Request", it.message ?: "提交内容无效", "text/plain; charset=utf-8")
@@ -270,7 +272,7 @@ class QrSourceTransferServer(
 <form id="play" class="form"><h2>单条直链快速试播</h2><label>显示名称（可选）</label><input name="name" maxlength="80" placeholder="例如：足球赛事直播"><label>播放地址</label><input name="url" type="url" required maxlength="4096" placeholder="https://example.com/live.m3u8"><label>User-Agent（可选）</label><input name="userAgent" maxlength="512" placeholder="留空使用播放器默认值"><label>Referer（可选）</label><input name="referer" maxlength="2048" placeholder="https://example.com/"><button class="primary">推送到电视试播</button></form><form id="danmaku" class="form"><h2>发送实时弹幕</h2><label>弹幕内容（最多 140 字）</label><input name="text" required maxlength="140" placeholder="文明发言，电视端实时显示"><button class="primary">发送弹幕</button></form><div class="status" id="status" role="status"></div></section><p class="hint">安全提示：本次二维码为临时配对凭证，5 分钟后自动失效。请勿向他人转发二维码。</p></main>
 <script>
 const tabs=[...document.querySelectorAll('[data-tab]')];tabs.forEach(b=>b.onclick=()=>{tabs.forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.form').forEach(f=>f.classList.toggle('active',f.id===b.dataset.tab));document.getElementById('status').style.display='none'});
-for(const form of document.querySelectorAll('form'))form.addEventListener('submit',async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form));const status=document.getElementById('status');status.style.display='block';status.textContent='正在发送…';try{const r=await fetch(location.pathname+'api/'+(form.id==='source'?'source':(form.id==='danmaku'?'danmaku':'quick-play')),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.message||'发送失败（HTTP '+r.status+'）');status.textContent=j.message||'已发送，请在电视上确认。';form.querySelector('button').disabled=true}catch(err){status.textContent=err.message}});
+for(const form of document.querySelectorAll('form'))form.addEventListener('submit',async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form));const status=document.getElementById('status');status.style.display='block';status.textContent='正在发送…';try{const r=await fetch(location.pathname+'api/'+(form.id==='source'?'source':(form.id==='danmaku'?'danmaku':'quick-play')),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)});const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.message||'发送失败（HTTP '+r.status+'）');status.textContent=j.message||'已发送。';if(form.id==='danmaku'){form.elements.text.value=''}else{form.querySelector('button').disabled=true}}catch(err){status.textContent=err.message}});
 </script></body></html>
     """.trimIndent()
 }
