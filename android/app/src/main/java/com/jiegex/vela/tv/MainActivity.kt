@@ -447,11 +447,31 @@ class MainActivity : Activity() {
         httpDataSourceFactory = httpFactory
         val dataSourceFactory = DefaultDataSource.Factory(this, httpFactory)
         val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
+        // Smart buffering: 16 MiB is the starting target, not a fixed memory ceiling.
+        // Live streams prioritize low latency; on-demand playback gets a deeper time buffer.
+        val memoryInfo = android.app.ActivityManager.MemoryInfo()
+        (getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager).getMemoryInfo(memoryInfo)
+        val availableMb = memoryInfo.availMem / (1024L * 1024L)
+        val totalMb = memoryInfo.totalMem / (1024L * 1024L)
+        val targetBufferBytes = when {
+            availableMb < 128L || totalMb < 1024L -> 8 * 1024 * 1024
+            availableMb < 256L || totalMb < 2048L -> 12 * 1024 * 1024
+            availableMb < 512L -> 16 * 1024 * 1024
+            else -> 24 * 1024 * 1024
+        }
+        val isLivePlayback = liveGuard.isChecked
         val loadControl = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(12000, 30000, 1000, 2500)
-            .setTargetBufferBytes(16 * 1024 * 1024)
+            .setBufferDurationsMs(
+                if (isLivePlayback) 2500 else 12000,
+                if (isLivePlayback) 12000 else 45000,
+                if (isLivePlayback) 500 else 1500,
+                if (isLivePlayback) 1500 else 4000
+            )
+            .setTargetBufferBytes(targetBufferBytes)
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
+        diagnostics.log(activeSessionId!!, "SMART_BUFFER",
+            "mode=" + (if (isLivePlayback) "live" else "vod") + ", targetMiB=" + (targetBufferBytes / (1024 * 1024)) + ", availableMiB=" + availableMb + ", totalMiB=" + totalMb)
         val meter = DefaultBandwidthMeter.Builder(this).build()
         bandwidthMeter = meter
         val exo = ExoPlayer.Builder(this)
@@ -547,25 +567,21 @@ class MainActivity : Activity() {
         exo.prepare()
         exo.playWhenReady = true
 
-        if (liveGuard.isChecked) {
-            val expectedRoute = routeIndex
-            val timeout = Runnable {
-                if (generation == sessionGeneration &&
-                    activeSessionId != null &&
-                    routeIndex == expectedRoute &&
-                    !firstFrameRendered
-                ) {
-                    // Try every alternate line before falling back to software decoding on the final line.
-                    if (routeIndex < routes.lastIndex) {
-                        switchToNextRoute(generation, "Media3 6 秒内无首帧（黑屏/有声无画）")
-                    } else {
-                        startMpvFallback(generation, "Media3 6 秒内无首帧，最后线路改用 libmpv 软解")
-                    }
+        // READY or audio playback is not success: only onRenderedFirstFrame clears this guard.
+        val expectedRoute = routeIndex
+        val timeout = Runnable {
+            if (generation == sessionGeneration && activeSessionId != null &&
+                routeIndex == expectedRoute && !firstFrameRendered) {
+                // Try alternate routes first; hand over to libmpv only after the final route.
+                if (routeIndex < routes.lastIndex) {
+                    switchToNextRoute(generation, "4 秒内未收到真实视频首帧（黑屏/有声无画）")
+                } else {
+                    startMpvFallback(generation, "4 秒内未收到真实视频首帧，最后线路改用 libmpv")
                 }
             }
-            firstFrameTimeout = timeout
-            handler.postDelayed(timeout, FIRST_FRAME_TIMEOUT_MS)
         }
+        firstFrameTimeout = timeout
+        handler.postDelayed(timeout, FIRST_FRAME_TIMEOUT_MS)
     }
 
     private fun startMpvFallback(generation: Long, reason: String) {
@@ -2088,7 +2104,7 @@ class MainActivity : Activity() {
     private fun dp(value: Int): Int = (value * resources.displayMetrics.density).toInt()
 
     companion object {
-        private const val FIRST_FRAME_TIMEOUT_MS = 6_000L
+        private const val FIRST_FRAME_TIMEOUT_MS = 4_000L
         private const val REQUEST_SUBTITLE = 4102
     }
 }
