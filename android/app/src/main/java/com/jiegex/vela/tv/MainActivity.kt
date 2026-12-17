@@ -986,7 +986,6 @@ class MainActivity : Activity() {
             surface = SurfaceView(this).apply {
                 setBackgroundColor(Color.TRANSPARENT)
                 isFocusable = false
-                holder.setFormat(android.graphics.PixelFormat.TRANSLUCENT)
                 setZOrderOnTop(false)
                 setZOrderMediaOverlay(false)
             }
