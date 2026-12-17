@@ -528,14 +528,29 @@ class MainActivity : Activity() {
                     failures += "${enabled.name}：$reason"
                 }
             }
+            // Merge channels across every enabled subscription by normalized display name.
+            // Preserve route order (source order, then playlist order) and remove duplicate URLs.
+            val merged = linkedMapOf<String, LiveChannelEntry>()
+            loaded.forEach { entry ->
+                val key = normalizeChannelMatchKey(entry.channel.name)
+                val previous = merged[key]
+                if (previous == null) {
+                    merged[key] = entry
+                } else {
+                    val combinedRoutes = (previous.channel.routes + entry.channel.routes)
+                        .distinctBy { it.url }
+                    merged[key] = previous.copy(channel = previous.channel.copy(routes = combinedRoutes))
+                }
+            }
+            val aggregated = merged.values.toList()
             runOnUiThread {
-                loadedLiveChannels = loaded
-                val groups = loaded.map { it.channel.group }.distinct()
+                loadedLiveChannels = aggregated
+                val groups = aggregated.map { it.channel.group }.distinct()
                 groupList.adapter = remoteListAdapter(groups.map { group ->
-                    "$group  ·  ${loaded.count { it.channel.group == group }}"
+                    "$group  ·  ${aggregated.count { it.channel.group == group }}"
                 })
                 fun showGroup(position: Int) {
-                    val rows = loaded.filter { it.channel.group == groups.getOrNull(position) }
+                    val rows = aggregated.filter { it.channel.group == groups.getOrNull(position) }
                     channelList.adapter = remoteListAdapter(rows.map {
                         "${it.channel.name}  ·  ${it.channel.routes.size} 条线路"
                     })
@@ -551,14 +566,22 @@ class MainActivity : Activity() {
                 } else {
                     channelList.adapter = null
                 }
-                val count = loaded.size
-                val summary = "已汇总 ${enabledSources.size} 个启用源：${groups.size} 个分组 / $count 个频道"
+                val count = aggregated.size
+                val routeTotal = aggregated.sumOf { it.channel.routes.size }
+                val summary = "已汇总 ${enabledSources.size} 个启用源：${groups.size} 个分组 / $count 个频道 / $routeTotal 条线路"
                 updateStatus(if (failures.isEmpty()) summary else "$summary；失败 ${failures.size} 个源")
                 Toast.makeText(this, summary, Toast.LENGTH_LONG).show()
                 if (failures.isNotEmpty()) Toast.makeText(this, failures.joinToString("\n"), Toast.LENGTH_LONG).show()
             }
         }
     }
+
+    private fun normalizeChannelMatchKey(value: String): String =
+        value.trim().lowercase()
+            .replace(Regex("""[\\s_]+"""), "")
+            .replace(Regex("""^(?:cctv)[\\s_-]*"""), "cctv")
+            .replace(Regex("""[（(].*?[）)]"""), "")
+            .replace(Regex("""[-—:：]"""), "")
 
     private fun isDirectMediaUrl(value: String): Boolean {
         val path = runCatching { java.net.URL(value).path.lowercase() }.getOrDefault(value.substringBefore('?').lowercase())
