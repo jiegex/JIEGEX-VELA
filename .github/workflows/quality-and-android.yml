@@ -37,7 +37,7 @@ jobs:
         with:
           gradle-version: 8.9
       - run: gradle -p android :app:assembleDebug
-      - name: Verify minSdk 21 dual-ABI APK payload
+      - name: Verify dual-ABI APK payload (minSdk 21 is enforced by Gradle config)
         run: |
           APK=android/app/build/outputs/apk/debug/app-debug.apk
           test -s "$APK"
