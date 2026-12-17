@@ -44,6 +44,7 @@ class MainActivity : Activity() {
     private val handler = Handler(Looper.getMainLooper())
     private val sourceManager by lazy { SourceManager(this) }
     private val watchHistory by lazy { WatchHistory(this) }
+    private val episodeSkipStore by lazy { EpisodeSkipStore(this) }
     private val diagnostics by lazy { Diagnostics(this) }
     private val io = Executors.newSingleThreadExecutor()
     private var sessionStartedAtMs = 0L
@@ -51,6 +52,8 @@ class MainActivity : Activity() {
     private var currentPlaybackTitle = ""
     private var currentPlaybackYear = 0
     private var currentEpisodeIndex = 0
+    private var currentEpisodeUrls: List<String> = emptyList()
+    private var outroAdvanceTriggered = false
     private var currentSourceId: String? = null
     private var player: ExoPlayer? = null
     private var activeSessionId: String? = null
@@ -321,6 +324,7 @@ class MainActivity : Activity() {
                 cancelFirstFrameTimeout()
                 diagnostics.log(activeSessionId!!, "FIRST_FRAME", "route=${routeIndex + 1}", System.currentTimeMillis() - sessionStartedAtMs)
                 startProgressRecorder()
+                maybeSkipIntro(exo)
                 updateStatus("首帧成功 · 线路 ${routeIndex + 1}/${routes.size} · 会话隔离正常")
             }
 
@@ -344,6 +348,7 @@ class MainActivity : Activity() {
         }
 
         firstFrameRendered = false
+        outroAdvanceTriggered = false
         cancelFirstFrameTimeout()
         val url = routes[routeIndex]
         updateStatus(playbackRequestLabel?.let { "正在连接播放：$it · 线路 ${routeIndex + 1}/${routes.size}" }
@@ -461,6 +466,12 @@ class MainActivity : Activity() {
                     val title = currentPlaybackTitle.ifBlank { raw.substringBefore('?').substringAfterLast('/').substringBeforeLast('.').ifBlank { "直播线路" } }
                     watchHistory.save(title, currentPlaybackYear, currentEpisodeIndex, exo.currentPosition,
                         exo.duration.takeIf { it > 0 }, currentSourceId)
+                    if (currentEpisodeIndex > 0 && !outroAdvanceTriggered) {
+                        val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
+                        if (marker.outroStartMs > 0 && exo.currentPosition >= marker.outroStartMs) {
+                            advanceToNextEpisode()
+                        }
+                    }
                     diagnostics.log(session, "PROGRESS_SAVED", title, exo.currentPosition)
                 }
                 if (activeSessionId != null) handler.postDelayed(this, 10000L)
@@ -468,6 +479,44 @@ class MainActivity : Activity() {
         }
         progressTask = task
         handler.postDelayed(task, 10000L)
+    }
+
+    private fun maybeSkipIntro(exo: ExoPlayer) {
+        if (currentEpisodeIndex <= 0 || currentPlaybackTitle.isBlank()) return
+        val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
+        if (marker.introEndMs > 0 && exo.currentPosition < marker.introEndMs - 1500) {
+            exo.seekTo(marker.introEndMs)
+            diagnostics.log(activeSessionId ?: return, "INTRO_SKIPPED", "to=${marker.introEndMs}")
+        }
+    }
+
+    private fun advanceToNextEpisode() {
+        if (outroAdvanceTriggered) return
+        val nextIndex = currentEpisodeIndex
+        val nextUrl = currentEpisodeUrls.getOrNull(nextIndex) ?: return
+        outroAdvanceTriggered = true
+        currentEpisodeIndex = nextIndex + 1
+        routeInput.setText(nextUrl)
+        diagnostics.log(activeSessionId ?: "", "AUTO_NEXT_EPISODE", "episode=${currentEpisodeIndex}")
+        beginPlayback("$currentPlaybackTitle · 第 ${currentEpisodeIndex} 集")
+    }
+
+    private fun setCurrentIntroMarker() {
+        if (currentEpisodeIndex <= 0 || currentPlaybackTitle.isBlank()) {
+            Toast.makeText(this, "请先播放电视剧或动漫剧集", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val marker = episodeSkipStore.setIntroEnd(currentPlaybackTitle, currentPlaybackYear, player?.currentPosition ?: 0L)
+        Toast.makeText(this, "已记忆片头结束点：${marker.introEndMs / 1000} 秒", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun setCurrentOutroMarker() {
+        if (currentEpisodeIndex <= 0 || currentPlaybackTitle.isBlank()) {
+            Toast.makeText(this, "请先播放电视剧或动漫剧集", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val marker = episodeSkipStore.setOutroStart(currentPlaybackTitle, currentPlaybackYear, player?.currentPosition ?: 0L)
+        Toast.makeText(this, "已记忆片尾开始点：${marker.outroStartMs / 1000} 秒", Toast.LENGTH_SHORT).show()
     }
 
     private fun stopProgressRecorder() {
@@ -810,16 +859,20 @@ class MainActivity : Activity() {
                     runOnUiThread { result.onSuccess { lines ->
                         val episodes = lines.flatMap { line -> line.episodes.map { Triple(line.lineName, it.first, it.second) } }
                         if (episodes.isEmpty()) Toast.makeText(this, "影片没有可播放集数", Toast.LENGTH_LONG).show()
-                        else AlertDialog.Builder(this).setTitle(item.name + " · 选择线路 / 集数")
-                            .setItems(episodes.map { "${it.first}  ·  ${it.second}" }.toTypedArray()) { _, episodeIndex ->
-                                val episode = episodes[episodeIndex]
-                                val playUrl = runCatching { java.net.URL(java.net.URL(source.config.getString("url")), episode.third).toString() }.getOrDefault(episode.third)
-                                routeInput.setText(playUrl)
-                                userAgentInput.setText(""); refererInput.setText(source.config.optString("referer"))
-                                currentPlaybackTitle = item.name; currentPlaybackYear = item.year
-                                currentEpisodeIndex = episodeIndex + 1; currentSourceId = source.id
-                                beginPlayback()
-                            }.setNegativeButton("关闭", null).show()
+                        else {
+                            val resolvedEpisodes = episodes.map { episode ->
+                                runCatching { java.net.URL(java.net.URL(source.config.getString("url")), episode.third).toString() }.getOrDefault(episode.third)
+                            }
+                            AlertDialog.Builder(this).setTitle(item.name + " · 选择线路 / 集数")
+                                .setItems(episodes.map { "${it.first}  ·  ${it.second}" }.toTypedArray()) { _, episodeIndex ->
+                                    routeInput.setText(resolvedEpisodes[episodeIndex])
+                                    userAgentInput.setText(""); refererInput.setText(source.config.optString("referer"))
+                                    currentPlaybackTitle = item.name; currentPlaybackYear = item.year
+                                    currentEpisodeUrls = resolvedEpisodes
+                                    currentEpisodeIndex = episodeIndex + 1; currentSourceId = source.id
+                                    beginPlayback()
+                                }.setNegativeButton("关闭", null).show()
+                        }
                     }.onFailure { Toast.makeText(this, "影片详情失败：${it.message}", Toast.LENGTH_LONG).show() } }
                 }
             }.setNegativeButton("关闭", null).show()
