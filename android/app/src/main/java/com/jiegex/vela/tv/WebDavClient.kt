@@ -97,6 +97,9 @@ object WebDavClient {
                         require(resolved.scheme == base.scheme && resolved.host == base.host) {
                             "WebDAV 返回了跨主机路径，已拒绝"
                         }
+                        require(resolved.path.startsWith(base.path)) {
+                            "WebDAV 返回了挂载目录之外的路径，已拒绝"
+                        }
                         val resolvedUrl = resolved.toString()
                         if (resolvedUrl.trimEnd('/') != baseUrl.trimEnd('/')) {
                             val fallbackName = URLDecoder.decode(
