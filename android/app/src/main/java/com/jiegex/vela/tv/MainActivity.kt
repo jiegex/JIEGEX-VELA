@@ -1493,6 +1493,10 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(dp(92), dp(42)))
         root.addView(header)
 
+        val resultGrid = GridLayout(this).apply {
+            columnCount = (resources.displayMetrics.widthPixels / dp(270)).coerceIn(2, 5)
+            alignmentMode = GridLayout.ALIGN_BOUNDS
+        }
         val searchRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
@@ -1547,10 +1551,6 @@ class MainActivity : Activity() {
         root.addView(categoryRow)
 
         val resultScroll = ScrollView(this).apply { fillViewport = true }
-        val resultGrid = GridLayout(this).apply {
-            columnCount = (resources.displayMetrics.widthPixels / dp(270)).coerceIn(2, 5)
-            alignmentMode = GridLayout.ALIGN_BOUNDS
-        }
         resultScroll.addView(resultGrid)
         root.addView(resultScroll, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
