@@ -92,7 +92,7 @@ function failCurrentRoute(reason){
   play(currentRoutes[next],$('#playing-name').textContent,currentRoutes)
  }else $('#player-message').textContent=reason+'；所有备用线路均已尝试，可手动切换或稍后重试。'
 }
-function play(url,name,routes=[url]){
+function play(url,name,routes=[url],mode='live'){
  currentRoutes=routes.length?routes:[url];currentRouteIndex=Math.max(0,currentRoutes.indexOf(url))
  $('#switch-route').hidden=currentRoutes.length<2
  $('#switch-route').textContent='切换线路（'+(currentRouteIndex+1)+'/'+currentRoutes.length+'）'
@@ -100,7 +100,7 @@ function play(url,name,routes=[url]){
  if(hls){hls.destroy();hls=null}v.onerror=null;v.pause();v.removeAttribute('src');v.load()
  v.onerror=()=>failCurrentRoute('当前线路解码或网络错误。')
  if(Hls.isSupported()){
-  const profile=webPlaybackProfile('live')
+  const profile=webPlaybackProfile(mode)
   hls=new Hls({enableWorker:true,lowLatencyMode:profile.lowLatencyMode,liveSyncDurationCount:profile.liveSyncDurationCount,liveMaxLatencyDurationCount:profile.liveMaxLatencyDurationCount,maxBufferLength:profile.maxBufferLength,maxMaxBufferLength:profile.maxMaxBufferLength,maxBufferSize:profile.targetMiB*1024*1024,backBufferLength:profile.backBufferLength,capLevelToPlayerSize:true})
   hls.loadSource(url);hls.attachMedia(v)
   hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>$('#player-message').textContent='请按播放键开始观看'))
@@ -110,7 +110,7 @@ function play(url,name,routes=[url]){
  else if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=url;v.play().catch(()=>$('#player-message').textContent='请按播放键开始观看')}
  else $('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'
 }
-window.addEventListener('vela:play-vod',event=>{const detail=event.detail||{};if(detail.url)play(detail.url,detail.title||'影视播放',[detail.url])})
+window.addEventListener('vela:play-vod',event=>{const detail=event.detail||{};if(detail.url)play(detail.url,detail.title||'影视播放',[detail.url],'vod')})
 function close(){if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-overlay').hidden=true}
 $('#close-player').addEventListener('click',close)
 $('#switch-route').addEventListener('click',()=>{if(currentRoutes.length<2)return;currentRouteIndex=(currentRouteIndex+1)%currentRoutes.length;play(currentRoutes[currentRouteIndex],$('#playing-name').textContent,currentRoutes)})
