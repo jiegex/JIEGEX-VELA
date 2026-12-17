@@ -28,7 +28,10 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm test
-      - run: npm run build
+      - name: Build browser-only static frontend
+        run: npm run build:web
+      - name: Verify Cloudflare static asset output
+        run: test -s dist/index.html
 
   android-tv:
     name: Android TV debug APK
