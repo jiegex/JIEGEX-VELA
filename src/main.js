@@ -152,8 +152,8 @@ function mergeLiveFeeds(feeds){
 }
 function formatLiveUpdateLabel(feeds){
  const stamps=feeds.map(feed=>{
-  const raw=(feed.text.match(/^# JIEGEX-UPDATED:\\s*(.+)$/m)||[])[1]||''
-  const match=raw.match(/(\\d{4}-\\d{2}-\\d{2})[ T](\\d{2}:\\d{2})/)
+  const raw=(feed.text.match(/^# JIEGEX-UPDATED:\s*(.+)$/m)||[])[1]||''
+  const match=raw.match(/(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/)
   return match?match[1]+' '+match[2]:null
  }).filter(Boolean).sort()
  const latest=stamps.at(-1)||'源文件未提供'
