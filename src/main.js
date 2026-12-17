@@ -4,18 +4,20 @@ import { mountVodCatalog } from './vod-catalog.js'
 
 const LIVE_URL = 'https://velatv.jiegex.workers.dev/JIEGEX-IPTV.m3u'
 const groups = [
-  ['📺央视频道','📺 央视频道'],['📡卫视频道','📡 卫视频道'],['🌏港澳频道','🌏 港澳频道'],
-  ['⚽足球篮球','⚽ 足球篮球'],['🏅综合体育','🏅 综合体育']
+  ['📺 央视频道','📺 央视频道'],['📡 卫视频道','📡 卫视频道'],['🌏 港澳频道','🌏 港澳频道'],
+  ['🏅 体育频道','🏅 体育频道'],['⚽ 赛事直播','⚽ 赛事直播']
 ]
-function normalizeGroup(value){
- const group=String(value||'未分类')
- if(/足球|篮球/.test(group))return '⚽足球篮球'
- if(/体育/.test(group))return '🏅综合体育'
- if(/央视频道|央视/.test(group))return '📺央视频道'
- if(/卫视/.test(group))return '📡卫视频道'
- if(/港澳|香港|澳门|台湾/.test(group))return '🌏港澳频道'
- return group
+function normalizeGroup(value,name=''){
+ const group=String(value||'')
+ const channel=String(name||'')
+ if(/足球|篮球|赛事/.test(group)||/英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯|NBA赛事|CBA赛事/.test(channel))return '⚽ 赛事直播'
+ if(/体育/.test(group)||/CCTV[- ]?5\\+?|广东体育|五星体育|纬来体育|东森体育|ELTA体育|Now Sports/i.test(channel))return '🏅 体育频道'
+ if(/央视频道|央视/.test(group)||/^CCTV[- ]?\\d+/i.test(channel))return /^CCTV[- ]?5\\+?/i.test(channel)?'🏅 体育频道':'📺 央视频道'
+ if(/卫视/.test(group))return '📡 卫视频道'
+ if(/港澳|香港|澳门|台湾|港台|TVB|TVBS|东森|纬来|Now News|无线新闻|星空/.test(group+' '+channel))return '🌏 港澳频道'
+ return ''
 }
+
 const pages = ['首页','电视直播','电影','电视剧','综艺','动漫','体育']
 const app = document.querySelector('#app')
 app.innerHTML = `
@@ -28,12 +30,12 @@ app.innerHTML = `
 <main>
 <section class="hero" id="home-view"><div class="hero-copy"><p class="eyebrow">YOUR PERSONAL ENTERTAINMENT</p><h1>好内容，<br><em>值得慢慢看。</em></h1><p class="hero-note">电影、剧集与电视直播，一个入口。<br>为大屏而生，让观看回归简单。</p><button class="discover" id="go-live">打开电视直播　▶</button></div><div class="hero-art"><div class="orb"></div><span>V</span></div></section>
 <section class="section" id="quick-view"><div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>快速进入</h2></div></div><div class="quick-grid">${pages.slice(1).map(p=>'<button class="quick-card" data-page="'+p+'"><b>'+p+'</b><small>进入'+p+'频道</small></button>').join('')}</div></section>
-<section class="section" id="live-view" hidden><div class="section-heading"><div><p class="eyebrow">LIVE TELEVISION</p><h2>电视直播</h2></div><button id="refresh-live" class="refresh">↻ 重新加载</button></div><div class="live-layout"><aside id="group-list"></aside><div><div class="channel-heading"><h3 id="group-title">全部频道</h3><span id="channel-count"></span></div><div class="channel-grid" id="channel-grid"><p>正在读取直播列表…</p></div></div></div><p class="source-note">直播列表来自 JIEGEX-IPTV；线路可用性取决于源站与网络。</p></section>
+<section class="section" id="live-view" hidden><div class="section-heading"><div><p class="eyebrow">LIVE TELEVISION</p><h2>电视直播</h2></div><button id="refresh-live" class="refresh">↻ 重新加载</button></div><div class="live-layout"><aside id="live-sidebar"><div class="live-brand"><img src="/brand/jiegex-logo.svg" alt="JIE 金色笑脸"><span id="live-updated">最新更新：读取中</span></div><div id="group-list"></div></aside><div><div class="channel-heading"><h3 id="group-title">全部频道</h3><span id="channel-count"></span></div><div class="channel-grid" id="channel-grid"><p>正在读取直播列表…</p></div></div></div><p class="source-note">直播列表来自 JIEGEX-IPTV；线路可用性取决于源站与网络。</p></section>
 <section class="section" id="catalog-view" hidden><p class="eyebrow">COMING INTO VIEW</p><h2 id="catalog-title"></h2><div class="empty-catalog"><b>影视内容源接入中</b><p>完成订阅配置与可播放性验证后，将在这里展示内容。</p></div></section>
 </main><footer>© 2026 JIEGEX · VELA <span>MADE FOR THE BIG SCREEN</span></footer></div>
 <div class="player-overlay" id="player-overlay" hidden><div class="player-window"><div class="player-top"><b id="playing-name">正在播放</b><div class="player-actions"><button id="switch-route" hidden>切换线路</button><button id="close-player">✕</button></div></div><video id="video" controls autoplay playsinline></video><p id="player-message">正在连接线路…</p></div></div>`
 const $ = s => document.querySelector(s)
-let channels=[], selectedGroup='全部', hls=null, currentRoutes=[], currentRouteIndex=0
+let channels=[], selectedGroup='📺 央视频道', hls=null, currentRoutes=[], currentRouteIndex=0, routeLatencies=new Map(), autoRoute=true
 const favorites=new Set()
 try{const savedFavorites=JSON.parse(localStorage.getItem('vela-favorites')||'[]');if(Array.isArray(savedFavorites))savedFavorites.forEach(name=>{if(typeof name==='string')favorites.add(name)})}catch{}
 function parseM3U(raw){
@@ -43,9 +45,9 @@ function parseM3U(raw){
  const name=line.split(',').slice(1).join(',').trim()||'未命名频道', key=name.toLocaleLowerCase().replace(/[\s_-]+/g,'').replace(/[（）()]/g,'')
  const item=merged.get(key)
  if(item){if(!item.routes.includes(url))item.routes.push(url)}
- else merged.set(key,{name,group:normalizeGroup((line.match(/group-title="([^"]*)"/i)||[])[1]||'未分类'),logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})
+ else merged.set(key,{name,group:normalizeGroup((line.match(/group-title="([^"]*)"/i)||[])[1]||'',name),logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})
  }
- return [...merged.values()].map(channel=>({...channel,routes:[...channel.routes].sort((a,b)=>(b.startsWith('https://')?1:0)-(a.startsWith('https://')?1:0))}))
+ return [...merged.values()].filter(channel=>channel.group).map(channel=>({...channel,routes:[...channel.routes]}))
 }
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function channelMark(name){return String(name||'TV').replace(/[^a-z0-9\u4e00-\u9fff]/gi,'').slice(0,6).toUpperCase()||'TV'}
@@ -60,10 +62,8 @@ document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',(
 $('#go-live').addEventListener('click',()=>page('电视直播'))
 function render(){
  const list=channels.filter(c=>(selectedGroup==='全部'||c.group===selectedGroup)&&(!$('#search').value||c.name.toLowerCase().includes($('#search').value.toLowerCase()))).sort((a,b)=>Number(favorites.has(b.name))-Number(favorites.has(a.name)))
- const known=groups.filter(g=>channels.some(c=>c.group===g[0]))
- const extra=[...new Set(channels.map(c=>c.group))].filter(g=>!groups.some(x=>x[0]===g)).map(g=>[g,g])
- const all=[['全部','全部频道'],...known,...extra]
- $('#group-list').innerHTML=all.map(g=>'<button class="group-button '+(selectedGroup===g[0]?'selected':'')+'" data-group="'+g[0]+'">'+g[1]+' <small>'+(g[0]==='全部'?channels.length:channels.filter(c=>c.group===g[0]).length)+'</small></button>').join('')
+ const all=groups
+ $('#group-list').innerHTML=all.map(g=>'<button class="group-button '+(selectedGroup===g[0]?'selected':'')+'" data-group="'+g[0]+'">'+g[1]+' <small>'+channels.filter(c=>c.group===g[0]).length+'</small></button>').join('')
  document.querySelectorAll('[data-group]').forEach(b=>b.addEventListener('click',()=>{selectedGroup=b.dataset.group;render()}))
  $('#group-title').textContent=(all.find(g=>g[0]===selectedGroup)||all[0])[1];$('#channel-count').textContent=list.length+' 个频道'
  $('#channel-grid').innerHTML=list.length?list.map(c=>'<div class="channel-card"><button class="channel-play" data-name="'+escapeHtml(c.name)+'" data-routes="'+encodeURIComponent(JSON.stringify(c.routes))+'"><span class="channel-logo"><span class="logo-fallback">'+escapeHtml(channelMark(c.name))+'</span>'+(c.logo?'<img src="'+escapeHtml(c.logo)+'" alt="" onerror="this.hidden=true">':'')+'</span><b>'+escapeHtml(c.name)+'</b>'+(c.routes.length>1?'<small class="route-count">'+c.routes.length+'线</small>':'')+'<i>▶</i></button><button class="favorite-toggle" data-name="'+escapeHtml(c.name)+'" aria-label="收藏频道">'+(favorites.has(c.name)?'★':'☆')+'</button></div>').join(''):'<p>没有找到频道</p>'
@@ -73,7 +73,7 @@ function render(){
 async function loadLive(force=false){
  if(channels.length&&!force){render();return}
  $('#channel-grid').innerHTML='<p>正在读取直播列表…</p>'
- try{const r=await fetch(LIVE_URL,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);channels=parseM3U(await r.text());if(!channels.length)throw Error('列表为空');selectedGroup='全部';render()}
+ try{const r=await fetch(LIVE_URL,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();channels=parseM3U(raw);if(!channels.length)throw Error('列表为空');selectedGroup=groups[0][0];const stamp=(raw.match(/^# JIEGEX-UPDATED:\\s*(.+)$/m)||[])[1]||r.headers.get('last-modified')||'源文件未提供';$('#live-updated').textContent='最新更新：'+stamp;render()}
  catch(e){$('#channel-grid').innerHTML='<div class="load-error">直播列表读取失败：'+e.message+' <button id="retry">重试</button></div>';$('#retry')?.addEventListener('click',()=>loadLive(true))}
 }
 $('#refresh-live').addEventListener('click',()=>loadLive(true));$('#search').addEventListener('input',()=>{if(!$('#live-view').hidden)render()})
