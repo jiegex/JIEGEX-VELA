@@ -1550,10 +1550,10 @@ class MainActivity : Activity() {
         val resolvedEpisodes = episodes.map { episode ->
             runCatching { java.net.URL(java.net.URL(source.config.getString("url")), episode.third).toString() }.getOrDefault(episode.third)
         }
+        cmsDetailDialog?.dismiss()
         val originalParent = videoContainer.parent as? ViewGroup ?: return
         val originalIndex = originalParent.indexOfChild(videoContainer)
         val originalParams = videoContainer.layoutParams
-        cmsDetailDialog?.dismiss()
         originalParent.removeView(videoContainer)
 
         val root = LinearLayout(this).apply {
