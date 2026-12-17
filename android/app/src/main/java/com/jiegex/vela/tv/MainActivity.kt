@@ -539,9 +539,19 @@ class MainActivity : Activity() {
         val source = subtitleSourceUri ?: return
         io.execute {
             val result = runCatching {
-                val bytes = contentResolver.openInputStream(source)?.use { it.readBytes() }
-                    ?: error("无法读取外挂字幕")
-                require(bytes.size <= 4 * 1024 * 1024) { "字幕文件超过 4 MB，已拒绝加载" }
+                val bytes = contentResolver.openInputStream(source)?.use { stream ->
+                    val output = java.io.ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    var total = 0
+                    while (true) {
+                        val count = stream.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        require(total <= 4 * 1024 * 1024) { "字幕文件超过 4 MB，已拒绝加载" }
+                        output.write(buffer, 0, count)
+                    }
+                    output.toByteArray()
+                } ?: error("无法读取外挂字幕")
                 val original = String(bytes, Charsets.UTF_8).removePrefix("\uFEFF")
                 val ext = source.lastPathSegment.orEmpty().substringAfterLast('.', "srt").lowercase().let {
                     if (it == "ass" || it == "ssa") it else "srt"
