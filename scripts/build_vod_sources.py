@@ -150,17 +150,49 @@ def fetch(url: str) -> tuple[int, str, Any, int]:
         return 0, "", None, int((time.monotonic() - started) * 1000)
 
 
+def extract_cms_play_urls(rows: list[dict[str, Any]]) -> list[str]:
+    candidates: list[str] = []
+    for row in rows:
+        play_data = str(row.get("vod_play_url") or "")
+        for raw in re.split(r"[$#|]+", play_data):
+            candidate = raw.strip()
+            if "$" in candidate:
+                candidate = candidate.rsplit("$", 1)[-1].strip()
+            if is_http_url(candidate) and candidate not in candidates:
+                candidates.append(candidate)
+    return candidates
+
+
 def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any] | None, int]:
+    """Only admit a CMS source after a real sample stream passes a byte probe."""
     api = site["api"]
-    separator = "&" if "?" in api else "?"
-    probe_url = api + separator + "ac=list"
-    status, content_type, payload, elapsed = fetch(probe_url)
-    if 200 <= status < 400 and isinstance(payload, (dict, list)):
-        checked = dict(site)
-        checked["status"] = "online"
-        checked["responseMs"] = elapsed
-        return checked, elapsed
-    return None, elapsed
+    started = time.monotonic()
+    status, content_type, payload, elapsed = fetch(cms_api_url(api, ac="list"))
+    rows = cms_rows(payload)
+    if not (200 <= status < 300 and isinstance(payload, dict) and rows):
+        return None, elapsed
+    vod_id = str(rows[0].get("vod_id") or rows[0].get("id") or "").strip()
+    if not vod_id:
+        return None, elapsed
+    detail_status, _, detail_payload, detail_elapsed = fetch(cms_api_url(api, ac="detail", ids=vod_id))
+    detail_rows = cms_rows(detail_payload)
+    if not (200 <= detail_status < 300 and detail_rows):
+        return None, elapsed + detail_elapsed
+    candidates = extract_cms_play_urls(detail_rows)
+    if not candidates:
+        return None, elapsed + detail_elapsed
+    checks = [probe_media_url(url) for url in candidates[:3]]
+    verified = [check for check in checks if check.get("verified")]
+    total_ms = int((time.monotonic() - started) * 1000)
+    if not verified:
+        return None, total_ms
+    checked = dict(site)
+    checked["status"] = "online"
+    checked["responseMs"] = total_ms
+    checked["samplePlaybackStatus"] = "sample-verified"
+    checked["samplePlaybackChecks"] = checks
+    checked["sampleTitle"] = str(detail_rows[0].get("vod_name") or "")[:120]
+    return checked, total_ms
 
 
 
@@ -241,13 +273,7 @@ def probe_public_cms(entry: Any) -> dict[str, Any] | None:
         record["note"] = "API list works, but detail endpoint could not be verified."
         return record
     play_data = str(detail_rows[0].get("vod_play_url") or "")
-    candidates: list[str] = []
-    for raw in re.split(r"[$#|]+", play_data):
-        candidate = raw.strip()
-        if "$" in candidate:
-            candidate = candidate.rsplit("$", 1)[-1].strip()
-        if is_http_url(candidate) and candidate not in candidates:
-            candidates.append(candidate)
+    candidates = extract_cms_play_urls(detail_rows)
     checks = [probe_media_url(url) for url in candidates[:3]]
     record["samplePlaybackChecks"] = checks
     record["samplePlaybackStatus"] = "sample-verified" if any(c.get("verified") for c in checks) else "not-verified"
