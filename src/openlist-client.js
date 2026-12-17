@@ -3,7 +3,9 @@ const PROVIDERS = [
   ["quark", /(^|\.)pan\.quark\.cn$/i],
   ["115", /(^|\.)115\.com$/i],
   ["aliyun", /(^|\.)(alipan\.com|aliyundrive\.com)$/i],
-  ["mobile", /(^|\.)(caiyun\.139\.com|yun\.139\.com|139\.com)$/i]
+  ["mobile", /(^|\.)(caiyun\.139\.com|yun\.139\.com|139\.com)$/i],
+  ["google-drive", /(^|\.)(drive\.google\.com|docs\.google\.com|drive\.usercontent\.google\.com)$/i],
+  ["onedrive", /(^|\.)(1drv\.ms|onedrive\.live\.com|sharepoint\.com)$/i]
 ];
 const MEDIA_EXT = /\.(m3u8|mpd|mp4|m4v|mkv|ts|mov|webm)(?:$|[?#])/i;
 const GB = 1024 ** 3;
