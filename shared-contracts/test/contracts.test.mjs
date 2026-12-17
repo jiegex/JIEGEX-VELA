@@ -41,7 +41,7 @@ test("非法时间戳：秒级数值和 ISO 字符串均被拦截", () => {
 });
 
 test("安全红线：同步包拒绝明文密码、Token、Cookie 和授权字段", () => {
-  const safe = { schemaVersion: "1.0.0", messageId: "m1", deviceId: "tv-1", entityType: "SOURCE_CONFIG", entityId: "s1", operation: "UPSERT", updatedAtMs: 1797420000000, isDeleted: false, revision: 1, payload: { name: "源", credentialRef: "secure-store:1", config: { baseUrl: "https://api.example" } } };
+  const safe = { schemaVersion: "1.0.0", messageId: "m1", deviceId: "tv-1", entityType: "WATCH_HISTORY", entityId: "h1", operation: "UPSERT", updatedAtMs: 1797420000000, isDeleted: false, revision: 1, payload: { title: "安全测试条目", sourceLabel: "公开源" } };
   assert.doesNotThrow(() => assertSafeSyncEnvelope(safe));
   for (const field of ["password", "accessToken", "cookie", "authorization"]) {
     assert.throws(() => assertSafeSyncEnvelope({ ...safe, payload: { [field]: "plain-text-secret" } }), /Sensitive field/);
