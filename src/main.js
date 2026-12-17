@@ -8,10 +8,10 @@ const groups = [
   ['🏅 体育频道','🏅 体育频道'],['⚽ 赛事直播','⚽ 赛事直播']
 ]
 function normalizeChannelName(value){
- let name=String(value||'').trim().replace(/\\s+/g,'')
+ let name=String(value||'').trim().replace(/\s+/g,'')
  name=name.replace(/(高清|超清|FHD|HD|4K|备用)$/i,'')
- if(/^CCTV[-_ ]?5\\+?$/i.test(name))return name.includes('+')?'CCTV-5+':'CCTV-5'
- const cctv=name.match(/^CCTV[-_ ]?(\\d{1,2})$/i);if(cctv)return 'CCTV-'+cctv[1]
+ if(/^CCTV[-_ ]?5\+?$/i.test(name))return name.includes('+')?'CCTV-5+':'CCTV-5'
+ const cctv=name.match(/^CCTV[-_ ]?(\d{1,2})$/i);if(cctv)return 'CCTV-'+cctv[1]
  if(/^RTHK ?31$/i.test(name)||name==='港台31')return '香港31台'
  if(/^RTHK ?32$/i.test(name)||name==='港台32')return '香港32台'
  if(/^TVB新闻$/i.test(name))return '无线新闻台'
@@ -21,8 +21,8 @@ function normalizeGroup(value,name=''){
  const group=String(value||'')
  const channel=String(name||'')
  if(/足球|篮球|赛事/.test(group)||/英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯|NBA赛事|CBA赛事/.test(channel))return '⚽ 赛事直播'
- if(/体育/.test(group)||/CCTV[- ]?5\\+?|广东体育|五星体育|纬来体育|东森体育|ELTA体育|Now Sports/i.test(channel))return '🏅 体育频道'
- if(/央视频道|央视/.test(group)||/^CCTV[- ]?\\d+/i.test(channel))return /^CCTV[- ]?5\\+?/i.test(channel)?'🏅 体育频道':'📺 央视频道'
+ if(/体育/.test(group)||/CCTV[- ]?5\+?|广东体育|五星体育|纬来体育|东森体育|ELTA体育|Now Sports/i.test(channel))return '🏅 体育频道'
+ if(/央视频道|央视/.test(group)||/^CCTV[- ]?\d+/i.test(channel))return /^CCTV[- ]?5\+?/i.test(channel)?'🏅 体育频道':'📺 央视频道'
  if(/卫视/.test(group))return '📡 卫视频道'
  if(/港澳|香港|澳门|台湾|港台|TVB|TVBS|东森|纬来|Now News|无线新闻|星空/.test(group+' '+channel))return '🌏 港澳频道'
  return ''
@@ -83,7 +83,7 @@ function render(){
 async function loadLive(force=false){
  if(channels.length&&!force){render();return}
  $('#channel-grid').innerHTML='<p>正在读取直播列表…</p>'
- try{const r=await fetch(LIVE_URL,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();channels=parseM3U(raw);if(!channels.length)throw Error('列表为空');selectedGroup=groups[0][0];const stamp=(raw.match(/^# JIEGEX-UPDATED:\\s*(.+)$/m)||[])[1]||r.headers.get('last-modified')||'源文件未提供';$('#live-updated').textContent='最新更新：'+stamp;render()}
+ try{const r=await fetch(LIVE_URL,{cache:'no-store'});if(!r.ok)throw Error('HTTP '+r.status);const raw=await r.text();channels=parseM3U(raw);if(!channels.length)throw Error('列表为空');selectedGroup=groups[0][0];const stamp=(raw.match(/^# JIEGEX-UPDATED:\s*(.+)$/m)||[])[1]||r.headers.get('last-modified')||'源文件未提供';$('#live-updated').textContent='最新更新：'+stamp;render()}
  catch(e){$('#channel-grid').innerHTML='<div class="load-error">直播列表读取失败：'+e.message+' <button id="retry">重试</button></div>';$('#retry')?.addEventListener('click',()=>loadLive(true))}
 }
 $('#refresh-live').addEventListener('click',()=>loadLive(true));$('#search').addEventListener('input',()=>{if(!$('#live-view').hidden)render()})
