@@ -33,7 +33,7 @@ object LiveSourceParser {
             name.matches(Regex("(?i)CCTV[-_ ]?\\d{1,2}")) -> "CCTV-" + name.filter { it.isDigit() }
             name.equals("RTHK31", true) || name.equals("港台31") -> "香港31台"
             name.equals("RTHK32", true) || name.equals("港台32") -> "香港32台"
-            name.equals("TVB新闻", true) -> "无线新闻台"
+            name.equals("TVB新闻", true) || name.equals("TVB News", true) -> "无线新闻台"
             else -> name
         }
     }
@@ -41,10 +41,10 @@ object LiveSourceParser {
     private fun normalizeLiveGroup(raw: String, name: String): String {
         val value = "$raw $name"
         return when {
+            name.matches(Regex("(?i)CCTV-5\\+?")) ||
+                Regex("广东体育|五星体育|纬来体育|东森体育|ELTA体育|Now Sports|劲爆体育").containsMatchIn(name) -> "🏅 体育频道"
             Regex("足球|篮球|赛事").containsMatchIn(raw) ||
                 Regex("英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯|NBA赛事|CBA赛事").containsMatchIn(name) -> "⚽ 赛事直播"
-            name.matches(Regex("(?i)CCTV-5\\+?")) ||
-                Regex("广东体育|五星体育|纬来体育|东森体育|ELTA体育|Now Sports").containsMatchIn(name) -> "🏅 体育频道"
             Regex("体育").containsMatchIn(raw) -> "🏅 体育频道"
             Regex("港澳|香港|澳门|台湾|港台|TVB|TVBS|东森|纬来|东森综合|纬来综合|无线新闻|Now News|星空|凤凰").containsMatchIn(value) -> "🌏 港澳频道"
             name.matches(Regex("(?i)CCTV-\\d{1,2}")) || Regex("央视频道|央视").containsMatchIn(raw) -> "📺 央视频道"
