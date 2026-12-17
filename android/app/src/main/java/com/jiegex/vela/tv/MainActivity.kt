@@ -1317,6 +1317,29 @@ class MainActivity : Activity() {
                         .setPositiveButton("删除") { _, _ -> sourceManager.hardDelete(source.id); sourceManagerDialog?.dismiss(); showSourceManager() }
                         .setNegativeButton("取消", null).show()
                 }
+                if (source.kind != "WEBDAV") {
+                    actionButton("覆盖地址") {
+                        val input = EditText(this).apply {
+                            hint = "HTTP / HTTPS 源地址"
+                            setSingleLine(true)
+                            setText(source.config.optString("url"))
+                        }
+                        AlertDialog.Builder(this).setTitle("覆盖「${source.name}」地址").setView(input)
+                            .setPositiveButton("保存") { _, _ ->
+                                runCatching { sourceManager.updateUrl(source.id, input.text.toString()) }
+                                    .onSuccess { updated ->
+                                        sourceManagerDialog?.dismiss()
+                                        if (updated.kind == "M3U") {
+                                            loadLiveSource(updated, onlyThisSource = updated.id == "vela-default-velatv-sports")
+                                        } else {
+                                            refreshSource(updated)
+                                        }
+                                    }
+                                    .onFailure { Toast.makeText(this, "地址覆盖失败：${it.message}", Toast.LENGTH_LONG).show() }
+                            }
+                            .setNegativeButton("取消", null).show().also { styleDialog(it) }
+                    }
+                }
                 row.addView(actions)
                 content.addView(row, LinearLayout.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
                 content.addView(View(this), LinearLayout.LayoutParams(1, dp(8)))
