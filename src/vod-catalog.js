@@ -9,7 +9,8 @@ const CATALOGS = {
 };
 const TMDB = 'https://api.themoviedb.org/3';
 const IMAGE = 'https://image.tmdb.org/t/p/w500';
-const VOD_MANIFEST_URL = 'https://vela.jiegex.workers.dev/vod.json';
+const DEFAULT_VOD_MANIFEST_URL = 'https://vela.jiegex.workers.dev/vod.json'
+const getVodManifestUrl = () => { try { return localStorage.getItem('vela-vod-manifest-override') || DEFAULT_VOD_MANIFEST_URL } catch { return DEFAULT_VOD_MANIFEST_URL } };
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const readKey = () => { try { return localStorage.getItem('vela-tmdb-token') || ''; } catch { return ''; } };
 const readCustom = () => { try { const v=JSON.parse(localStorage.getItem('vela-cms-sources')||'[]'); return Array.isArray(v)?v.filter(x=>x&&typeof x.api==='string'):[]; } catch { return []; } };
@@ -56,7 +57,7 @@ async function searchCms(source, keyword) {
 async function loadCmsSources() {
   const custom=readCustom();
   try {
-    const {text}=await fetchTextCached(VOD_MANIFEST_URL);
+    const {text}=await fetchTextCached(getVodManifestUrl());
     const manifest=JSON.parse(text);
     const discovered=[];
     for(const provider of manifest.providers||[]) {
