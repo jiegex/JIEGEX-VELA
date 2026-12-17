@@ -136,17 +136,23 @@ object CmsJsonParser {
 }
 
 object SourceHttp {
-    fun get(url: String, timeoutMs: Int = 15000): String {
-        val candidates = mutableListOf(url)
+    private const val DEFAULT_VELA_URL = "https://velatv.jiegex.workers.dev/JIEGEX-IPTV.m3u"
+    private const val GITHUB_RAW_URL = "https://raw.githubusercontent.com/jiegex/jieiptv/main/JIEGEX-IPTV.m3u"
+    private const val JSDELIVR_URL = "https://cdn.jsdelivr.net/gh/jiegex/jieiptv@main/JIEGEX-IPTV.m3u"
+
+    fun get(url: String, timeoutMs: Int = 5000): String {
         val host = runCatching { java.net.URL(url).host.lowercase() }.getOrDefault("")
         val isPublicGithubRaw = host == "raw.githubusercontent.com" ||
             host == "raw.github.com" || host == "githubusercontent.com" ||
             host.endsWith(".githubusercontent.com")
-        if (isPublicGithubRaw) {
-            // Public-file proxies only: never forward credentials or private API URLs.
-            candidates += "https://ghproxy.net/$url"
-            candidates += "https://gh-proxy.com/$url"
+        val candidates = linkedSetOf(url)
+        if (url == DEFAULT_VELA_URL) candidates += GITHUB_RAW_URL
+        if (url == DEFAULT_VELA_URL || isPublicGithubRaw) {
+            candidates += JSDELIVR_URL
+            candidates += "https://ghproxy.net/$GITHUB_RAW_URL"
+            candidates += "https://gh-proxy.com/$GITHUB_RAW_URL"
         }
+
         var lastFailure: java.io.IOException? = null
         candidates.forEachIndexed { index, candidate ->
             try {
@@ -162,21 +168,15 @@ object SourceHttp {
                 client.newCall(request).execute().use { response ->
                     if (response.isSuccessful) return response.body?.string() ?: error("服务器返回空内容")
                     val failure = java.io.IOException("HTTP ${response.code}: ${response.message}")
-                    if (response.code in 500..599 && index < candidates.lastIndex) {
-                        lastFailure = failure
-                    } else {
-                        throw failure
-                    }
+                    lastFailure = failure
                 }
             } catch (failure: java.io.IOException) {
                 lastFailure = failure
-                if (index == candidates.lastIndex) {
-                    val route = if (candidates.size > 1) "（原地址及 GitHub 镜像均失败）" else ""
-                    throw java.io.IOException("拉取失败$route：${failure.message}", failure)
-                }
             }
+            if (index < candidates.size - 1) continue
         }
-        throw java.io.IOException("拉取失败：${lastFailure?.message ?: "未知网络错误"}", lastFailure)
+        val mirrorHint = if (candidates.size > 1) "（默认源、GitHub 原始源及国内加速镜像均失败）" else ""
+        throw java.io.IOException("拉取失败$mirrorHint：${lastFailure?.message ?: "未知网络错误"}", lastFailure)
     }
 }
 
