@@ -1,4 +1,4 @@
-name: VELA Windows desktop build
+name: VELA Windows portable build
 
 on:
   workflow_dispatch:
@@ -12,8 +12,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  windows-desktop:
-    name: Windows x64 installer and portable build
+  windows-portable:
+    name: Windows x64 portable single-file build
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -25,21 +25,20 @@ jobs:
         run: npm install
       - name: Run shared contract tests
         run: npm test
-      - name: Build VELA renderer and Windows packages
+      - name: Build compressed Windows portable package
         run: npm run build:windows
-      - name: Verify Windows artifacts
+      - name: Verify single portable artifact
         shell: pwsh
         run: |
-          $installer = Get-ChildItem release/installer -Filter *.exe -File -ErrorAction SilentlyContinue
-          $portable = Get-ChildItem release/portable -Filter *.exe -File -ErrorAction SilentlyContinue
-          if (-not $installer) {
-            throw 'Windows NSIS installer was not produced.'
+          $artifacts = @(Get-ChildItem release -Filter *.exe -File -Recurse -ErrorAction SilentlyContinue)
+          if ($artifacts.Count -ne 1) {
+            throw "Expected exactly one Windows portable executable; found $($artifacts.Count)."
           }
-          if (-not $portable) {
-            throw 'Windows portable executable was not produced.'
+          if ($artifacts[0].Name -notmatch 'portable') {
+            throw "Expected a portable executable, found $($artifacts[0].Name)."
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: vela-windows-x64
-          path: release/**/*.exe
+          name: vela-windows-x64-portable
+          path: release/*.exe
           if-no-files-found: error
