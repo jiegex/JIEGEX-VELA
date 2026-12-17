@@ -46,7 +46,7 @@ object LiveSourceParser {
             name.matches(Regex("(?i)CCTV-5\\+?")) ||
                 Regex("广东体育|五星体育|纬来体育|东森体育|ELTA体育|Now Sports").containsMatchIn(name) -> "🏅 体育频道"
             Regex("体育").containsMatchIn(raw) -> "🏅 体育频道"
-            Regex("港澳|香港|澳门|台湾|港台|TVB|TVBS|东森|纬来|无线新闻|星空|凤凰").containsMatchIn(value) -> "🌏 港澳频道"
+            Regex("港澳|香港|澳门|台湾|港台|TVB|TVBS|东森|纬来|东森综合|纬来综合|无线新闻|Now News|星空|凤凰").containsMatchIn(value) -> "🌏 港澳频道"
             name.matches(Regex("(?i)CCTV-\\d{1,2}")) || Regex("央视频道|央视").containsMatchIn(raw) -> "📺 央视频道"
             Regex("卫视").containsMatchIn(raw) || name.endsWith("卫视") || name.startsWith("河南都市") || name.startsWith("河南梨园") -> "📡 卫视频道"
             else -> ""
