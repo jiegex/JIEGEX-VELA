@@ -78,7 +78,7 @@ object PosterScraper {
                     item.optString("title").ifBlank { item.optString("name", title) },
                     resolvedYear,
                     item.optString("overview"),
-                    if (posterPath.isNotBlank() && posterPath != "null") "https://image.tmdb.org/t/p/w500$posterPath" else "",
+                    if (posterPath.isNotBlank() && posterPath != "null") "https://image.tmdb.org/t/p/original$posterPath" else "",
                     item.optDouble("vote_average", 0.0).takeIf { it > 0 }?.let { String.format(Locale.US, "%.1f", it) }.orEmpty()
                 )
                 val json = JSONObject().put("title", metadata.title).put("year", metadata.year)
