@@ -29,20 +29,20 @@ function normalizeGroup(value,name=''){
  return ''
 }
 
-const pages = ['首页','电视直播','电影','电视剧','综艺','动漫','体育']
+const pages = ['电视直播','电影','电视剧','综艺','动漫','短剧','YouTube','我的网盘']
 const app = document.querySelector('#app')
 app.innerHTML = `
 <div class="shell">
 <header class="topbar">
 <a class="brand" href="#"><span class="brand-mark">V</span><span class="brand-name">VELA</span><span class="brand-by">BY JIEGEX</span></a>
-<nav class="nav">${pages.map((p,i)=>'<button class="nav-item '+(i===0?'active':'')+'" data-page="'+p+'">'+p+'</button>').join('')}</nav>
+<nav class="nav">${pages.map((p,i)=>'<button class="nav-item '+(i===0?'active':'')+'" data-page="'+p+'">'+p+'</button>').join('')}</nav><button class="settings-entry" id="source-settings" aria-label="源管理与设置" title="源管理与设置">⚙ 源管理与设置</button>
 <label class="search">⌕ <input id="search" placeholder="搜索频道 / 片名" aria-label="搜索频道或片名"><kbd>/</kbd></label>
 </header>
 <main>
 <section class="hero" id="home-view"><div class="hero-copy"><p class="eyebrow">YOUR PERSONAL ENTERTAINMENT</p><h1>好内容，<br><em>值得慢慢看。</em></h1><p class="hero-note">电影、剧集与电视直播，一个入口。<br>为大屏而生，让观看回归简单。</p><button class="discover" id="go-live">打开电视直播　▶</button></div><div class="hero-art"><div class="orb"></div><span>V</span></div></section>
-<section class="section" id="quick-view"><div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>快速进入</h2></div></div><div class="quick-grid">${pages.slice(1).map(p=>'<button class="quick-card" data-page="'+p+'"><b>'+p+'</b><small>进入'+p+'频道</small></button>').join('')}</div></section>
+<section class="section" id="quick-view"><div class="section-heading"><div><p class="eyebrow">QUICK ACCESS</p><h2>快速进入</h2></div></div><div class="quick-grid">${pages.map(p=>'<button class="quick-card" data-page="'+p+'"><b>'+p+'</b><small>进入'+p+'专区</small></button>').join('')}</div></section>
 <section class="section" id="live-view" hidden><div class="section-heading"><div><p class="eyebrow">LIVE TELEVISION</p><h2>电视直播</h2></div><button id="refresh-live" class="refresh">↻ 重新加载</button></div><div class="live-layout"><aside id="live-sidebar"><div class="live-brand"><img src="brand/jiegex-logo.svg" alt="JIE 金色笑脸"><span id="live-updated">最新更新：读取中</span></div><div id="group-list"></div></aside><div><div class="channel-heading"><h3 id="group-title">📺 央视频道</h3><span id="channel-count"></span></div><div class="channel-grid" id="channel-grid"><p>正在读取直播列表…</p></div></div></div><p class="source-note">直播列表来自 JIEGEX-IPTV；线路可用性取决于源站与网络。</p></section>
-<section class="section" id="catalog-view" hidden><p class="eyebrow">COMING INTO VIEW</p><h2 id="catalog-title"></h2><div class="empty-catalog"><b>影视内容源接入中</b><p>完成订阅配置与可播放性验证后，将在这里展示内容。</p></div></section>
+<section class="section" id="catalog-view" hidden><p class="eyebrow">DAILY DISCOVERY</p><h2 id="catalog-title"></h2><div id="catalog-content"></div></section><section class="section" id="youtube-view" hidden><p class="eyebrow">YOUTUBE DISCOVERY</p><h2>YouTube</h2><p class="catalog-status">搜索 YouTube 公开视频与频道；播放能力将在统一播放器接入阶段完成。</p><div class="youtube-search"><input id="youtube-keyword" placeholder="搜索频道或视频关键词" aria-label="YouTube 搜索关键词"><button id="youtube-search-button">搜索 YouTube</button></div><div class="youtube-shortcuts"><button data-youtube-query="热门音乐">热门音乐</button><button data-youtube-query="新闻直播">新闻直播</button><button data-youtube-query="纪录片">纪录片</button><button data-youtube-query="科技频道">科技频道</button></div><p id="youtube-status" class="catalog-status">输入关键词即可打开 YouTube 搜索结果。</p></section><section class="section" id="cloud-view" hidden><p class="eyebrow">PERSONAL CLOUD</p><h2>我的网盘</h2><p class="catalog-status">连接你的 OpenList / WebDAV 私人媒体目录。凭据仅在当前会话内使用，不会写入影视源文件。</p><div class="cloud-connect"><input id="cloud-url" placeholder="https://你的 OpenList 地址/dav" aria-label="WebDAV 地址"><input id="cloud-user" placeholder="用户名" aria-label="WebDAV 用户名"><input id="cloud-password" type="password" placeholder="密码（仅本次会话）" aria-label="WebDAV 密码"><button id="cloud-connect-button">连接网盘</button></div><p id="cloud-status" class="catalog-status">尚未连接网盘。请填写你自己的 WebDAV 地址与授权信息。</p><div id="cloud-list" class="cloud-list"></div></section>
 </main><footer>© 2026 JIEGEX · VELA <span>MADE FOR THE BIG SCREEN</span></footer></div>
 <div class="player-overlay" id="player-overlay" hidden><div class="player-window"><div class="player-top"><b id="playing-name">正在播放</b><div class="player-actions"><button id="switch-route" hidden>切换线路</button><button id="close-player">✕</button></div></div><video id="video" controls autoplay playsinline></video><div id="route-bar" class="route-bar"></div><p id="player-message">正在连接线路…</p></div></div>`
 const $ = s => document.querySelector(s)
@@ -65,11 +65,17 @@ function channelMark(name){return String(name||'TV').replace(/[^a-z0-9\u4e00-\u9
 function page(p){
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===p))
  $('#home-view').hidden=p!=='首页';$('#quick-view').hidden=p!=='首页'
- $('#live-view').hidden=p!=='电视直播';$('#catalog-view').hidden=!['电影','电视剧','综艺','动漫','体育'].includes(p)
- if(!$('#catalog-view').hidden){$('#catalog-title').textContent=p;mountVodCatalog(p,$('#catalog-view'))}
+ $('#live-view').hidden=p!=='电视直播';$('#catalog-view').hidden=!['电影','电视剧','综艺','动漫','短剧'].includes(p);$('#youtube-view').hidden=p!=='YouTube';$('#cloud-view').hidden=p!=='我的网盘'
+ if(!$('#catalog-view').hidden){$('#catalog-title').textContent=p;mountVodCatalog(p,$('#catalog-content'))}
  if(p==='电视直播')loadLive()
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)))
+$('#source-settings').addEventListener('click',()=>{page('电影');document.querySelector('#catalog-content')?.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>document.querySelector('#cms-add')?.focus(),250)})
+function openYouTubeSearch(query){const value=String(query||$('#youtube-keyword').value||'').trim();if(!value){$('#youtube-status').textContent='请输入频道或视频关键词。';return}$('#youtube-keyword').value=value;$('#youtube-status').textContent='正在打开 YouTube 搜索：'+value;window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(value),'_blank','noopener,noreferrer')}
+$('#youtube-search-button').addEventListener('click',()=>openYouTubeSearch())
+$('#youtube-keyword').addEventListener('keydown',event=>{if(event.key==='Enter')openYouTubeSearch()})
+document.querySelectorAll('[data-youtube-query]').forEach(button=>button.addEventListener('click',()=>openYouTubeSearch(button.dataset.youtubeQuery)))
+$('#cloud-connect-button').addEventListener('click',async()=>{const url=$('#cloud-url').value.trim(),user=$('#cloud-user').value,password=$('#cloud-password').value,status=$('#cloud-status'),list=$('#cloud-list');try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error('仅允许 HTTP(S) WebDAV 地址');if(!user||!password)throw new Error('请填写 WebDAV 用户名和密码');status.textContent='正在验证 WebDAV 连接…';const response=await fetch(parsed.href,{method:'PROPFIND',headers:{Authorization:'Basic '+btoa(unescape(encodeURIComponent(user+':'+password))),Depth:'1','Content-Type':'application/xml'},body:'<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:displayname/><d:resourcetype/><d:getcontentlength/></d:prop></d:propfind>'});if(![200,207].includes(response.status))throw new Error('WebDAV HTTP '+response.status+'；请检查服务端 CORS 与 PROPFIND 权限');const xml=await response.text(),doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw new Error('服务器返回的 WebDAV XML 无法解析');const entries=[...doc.getElementsByTagNameNS('DAV:','response')].slice(1);list.innerHTML=entries.map(entry=>{const name=entry.getElementsByTagNameNS('DAV:','displayname')[0]?.textContent||'未命名',href=entry.getElementsByTagNameNS('DAV:','href')[0]?.textContent||'';return '<div class="cloud-entry"><b>'+escapeHtml(name)+'</b><small>'+escapeHtml(href)+'</small></div>'}).join('')||'<p class="catalog-empty">已连接，但当前目录没有可列出的子项目。</p>';status.textContent='WebDAV 连接成功 · '+entries.length+' 个目录 / 文件。凭据仅保留在当前页面内。'}catch(error){status.textContent='连接失败：'+error.message}})
 $('#go-live').addEventListener('click',()=>page('电视直播'))
 function render(){
  const list=channels.filter(c=>c.group===selectedGroup&&(!$('#search').value||c.name.toLowerCase().includes($('#search').value.toLowerCase()))).sort((a,b)=>Number(favorites.has(b.name))-Number(favorites.has(a.name)))
