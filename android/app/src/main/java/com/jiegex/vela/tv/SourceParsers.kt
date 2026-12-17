@@ -173,7 +173,6 @@ object SourceHttp {
             } catch (failure: java.io.IOException) {
                 lastFailure = failure
             }
-            if (index < candidates.size - 1) continue
         }
         val mirrorHint = if (candidates.size > 1) "（默认源、GitHub 原始源及国内加速镜像均失败）" else ""
         throw java.io.IOException("拉取失败$mirrorHint：${lastFailure?.message ?: "未知网络错误"}", lastFailure)
