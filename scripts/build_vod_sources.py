@@ -1,0 +1,175 @@
+#!/usr/bin/env python3
+"""Build a safe, cookie-free catalogue of public TVBox/CMS source metadata.
+
+Remote source files are treated as untrusted data: this script never executes
+remote JavaScript, JARs, Python, shell commands, or parser extensions.
+"""
+from __future__ import annotations
+
+import json
+import os
+import re
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = ROOT / "sources" / "vod.json"
+TIMEOUT = 8
+MAX_BYTES = 4 * 1024 * 1024
+HEADERS = {
+    "User-Agent": "JIEGEX-VELA-SourceHealth/1.0 (+https://github.com/jiegex/JIEGEX-VELA)",
+    "Accept": "application/json,text/plain,*/*",
+}
+PROVIDERS = [
+    ("饭太硬", "http://www.饭太硬.net/tv"),
+    ("饭太硬备用", "http://fty.xxooo.cf/tv"),
+    ("肥猫", "http://肥猫.net"),
+    ("摸鱼儿", "http://我不是.摸鱼儿.top"),
+    ("王二小", "http://tvbox.王二小放牛娃.top"),
+    ("王二小新接口", "https://9280.kstore.vip/newwex.json"),
+]
+
+
+def is_http_url(value: Any, base_url: str = "") -> bool:
+    if not isinstance(value, str) or not value.strip():
+        return False
+    candidate = urllib.parse.urljoin(base_url, value.strip())
+    return urllib.parse.urlsplit(candidate).scheme.lower() in ("http", "https") and bool(
+        urllib.parse.urlsplit(candidate).netloc
+    )
+
+
+def cookie_required(item: dict[str, Any]) -> bool:
+    cookie = item.get("cookie")
+    if isinstance(cookie, str) and cookie.strip():
+        return True
+    if isinstance(cookie, (dict, list)) and cookie:
+        return True
+    return bool(item.get("requiresCookie") or item.get("requires_cookie") or item.get("loginRequired"))
+
+
+def normalize_site(item: Any, base_url: str) -> dict[str, Any] | None:
+    if not isinstance(item, dict) or item.get("disabled") is True or item.get("enabled") is False:
+        return None
+    if cookie_required(item):
+        return None
+    api = item.get("api") or item.get("url") or item.get("source")
+    if not is_http_url(api, base_url):
+        return None
+    api = urllib.parse.urljoin(base_url, str(api).strip())
+    name = str(item.get("name") or item.get("key") or item.get("title") or "未命名影视源").strip()
+    if not name:
+        name = "未命名影视源"
+    # Keep only declarative, non-secret fields. Never forward cookies, tokens or scripts.
+    result: dict[str, Any] = {
+        "name": name[:100],
+        "api": api,
+        "type": str(item.get("type") or "cms").lower()[:24],
+        "searchable": bool(item.get("searchable", True)),
+        "quickSearch": bool(item.get("quickSearch", item.get("quick_search", True))),
+        "filterable": bool(item.get("filterable", True)),
+        "cookieFree": True,
+    }
+    ext = item.get("ext")
+    if isinstance(ext, str) and is_http_url(ext, base_url):
+        result["ext"] = urllib.parse.urljoin(base_url, ext.strip())
+    return result
+
+
+def collect_sites(payload: Any, base_url: str) -> list[dict[str, Any]]:
+    candidates: list[Any] = []
+    if isinstance(payload, dict):
+        for key in ("sites", "sources", "source", "providers", "data"):
+            value = payload.get(key)
+            if isinstance(value, list):
+                candidates.extend(value)
+            elif isinstance(value, dict):
+                candidates.extend(value.values())
+    elif isinstance(payload, list):
+        candidates.extend(payload)
+    normalized = [normalize_site(item, base_url) for item in candidates]
+    unique: dict[str, dict[str, Any]] = {}
+    for item in normalized:
+        if item:
+            unique.setdefault(item["api"], item)
+    return list(unique.values())
+
+
+def fetch(url: str) -> tuple[int, str, Any, int]:
+    started = time.monotonic()
+    request = urllib.request.Request(url, headers=HEADERS)
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            status = int(response.status)
+            content_type = response.headers.get("Content-Type", "")
+            body = response.read(MAX_BYTES + 1)
+            if len(body) > MAX_BYTES:
+                body = body[:MAX_BYTES]
+            elapsed = int((time.monotonic() - started) * 1000)
+            parsed: Any = None
+            if "json" in content_type.lower() or body.lstrip().startswith((b"{", b"[")):
+                try:
+                    parsed = json.loads(body.decode("utf-8-sig"))
+                except (UnicodeDecodeError, json.JSONDecodeError):
+                    parsed = None
+            return status, content_type, parsed, elapsed
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError):
+        return 0, "", None, int((time.monotonic() - started) * 1000)
+
+
+def build() -> dict[str, Any]:
+    previous: dict[str, Any] = {}
+    if OUTPUT.exists():
+        try:
+            previous = json.loads(OUTPUT.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            previous = {}
+
+    providers: list[dict[str, Any]] = []
+    for name, url in PROVIDERS:
+        status, content_type, payload, elapsed = fetch(url)
+        sites = collect_sites(payload, url) if payload is not None else []
+        record: dict[str, Any] = {
+            "name": name,
+            "configUrl": url,
+            "status": "online" if 200 <= status < 400 else "unavailable",
+            "httpStatus": status or None,
+            "responseMs": elapsed,
+            "contentType": content_type[:100],
+            "cookieFreeSites": len(sites),
+            "sites": sites,
+        }
+        # Retain last-known-good metadata when an upstream is temporarily down.
+        if status == 0:
+            old = next((p for p in previous.get("providers", []) if p.get("configUrl") == url), None)
+            if old and old.get("sites"):
+                record["sites"] = old["sites"]
+                record["cookieFreeSites"] = len(old["sites"])
+                record["lastKnownGood"] = True
+        providers.append(record)
+
+    return {
+        "schemaVersion": 1,
+        "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "policy": {
+            "defaultMode": "smart",
+            "cookieRequiredSources": "excluded",
+            "remoteCodeExecution": "disabled",
+            "note": "Source metadata only; upstream availability and playback compatibility must be verified by the client.",
+        },
+        "providers": providers,
+    }
+
+
+if __name__ == "__main__":
+    OUTPUT.parent.mkdir(parents=True, exist_ok=True)
+    document = build()
+    OUTPUT.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    total = sum(provider["cookieFreeSites"] for provider in document["providers"])
+    online = sum(provider["status"] == "online" for provider in document["providers"])
+    print(f"providers online={online}/{len(PROVIDERS)}, cookie-free sites={total}")
