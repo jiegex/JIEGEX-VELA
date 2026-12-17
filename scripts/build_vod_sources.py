@@ -20,6 +20,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 OUTPUT = ROOT / "sources" / "vod.json"
+CMS_MANIFEST = ROOT / "sources" / "cms-public.json"
 TIMEOUT = 8
 MAX_BYTES = 4 * 1024 * 1024
 HEADERS = {
@@ -162,6 +163,107 @@ def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any] | None, int]:
     return None, elapsed
 
 
+
+def cms_api_url(api: str, **query: str) -> str:
+    separator = "&" if "?" in api else "?"
+    return api + separator + urllib.parse.urlencode(query)
+
+
+def cms_rows(payload: Any) -> list[dict[str, Any]]:
+    if isinstance(payload, dict):
+        for key in ("list", "data", "vod"):
+            value = payload.get(key)
+            if isinstance(value, list):
+                return [row for row in value if isinstance(row, dict)]
+            if isinstance(value, dict):
+                nested = value.get("list") or value.get("vod")
+                if isinstance(nested, list):
+                    return [row for row in nested if isinstance(row, dict)]
+    return []
+
+
+def probe_media_url(url: str) -> dict[str, Any]:
+    """Probe a small byte range; this is a sample check, never a guarantee for every title."""
+    started = time.monotonic()
+    request = urllib.request.Request(url, headers={**HEADERS, "Range": "bytes=0-4095"}, method="GET")
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            status = int(response.status)
+            content_type = response.headers.get("Content-Type", "").lower()
+            sample = response.read(4096)
+            path = urllib.parse.urlsplit(url).path.lower()
+            if path.endswith(".m3u8") or "mpegurl" in content_type:
+                valid = sample.lstrip().startswith(b"#EXTM3U")
+            elif path.endswith((".mp4", ".m4v", ".mov")) or "video/mp4" in content_type:
+                valid = b"ftyp" in sample[:128] or "video/" in content_type
+            elif path.endswith(".ts") or "mp2t" in content_type:
+                valid = bool(sample) and (sample[0] == 0x47 or (len(sample) > 188 and sample[188] == 0x47))
+            else:
+                valid = status in (200, 206) and bool(sample) and "text/html" not in content_type
+            return {"url": url, "httpStatus": status, "contentType": content_type[:100],
+                    "sampleBytes": len(sample), "verified": status in (200, 206) and valid,
+                    "responseMs": int((time.monotonic() - started) * 1000)}
+    except (urllib.error.URLError, TimeoutError, OSError, ValueError) as error:
+        return {"url": url, "httpStatus": 0, "verified": False, "error": str(error)[:200]}
+
+
+def probe_public_cms(entry: Any) -> dict[str, Any] | None:
+    if not isinstance(entry, dict):
+        return None
+    name = str(entry.get("name") or "").strip()[:100]
+    api = str(entry.get("api") or "").strip()
+    parsed = urllib.parse.urlsplit(api)
+    if not name or parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return None
+    if parsed.username or parsed.password or parsed.fragment:
+        return None
+    if not re.search(r"/api\\.php/provide/vod/?$", parsed.path, re.IGNORECASE):
+        return None
+    status, content_type, payload, elapsed = fetch(cms_api_url(api, ac="list"))
+    rows = cms_rows(payload)
+    record: dict[str, Any] = {
+        "name": name, "api": api,
+        "status": "online" if 200 <= status < 400 and isinstance(payload, (dict, list)) else "unavailable",
+        "httpStatus": status or None, "responseMs": elapsed, "contentType": content_type[:100],
+        "cookieFree": True, "protocol": "MacCMS JSON API",
+        "samplePlaybackStatus": "unverified", "samplePlaybackChecks": [],
+    }
+    if not rows:
+        record["note"] = "API list returned no sample items; playback has not been verified."
+        return record
+    vod_id = str(rows[0].get("vod_id") or rows[0].get("id") or "").strip()
+    if not vod_id:
+        record["note"] = "API list is reachable but contains no usable vod_id."
+        return record
+    detail_status, _, detail_payload, _ = fetch(cms_api_url(api, ac="detail", ids=vod_id))
+    detail_rows = cms_rows(detail_payload)
+    if not (200 <= detail_status < 400 and detail_rows):
+        record["note"] = "API list works, but detail endpoint could not be verified."
+        return record
+    play_data = str(detail_rows[0].get("vod_play_url") or "")
+    candidates: list[str] = []
+    for raw in re.split(r"[$#|]+", play_data):
+        candidate = raw.strip()
+        if "$" in candidate:
+            candidate = candidate.rsplit("$", 1)[-1].strip()
+        if is_http_url(candidate) and candidate not in candidates:
+            candidates.append(candidate)
+    checks = [probe_media_url(url) for url in candidates[:3]]
+    record["samplePlaybackChecks"] = checks
+    record["samplePlaybackStatus"] = "sample-verified" if any(c.get("verified") for c in checks) else "not-verified"
+    record["note"] = "Only sampled media URLs were probed; this does not guarantee every title or device can play."
+    return record
+
+
+def load_public_cms_manifest() -> list[Any]:
+    try:
+        manifest = json.loads(CMS_MANIFEST.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+    providers = manifest.get("providers", []) if isinstance(manifest, dict) else []
+    return providers if isinstance(providers, list) else []
+
+
 def build() -> dict[str, Any]:
     previous: dict[str, Any] = {}
     if OUTPUT.exists():
@@ -202,6 +304,8 @@ def build() -> dict[str, Any]:
                 record["lastKnownGood"] = True
         providers.append(record)
 
+    public_cms = [record for entry in load_public_cms_manifest() if (record := probe_public_cms(entry)) is not None]
+
     return {
         "schemaVersion": 1,
         "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
@@ -212,6 +316,7 @@ def build() -> dict[str, Any]:
             "note": "Source metadata only; upstream availability and playback compatibility must be verified by the client.",
         },
         "providers": providers,
+        "publicCmsApis": public_cms,
     }
 
 
