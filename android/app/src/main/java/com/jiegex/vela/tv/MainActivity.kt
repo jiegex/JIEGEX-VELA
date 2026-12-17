@@ -720,7 +720,7 @@ class MainActivity : Activity() {
                 result.onSuccess { file ->
                     subtitleTempFile = file
                     externalSubtitleUri = android.net.Uri.fromFile(file)
-                    if (usingMpvFallback) mpvFallbackView?.replaceExternalSubtitle(file.absolutePath, subtitleDelayMs)
+                    if (usingMpvFallback) mpvFallbackView?.replaceExternalSubtitle(file.absolutePath, 0L)
                     else if (activeSessionId != null) startRoute(sessionGeneration)
                     Toast.makeText(this, "外挂字幕已加载 · 时间轴 ${subtitleDelayMs}ms", Toast.LENGTH_SHORT).show()
                 }.onFailure { Toast.makeText(this, "字幕加载失败：${it.message}", Toast.LENGTH_LONG).show() }
