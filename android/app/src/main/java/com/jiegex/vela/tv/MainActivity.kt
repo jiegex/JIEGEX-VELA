@@ -58,6 +58,8 @@ class MainActivity : Activity() {
     private var outroAdvanceTriggered = false
     private var lastHistorySavedAtMs = 0L
     private var danmakuEnabled = true
+    private var danmakuAlpha = 0.9f
+    private var danmakuRegion = 0
     private val danmakuViews = linkedSetOf<TextView>()
     private var currentSourceId: String? = null
     private var player: ExoPlayer? = null
@@ -544,6 +546,12 @@ class MainActivity : Activity() {
         }
         items += "字幕 / 音轨设置"; actions += { showTrackPicker() }
         items += if (danmakuEnabled) "关闭弹幕" else "开启弹幕"; actions += { toggleDanmaku() }
+        items += "弹幕透明度 +"; actions += { danmakuAlpha = (danmakuAlpha + 0.1f).coerceAtMost(1f) }
+        items += "弹幕透明度 −"; actions += { danmakuAlpha = (danmakuAlpha - 0.1f).coerceAtLeast(0.2f) }
+        items += "弹幕显示区域"; actions += {
+            danmakuRegion = (danmakuRegion + 1) % 3
+            Toast.makeText(this, arrayOf("顶部 1/3", "中部 1/3", "底部 1/3")[danmakuRegion], Toast.LENGTH_SHORT).show()
+        }
         items += "手机扫码发送弹幕"; actions += { startQrSourceTransfer() }
         AlertDialog.Builder(this).setTitle("JIEGEX-VELA 播放控制")
             .setItems(items.toTypedArray()) { _, which -> actions[which].invoke() }
@@ -674,17 +682,18 @@ class MainActivity : Activity() {
             text = safe
             textSize = 19f
             setTextColor(Color.WHITE)
-            alpha = 0.9f
+            alpha = danmakuAlpha
             setShadowLayer(dp(3).toFloat(), 1f, 2f, Color.BLACK)
             isFocusable = false
             isClickable = false
         }
         danmakuViews += view
         val lane = (danmakuViews.size - 1) % 3
+        val regionTop = (videoContainer.height * danmakuRegion / 3).coerceAtLeast(0)
         val params = FrameLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
             Gravity.TOP or Gravity.END
-        ).apply { topMargin = dp(18 + lane * 34); marginEnd = -dp(8) }
+        ).apply { topMargin = regionTop + dp(18 + lane * 34); marginEnd = -dp(8) }
         videoContainer.addView(view, params)
         view.post {
             val animator = android.animation.ValueAnimator.ofFloat(videoContainer.width.toFloat(), -view.width.toFloat() - dp(24))
