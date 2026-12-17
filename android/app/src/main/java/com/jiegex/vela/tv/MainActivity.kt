@@ -1084,12 +1084,15 @@ class MainActivity : Activity() {
                 if (event.action == android.view.MotionEvent.ACTION_DOWN) resetPlaybackControlsTimer()
                 false
             }
-            videoContainer.isClickable = true
-            videoContainer.setOnClickListener {
+            val revealPlaybackOverlay = View.OnClickListener {
                 if (activeSessionId != null) {
                     if (livePlaybackSession) showLiveDrawer() else showPlaybackControls()
                 }
             }
+            videoContainer.isClickable = true
+            videoContainer.setOnClickListener(revealPlaybackOverlay)
+            surface.setOnClickListener(revealPlaybackOverlay)
+            textureView?.setOnClickListener(revealPlaybackOverlay)
             controls.visibility = View.GONE
             videoContainer.addView(controls, FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
