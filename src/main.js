@@ -7,6 +7,8 @@ import { fetchTextCached, readSourceCache } from './source-cache.js'
 
 const LIVE_URL = 'https://velatv.jiegex.workers.dev/live.m3u'
 const SPORTS_URL = 'https://velatv.jiegex.workers.dev/sports.m3u'
+const DEFAULT_VOD_MANIFEST_URL = 'https://vela.jiegex.workers.dev/vod.json'
+function getVodManifestUrl(){try{return localStorage.getItem('vela-vod-manifest-override')||DEFAULT_VOD_MANIFEST_URL}catch{return DEFAULT_VOD_MANIFEST_URL}}
 const groups = [
   ['📺 央视频道','📺 央视频道'],['📡 卫视频道','📡 卫视频道'],['🌏 港澳频道','🌏 港澳频道'],
   ['🏅 体育频道','🏅 体育频道'],['⚽ 赛事直播','⚽ 赛事直播']
