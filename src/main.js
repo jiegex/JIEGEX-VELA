@@ -1,7 +1,7 @@
 import './style.css'
 import Hls from 'hls.js'
 
-const LIVE_URL = 'https://raw.githubusercontent.com/jiegex/jieiptv/main/JIEGEX-IPTV.m3u'
+const LIVE_URL = 'https://velatv.jiegex.workers.dev/JIEGEX-IPTV.m3u'
 const groups = [
   ['📺央视频道','央视'],['📡卫视频道','卫视'],['🌏港澳频道','港澳'],
   ['🏅体育频道','体育'],['🏀篮球直播','篮球'],['⚽足球频道','足球']
