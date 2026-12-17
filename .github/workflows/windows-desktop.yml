@@ -30,15 +30,16 @@ jobs:
       - name: Verify Windows artifacts
         shell: pwsh
         run: |
-          $files = Get-ChildItem release -File
-          if (-not ($files | Where-Object { $_.Extension -eq '.exe' })) {
-            throw 'No Windows executable artifact was produced.'
+          $installer = Get-ChildItem release/installer -Filter *.exe -File -ErrorAction SilentlyContinue
+          $portable = Get-ChildItem release/portable -Filter *.exe -File -ErrorAction SilentlyContinue
+          if (-not $installer) {
+            throw 'Windows NSIS installer was not produced.'
           }
-          if ($files.Count -lt 2) {
-            throw 'Expected both installer and portable Windows artifacts.'
+          if (-not $portable) {
+            throw 'Windows portable executable was not produced.'
           }
       - uses: actions/upload-artifact@v4
         with:
           name: vela-windows-x64
-          path: release/*.exe
+          path: release/**/*.exe
           if-no-files-found: error
