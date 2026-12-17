@@ -21,6 +21,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 -m py_compile scripts/build_vod_sources.py scripts/build_public_catalog.py
+      - name: Validate daily no-key catalog contract
+        run: python3 -c "import json; d=json.load(open('public/data/daily-catalog.json', encoding='utf-8')); assert all(k in d['categories'] and isinstance(d['categories'][k], list) for k in ['电影','电视剧','综艺','动漫','短剧'])"
       - uses: actions/setup-node@v4
         with:
           node-version: 22
