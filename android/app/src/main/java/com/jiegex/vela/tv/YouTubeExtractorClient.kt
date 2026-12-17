@@ -61,6 +61,18 @@ object YouTubeExtractorClient {
             .toList()
     }
 
+    fun browse(kioskId: String, limit: Int = 30): List<YouTubeSearchResult> {
+        ensureInitialized()
+        val service = NewPipe.getService(YOUTUBE_SERVICE_ID) as YoutubeService
+        val extractor = service.kioskList.getExtractorById(kioskId, null)
+        extractor.fetchPage()
+        return extractor.initialPage.items.asSequence()
+            .filter { it.url.startsWith("https://www.youtube.com/watch") || it.url.startsWith("https://youtu.be/") }
+            .take(limit.coerceIn(1, 50))
+            .map { YouTubeSearchResult(it.name, it.url) }
+            .toList()
+    }
+
     /** Returns a muxed video URL when possible; prefer <=720p to limit old-box memory/bandwidth. */
     fun resolvePlayableUrl(url: String): String {
         ensureInitialized()
