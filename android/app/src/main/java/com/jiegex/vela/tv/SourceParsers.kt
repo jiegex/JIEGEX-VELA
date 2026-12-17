@@ -216,7 +216,10 @@ object SourceHttp {
                     if (response.isSuccessful) {
                         val body = response.body?.string().orEmpty()
                         if (body.isNotBlank() && !body.trimStart().startsWith("<!doctype html", true) &&
-                            !body.trimStart().startsWith("<html", true)) return body
+                            !body.trimStart().startsWith("<html", true)) {
+                            writeCache(url, body)
+                            return body
+                        }
                         lastFailure = java.io.IOException("服务器返回空内容或 HTML 错误页")
                     } else {
                         lastFailure = java.io.IOException("HTTP ${response.code}: ${response.message}")
@@ -226,9 +229,32 @@ object SourceHttp {
                 lastFailure = failure
             }
         }
+        val cached = readCache(url)
+        if (!cached.isNullOrBlank()) return cached
         val mirrorHint = if (candidates.size > 1) "（默认源、GitHub 原始源及国内加速镜像均失败）" else ""
         throw java.io.IOException("拉取失败$mirrorHint：${lastFailure?.message ?: "未知网络错误"}", lastFailure)
     }
+
+    private fun writeCache(key: String, body: String) {
+        if (body.toByteArray(Charsets.UTF_8).size > MAX_CACHE_BYTES) return
+        runCatching {
+            val target = NetworkCompat.sourceCacheFile(key) ?: return
+            val temporary = java.io.File(target.parentFile, target.name + ".tmp")
+            temporary.writeText(body, Charsets.UTF_8)
+            if (!temporary.renameTo(target)) {
+                target.writeText(body, Charsets.UTF_8)
+                temporary.delete()
+            }
+        }
+    }
+
+    private fun readCache(key: String): String? = runCatching {
+        val file = NetworkCompat.sourceCacheFile(key) ?: return null
+        if (!file.isFile || file.length() !in 1..MAX_CACHE_BYTES.toLong()) return null
+        file.readText(Charsets.UTF_8).takeIf { it.isNotBlank() }
+    }.getOrNull()
+
+    private const val MAX_CACHE_BYTES = 16 * 1024 * 1024
 }
 
 data class VerifiedCmsSource(val name: String, val api: String)
