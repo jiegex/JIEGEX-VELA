@@ -395,7 +395,7 @@ class MainActivity : Activity() {
         capsule("电影") { showCmsSourcePicker("电影") }
         capsule("电视剧") { showCmsSourcePicker("电视剧") }
         capsule("YouTube") { showYouTubeHub() }
-        capsule("短剧") { Toast.makeText(this, "短剧专区入口已预留", Toast.LENGTH_SHORT).show() }
+        capsule("短剧") { showCmsSourcePicker("短剧") }
         capsule("搜索") { showYouTubeSearch() }
         capsule("源管理") { showSourceManager() }
         shellHeader = header
@@ -1713,6 +1713,10 @@ class MainActivity : Activity() {
         if (sources.isEmpty()) {
             Toast.makeText(this, "请先在源管理中添加 CMS JSON 点播源", Toast.LENGTH_LONG).show()
             showSourceManager()
+            return
+        }
+        if (sources.size == 1) {
+            showCmsBrowser(sources.first())
             return
         }
         AlertDialog.Builder(this).setTitle("$category · 选择点播源")
