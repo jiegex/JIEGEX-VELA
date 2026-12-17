@@ -118,6 +118,20 @@ export function mountVodCatalog(category, root) {
           if(items.length) status.textContent='每日免密钥公开榜单 · '+items.length+' 项 · '+(data.generatedAt||'');
         }
       } catch {}
+      if(!items.length && ['电影','电视剧','综艺','短剧'].includes(category)){
+        try {
+          const kind=category==='电影'?'movie':'series';
+          const extra=category==='综艺'?'genre=Reality':category==='短剧'?'genre=Short':'';
+          const suffix=extra?'/'+extra:'';
+          const response=await fetch('https://cinemeta-catalogs.strem.io/top/catalog/'+kind+'/top'+suffix+'.json');
+          if(response.ok){
+            const data=await response.json();
+            items=(data.metas||[]).map(row=>({id:row.imdb_id||row.id,title:row.name||'',
+              poster:row.poster||'',rating:row.imdbRating||'',year:(row.releaseInfo||'').slice(0,4),
+              overview:row.description||''}));
+          }
+        } catch {}
+      }
       if(!items.length && category==='动漫'){
         try {
           const response=await fetch('https://kitsu.io/api/edge/trending/anime?page%5Blimit%5D=40');
