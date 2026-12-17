@@ -78,6 +78,21 @@ class SourceManager(context: Context) {
         return source
     }
 
+    @Synchronized fun updateUrl(id: String, url: String): VelaSource {
+        val normalized = url.trim()
+        require(normalized.startsWith("https://", true) || normalized.startsWith("http://", true)) {
+            "只接受 HTTP(S) 地址"
+        }
+        require(normalized.length <= 1800) { "源地址过长" }
+        val current = all(true).firstOrNull { it.id == id } ?: error("订阅源不存在")
+        val updated = current.copy(
+            config = JSONObject(current.config.toString()).put("url", normalized),
+            updatedAtMs = System.currentTimeMillis()
+        )
+        persist(all(true).map { if (it.id == id) updated else it })
+        return updated
+    }
+
     @Synchronized fun setEnabled(id: String, enabled: Boolean) = mutate(id) {
         copy(enabled = enabled, updatedAtMs = System.currentTimeMillis())
     }
@@ -88,6 +103,19 @@ class SourceManager(context: Context) {
 
     @Synchronized fun hardDelete(id: String) {
         persist(all(true).filterNot { it.id == id })
+    }
+
+    @Synchronized fun updateUrl(id: String, url: String): VelaSource {
+        require(url.startsWith("https://") || url.startsWith("http://")) { "只接受 HTTP(S) 地址" }
+        require(url.length <= 1800) { "源地址过长" }
+        val source = all(true).firstOrNull { it.id == id } ?: error("订阅源不存在")
+        require(source.kind in setOf("M3U", "CMS_JSON", "VOD_MANIFEST")) { "此类订阅源不支持地址覆盖" }
+        val next = source.copy(
+            config = JSONObject(source.config.toString()).put("url", url.trim()),
+            updatedAtMs = System.currentTimeMillis()
+        )
+        persist(all(true).map { if (it.id == id) next else it })
+        return next
     }
 
     @Synchronized fun updateRefreshResult(id: String, status: String, channelCount: Int? = null, error: String? = null) = mutate(id) {
