@@ -57,6 +57,10 @@ class MainActivity : Activity() {
     private var currentEpisodeUrls: List<String> = emptyList()
     private var outroAdvanceTriggered = false
     private var lastHistorySavedAtMs = 0L
+    private var geekPanel: View? = null
+    private var geekPanelVisible = true
+    private var activeVideoDecoderName = "未知"
+    private var bandwidthMeter: DefaultBandwidthMeter? = null
     private var mpvFallbackView: MpvFallbackView? = null
     private var usingMpvFallback = false
     private var mpvFallbackTimeout: Runnable? = null
@@ -378,12 +382,25 @@ class MainActivity : Activity() {
             .setTargetBufferBytes(16 * 1024 * 1024)
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
+        val meter = DefaultBandwidthMeter.Builder(this).build()
+        bandwidthMeter = meter
         val exo = ExoPlayer.Builder(this)
+            .setBandwidthMeter(meter)
             .setLoadControl(loadControl)
             .setMediaSourceFactory(mediaSourceFactory)
             .build()
         player = exo
         attachVideoOutput(exo)
+        exo.addAnalyticsListener(object : AnalyticsListener {
+            override fun onVideoDecoderInitialized(
+                eventTime: AnalyticsListener.EventTime,
+                decoderName: String,
+                initializedTimestampMs: Long,
+                initializationDurationMs: Long
+            ) {
+                activeVideoDecoderName = decoderName
+            }
+        })
         exo.addListener(object : Player.Listener {
             override fun onRenderedFirstFrame() {
                 if (generation != sessionGeneration || activeSessionId == null) return
@@ -673,6 +690,24 @@ class MainActivity : Activity() {
             }
         }
     }
+    private fun toggleGeekPanel() {
+        geekPanelVisible = !geekPanelVisible
+        geekPanel?.visibility = if (geekPanelVisible) View.VISIBLE else View.GONE
+        Toast.makeText(this, if (geekPanelVisible) "极客参数面板已展开" else "极客参数面板已折叠", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun showGeekPanelInfo() {
+        val bps = bandwidthMeter?.bitrateEstimate ?: -1L
+        val speed = if (bps > 0) String.format(java.util.Locale.ROOT, "%.2f Mbps", bps / 1_000_000.0) else "采样中"
+        val engine = if (usingMpvFallback) "libmpv · 软件解码" else "Media3 · 硬解优先"
+        val decoder = activeVideoDecoderName
+        val session = activeSessionId?.takeLast(8) ?: "未锁定"
+        val details = "内核：$engine\n解码器：$decoder\n实时带宽估算：$speed\n线路：${if (routes.isEmpty()) 0 else routeIndex + 1}/${routes.size}\nUser-Agent：${userAgentInput.text.toString().ifBlank { "播放器默认" }}\nReferer：${refererInput.text.toString().ifBlank { "未设置" }}\n会话锁：${if (activeSessionId != null) "已锁定 · $session" else "未锁定"}"
+        AlertDialog.Builder(this).setTitle("极客播放参数").setMessage(details)
+            .setPositiveButton("折叠 / 展开面板") { _, _ -> toggleGeekPanel() }
+            .setNegativeButton("关闭", null).show().also { styleDialog(it) }
+    }
+
     private fun showPlaybackMenu() {
         if (activeSessionId == null) return
         val items = mutableListOf("选择播放线路")
@@ -682,6 +717,8 @@ class MainActivity : Activity() {
             items += "设为片尾开始点"; actions += { setCurrentOutroMarker() }
         }
         items += "字幕 / 音轨设置"; actions += { showTrackPicker() }
+        items += "极客播放参数"; actions += { showGeekPanelInfo() }
+        items += if (geekPanelVisible) "折叠极客面板" else "展开极客面板"; actions += { toggleGeekPanel() }
         items += if (danmakuEnabled) "关闭弹幕" else "开启弹幕"; actions += { toggleDanmaku() }
         items += "弹幕透明度 +"; actions += { danmakuAlpha = (danmakuAlpha + 0.1f).coerceAtMost(1f) }
         items += "弹幕透明度 −"; actions += { danmakuAlpha = (danmakuAlpha - 0.1f).coerceAtLeast(0.2f) }
