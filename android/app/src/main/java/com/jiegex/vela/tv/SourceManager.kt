@@ -101,29 +101,44 @@ class SourceManager(context: Context) {
 
     @Synchronized fun updateRefreshTime(id: String) = updateRefreshResult(id, "成功")
 
-    /** Installs the built-in VELA live list once without overwriting user sources or preferences. */
+    /** Installs the three official VELA endpoints once; user enable/disable and custom sources are preserved. */
     @Synchronized fun ensureDefaultSources(): VelaSource {
-        val defaultUrl = "https://velatv.jiegex.workers.dev/JIEGEX-IPTV.m3u"
-        val existing = all(true).firstOrNull {
-            it.config.optString("url") == defaultUrl || it.id == DEFAULT_SOURCE_ID
-        }
-        if (existing != null) return existing
-        val now = System.currentTimeMillis()
-        val source = VelaSource(
-            id = DEFAULT_SOURCE_ID,
-            name = "VELATV 高速直播源",
-            kind = "M3U",
-            enabled = true,
-            config = JSONObject().put("url", defaultUrl).put("builtIn", true),
-            createdAtMs = now,
-            updatedAtMs = now
+        val defaults = listOf(
+            Triple("vela-default-velatv-live", "VELATV 直播总源", "https://velatv.jiegex.workers.dev/live.m3u") to "M3U",
+            Triple("vela-default-velatv-sports", "VELATV 体育赛事源", "https://velatv.jiegex.workers.dev/sports.m3u") to "M3U",
+            Triple("vela-default-vod-catalog", "VELA 影视源目录", "https://vela.jiegex.workers.dev/vod.json") to "VOD_MANIFEST"
         )
-        persist(all(true) + source)
-        return source
+        val stored = all(true).toMutableList()
+        defaults.forEach { (entry, kind) ->
+            val (id, name, url) = entry
+            val index = stored.indexOfFirst { it.id == id || it.config.optString("url") == url }
+            if (index < 0) {
+                val now = System.currentTimeMillis()
+                stored += VelaSource(
+                    id = id, name = name, kind = kind, enabled = true,
+                    config = JSONObject().put("url", url).put("builtIn", true),
+                    createdAtMs = now, updatedAtMs = now
+                )
+            } else {
+                val existing = stored[index]
+                // Migrate only the known old built-in live URL. Never overwrite a user's custom URL.
+                if (id == DEFAULT_LIVE_ID && existing.id == id &&
+                    existing.config.optString("url") == OLD_LIVE_URL) {
+                    stored[index] = existing.copy(
+                        config = JSONObject(existing.config.toString()).put("url", url),
+                        updatedAtMs = System.currentTimeMillis()
+                    )
+                }
+            }
+        }
+        persist(stored)
+        return stored.first { it.id == DEFAULT_LIVE_ID || it.config.optString("url") == DEFAULT_LIVE_URL }
     }
 
     companion object {
-        private const val DEFAULT_SOURCE_ID = "vela-default-velatv-live"
+        private const val DEFAULT_LIVE_ID = "vela-default-velatv-live"
+        private const val OLD_LIVE_URL = "https://velatv.jiegex.workers.dev/JIEGEX-IPTV.m3u"
+        private const val DEFAULT_LIVE_URL = "https://velatv.jiegex.workers.dev/live.m3u"
     }
 
     private fun mutate(id: String, transform: VelaSource.() -> VelaSource) {
