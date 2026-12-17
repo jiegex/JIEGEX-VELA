@@ -31,3 +31,9 @@ test("cleanup refuses to run without verified quota metrics", async () => {
   const client = new OpenListClient({ baseUrl: "https://openlist.example", token: "token" });
   assert.equal((await client.cleanupCache("/Quark", null)).status, "skipped");
 });
+
+test("recognizes Google Drive and OneDrive share links as provider-authenticated links", () => {
+  assert.equal(detectCloudProvider("https://drive.google.com/file/d/abc/view"), "google-drive");
+  assert.equal(detectCloudProvider("https://1drv.ms/v/s!abc"), "onedrive");
+  assert.equal(detectCloudProvider("https://example.com/video.mp4"), null);
+});
