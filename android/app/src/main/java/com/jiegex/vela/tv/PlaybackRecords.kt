@@ -76,6 +76,53 @@ class WatchHistory(context: Context) {
     }
 }
 
+data class EpisodeSkipMarker(
+    val seriesMatchKey: String,
+    val introEndMs: Long = 0L,
+    val outroStartMs: Long = 0L,
+    val updatedAtMs: Long = 0L
+)
+
+/** Small persistent marker store keyed by normalized series identity, independent of source and episode. */
+class EpisodeSkipStore(context: Context) {
+    private val prefs = context.getSharedPreferences("vela_episode_skip_markers", Context.MODE_PRIVATE)
+
+    fun seriesKey(title: String, year: Int): String {
+        val normalized = Normalizer.normalize(title.trim(), Normalizer.Form.NFKC)
+            .lowercase(Locale.ROOT)
+            .replace(Regex("""[\\s\\p{Punct}，。！？、：；（）【】《》“”‘’]+"""), "")
+        return "${normalized.ifBlank { "untitled" }}_${year.coerceIn(0, 2200).toString().padStart(4, '0')}"
+    }
+
+    @Synchronized fun get(title: String, year: Int): EpisodeSkipMarker {
+        val key = seriesKey(title, year)
+        val json = runCatching { JSONObject(prefs.getString(key, "{}")) }.getOrElse { JSONObject() }
+        return EpisodeSkipMarker(key, json.optLong("introEndMs").coerceAtLeast(0),
+            json.optLong("outroStartMs").coerceAtLeast(0), json.optLong("updatedAtMs"))
+    }
+
+    @Synchronized fun setIntroEnd(title: String, year: Int, positionMs: Long): EpisodeSkipMarker =
+        update(title, year, introEndMs = positionMs.coerceAtLeast(0))
+
+    @Synchronized fun setOutroStart(title: String, year: Int, positionMs: Long): EpisodeSkipMarker =
+        update(title, year, outroStartMs = positionMs.coerceAtLeast(0))
+
+    private fun update(title: String, year: Int, introEndMs: Long? = null, outroStartMs: Long? = null): EpisodeSkipMarker {
+        val current = get(title, year)
+        val next = current.copy(
+            introEndMs = introEndMs ?: current.introEndMs,
+            outroStartMs = outroStartMs ?: current.outroStartMs,
+            updatedAtMs = System.currentTimeMillis()
+        )
+        check(prefs.edit().putString(next.seriesMatchKey, JSONObject().apply {
+            put("introEndMs", next.introEndMs)
+            put("outroStartMs", next.outroStartMs)
+            put("updatedAtMs", next.updatedAtMs)
+        }.toString()).commit())
+        return next
+    }
+}
+
 class Diagnostics(context: Context) {
     private val prefs = context.getSharedPreferences("vela_diagnostics", Context.MODE_PRIVATE)
 
