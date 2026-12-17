@@ -331,8 +331,11 @@ class MainActivity : Activity() {
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
         }
+        getSharedPreferences("vela_settings", MODE_PRIVATE).getString("live_last_refresh", null)?.let {
+            sourceUpdatedLabel.text = "最近更新：$it"
+        }
         groupColumn.addView(sourceUpdatedLabel)
-        groupColumn.addView(groupList, LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        groupColumn.addView(groupList, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         liveBrowser.addView(groupColumn, LinearLayout.LayoutParams(dp(190), ViewGroup.LayoutParams.MATCH_PARENT))
         liveBrowser.addView(channelList, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
         liveBrowserPanel = liveBrowser
