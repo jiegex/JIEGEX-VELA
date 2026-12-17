@@ -82,6 +82,10 @@ class MpvFallbackView(
         if (hasSurface) loadPending()
     }
 
+    fun currentPositionMs(): Long = runCatching {
+        ((MPVLib.getPropertyDouble("time-pos") ?: 0.0) * 1000.0).toLong().coerceAtLeast(0L)
+    }.getOrDefault(0L)
+
     fun seekTo(positionMs: Long) {
         if (initialized && !destroyed) runCatching { MPVLib.setPropertyDouble("time-pos", positionMs.coerceAtLeast(0L) / 1000.0) }
     }
