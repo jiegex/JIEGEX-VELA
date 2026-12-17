@@ -104,7 +104,7 @@ function render(){
 function mergeLiveFeeds(feeds){
  const merged=new Map()
  for(const channel of feeds.flat()){
-  const key=channel.name.toLocaleLowerCase().replace(/[\\s_-]+/g,'').replace(/[（）()]/g,'')
+  const key=channel.name.toLocaleLowerCase().replace(/[\s_-]+/g,'').replace(/[（）()]/g,'')
   const existing=merged.get(key)
   if(existing){for(const route of channel.routes)if(!existing.routes.includes(route))existing.routes.push(route)}
   else merged.set(key,{...channel,routes:[...channel.routes]})
@@ -135,7 +135,7 @@ async function loadLive(force=false,sportsOnly=false){
   if(!channels.length)throw new Error('直播源没有解析到可用频道')
   loadedFeedMode=mode
   selectedGroup=sportsOnly?'全部体育':groups[0][0]
-  const stamp=(feeds.map(feed=>(feed.text.match(/^# JIEGEX-UPDATED:\\s*(.+)$/m)||[])[1]).find(Boolean)||'源文件未提供')
+  const stamp=(feeds.map(feed=>(feed.text.match(/^# JIEGEX-UPDATED:\s*(.+)$/m)||[])[1]).find(Boolean)||'源文件未提供')
   $('#live-updated').textContent=feeds.some(feed=>feed.fromCache)?'网络暂不可用 · 已使用本地缓存':'最新更新：'+stamp
   render()
  }else if(!channels.length){
