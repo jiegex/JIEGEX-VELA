@@ -25,6 +25,33 @@ data class CmsEpisodeLine(val lineName: String, val episodes: List<Pair<String, 
 
 /** Parses common IPTV M3U and TXT/#genre# playlists and merges duplicate channel names into failover routes. */
 object LiveSourceParser {
+    private fun normalizeChannelName(value: String): String {
+        val name = value.replace(Regex("\\s+"), "").replace(Regex("(高清|超清|FHD|HD|4K|备用)$", RegexOption.IGNORE_CASE), "")
+        return when {
+            name.matches(Regex("(?i)CCTV[-_ ]?5\\+?")) -> if (name.contains("+")) "CCTV-5+" else "CCTV-5"
+            name.matches(Regex("(?i)CCTV[-_ ]?\\d{1,2}")) -> "CCTV-" + name.filter { it.isDigit() }
+            name.equals("RTHK31", true) || name.equals("港台31") -> "香港31台"
+            name.equals("RTHK32", true) || name.equals("港台32") -> "香港32台"
+            name.equals("TVB新闻", true) -> "无线新闻台"
+            else -> name
+        }
+    }
+
+    private fun normalizeLiveGroup(raw: String, name: String): String {
+        val value = "$raw $name"
+        return when {
+            Regex("足球|篮球|赛事").containsMatchIn(raw) ||
+                Regex("英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯|NBA赛事|CBA赛事").containsMatchIn(name) -> "⚽ 赛事直播"
+            name.matches(Regex("(?i)CCTV-5\\+?")) ||
+                Regex("广东体育|五星体育|纬来体育|东森体育|ELTA体育|Now Sports").containsMatchIn(name) -> "🏅 体育频道"
+            Regex("体育").containsMatchIn(raw) -> "🏅 体育频道"
+            Regex("港澳|香港|澳门|台湾|港台|TVB|TVBS|东森|纬来|无线新闻|星空|凤凰").containsMatchIn(value) -> "🌏 港澳频道"
+            name.matches(Regex("(?i)CCTV-\\d{1,2}")) || Regex("央视频道|央视").containsMatchIn(raw) -> "📺 央视频道"
+            Regex("卫视").containsMatchIn(raw) || name.endsWith("卫视") || name.startsWith("河南都市") || name.startsWith("河南梨园") -> "📡 卫视频道"
+            else -> ""
+        }
+    }
+
     fun parse(text: String): List<ParsedChannel> {
         require(text.isNotBlank()) { "订阅内容为空" }
         val single = text.trim().removePrefix("\uFEFF")
@@ -45,12 +72,12 @@ object LiveSourceParser {
         fun add(nameValue: String, urlValue: String) {
             val url = urlValue.trim().trim('"', '\'')
             if (!(url.startsWith("http://", true) || url.startsWith("https://", true))) return
-            val name = nameValue.trim().ifBlank { url.substringAfterLast('/').substringBefore('?').ifBlank { "未命名频道" } }
-            val key = name.lowercase()
+            val name = normalizeChannelName(nameValue.trim().ifBlank { url.substringAfterLast('/').substringBefore('?').ifBlank { "未命名频道" } })
+            val key = name.lowercase().replace(Regex("[\\s_\\-—:：]+"), "").replace(Regex("高清|超清|HD|FHD|4K|备用", RegexOption.IGNORE_CASE), "")
             val routes = channels.getOrPut(key) { mutableListOf() }
             val route = ParsedRoute(url, userAgent?.takeIf { it.isNotBlank() }, referer?.takeIf { it.isNotBlank() })
             if (routes.none { it.url == route.url }) routes += route
-            if (key !in metadata) metadata[key] = group to name
+            if (key !in metadata) metadata[key] = normalizeLiveGroup(group, name) to name
             pendingName = ""
             userAgent = null
             referer = null
