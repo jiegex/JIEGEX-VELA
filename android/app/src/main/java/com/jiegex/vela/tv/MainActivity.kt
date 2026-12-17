@@ -99,6 +99,7 @@ class MainActivity : Activity() {
     private lateinit var videoContainer: FrameLayout
     private var textureView: TextureView? = null
     private var useTextureView = false
+    private var livePlaybackSession = false
     private var subtitleView: SubtitleView? = null
     private var externalSubtitleUri: android.net.Uri? = null
     private var subtitleSourceUri: android.net.Uri? = null
@@ -193,9 +194,9 @@ class MainActivity : Activity() {
         panel.addView(refererInput, LinearLayout.LayoutParams.MATCH_PARENT, dp(46))
 
         liveGuard = CheckBox(this).apply {
-            text = "赛事直播：6 秒无首帧自动切源"
+            text = "手动测试：低延迟直播模式"
             setTextColor(Color.WHITE)
-            isChecked = true
+            isChecked = false
             textSize = 13f
         }
         panel.addView(liveGuard)
@@ -204,7 +205,7 @@ class MainActivity : Activity() {
             text = "播放 / 开始测试"
             isFocusable = true
             isFocusableInTouchMode = true
-            setOnClickListener { beginPlayback() }
+            setOnClickListener { livePlaybackSession = liveGuard.isChecked; beginPlayback() }
         }
         panel.addView(playButton, LinearLayout.LayoutParams.MATCH_PARENT, dp(54))
 
@@ -449,17 +450,29 @@ class MainActivity : Activity() {
         val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
         // Smart buffering: 16 MiB is the starting target, not a fixed memory ceiling.
         // Live streams prioritize low latency; on-demand playback gets a deeper time buffer.
+        val activityManager = getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager
         val memoryInfo = android.app.ActivityManager.MemoryInfo()
-        (getSystemService(ACTIVITY_SERVICE) as android.app.ActivityManager).getMemoryInfo(memoryInfo)
+        activityManager.getMemoryInfo(memoryInfo)
         val availableMb = memoryInfo.availMem / (1024L * 1024L)
         val totalMb = memoryInfo.totalMem / (1024L * 1024L)
-        val targetBufferBytes = when {
-            availableMb < 128L || totalMb < 1024L -> 8 * 1024 * 1024
-            availableMb < 256L || totalMb < 2048L -> 12 * 1024 * 1024
-            availableMb < 512L -> 16 * 1024 * 1024
-            else -> 24 * 1024 * 1024
+        val lowRamDevice = activityManager.isLowRamDevice
+        val cpuCores = Runtime.getRuntime().availableProcessors()
+        val sdkLevel = android.os.Build.VERSION.SDK_INT
+        val has64BitAbi = android.os.Build.SUPPORTED_ABIS.any { it.contains("64") }
+        // Broad capability tiers: no device-model allow/deny lists; runtime resources decide.
+        val performanceTier = when {
+            lowRamDevice || totalMb < 1536L || availableMb < 128L -> "entry"
+            totalMb < 3072L || availableMb < 256L || cpuCores < 4 -> "mainstream"
+            totalMb >= 4096L && availableMb >= 512L && cpuCores >= 4 && has64BitAbi -> "high"
+            else -> "balanced"
         }
-        val isLivePlayback = liveGuard.isChecked
+        val targetBufferBytes = when (performanceTier) {
+            "entry" -> 8 * 1024 * 1024
+            "mainstream" -> 12 * 1024 * 1024
+            "balanced" -> 16 * 1024 * 1024
+            else -> 32 * 1024 * 1024
+        }
+        val isLivePlayback = livePlaybackSession
         val loadControl = DefaultLoadControl.Builder()
             .setBufferDurationsMs(
                 if (isLivePlayback) 2500 else 12000,
@@ -471,7 +484,10 @@ class MainActivity : Activity() {
             .setPrioritizeTimeOverSizeThresholds(true)
             .build()
         diagnostics.log(activeSessionId!!, "SMART_BUFFER",
-            "mode=" + (if (isLivePlayback) "live" else "vod") + ", targetMiB=" + (targetBufferBytes / (1024 * 1024)) + ", availableMiB=" + availableMb + ", totalMiB=" + totalMb)
+            "mode=" + (if (isLivePlayback) "live" else "vod") + ", tier=" + performanceTier +
+                ", targetMiB=" + (targetBufferBytes / (1024 * 1024)) + ", availableMiB=" + availableMb +
+                ", totalMiB=" + totalMb + ", lowRam=" + lowRamDevice + ", cores=" + cpuCores +
+                ", sdk=" + sdkLevel + ", abi64=" + has64BitAbi)
         val meter = DefaultBandwidthMeter.Builder(this).build()
         bandwidthMeter = meter
         val exo = ExoPlayer.Builder(this)
@@ -967,7 +983,13 @@ class MainActivity : Activity() {
             if (exo != null) exo.setVideoTextureView(textureView)
         } else {
             textureView = null
-            surface = SurfaceView(this).apply { setBackgroundColor(Color.BLACK); isFocusable = false }
+            surface = SurfaceView(this).apply {
+                setBackgroundColor(Color.TRANSPARENT)
+                isFocusable = false
+                holder.setFormat(android.graphics.PixelFormat.TRANSLUCENT)
+                setZOrderOnTop(false)
+                setZOrderMediaOverlay(false)
+            }
             videoContainer.addView(surface, FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
             if (exo != null) exo.setVideoSurfaceView(surface)
@@ -1015,6 +1037,20 @@ class MainActivity : Activity() {
             } else {
                 control("选台") { showLiveDrawer() }
                 control("线路") { showRoutePicker() }
+            }
+            control("渲染：" + if (useTextureView) "Texture" else "Surface") {
+                useTextureView = !useTextureView
+                getSharedPreferences("vela_settings", MODE_PRIVATE).edit()
+                    .putBoolean("texture_view", useTextureView).apply()
+                startRoute(sessionGeneration)
+            }
+            control("解码：" + if (usingMpvFallback) "MPV软解" else "硬解") {
+                if (usingMpvFallback) {
+                    stopMpvFallback()
+                    startRoute(sessionGeneration)
+                } else {
+                    startMpvFallback(sessionGeneration, "用户手动切换到 MPV 软解")
+                }
             }
             control("字幕 / 音轨") { showTrackPicker() }
             control(if (danmakuEnabled) "弹幕开" else "弹幕关") { toggleDanmaku() }
@@ -1438,6 +1474,7 @@ class MainActivity : Activity() {
         currentPlaybackYear = 0
         currentEpisodeIndex = 0
         currentSourceId = sourceId
+        livePlaybackSession = true
         liveGuard.isChecked = true
         beginPlayback(channel.name)
     }
@@ -1514,7 +1551,8 @@ class MainActivity : Activity() {
                     userAgentInput.setText("")
                     refererInput.setText("https://www.youtube.com/")
                     routeInput.setText(playable)
-                    liveGuard.isChecked = true
+                    livePlaybackSession = false
+                    liveGuard.isChecked = false
                     beginPlayback(title)
                 }.onFailure { Toast.makeText(this, "YouTube 解析失败：${it.message}", Toast.LENGTH_LONG).show() }
             }
@@ -1832,6 +1870,8 @@ class MainActivity : Activity() {
             currentEpisodeUrls = resolvedEpisodes
             currentEpisodeIndex = episodeIndex + 1
             currentSourceId = source.id
+            livePlaybackSession = false
+            liveGuard.isChecked = false
             episodeList.setSelection(episodeIndex)
             beginPlayback("${item.name} · ${episodes[episodeIndex].second}")
         }
@@ -1940,6 +1980,8 @@ class MainActivity : Activity() {
                 child.visibility = if (child === videoContainer) View.VISIBLE else View.GONE
             }
         }
+        videoContainer.setBackgroundColor(Color.TRANSPARENT)
+        videoContainer.bringToFront()
         videoContainer.layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT)
         window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_FULLSCREEN or
