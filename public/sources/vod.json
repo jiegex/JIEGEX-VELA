@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-17T06:26:33+00:00",
+  "updatedAt": "2026-12-17T06:28:09+00:00",
   "policy": {
     "defaultMode": "smart",
     "cookieRequiredSources": "excluded",
@@ -13,7 +13,7 @@
       "configUrl": "http://www.饭太硬.net/tv",
       "status": "unavailable",
       "httpStatus": null,
-      "responseMs": 6,
+      "responseMs": 70,
       "contentType": "",
       "cookieFreeSites": 0,
       "sites": []
@@ -23,7 +23,7 @@
       "configUrl": "http://fty.xxooo.cf/tv",
       "status": "unavailable",
       "httpStatus": null,
-      "responseMs": 174,
+      "responseMs": 150,
       "contentType": "",
       "cookieFreeSites": 0,
       "sites": []
@@ -63,7 +63,7 @@
       "configUrl": "https://9280.kstore.vip/newwex.json",
       "status": "online",
       "httpStatus": 200,
-      "responseMs": 345,
+      "responseMs": 551,
       "contentType": "application/json",
       "cookieFreeSites": 0,
       "sites": []
