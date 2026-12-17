@@ -1304,7 +1304,11 @@ class MainActivity : Activity() {
                         val channels = if (isDirectMediaUrl(sourceUrl)) {
                             listOf(ParsedChannel(enabled.name, enabled.name, listOf(ParsedRoute(sourceUrl))))
                         } else {
-                            LiveSourceParser.parse(SourceHttp.get(sourceUrl)).map { channel ->
+                            val playlistText = SourceHttp.get(sourceUrl)
+                            Regex("""# JIEGEX-UPDATED:\\s*(.+)""").find(playlistText)?.groupValues?.getOrNull(1)?.trim()?.let { stamp ->
+                                handler.post { sourceUpdatedLabel.text = "最新更新：$stamp" }
+                            }
+                            LiveSourceParser.parse(playlistText).map { channel ->
                                 channel.copy(group = channel.group.removePrefix("${enabled.name} · ").trim())
                             }.also { if (it.isEmpty()) error("未识别到频道") }
                         }
@@ -1356,8 +1360,13 @@ class MainActivity : Activity() {
             final: Boolean
         ) {
             val merged = linkedMapOf<String, LiveChannelEntry>()
-            entries.forEach { rawEntry ->
-                val entry = rawEntry.copy(channel = rankLiveRoutes(rawEntry.channel))
+            val probePool = java.util.concurrent.Executors.newFixedThreadPool(8)
+            try {
+            val rankedEntries = entries.map { rawEntry ->
+                probePool.submit<LiveChannelEntry> { rawEntry.copy(channel = rankLiveRoutes(rawEntry.channel)) }
+            }
+            rankedEntries.forEach { future ->
+                val entry = runCatching { future.get(3, java.util.concurrent.TimeUnit.SECONDS) }.getOrNull() ?: return@forEach
                 val key = normalizeChannelMatchKey(entry.channel.name)
                 val previous = merged[key]
                 if (previous == null) merged[key] = entry
@@ -1365,6 +1374,9 @@ class MainActivity : Activity() {
                     val combinedRoutes = (previous.channel.routes + entry.channel.routes).distinctBy { it.url }.sortedBy { it.latencyMs ?: Long.MAX_VALUE }
                     merged[key] = previous.copy(channel = previous.channel.copy(routes = combinedRoutes))
                 }
+            }
+            } finally {
+                probePool.shutdownNow()
             }
             val aggregated = merged.values.toList()
             runOnUiThread {
