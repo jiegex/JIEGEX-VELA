@@ -473,16 +473,7 @@ class MainActivity : Activity() {
             else -> 32 * 1024 * 1024
         }
         val isLivePlayback = livePlaybackSession
-        val loadControl = DefaultLoadControl.Builder()
-            .setBufferDurationsMs(
-                if (isLivePlayback) 2500 else 12000,
-                if (isLivePlayback) 12000 else 45000,
-                if (isLivePlayback) 500 else 1500,
-                if (isLivePlayback) 1500 else 4000
-            )
-            .setTargetBufferBytes(targetBufferBytes)
-            .setPrioritizeTimeOverSizeThresholds(true)
-            .build()
+        val loadControl = AdaptiveLoadControl(this, isLivePlayback, targetBufferBytes, performanceTier)
         diagnostics.log(activeSessionId!!, "SMART_BUFFER",
             "mode=" + (if (isLivePlayback) "live" else "vod") + ", tier=" + performanceTier +
                 ", targetMiB=" + (targetBufferBytes / (1024 * 1024)) + ", availableMiB=" + availableMb +
