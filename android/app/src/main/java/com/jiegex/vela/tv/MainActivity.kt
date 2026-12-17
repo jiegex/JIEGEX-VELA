@@ -1704,6 +1704,8 @@ class MainActivity : Activity() {
                                 refererInput.setText(channel.route.referer.orEmpty())
                                 currentPlaybackTitle = channel.name; currentPlaybackYear = 0; currentEpisodeIndex = 0
                                 currentSourceId = source.id
+                                livePlaybackSession = true
+                                liveGuard.isChecked = true
                                 beginPlayback()
                             }.setNegativeButton("关闭", null).show()
                     }.onFailure { Toast.makeText(this, "拉取失败：${it.message}", Toast.LENGTH_LONG).show() }
