@@ -549,6 +549,7 @@ class MainActivity : Activity() {
             val routeInfo = routeMetadata.getOrNull(routeIndex)
             fallback.play(routes.getOrNull(routeIndex) ?: routeInput.text.toString(),
                 routeInfo?.userAgent.orEmpty(), routeInfo?.referer.orEmpty())
+            subtitleTempFile?.takeIf { it.isFile }?.let { fallback.replaceExternalSubtitle(it.absolutePath, subtitleDelayMs) }
             val timeout = Runnable {
                 if (generation == sessionGeneration && usingMpvFallback && !firstFrameRendered) {
                     failMpvFallback(generation, "libmpv 8 秒内未能渲染视频帧")
@@ -589,6 +590,28 @@ class MainActivity : Activity() {
     }
 
     private fun showTrackPicker() {
+        if (usingMpvFallback) {
+            val actions = listOf<() -> Unit>(
+                { mpvFallbackView?.cycleTrack("audio") },
+                { mpvFallbackView?.cycleTrack("sub") },
+                { openExternalSubtitlePicker() },
+                { mpvFallbackView?.setSubtitleFontSize(48) },
+                { mpvFallbackView?.setSubtitleFontSize(34) },
+                { adjustSubtitleDelay(500L) },
+                { adjustSubtitleDelay(-500L) },
+                {
+                    externalSubtitleUri = null
+                    subtitleSourceUri = null
+                    mpvFallbackView?.clearExternalSubtitle()
+                }
+            )
+            AlertDialog.Builder(this).setTitle("libmpv · 字幕 / 音轨")
+                .setItems(arrayOf("切换下一音轨", "切换下一字幕", "加载外挂字幕（.srt / .ass）",
+                    "字幕字号 +", "字幕字号 −", "字幕延迟 +0.5 秒", "字幕延迟 −0.5 秒", "关闭外挂字幕")) { _, which ->
+                    actions[which].invoke()
+                }.setNegativeButton("关闭", null).show().also { styleDialog(it) }
+            return
+        }
         val exo = player ?: return
         val labels = mutableListOf<String>()
         val applyActions = mutableListOf<() -> Unit>()
@@ -690,7 +713,8 @@ class MainActivity : Activity() {
                 result.onSuccess { file ->
                     subtitleTempFile = file
                     externalSubtitleUri = android.net.Uri.fromFile(file)
-                    if (activeSessionId != null) startRoute(sessionGeneration)
+                    if (usingMpvFallback) mpvFallbackView?.replaceExternalSubtitle(file.absolutePath, subtitleDelayMs)
+                    else if (activeSessionId != null) startRoute(sessionGeneration)
                     Toast.makeText(this, "外挂字幕已加载 · 时间轴 ${subtitleDelayMs}ms", Toast.LENGTH_SHORT).show()
                 }.onFailure { Toast.makeText(this, "字幕加载失败：${it.message}", Toast.LENGTH_LONG).show() }
             }
