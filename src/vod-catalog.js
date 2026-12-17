@@ -99,15 +99,59 @@ export function mountVodCatalog(category, root) {
   const status=root.querySelector('#vod-status'), grid=root.querySelector('#vod-grid');
   async function load() {
     const token=readKey();
-    if(!token){status.textContent='公开榜单需要 TMDB Read Access Token。点击「榜单设置」添加自己的凭据；不会内置或伪造评分。';grid.innerHTML='';return;}
-    status.textContent='正在读取每日榜单…';
+    status.textContent='正在读取每日公开榜单…';
     try {
-      const params={language:'zh-CN',...(config.params||{})};
-      const payload=await tmdb(config.path,token,params);
-      const items=(payload.results||[]).map(x=>({...x,title:x.title||x.name}));
-      grid.innerHTML=renderCards(items,'tmdb');
-      status.textContent='每日公开榜单 · '+items.length+' 项 · 数据由 TMDB 提供';
-    } catch(error){status.textContent='榜单读取失败：'+error.message+'。可先使用自定义 CMS 源搜索。';}
+      if(token){
+        const params={language:'zh-CN',...(config.params||{})};
+        const payload=await tmdb(config.path,token,params);
+        const items=(payload.results||[]).map(x=>({...x,title:x.title||x.name}));
+        grid.innerHTML=renderCards(items,'public');
+        status.textContent='每日公开榜单 · '+items.length+' 项 · TMDB 高级增强';
+        return;
+      }
+      let items=[];
+      try {
+        const response=await fetch('/data/daily-catalog.json',{cache:'no-store'});
+        if(response.ok){
+          const data=await response.json();
+          items=data.categories?.[category]||[];
+          if(items.length) status.textContent='每日免密钥公开榜单 · '+items.length+' 项 · '+(data.generatedAt||'');
+        }
+      } catch {}
+      if(!items.length && category==='动漫'){
+        try {
+          const response=await fetch('https://kitsu.io/api/edge/trending/anime?page%5Blimit%5D=40');
+          if(response.ok){
+            const data=await response.json();
+            items=(data.data||[]).map(row=>{
+              const a=row.attributes||{},poster=a.posterImage||{};
+              return {id:row.id,title:a.canonicalTitle||a.titles?.en||'Anime',
+                poster:poster.large||poster.original||'',rating:a.averageRating?String((Number(a.averageRating)/10).toFixed(1)):'',
+                year:(a.startDate||'').slice(0,4),overview:a.synopsis||''};
+            });
+          }
+        } catch {}
+      }
+      if(!items.length && ['电视剧','综艺','短剧'].includes(category)){
+        try {
+          const date=new Date().toISOString().slice(0,10);
+          const response=await fetch('https://api.tvmaze.com/schedule?country=US&date='+date);
+          if(response.ok){
+            const data=await response.json();
+            items=data.map(row=>{
+              const show=row.show||{},img=show.image||{};
+              return {id:String(show.id||''),title:show.name||'',poster:img.original||img.medium||'',
+                rating:show.rating?.average?String(show.rating.average):'',year:(show.premiered||'').slice(0,4),
+                overview:(show.summary||'').replace(/<[^>]*>/g,''),genres:show.genres||[]};
+            });
+            if(category==='综艺')items=items.filter(x=>(x.genres||[]).some(g=>['Talk Show','Game Show','Variety'].includes(g)));
+            if(category==='短剧')items=items.filter(x=>(x.genres||[]).some(g=>g==='Drama'));
+          }
+        } catch {}
+      }
+      grid.innerHTML=renderCards(items,'public');
+      status.textContent=items.length?'每日免密钥公开榜单 · '+items.length+' 项':'公开榜单正在首次生成或上游暂不可用；可使用自定义 CMS 源搜索。';
+    } catch(error){status.textContent='榜单读取失败：'+error.message+'。可使用自定义 CMS 源搜索。';}
   }
   root.querySelector('#vod-refresh').addEventListener('click',load);
   root.querySelector('#vod-settings').addEventListener('click',()=>{
@@ -135,11 +179,12 @@ export function mountVodCatalog(category, root) {
     const failed=settled.filter(x=>x.status==='rejected').length;
     status.textContent='搜索完成：'+items.length+' 条结果，'+failed+' 个源失败。点击影片后将并行测速直连线路。';
   });
-  root.addEventListener('click',async event=>{
-    const card=event.target.closest('.vod-card[data-kind="tmdb"]');if(!card)return;
-    const item=await tmdb(config.type+'/'+card.dataset.id,readKey(),{language:'zh-CN'});
-    const routes=extractRoutes(item);
-    status.textContent='TMDB 提供片名、海报和评分；播放需匹配已添加 CMS 源。请使用下方多源搜索。';
+  root.addEventListener('click',event=>{
+    const card=event.target.closest('.vod-card[data-kind="public"]');if(!card)return;
+    const title=card.querySelector('b')?.textContent||'';
+    root.querySelector('#cms-keyword').value=title;
+    root.querySelector('#cms-search').click();
+    status.textContent='正在用已验证及自定义 CMS 源匹配：'+title;
   });
   load();
 }
