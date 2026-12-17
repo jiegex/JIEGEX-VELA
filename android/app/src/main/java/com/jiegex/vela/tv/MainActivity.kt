@@ -435,7 +435,12 @@ class MainActivity : Activity() {
                 if (usingMpvFallback) {
                     failMpvFallback(generation, "libmpv 接管后仍然失败：$detail")
                 } else if (error.errorCodeName.contains("DECODING") || error.errorCodeName.contains("RENDERER")) {
-                    startMpvFallback(generation, "Media3 解码失败 [${error.errorCodeName}]：$detail")
+                    // Prefer another channel line first; reserve libmpv for the last viable line.
+                    if (routeIndex < routes.lastIndex) {
+                        switchToNextRoute(generation, "Media3 解码失败 [${error.errorCodeName}]：$detail")
+                    } else {
+                        startMpvFallback(generation, "Media3 解码失败 [${error.errorCodeName}]：$detail")
+                    }
                 } else {
                     // HTTP 404, connection, timeout and other I/O failures should fail over immediately.
                     switchToNextRoute(generation, "线路连接失败 [${error.errorCodeName}]：$detail")
@@ -494,9 +499,12 @@ class MainActivity : Activity() {
                     routeIndex == expectedRoute &&
                     !firstFrameRendered
                 ) {
-                    // A route is considered usable only after Media3 reports a rendered frame.
-                    // Do not spend another 8 seconds on the same silent/black route: advance immediately.
-                    switchToNextRoute(generation, "Media3 6 秒内无首帧（疑似连接成功但黑屏/有声无画）")
+                    // Try every alternate line before falling back to software decoding on the final line.
+                    if (routeIndex < routes.lastIndex) {
+                        switchToNextRoute(generation, "Media3 6 秒内无首帧（黑屏/有声无画）")
+                    } else {
+                        startMpvFallback(generation, "Media3 6 秒内无首帧，最后线路改用 libmpv 软解")
+                    }
                 }
             }
             firstFrameTimeout = timeout
