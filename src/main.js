@@ -73,6 +73,14 @@ async function loadLive(force=false){
  catch(e){$('#channel-grid').innerHTML='<div class="load-error">直播列表读取失败：'+e.message+' <button id="retry">重试</button></div>';$('#retry')?.addEventListener('click',()=>loadLive(true))}
 }
 $('#refresh-live').addEventListener('click',()=>loadLive(true));$('#search').addEventListener('input',()=>{if(!$('#live-view').hidden)render()})
+function webPlaybackProfile(mode='live'){
+ const memoryGb=Number(navigator.deviceMemory)||4
+ const cores=Number(navigator.hardwareConcurrency)||4
+ const tier=memoryGb<=2||cores<=2?'entry':memoryGb>=8&&cores>=8?'high':'balanced'
+ const targetMiB=tier==='entry'?8:tier==='high'?32:16
+ if(mode==='live')return {tier,targetMiB,lowLatencyMode:true,liveSyncDurationCount:2,liveMaxLatencyDurationCount:5,maxBufferLength:8,maxMaxBufferLength:16,backBufferLength:12}
+ return {tier,targetMiB,lowLatencyMode:false,maxBufferLength:tier==='entry'?20:tier==='high'?60:40,maxMaxBufferLength:tier==='entry'?30:tier==='high'?90:60,backBufferLength:tier==='entry'?15:30}
+}
 function failCurrentRoute(reason){
  if(currentRouteIndex+1<currentRoutes.length){
   const next=currentRouteIndex+1
@@ -87,7 +95,14 @@ function play(url,name,routes=[url]){
  const v=$('#video');$('#player-overlay').hidden=false;$('#playing-name').textContent=name;$('#player-message').textContent='正在连接线路 '+(currentRouteIndex+1)+'/'+currentRoutes.length+'…'
  if(hls){hls.destroy();hls=null}v.onerror=null;v.pause();v.removeAttribute('src');v.load()
  v.onerror=()=>failCurrentRoute('当前线路解码或网络错误。')
- if(Hls.isSupported()){hls=new Hls({enableWorker:true,backBufferLength:30});hls.loadSource(url);hls.attachMedia(v);hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>$('#player-message').textContent='请按播放键开始观看'));hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)failCurrentRoute('当前线路播放失败。')})}
+ if(Hls.isSupported()){
+  const profile=webPlaybackProfile('live')
+  hls=new Hls({enableWorker:true,lowLatencyMode:profile.lowLatencyMode,liveSyncDurationCount:profile.liveSyncDurationCount,liveMaxLatencyDurationCount:profile.liveMaxLatencyDurationCount,maxBufferLength:profile.maxBufferLength,maxMaxBufferLength:profile.maxMaxBufferLength,maxBufferSize:profile.targetMiB*1024*1024,backBufferLength:profile.backBufferLength,capLevelToPlayerSize:true})
+  hls.loadSource(url);hls.attachMedia(v)
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>$('#player-message').textContent='请按播放键开始观看'))
+  hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)failCurrentRoute('当前线路播放失败。')})
+  $('#player-message').textContent='智能直播缓冲 · '+profile.tier+' 设备档位'
+ }
  else if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=url;v.play().catch(()=>$('#player-message').textContent='请按播放键开始观看')}
  else $('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'
 }
