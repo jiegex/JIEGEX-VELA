@@ -1043,7 +1043,14 @@ class MainActivity : Activity() {
                     minHeight = dp(38)
                     setPadding(dp(9), 0, dp(9), 0)
                     setTextColor(Color.WHITE)
-                    setOnClickListener { action() }
+                    setOnClickListener {
+                        resetPlaybackControlsTimer()
+                        action()
+                    }
+                    setOnTouchListener { _, event ->
+                        if (event.action == android.view.MotionEvent.ACTION_DOWN) resetPlaybackControlsTimer()
+                        false
+                    }
                 }
                 controls.addView(button, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)).apply {
                     marginStart = dp(3); marginEnd = dp(3)
