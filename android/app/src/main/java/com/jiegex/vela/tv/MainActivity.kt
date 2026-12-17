@@ -1113,12 +1113,14 @@ class MainActivity : Activity() {
         private fun loadLiveSource(source: VelaSource) {
             if (!source.enabled) { Toast.makeText(this, "该源已停用，请先启用", Toast.LENGTH_SHORT).show(); return }
             sourceManagerDialog?.dismiss()
-            updateStatus("正在汇总已启用订阅源（包含：${source.name}）…")
+            updateStatus("优先加载 VELATV 默认源，并继续汇总其他启用源…")
             io.execute {
                 val enabledSources = sourceManager.all().filter { it.enabled && it.kind == "M3U" }
+                    .sortedBy { if (it.id == "vela-default-velatv-live") 0 else 1 }
                 val loaded = mutableListOf<LiveChannelEntry>()
                 val failures = mutableListOf<String>()
                 enabledSources.forEach { enabled ->
+                    val beforeCount = loaded.size
                     runCatching {
                         val sourceUrl = enabled.config.getString("url")
                         val channels = if (isDirectMediaUrl(sourceUrl)) {
@@ -1135,55 +1137,69 @@ class MainActivity : Activity() {
                         sourceManager.updateRefreshResult(enabled.id, "失败", error = reason)
                         failures += "${enabled.name}：$reason"
                     }
-                }
-                // Merge channels across every enabled subscription by normalized display name.
-                // Preserve route order (source order, then playlist order) and remove duplicate URLs.
-                val merged = linkedMapOf<String, LiveChannelEntry>()
-                loaded.forEach { entry ->
-                    val key = normalizeChannelMatchKey(entry.channel.name)
-                    val previous = merged[key]
-                    if (previous == null) {
-                        merged[key] = entry
-                    } else {
-                        val combinedRoutes = (previous.channel.routes + entry.channel.routes)
-                            .distinctBy { it.url }
-                        merged[key] = previous.copy(channel = previous.channel.copy(routes = combinedRoutes))
+                    if (loaded.size > beforeCount) {
+                        renderLiveChannels(loaded.toList(), enabledSources.size, failures.toList(), final = false)
                     }
                 }
-                val aggregated = merged.values.toList()
-                runOnUiThread {
-                    loadedLiveChannels = aggregated
-                    val groups = aggregated.map { it.channel.group }.distinct()
-                    groupList.adapter = remoteListAdapter(groups.map { group ->
-                        "$group  ·  ${aggregated.count { it.channel.group == group }}"
+                renderLiveChannels(loaded.toList(), enabledSources.size, failures.toList(), final = true)
+            }
+        }
+
+        private fun renderLiveChannels(
+            entries: List<LiveChannelEntry>,
+            enabledSourceCount: Int,
+            failures: List<String>,
+            final: Boolean
+        ) {
+            val merged = linkedMapOf<String, LiveChannelEntry>()
+            entries.forEach { entry ->
+                val key = normalizeChannelMatchKey(entry.channel.name)
+                val previous = merged[key]
+                if (previous == null) merged[key] = entry
+                else {
+                    val combinedRoutes = (previous.channel.routes + entry.channel.routes).distinctBy { it.url }
+                    merged[key] = previous.copy(channel = previous.channel.copy(routes = combinedRoutes))
+                }
+            }
+            val aggregated = merged.values.toList()
+            runOnUiThread {
+                loadedLiveChannels = aggregated
+                val groups = aggregated.map { it.channel.group }.distinct()
+                groupList.adapter = remoteListAdapter(groups.map { group ->
+                    "$group  ·  ${aggregated.count { it.channel.group == group }}"
+                })
+                fun showGroup(position: Int) {
+                    val rows = aggregated.filter { it.channel.group == groups.getOrNull(position) }
+                    channelList.adapter = remoteListAdapter(rows.map {
+                        "${it.channel.name}  ·  ${it.channel.routes.size} 条线路"
                     })
-                    fun showGroup(position: Int) {
-                        val rows = aggregated.filter { it.channel.group == groups.getOrNull(position) }
-                        channelList.adapter = remoteListAdapter(rows.map {
-                            "${it.channel.name}  ·  ${it.channel.routes.size} 条线路"
-                        })
-                        channelList.setSelection(0)
-                        channelList.setOnItemClickListener { _, _, index, _ ->
-                            rows.getOrNull(index)?.let { playLiveChannel(it.channel, it.sourceId) }
-                        }
+                    channelList.setSelection(0)
+                    channelList.setOnItemClickListener { _, _, index, _ ->
+                        rows.getOrNull(index)?.let { playLiveChannel(it.channel, it.sourceId) }
                     }
-                    groupList.setOnItemClickListener { _, _, position, _ -> showGroup(position) }
-                    if (groups.isNotEmpty()) {
-                        groupList.setSelection(0)
-                        showGroup(0)
-                    } else {
-                        channelList.adapter = null
-                    }
-                    val count = aggregated.size
-                    val routeTotal = aggregated.sumOf { it.channel.routes.size }
-                    val summary = "已汇总 ${enabledSources.size} 个启用源：${groups.size} 个分组 / $count 个频道 / $routeTotal 条线路"
-                    updateStatus(if (failures.isEmpty()) summary else "$summary；失败 ${failures.size} 个源")
+                }
+                groupList.setOnItemClickListener { _, _, position, _ -> showGroup(position) }
+                if (groups.isNotEmpty()) {
+                    groupList.setSelection(0)
+                    showGroup(0)
+                } else {
+                    channelList.adapter = null
+                }
+                val count = aggregated.size
+                val routeTotal = aggregated.sumOf { it.channel.routes.size }
+                val summary = if (final) {
+                    "已汇总 $enabledSourceCount 个启用源：${groups.size} 个分组 / $count 个频道 / $routeTotal 条线路"
+                } else {
+                    "已先显示 $count 个频道 / $routeTotal 条线路，正在继续汇总其他订阅源…"
+                }
+                updateStatus(if (failures.isEmpty()) summary else "$summary；失败 ${failures.size} 个源")
+                if (final) {
                     Toast.makeText(this, summary, Toast.LENGTH_LONG).show()
                     if (failures.isNotEmpty()) Toast.makeText(this, failures.joinToString("\n"), Toast.LENGTH_LONG).show()
                 }
             }
         }
-    
+
         private fun normalizeChannelMatchKey(value: String): String =
             value.trim().lowercase()
                 .replace(Regex("""[\\s_]+"""), "")
