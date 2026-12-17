@@ -8,6 +8,7 @@ import org.schabi.newpipe.extractor.downloader.Request
 import org.schabi.newpipe.extractor.downloader.Response as ExtractorResponse
 import org.schabi.newpipe.extractor.services.youtube.YoutubeService
 import org.schabi.newpipe.extractor.stream.StreamInfo
+import org.schabi.newpipe.extractor.stream.StreamType
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 
@@ -77,6 +78,13 @@ object YouTubeExtractorClient {
     fun resolvePlayableUrl(url: String): String {
         ensureInitialized()
         val info = StreamInfo.getInfo(url)
+        // Live broadcasts should stay on the HLS manifest so Media3 keeps the
+        // adaptive audio/video timeline together instead of selecting one rendition.
+        if (info.streamType == StreamType.LIVE_STREAM) {
+            info.hlsUrl.takeIf { it.isNotBlank() }?.let { return it }
+        }
+        // videoStreams are the muxed/progressive choices; keep video-only DASH
+        // representations out of this URL path to avoid silent playback.
         val streams = info.videoStreams.orEmpty()
         val selected = streams.filter { it.url?.isNotBlank() == true }
             .sortedWith(compareBy<org.schabi.newpipe.extractor.stream.VideoStream> {
