@@ -43,3 +43,16 @@ footer{height:58px;border-top:1px solid #ffffff16;display:flex;align-items:cente
 .route-chip,.route-mode{border:1px solid #ffffff26;border-radius:5px;background:#10283f;color:#d8e9f8;padding:7px 10px;font-size:10px}
 .route-chip.active{border-color:#e1b54c;color:#ffda80;background:#283047}
 .route-mode{margin-left:auto;color:#8dd6ff}
+
+/* P1: unified eight-section navigation and discovery entry points. */
+.settings-entry{flex:0 0 auto;border:1px solid #ffffff24;background:#10283f;color:#cfe8fa;border-radius:6px;padding:9px 11px;font-size:11px;white-space:nowrap}
+.settings-entry:hover{border-color:#39baff;background:#143653}
+.quick-grid{grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.youtube-search,.cloud-connect{display:flex;flex-wrap:wrap;gap:9px;margin:20px 0}
+.youtube-search input,.cloud-connect input{min-width:180px;flex:1;background:#0c1b2c;border:1px solid #ffffff28;border-radius:5px;padding:11px;color:#fff}
+.youtube-search button,.cloud-connect button,.youtube-shortcuts button{border:1px solid #2b80b1;background:#123451;color:#eaf5ff;border-radius:5px;padding:10px 14px;font-size:12px}
+.youtube-shortcuts{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.cloud-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:9px}
+.cloud-entry{display:flex;flex-direction:column;gap:6px;padding:12px;border:1px solid #ffffff18;background:#102238;border-radius:6px;min-width:0}
+.cloud-entry b{font-size:12px}.cloud-entry small{font-size:10px;color:#8ba4bb;overflow-wrap:anywhere}
+@media(max-width:1050px){.topbar{flex-wrap:wrap;padding:12px 0}.nav{order:3;flex-basis:100%;overflow:auto}.settings-entry{margin-left:auto}}
