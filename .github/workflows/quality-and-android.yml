@@ -1,5 +1,9 @@
 name: VELA quality and Android TV build
 
+concurrency:
+  group: vela-quality-${{ github.ref }}
+  cancel-in-progress: true
+
 on:
   workflow_dispatch:
   push:
