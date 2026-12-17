@@ -12,7 +12,8 @@ class MpvFallbackView(
     context: Context,
     attrs: AttributeSet? = null,
     private val onVideoReady: () -> Unit,
-    private val onPlaybackError: (String) -> Unit
+    private val onPlaybackError: (String) -> Unit,
+    private val onPositionChanged: (Long) -> Unit = {}
 ) : SurfaceView(context, attrs), SurfaceHolder.Callback {
     private var initialized = false
     private var hasSurface = false
@@ -27,7 +28,9 @@ class MpvFallbackView(
         override fun eventProperty(property: String, value: Long) {}
         override fun eventProperty(property: String, value: Boolean) {}
         override fun eventProperty(property: String, value: String) {}
-        override fun eventProperty(property: String, value: Double) {}
+        override fun eventProperty(property: String, value: Double) {
+            if (property == "time-pos" && value >= 0) post { onPositionChanged((value * 1000.0).toLong()) }
+        }
         override fun event(eventId: Int) {
             if (eventId == MPVLib.MpvEvent.MPV_EVENT_VIDEO_RECONFIG && !ready) {
                 ready = true
@@ -65,6 +68,7 @@ class MpvFallbackView(
         MPVLib.addObserver(observer)
         MPVLib.addLogObserver(logObserver)
         MPVLib.init()
+        MPVLib.observeProperty("time-pos", MPVLib.MpvFormat.MPV_FORMAT_DOUBLE)
         initialized = true
         holder.addCallback(this)
     }
@@ -76,6 +80,27 @@ class MpvFallbackView(
         pendingUserAgent = userAgent
         pendingReferer = referer
         if (hasSurface) loadPending()
+    }
+
+    fun seekTo(positionMs: Long) {
+        if (initialized && !destroyed) runCatching { MPVLib.setPropertyDouble("time-pos", positionMs.coerceAtLeast(0L) / 1000.0) }
+    }
+
+    fun replaceExternalSubtitle(path: String, delayMs: Long = 0L) {
+        if (!initialized || destroyed) return
+        runCatching { MPVLib.command(arrayOf("sub-remove")) }
+        MPVLib.command(arrayOf("sub-add", path, "select"))
+        MPVLib.setPropertyDouble("sub-delay", delayMs / 1000.0)
+    }
+
+    fun clearExternalSubtitle() {
+        if (initialized && !destroyed) runCatching { MPVLib.command(arrayOf("sub-remove")) }
+    }
+
+    fun cycleTrack(kind: String) {
+        if (initialized && !destroyed && (kind == "audio" || kind == "sub")) {
+            runCatching { MPVLib.command(arrayOf("cycle", kind)) }
+        }
     }
 
     fun stopPlayback() {
