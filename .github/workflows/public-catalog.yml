@@ -1,0 +1,47 @@
+name: VELA public no-key catalog refresh
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/smart-buffer-first-frame]
+    paths:
+      - 'scripts/build_public_catalog.py'
+      - '.github/workflows/public-catalog.yml'
+  schedule:
+    - cron: '17 2 * * *'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: vela-public-catalog
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch no-key public catalogues
+        run: python scripts/build_public_catalog.py
+      - name: Validate catalogue shape
+        run: |
+          python - <<'PY'
+          import json
+          p=json.load(open('public/data/daily-catalog.json',encoding='utf-8'))
+          required=['电影','电视剧','综艺','动漫','短剧']
+          assert all(k in p['categories'] and isinstance(p['categories'][k],list) for k in required)
+          print({k:len(p['categories'][k]) for k in required})
+          PY
+      - name: Commit daily catalogue
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/data/daily-catalog.json
+          git diff --cached --quiet && exit 0
+          git commit -m "chore(vod): refresh public no-key daily catalog"
+          git push
