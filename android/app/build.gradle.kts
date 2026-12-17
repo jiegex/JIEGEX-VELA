@@ -101,6 +101,22 @@ val verifyMpvNativeLibs by tasks.registering {
 }
 tasks.named("preBuild").configure { dependsOn(verifyMpvNativeLibs) }
 
+tasks.named("assembleDebug").configure {
+    doLast {
+        val apk = file("build/outputs/apk/debug/app-debug.apk")
+        check(apk.isFile) { "Debug APK was not produced at ${apk.absolutePath}" }
+        ZipFile(apk).use { zip ->
+            listOf("arm64-v8a", "armeabi-v7a").forEach { abi ->
+                listOf("libmpv.so", "libplayer.so").forEach { name ->
+                    check(zip.getEntry("lib/$abi/$name") != null) {
+                        "Debug APK is missing $abi/$name"
+                    }
+                }
+            }
+        }
+    }
+}
+
 dependencies {
     implementation("androidx.media3:media3-exoplayer:1.6.1")
     implementation("androidx.media3:media3-exoplayer-hls:1.6.1")
