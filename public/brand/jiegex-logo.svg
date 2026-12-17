@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 320" role="img" aria-labelledby="title desc">
+<title id="title">JIEGEX JIE smile logo</title>
+<desc id="desc">White JIE geometric wordmark with a golden smile on a deep space blue background.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102b47"/><stop offset="1" stop-color="#061426"/></linearGradient></defs>
+<rect width="512" height="320" rx="28" fill="url(#bg)"/>
+<g fill="#fff">
+<path d="M93 76h99v118c0 49-29 77-79 77H91v-38h19c27 0 42-15 42-42v-77H93z"/>
+<path d="M229 76h40v195h-40z"/>
+<path d="M307 76h112v39H347v27h72v38h-72c0 37 19 57 72 57v39c-74 0-112-40-112-112z"/>
+<path d="M229 23h40v40h-40z"/>
+</g>
+<path d="M139 276c35 34 72 47 117 47s82-13 117-47" fill="none" stroke="#e2a326" stroke-width="19" stroke-linecap="round"/>
+</svg>
