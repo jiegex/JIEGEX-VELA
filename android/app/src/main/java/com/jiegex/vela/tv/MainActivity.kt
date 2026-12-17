@@ -89,6 +89,11 @@ class MainActivity : Activity() {
     private var sourceManagerDialog: AlertDialog? = null
     private var liveDrawerDialog: AlertDialog? = null
     private var drawerHideTask: Runnable? = null
+    private var playbackControls: LinearLayout? = null
+    private var controlsHideTask: Runnable? = null
+    private var shellHeader: View? = null
+    private var homeScreen: LinearLayout? = null
+    private var rootContent: LinearLayout? = null
 
     private lateinit var surface: SurfaceView
     private lateinit var videoContainer: FrameLayout
@@ -335,6 +340,7 @@ class MainActivity : Activity() {
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         videoContainer.visibility = View.GONE
         screen.addView(videoContainer, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        homeScreen = screen
         screen.addView(label("遥控器：方向键切换焦点 · 返回键停止 / 退出", 12, Color.GRAY).apply {
             setPadding(0, dp(8), 0, 0)
         })
@@ -344,6 +350,7 @@ class MainActivity : Activity() {
         panel.visibility = View.GONE
         root.addView(panel)
         root.addView(screen, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+        rootContent = root
 
         // TV-first deep-space shell with capsule navigation; core panels remain mounted to preserve focus state.
         val shell = LinearLayout(this).apply {
@@ -384,6 +391,7 @@ class MainActivity : Activity() {
         capsule("短剧") { Toast.makeText(this, "短剧专区入口已预留", Toast.LENGTH_SHORT).show() }
         capsule("搜索") { showYouTubeSearch() }
         capsule("源管理") { showSourceManager() }
+        shellHeader = header
         shell.addView(header, LinearLayout.LayoutParams.MATCH_PARENT, dp(62))
         shell.addView(root, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(shell)
@@ -394,6 +402,7 @@ class MainActivity : Activity() {
     private fun beginPlayback(connectingTitle: String? = null) {
         liveBrowserPanel?.visibility = View.GONE
         videoContainer.visibility = View.VISIBLE
+        enterFullscreenPlayback()
         videoContainer.post { videoContainer.requestFocus() }
         playbackRequestLabel = connectingTitle?.takeIf { it.isNotBlank() }
         val parsed = routeInput.text.toString()
@@ -897,8 +906,20 @@ class MainActivity : Activity() {
     }
 
     private fun restoreLiveHome() {
-        liveBrowserPanel?.visibility = View.VISIBLE
-        videoContainer.visibility = View.GONE
+        controlsHideTask?.let(handler::removeCallbacks)
+        controlsHideTask = null
+        playbackControls?.visibility = View.GONE
+        shellHeader?.visibility = View.VISIBLE
+        rootContent?.setPadding(dp(24), dp(20), dp(24), dp(20))
+        homeScreen?.setPadding(dp(16), dp(12), 0, dp(12))
+        homeScreen?.let { screen ->
+            for (index in 0 until screen.childCount) {
+                val child = screen.getChildAt(index)
+                child.visibility = if (child === videoContainer) View.GONE else View.VISIBLE
+            }
+        }
+        videoContainer.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
+        window.decorView.systemUiVisibility = 0
         if (::groupList.isInitialized) groupList.requestFocus()
     }
 
@@ -978,6 +999,8 @@ class MainActivity : Activity() {
             }
             control("字幕 / 音轨") { showTrackPicker() }
             control(if (danmakuEnabled) "弹幕开" else "弹幕关") { toggleDanmaku() }
+            playbackControls = controls
+            controls.visibility = View.GONE
             videoContainer.addView(controls, FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
                 Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
@@ -1833,16 +1856,28 @@ class MainActivity : Activity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        if (activeSessionId != null && videoContainer.hasFocus()) {
+        if (activeSessionId != null) {
             when (keyCode) {
-                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
-                    showLiveDrawer()
+                KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SETTINGS -> {
+                    showPlaybackControls()
                     return true
                 }
-                KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                    if (routes.size > 1) {
-                        selectPlaybackRoute((routeIndex + 1) % routes.size, "遥控器右键切换线路")
+                KeyEvent.KEYCODE_DPAD_UP -> {
+                    hidePlaybackControls()
+                    return true
+                }
+            }
+            if (videoContainer.isFocused) {
+                when (keyCode) {
+                    KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                        showLiveDrawer()
                         return true
+                    }
+                    KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                        if (routes.size > 1) {
+                            selectPlaybackRoute((routeIndex + 1) % routes.size, "遥控器右键切换线路")
+                            return true
+                        }
                     }
                 }
             }
@@ -1872,6 +1907,50 @@ class MainActivity : Activity() {
         handler.removeCallbacksAndMessages(null)
         io.shutdownNow()
         super.onDestroy()
+    }
+
+    private fun enterFullscreenPlayback() {
+        shellHeader?.visibility = View.GONE
+        rootContent?.setPadding(0, 0, 0, 0)
+        homeScreen?.setPadding(0, 0, 0, 0)
+        homeScreen?.let { screen ->
+            for (index in 0 until screen.childCount) {
+                val child = screen.getChildAt(index)
+                child.visibility = if (child === videoContainer) View.VISIBLE else View.GONE
+            }
+        }
+        videoContainer.layoutParams = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT)
+        window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_FULLSCREEN or
+            View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY)
+        hidePlaybackControls()
+    }
+
+    private fun showPlaybackControls() {
+        val controls = playbackControls ?: return
+        controlsHideTask?.let(handler::removeCallbacks)
+        controlsHideTask = null
+        controls.visibility = View.VISIBLE
+        controls.alpha = 1f
+        if (!controls.hasFocus()) {
+            val first = controls.getChildAt(0)
+            if (first != null) first.requestFocus() else controls.requestFocus()
+        }
+        val task = Runnable { hidePlaybackControls() }
+        controlsHideTask = task
+        handler.postDelayed(task, 4_000L)
+    }
+
+    private fun hidePlaybackControls() {
+        controlsHideTask?.let(handler::removeCallbacks)
+        controlsHideTask = null
+        playbackControls?.let { controls ->
+            controls.animate().alpha(0f).setDuration(180L).withEndAction {
+                controls.visibility = View.GONE
+                controls.alpha = 1f
+                videoContainer.requestFocus()
+            }.start()
+        }
     }
 
     private fun styleRemoteControls(root: View?) {
