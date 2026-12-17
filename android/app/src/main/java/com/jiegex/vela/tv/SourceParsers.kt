@@ -148,9 +148,14 @@ object SourceHttp {
         val candidates = linkedSetOf(url)
         if (url == DEFAULT_VELA_URL) candidates += GITHUB_RAW_URL
         if (url == DEFAULT_VELA_URL || isPublicGithubRaw) {
-            candidates += JSDELIVR_URL
-            candidates += "https://ghproxy.net/$GITHUB_RAW_URL"
-            candidates += "https://gh-proxy.com/$GITHUB_RAW_URL"
+            val rawFallback = if (url == DEFAULT_VELA_URL) GITHUB_RAW_URL else url
+            val rawPath = runCatching { java.net.URL(rawFallback).path.trim('/').split('/') }.getOrDefault(emptyList())
+            val jsdelivrForUrl = if (rawPath.size >= 4) {
+                "https://cdn.jsdelivr.net/gh/${rawPath[0]}/${rawPath[1]}@${rawPath[2]}/${rawPath.drop(3).joinToString("/")}"
+            } else JSDELIVR_URL
+            candidates += if (url == DEFAULT_VELA_URL) JSDELIVR_URL else jsdelivrForUrl
+            candidates += "https://ghproxy.net/$rawFallback"
+            candidates += "https://gh-proxy.com/$rawFallback"
         }
 
         var lastFailure: java.io.IOException? = null
