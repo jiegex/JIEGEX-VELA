@@ -45,6 +45,7 @@ class MainActivity : Activity() {
     private val sourceManager by lazy { SourceManager(this) }
     private val watchHistory by lazy { WatchHistory(this) }
     private val episodeSkipStore by lazy { EpisodeSkipStore(this) }
+    private val danmakuStore by lazy { DanmakuStore(this) }
     private val diagnostics by lazy { Diagnostics(this) }
     private val io = Executors.newSingleThreadExecutor()
     private var sessionStartedAtMs = 0L
@@ -55,6 +56,8 @@ class MainActivity : Activity() {
     private var currentEpisodeUrls: List<String> = emptyList()
     private var outroAdvanceTriggered = false
     private var lastHistorySavedAtMs = 0L
+    private var danmakuEnabled = true
+    private val danmakuViews = linkedSetOf<TextView>()
     private var currentSourceId: String? = null
     private var player: ExoPlayer? = null
     private var activeSessionId: String? = null
@@ -331,6 +334,11 @@ class MainActivity : Activity() {
                 diagnostics.log(activeSessionId!!, "FIRST_FRAME", "route=${routeIndex + 1}", System.currentTimeMillis() - sessionStartedAtMs)
                 startProgressRecorder()
                 maybeSkipIntro(exo)
+                if (routeIndex == 0 && currentEpisodeIndex > 0) {
+                    danmakuStore.recent(currentPlaybackTitle, currentPlaybackYear, 10).forEachIndexed { index, message ->
+                        handler.postDelayed({ showDanmaku(message) }, index * 900L)
+                    }
+                }
                 updateStatus("首帧成功 · 线路 ${routeIndex + 1}/${routes.size} · 会话隔离正常")
             }
 
@@ -432,6 +440,8 @@ class MainActivity : Activity() {
             items += "设为片尾开始点"; actions += { setCurrentOutroMarker() }
         }
         items += "字幕 / 音轨设置"; actions += { showTrackPicker() }
+        items += if (danmakuEnabled) "关闭弹幕" else "开启弹幕"; actions += { toggleDanmaku() }
+        items += "手机扫码发送弹幕"; actions += { startQrSourceTransfer() }
         AlertDialog.Builder(this).setTitle("JIEGEX-VELA 播放控制")
             .setItems(items.toTypedArray()) { _, which -> actions[which].invoke() }
             .setNegativeButton("关闭", null)
@@ -537,6 +547,55 @@ class MainActivity : Activity() {
         progressTask = task
         lastHistorySavedAtMs = 0L
         handler.postDelayed(task, 1000L)
+    }
+
+    private fun showDanmaku(message: String) {
+        if (!danmakuEnabled || !::videoContainer.isInitialized || videoContainer.width <= 0) return
+        val safe = message.trim().take(140)
+        if (safe.isEmpty()) return
+        while (danmakuViews.size >= 12) {
+            val oldest = danmakuViews.firstOrNull() ?: break
+            danmakuViews.remove(oldest)
+            videoContainer.removeView(oldest)
+        }
+        val view = TextView(this).apply {
+            text = safe
+            textSize = 19f
+            setTextColor(Color.WHITE)
+            alpha = 0.9f
+            setShadowLayer(dp(3).toFloat(), 1f, 2f, Color.BLACK)
+            isFocusable = false
+            isClickable = false
+        }
+        danmakuViews += view
+        val lane = (danmakuViews.size - 1) % 3
+        val params = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.TOP or Gravity.END
+        ).apply { topMargin = dp(18 + lane * 34); marginEnd = -dp(8) }
+        videoContainer.addView(view, params)
+        view.post {
+            val animator = android.animation.ValueAnimator.ofFloat(videoContainer.width.toFloat(), -view.width.toFloat() - dp(24))
+            animator.duration = (8500L + (safe.length * 35L)).coerceIn(8500L, 14000L)
+            animator.interpolator = android.view.animation.LinearInterpolator()
+            animator.addUpdateListener { view.translationX = it.animatedValue as Float }
+            animator.addListener(object : android.animation.AnimatorListenerAdapter() {
+                override fun onAnimationEnd(animation: android.animation.Animator) {
+                    danmakuViews.remove(view)
+                    videoContainer.removeView(view)
+                }
+            })
+            animator.start()
+        }
+    }
+
+    private fun toggleDanmaku() {
+        danmakuEnabled = !danmakuEnabled
+        if (!danmakuEnabled) {
+            danmakuViews.toList().forEach(videoContainer::removeView)
+            danmakuViews.clear()
+        }
+        Toast.makeText(this, if (danmakuEnabled) "弹幕已开启" else "弹幕已关闭", Toast.LENGTH_SHORT).show()
     }
 
     private fun maybeSkipIntro(exo: ExoPlayer) {
@@ -850,6 +909,11 @@ class MainActivity : Activity() {
                     }
                     .setNegativeButton("取消", null)
                     .create().also { styleDialog(it); it.show() }
+            }
+            is TransferPayload.Danmaku -> {
+                danmakuStore.add(currentPlaybackTitle, currentPlaybackYear, payload.text)
+                showDanmaku(payload.text)
+                Toast.makeText(this, "弹幕已发送到电视", Toast.LENGTH_SHORT).show()
             }
             is TransferPayload.QuickPlay -> {
                 val detail = "名称：${payload.name}\n地址：${runCatching { java.net.URL(payload.url).host }.getOrDefault("播放地址")}\nUser-Agent：${if (payload.userAgent.isBlank()) "播放器默认" else "已填写"}\nReferer：${if (payload.referer.isBlank()) "未填写" else "已填写"}"
