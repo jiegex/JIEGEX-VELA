@@ -115,6 +115,12 @@ function openSourceManager(){
   if(confirm('恢复出厂直播与体育地址？自定义源会保留。')){localStorage.removeItem('vela-live-overrides');loadedFeedMode=null;loadLive(true,currentPage==='体育赛事')}
  }else if(action==='6'){
   page('电影');document.querySelector('#catalog-content')?.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>document.querySelector('#cms-add')?.focus(),250)
+ }else if(action==='7'){
+  const current=getVodManifestUrl(),url=prompt('输入新的 VOD JSON 目录地址；留空取消',current);if(url===null)return
+  try{const parsed=new URL(url.trim());if(!['http:','https:'].includes(parsed.protocol))throw new Error('只接受 HTTP(S)');localStorage.setItem('vela-vod-manifest-override',parsed.href);alert('VOD 目录地址已覆盖；下次读取时将使用新地址。')}
+  catch(error){alert('地址无效：'+error.message)}
+ }else if(action==='8'){
+  if(confirm('恢复 VOD JSON 出厂地址？自定义 CMS 源会保留。')){localStorage.removeItem('vela-vod-manifest-override');alert('已恢复 VOD 出厂地址。')}
  }
 }
 $('#source-settings').addEventListener('click',openSourceManager)
