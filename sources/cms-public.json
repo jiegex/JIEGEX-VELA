@@ -1,0 +1,5 @@
+{
+  "schemaVersion": 1,
+  "description": "Explicit allowlist of public, cookie-free MacCMS/Debrid-compatible JSON VOD APIs. Add only endpoints you are authorized to access.",
+  "providers": []
+}
