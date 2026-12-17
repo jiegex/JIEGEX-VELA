@@ -44,4 +44,5 @@ jobs:
           git add public/data/daily-catalog.json
           git diff --cached --quiet && exit 0
           git commit -m "chore(vod): refresh public no-key daily catalog"
+          git pull --rebase origin "$GITHUB_REF_NAME"
           git push
