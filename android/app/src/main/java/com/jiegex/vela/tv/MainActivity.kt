@@ -325,7 +325,11 @@ class MainActivity : Activity() {
         groupList.nextFocusRightId = channelList.id
         liveBrowser.clipChildren = false
         liveBrowser.clipToPadding = false
-        val groupColumn = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val groupColumn = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(7, 19, 37), Color.rgb(15, 40, 66)))
+        }
         val jieBrand = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
