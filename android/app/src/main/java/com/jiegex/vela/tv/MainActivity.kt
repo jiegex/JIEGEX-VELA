@@ -444,6 +444,7 @@ class MainActivity : Activity() {
         val requestHeaders = linkedMapOf<String, String>().apply {
             initialRoute?.userAgent?.takeIf { it.isNotBlank() }?.let { put("User-Agent", it) }
             initialRoute?.referer?.takeIf { it.isNotBlank() }?.let { put("Referer", it) }
+            initialRoute?.authorization?.takeIf { it.isNotBlank() }?.let { put("Authorization", it) }
         }
         val httpFactory = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
@@ -554,6 +555,7 @@ class MainActivity : Activity() {
         val requestHeaders = linkedMapOf<String, String>().apply {
             routeInfo?.userAgent?.takeIf { it.isNotBlank() }?.let { put("User-Agent", it) }
             routeInfo?.referer?.takeIf { it.isNotBlank() }?.let { put("Referer", it) }
+            routeInfo?.authorization?.takeIf { it.isNotBlank() }?.let { put("Authorization", it) }
         }
         httpDataSourceFactory?.setDefaultRequestProperties(requestHeaders)
         updateStatus(playbackRequestLabel?.let { "正在连接播放：$it · 线路 ${routeIndex + 1}/${routes.size}" }
@@ -646,7 +648,7 @@ class MainActivity : Activity() {
             fallback.initialize()
             val routeInfo = routeMetadata.getOrNull(routeIndex)
             fallback.play(routes.getOrNull(routeIndex) ?: routeInput.text.toString(),
-                routeInfo?.userAgent.orEmpty(), routeInfo?.referer.orEmpty())
+                routeInfo?.userAgent.orEmpty(), routeInfo?.referer.orEmpty(), routeInfo?.authorization.orEmpty())
             subtitleTempFile?.takeIf { it.isFile }?.let { fallback.replaceExternalSubtitle(it.absolutePath, subtitleDelayMs) }
             val timeout = Runnable {
                 if (generation == sessionGeneration && usingMpvFallback && !firstFrameRendered) {
