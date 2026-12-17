@@ -1,0 +1,30 @@
+name: VELA Worker routes validation
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'worker/**'
+      - 'src/worker-routes.test.mjs'
+      - 'wrangler*.jsonc'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/worker-routes.yml'
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install
+      - run: npm test
+      - run: npm run build
