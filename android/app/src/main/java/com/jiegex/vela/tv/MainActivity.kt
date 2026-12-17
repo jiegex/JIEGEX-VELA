@@ -132,8 +132,9 @@ class MainActivity : Activity() {
         window.navigationBarColor = Color.rgb(16, 21, 29)
         buildDebugScreen()
         // First launch installs the built-in subscription and starts loading without user setup.
-        val defaultSource = sourceManager.ensureDefaultSources()
-        if (defaultSource.enabled) handler.post { loadLiveSource(defaultSource) }
+        sourceManager.ensureDefaultSources()
+        val enabledLiveSources = sourceManager.all().filter { it.enabled && it.kind == "M3U" }
+        enabledLiveSources.firstOrNull()?.let { source -> handler.post { loadLiveSource(source) } }
     }
 
     private fun buildDebugScreen() {
