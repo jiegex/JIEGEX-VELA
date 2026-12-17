@@ -431,8 +431,14 @@ class MainActivity : Activity() {
                 if (generation != sessionGeneration || activeSessionId == null) return
                 val detail = error.message ?: error.cause?.message ?: error.errorCodeName
                 diagnostics.log(activeSessionId!!, "PLAYER_ERROR", "${error.errorCodeName}: $detail")
-                if (usingMpvFallback) failMpvFallback(generation, "libmpv 接管后仍然失败：$detail")
-                else startMpvFallback(generation, "Media3 播放失败 [${error.errorCodeName}]：$detail")
+                if (usingMpvFallback) {
+                    failMpvFallback(generation, "libmpv 接管后仍然失败：$detail")
+                } else if (error.errorCodeName.contains("DECODING") || error.errorCodeName.contains("RENDERER")) {
+                    startMpvFallback(generation, "Media3 解码失败 [${error.errorCodeName}]：$detail")
+                } else {
+                    // HTTP 404, connection, timeout and other I/O failures should fail over immediately.
+                    switchToNextRoute(generation, "线路连接失败 [${error.errorCodeName}]：$detail")
+                }
             }
         })
         startRoute(generation)
