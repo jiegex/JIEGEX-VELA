@@ -74,6 +74,8 @@ class MainActivity : Activity() {
     private var sessionGeneration = 0L
     private var routeIndex = 0
     private var routes: List<String> = emptyList()
+    private var routeMetadata: List<ParsedRoute> = emptyList()
+    private var httpDataSourceFactory: DefaultHttpDataSource.Factory? = null
     private var firstFrameRendered = false
     private var firstFrameTimeout: Runnable? = null
     private var qrTransferServer: QrSourceTransferServer? = null
@@ -358,6 +360,12 @@ class MainActivity : Activity() {
             return
         }
 
+        if (routeMetadata.size != parsed.size || routeMetadata.map { it.url } != parsed) {
+            val ua = userAgentInput.text.toString().trim().ifBlank { null }
+            val ref = refererInput.text.toString().trim().ifBlank { null }
+            routeMetadata = parsed.map { ParsedRoute(it, ua, ref) }
+        }
+
         invalidateSession()
         val generation = sessionGeneration
         activeSessionId = UUID.randomUUID().toString()
@@ -368,13 +376,15 @@ class MainActivity : Activity() {
         routeList.adapter = remoteListAdapter(routes.mapIndexed { index, url -> "${index + 1}. ${url.take(54)}" })
         routeList.setOnItemClickListener { _, _, index, _ -> selectPlaybackRoute(index, "用户手动选择线路") }
 
+        val initialRoute = routeMetadata.firstOrNull()
         val requestHeaders = linkedMapOf<String, String>().apply {
-            userAgentInput.text.toString().trim().takeIf { it.isNotEmpty() }?.let { put("User-Agent", it) }
-            refererInput.text.toString().trim().takeIf { it.isNotEmpty() }?.let { put("Referer", it) }
+            initialRoute?.userAgent?.takeIf { it.isNotBlank() }?.let { put("User-Agent", it) }
+            initialRoute?.referer?.takeIf { it.isNotBlank() }?.let { put("Referer", it) }
         }
         val httpFactory = DefaultHttpDataSource.Factory()
             .setAllowCrossProtocolRedirects(true)
             .setDefaultRequestProperties(requestHeaders)
+        httpDataSourceFactory = httpFactory
         val dataSourceFactory = DefaultDataSource.Factory(this, httpFactory)
         val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
         val loadControl = DefaultLoadControl.Builder()
@@ -442,6 +452,12 @@ class MainActivity : Activity() {
         outroAdvanceTriggered = false
         cancelFirstFrameTimeout()
         val url = routes[routeIndex]
+        val routeInfo = routeMetadata.getOrNull(routeIndex)
+        val requestHeaders = linkedMapOf<String, String>().apply {
+            routeInfo?.userAgent?.takeIf { it.isNotBlank() }?.let { put("User-Agent", it) }
+            routeInfo?.referer?.takeIf { it.isNotBlank() }?.let { put("Referer", it) }
+        }
+        httpDataSourceFactory?.setDefaultRequestProperties(requestHeaders)
         updateStatus(playbackRequestLabel?.let { "正在连接播放：$it · 线路 ${routeIndex + 1}/${routes.size}" }
             ?: "正在准备线路 ${routeIndex + 1}/${routes.size} …")
         val exo = player ?: return
@@ -511,8 +527,9 @@ class MainActivity : Activity() {
         attachPlaybackOverlays()
         try {
             fallback.initialize()
+            val routeInfo = routeMetadata.getOrNull(routeIndex)
             fallback.play(routes.getOrNull(routeIndex) ?: routeInput.text.toString(),
-                userAgentInput.text.toString(), refererInput.text.toString())
+                routeInfo?.userAgent.orEmpty(), routeInfo?.referer.orEmpty())
             val timeout = Runnable {
                 if (generation == sessionGeneration && usingMpvFallback && !firstFrameRendered) {
                     failMpvFallback(generation, "libmpv 8 秒内未能渲染视频帧")
@@ -1212,6 +1229,7 @@ class MainActivity : Activity() {
 
     private fun playLiveChannel(channel: ParsedChannel, sourceId: String? = null) {
         if (channel.routes.isEmpty()) return
+        routeMetadata = channel.routes
         routeInput.setText(channel.routes.joinToString("\n") { it.url })
         userAgentInput.setText(channel.route.userAgent.orEmpty())
         refererInput.setText(channel.route.referer.orEmpty())
