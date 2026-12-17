@@ -1481,11 +1481,8 @@ class MainActivity : Activity() {
                         .getString("live_last_refresh", null)
                     val refreshedAt = savedStamp?.takeIf {
                         Regex("""\d{4}-\d{2}-\d{2} \d{2}:\d{2}""").matches(it)
-                    } ?: java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault())
-                        .format(java.util.Date())
+                    } ?: "源文件未提供"
                     sourceUpdatedLabel.text = "最新更新：$refreshedAt"
-                    getSharedPreferences("vela_settings", MODE_PRIVATE).edit()
-                        .putString("live_last_refresh", refreshedAt).apply()
                     Toast.makeText(this, summary, Toast.LENGTH_LONG).show()
                     if (failures.isNotEmpty()) Toast.makeText(this, failures.joinToString("\n"), Toast.LENGTH_LONG).show()
                 }
