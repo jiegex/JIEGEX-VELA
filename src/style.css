@@ -19,3 +19,12 @@ footer{height:58px;border-top:1px solid #ffffff16;display:flex;align-items:cente
 @media(max-width:720px){.topbar{height:auto;min-height:75px;flex-wrap:wrap;padding:15px 0;gap:12px}.brand{flex:1}.nav{order:3;flex-basis:100%;overflow:auto;gap:23px}.search{width:160px}.hero{min-height:400px;align-items:flex-start}.hero-copy{padding:58px 0 78px}.hero-art{width:76%;right:-22%;opacity:.65}.quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.live-layout{grid-template-columns:1fr}.group-list,#group-list{flex-direction:row;overflow:auto;padding-bottom:5px}.group-button{flex:0 0 auto;gap:12px}.channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:440px){.quick-grid{gap:8px}.quick-card{padding:13px;min-height:94px}.channel-grid{gap:7px}.channel-card{padding:8px;gap:7px}.channel-logo{width:30px;height:30px;flex-basis:30px}.channel-card b{font-size:11px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+
+/* Channel identity fallback and multi-route affordances. */
+.channel-logo{position:relative;isolation:isolate;background:linear-gradient(145deg,#24577a,#142b49);font-weight:700;letter-spacing:.02em}
+.logo-fallback{position:absolute;inset:0;display:grid;place-items:center;padding:2px;font-size:9px;line-height:1.1;text-align:center;color:#bfeaff;overflow:hidden}
+.channel-logo img{position:absolute;inset:0;z-index:1;background:#142b49}
+.route-count{flex:0 0 auto;padding:3px 5px;border:1px solid #2d739e;border-radius:10px;background:#12334c;color:#8edcff;font-size:9px;white-space:nowrap}
+.player-actions{display:flex;align-items:center;gap:8px}
+.player-actions button{background:#ffffff12;border:1px solid #ffffff1c;border-radius:5px;min-height:34px;padding:0 11px;font-size:11px}
+.player-actions button:hover{border-color:#39baff;background:#123451}
