@@ -26,6 +26,50 @@ android {
     kotlinOptions { jvmTarget = "17" }
 }
 
+// Use the upstream 2025-12-27 API-29 flavor: minSdk 21, with both required ARM ABIs.
+val prepareMpvNativeLibs by tasks.registering {
+    val nativeDir = file("src/main/jniLibs")
+    val archive = layout.buildDirectory.file("mpv-native/app-api29-universal-release.apk")
+    outputs.dir(nativeDir)
+    inputs.property("mpvReleaseTag", "2025-12-27")
+    doLast {
+        val requiredAbis = listOf("arm64-v8a", "armeabi-v7a")
+        fun complete(): Boolean = requiredAbis.all { abi ->
+            val dir = File(nativeDir, abi)
+            File(dir, "libmpv.so").isFile && File(dir, "libplayer.so").isFile
+        }
+        if (!complete()) {
+            nativeDir.deleteRecursively()
+            val apk = archive.get().asFile
+            apk.parentFile.mkdirs()
+            if (!apk.isFile || apk.length() < 10_000_000L) {
+                val url = java.net.URL("https://github.com/mpv-android/mpv-android/releases/download/2025-12-27/app-api29-universal-release.apk")
+                url.openConnection().apply {
+                    connectTimeout = 30_000
+                    readTimeout = 120_000
+                    setRequestProperty("User-Agent", "JIEGEX-VELA-Build")
+                }.getInputStream().use { input -> apk.outputStream().use { output -> input.copyTo(output) } }
+            }
+            java.util.zip.ZipFile(apk).use { zip ->
+                val entries = zip.entries()
+                while (entries.hasMoreElements()) {
+                    val entry = entries.nextElement()
+                    if (entry.isDirectory || !entry.name.startsWith("lib/")) continue
+                    val parts = entry.name.split("/")
+                    if (parts.size != 3 || parts[1] !in requiredAbis || !parts[2].endsWith(".so")) continue
+                    val target = File(File(nativeDir, parts[1]), parts[2])
+                    target.parentFile.mkdirs()
+                    zip.getInputStream(entry).use { input -> target.outputStream().use { output -> input.copyTo(output) } }
+                }
+            }
+            check(complete()) {
+                "libmpv native extraction failed: expected libmpv.so and libplayer.so for arm64-v8a and armeabi-v7a"
+            }
+        }
+    }
+}
+tasks.named("preBuild").configure { dependsOn(prepareMpvNativeLibs) }
+
 dependencies {
     implementation("androidx.media3:media3-exoplayer:1.6.1")
     implementation("androidx.media3:media3-exoplayer-hls:1.6.1")
