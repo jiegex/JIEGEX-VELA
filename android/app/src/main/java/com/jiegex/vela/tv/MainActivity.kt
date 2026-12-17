@@ -81,6 +81,8 @@ class MainActivity : Activity() {
     private var useTextureView = false
     private var subtitleView: SubtitleView? = null
     private var externalSubtitleUri: android.net.Uri? = null
+    private var subtitleSourceUri: android.net.Uri? = null
+    private var subtitleTempFile: java.io.File? = null
     private var subtitleTextSize = 0.05f
     private var subtitleDelayMs = 0L
     private var pendingSubtitleUpdate: Runnable? = null
@@ -492,18 +494,9 @@ class MainActivity : Activity() {
             subtitleTextSize = (subtitleTextSize - 0.005f).coerceAtLeast(0.025f)
             subtitleView?.setFractionalTextSize(subtitleTextSize)
         }
-        labels += "字幕延迟 +0.5 秒"; applyActions += {
-            subtitleDelayMs = (subtitleDelayMs + 500L).coerceAtMost(5000L)
-            Toast.makeText(this, "字幕显示延迟：${subtitleDelayMs}ms", Toast.LENGTH_SHORT).show()
-        }
-        labels += "字幕延迟 −0.5 秒"; applyActions += {
-            subtitleDelayMs = (subtitleDelayMs - 500L).coerceAtLeast(0L)
-            Toast.makeText(this, "字幕显示延迟：${subtitleDelayMs}ms", Toast.LENGTH_SHORT).show()
-        }
-        labels += "字幕延迟重置"; applyActions += {
-            subtitleDelayMs = 0L
-            Toast.makeText(this, "字幕延迟已重置", Toast.LENGTH_SHORT).show()
-        }
+        labels += "字幕延迟 +0.5 秒"; applyActions += { adjustSubtitleDelay(500L) }
+        labels += "字幕延迟 −0.5 秒"; applyActions += { adjustSubtitleDelay(-500L) }
+        labels += "字幕延迟重置"; applyActions += { adjustSubtitleDelay(0L, reset = true) }
         labels += "关闭外挂字幕"; applyActions += {
             externalSubtitleUri = null
             startRoute(sessionGeneration)
@@ -531,9 +524,74 @@ class MainActivity : Activity() {
         runCatching {
             contentResolver.takePersistableUriPermission(uri, android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        externalSubtitleUri = uri
-        if (activeSessionId != null) startRoute(sessionGeneration)
-        Toast.makeText(this, "外挂字幕已加载", Toast.LENGTH_SHORT).show()
+        subtitleSourceUri = uri
+        subtitleDelayMs = 0L
+        applySubtitleOffset(reset = true)
+    }
+
+    private fun adjustSubtitleDelay(deltaMs: Long, reset: Boolean = false) {
+        subtitleDelayMs = if (reset) 0L else (subtitleDelayMs + deltaMs).coerceIn(-10_000L, 10_000L)
+        applySubtitleOffset()
+        Toast.makeText(this, "字幕时间轴：${subtitleDelayMs}ms", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun applySubtitleOffset(reset: Boolean = false) {
+        val source = subtitleSourceUri ?: return
+        io.execute {
+            val result = runCatching {
+                val bytes = contentResolver.openInputStream(source)?.use { it.readBytes() }
+                    ?: error("无法读取外挂字幕")
+                require(bytes.size <= 4 * 1024 * 1024) { "字幕文件超过 4 MB，已拒绝加载" }
+                val original = String(bytes, Charsets.UTF_8).removePrefix("\uFEFF")
+                val ext = source.lastPathSegment.orEmpty().substringAfterLast('.', "srt").lowercase().let {
+                    if (it == "ass" || it == "ssa") it else "srt"
+                }
+                val shifted = if (reset || subtitleDelayMs == 0L) original else shiftSubtitleTimeline(original, ext, subtitleDelayMs)
+                val dir = java.io.File(cacheDir, "subtitles").apply { mkdirs() }
+                val file = java.io.File(dir, "vela-subtitle-${System.currentTimeMillis()}.$ext")
+                file.writeText(shifted, Charsets.UTF_8)
+                file
+            }
+            runOnUiThread {
+                result.onSuccess { file ->
+                    subtitleTempFile = file
+                    externalSubtitleUri = android.net.Uri.fromFile(file)
+                    if (activeSessionId != null) startRoute(sessionGeneration)
+                    Toast.makeText(this, "外挂字幕已加载 · 时间轴 ${subtitleDelayMs}ms", Toast.LENGTH_SHORT).show()
+                }.onFailure { Toast.makeText(this, "字幕加载失败：${it.message}", Toast.LENGTH_LONG).show() }
+            }
+        }
+    }
+
+    private fun shiftSubtitleTimeline(text: String, extension: String, offsetMs: Long): String {
+        return if (extension == "ass" || extension == "ssa") {
+            val time = Regex("""(?<!\\d)(\\d{1,2}):(\\d{2}):(\\d{2})\\.(\\d{2})(?!\\d)""")
+            text.lineSequence().joinToString("\\n") { line ->
+                if (!line.startsWith("Dialogue:", true)) line else
+                    time.replace(line) { match ->
+                        val ms = (((match.groupValues[1].toLong() * 3600 + match.groupValues[2].toLong() * 60 +
+                            match.groupValues[3].toLong()) * 1000) + match.groupValues[4].toLong() * 10 + offsetMs)
+                            .coerceAtLeast(0L)
+                        val hours = ms / 3_600_000
+                        val minutes = (ms / 60_000) % 60
+                        val seconds = (ms / 1000) % 60
+                        val centiseconds = (ms % 1000) / 10
+                        String.format(java.util.Locale.ROOT, "%d:%02d:%02d.%02d", hours, minutes, seconds, centiseconds)
+                    }
+            }
+        } else {
+            val time = Regex("""(\\d{2}):(\\d{2}):(\\d{2})[,.](\\d{3})""")
+            time.replace(text) { match ->
+                val ms = (((match.groupValues[1].toLong() * 3600 + match.groupValues[2].toLong() * 60 +
+                    match.groupValues[3].toLong()) * 1000) + match.groupValues[4].toLong() + offsetMs)
+                    .coerceAtLeast(0L)
+                val hours = ms / 3_600_000
+                val minutes = (ms / 60_000) % 60
+                val seconds = (ms / 1000) % 60
+                val millis = ms % 1000
+                String.format(java.util.Locale.ROOT, "%02d:%02d:%02d,%03d", hours, minutes, seconds, millis)
+            }
+        }
     }
 
     private fun showPlaybackMenu() {
