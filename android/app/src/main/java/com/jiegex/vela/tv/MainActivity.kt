@@ -525,10 +525,20 @@ class MainActivity : Activity() {
                     mpvFallbackTimeout?.let(handler::removeCallbacks)
                     mpvFallbackTimeout = null
                     diagnostics.log(activeSessionId!!, "MPV_FALLBACK_FIRST_FRAME", "route=${routeIndex + 1}")
+                    if (currentEpisodeIndex > 0) {
+                        val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
+                        if (marker.introEndMs > 0) mpvFallbackView?.seekTo(marker.introEndMs)
+                    }
                     updateStatus("libmpv 软解已接管 · 线路 ${routeIndex + 1}/${routes.size}")
                 }
             },
-            onPlaybackError = { detail -> failMpvFallback(generation, detail) }
+            onPlaybackError = { detail -> failMpvFallback(generation, detail) },
+            onPositionChanged = { positionMs ->
+                if (generation == sessionGeneration && currentEpisodeIndex > 0 && !outroAdvanceTriggered) {
+                    val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
+                    if (marker.outroStartMs > 0 && positionMs >= marker.outroStartMs) advanceToNextEpisode()
+                }
+            }
         )
         mpvFallbackView = fallback
         videoContainer.addView(fallback, FrameLayout.LayoutParams(
@@ -976,7 +986,10 @@ class MainActivity : Activity() {
         private fun advanceToNextEpisode() {
             if (outroAdvanceTriggered) return
             val nextIndex = currentEpisodeIndex
-            val nextUrl = currentEpisodeUrls.getOrNull(nextIndex) ?: return
+            val nextUrl = currentEpisodeUrls.getOrNull(nextIndex) ?: run {
+            outroAdvanceTriggered = true
+            return
+        }
             outroAdvanceTriggered = true
             currentEpisodeIndex = nextIndex + 1
             routeInput.setText(nextUrl)
