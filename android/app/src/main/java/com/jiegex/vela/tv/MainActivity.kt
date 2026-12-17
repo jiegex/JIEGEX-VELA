@@ -1026,11 +1026,14 @@ class MainActivity : Activity() {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
                 setPadding(dp(8), dp(5), dp(8), dp(5))
-                background = GradientDrawable().apply {
+                background = GradientDrawable(
+                    GradientDrawable.Orientation.TOP_BOTTOM,
+                    intArrayOf(Color.argb(198, 5, 17, 39), Color.argb(168, 10, 31, 58))
+                ).apply {
                     cornerRadius = dp(12).toFloat()
-                    setColor(Color.argb(185, 8, 17, 39))
-                    setStroke(dp(1), Color.argb(120, 75, 160, 220))
+                    setStroke(dp(1), Color.argb(175, 75, 160, 220))
                 }
+                elevation = dp(12).toFloat()
             }
             fun control(title: String, action: () -> Unit): Button {
                 val button = Button(this).apply {
@@ -1077,6 +1080,16 @@ class MainActivity : Activity() {
             control("字幕 / 音轨") { showTrackPicker() }
             control(if (danmakuEnabled) "弹幕开" else "弹幕关") { toggleDanmaku() }
             playbackControls = controls
+            controls.setOnTouchListener { _, event ->
+                if (event.action == android.view.MotionEvent.ACTION_DOWN) resetPlaybackControlsTimer()
+                false
+            }
+            videoContainer.isClickable = true
+            videoContainer.setOnClickListener {
+                if (activeSessionId != null) {
+                    if (livePlaybackSession) showLiveDrawer() else showPlaybackControls()
+                }
+            }
             controls.visibility = View.GONE
             videoContainer.addView(controls, FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -1450,9 +1463,10 @@ class MainActivity : Activity() {
     private fun showLiveDrawer() {
         if (loadedLiveChannels.isEmpty() || isFinishing) return
         liveDrawerDialog?.dismiss()
+        hidePlaybackControls()
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(14), dp(14), dp(14), dp(14))
+            setPadding(dp(10), dp(12), dp(10), dp(12))
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(18).toFloat()
@@ -1481,8 +1495,8 @@ class MainActivity : Activity() {
         channelsView.id = View.generateViewId()
         groupsView.nextFocusRightId = channelsView.id
         channelsView.nextFocusLeftId = groupsView.id
-        columns.addView(groupsView, LinearLayout.LayoutParams(dp(170), LinearLayout.LayoutParams.MATCH_PARENT))
-        columns.addView(channelsView, LinearLayout.LayoutParams(dp(360), LinearLayout.LayoutParams.MATCH_PARENT))
+        columns.addView(groupsView, LinearLayout.LayoutParams(dp(204), LinearLayout.LayoutParams.MATCH_PARENT))
+        columns.addView(channelsView, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
         panel.addView(columns, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT))
         groupsView.adapter = remoteListAdapter(groups)
@@ -1504,6 +1518,18 @@ class MainActivity : Activity() {
             })
             resetDrawerHideTimer()
         }
+        panel.setOnTouchListener { _, event ->
+            if (event.action == android.view.MotionEvent.ACTION_DOWN) resetDrawerHideTimer()
+            false
+        }
+        groupsView.setOnTouchListener { _, event ->
+            if (event.action == android.view.MotionEvent.ACTION_DOWN) resetDrawerHideTimer()
+            false
+        }
+        channelsView.setOnTouchListener { _, event ->
+            if (event.action == android.view.MotionEvent.ACTION_DOWN) resetDrawerHideTimer()
+            false
+        }
         groupsView.setOnItemClickListener { _, _, position, _ -> showGroup(position) }
         groupsView.setOnItemSelectedListener(object : android.widget.AdapterView.OnItemSelectedListener {
             override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
@@ -1522,8 +1548,13 @@ class MainActivity : Activity() {
         dialog.window?.apply {
             setBackgroundDrawableResource(android.R.color.transparent)
             setDimAmount(0.18f)
-            setLayout(dp(560), ViewGroup.LayoutParams.MATCH_PARENT)
+            setLayout(dp(620), ViewGroup.LayoutParams.MATCH_PARENT)
             setGravity(Gravity.START or Gravity.CENTER_VERTICAL)
+            decorView.alpha = 1f
+            decorView.setOnTouchListener { _, event ->
+                if (event.action == android.view.MotionEvent.ACTION_DOWN) resetDrawerHideTimer()
+                false
+            }
         }
         groupsView.setSelection(0)
         showGroup(0)
@@ -1534,9 +1565,30 @@ class MainActivity : Activity() {
 
     private fun resetDrawerHideTimer() {
         drawerHideTask?.let(handler::removeCallbacks)
-        val task = Runnable { liveDrawerDialog?.dismiss() }
+        liveDrawerDialog?.window?.decorView?.let { decor ->
+            decor.animate().cancel()
+            decor.alpha = 1f
+        }
+        val task = Runnable { hideLiveDrawerAnimated() }
         drawerHideTask = task
         handler.postDelayed(task, 5_000L)
+    }
+
+    private fun hideLiveDrawerAnimated() {
+        val dialog = liveDrawerDialog ?: return
+        drawerHideTask?.let(handler::removeCallbacks)
+        drawerHideTask = null
+        val decor = dialog.window?.decorView
+        if (decor == null) {
+            dialog.dismiss()
+            return
+        }
+        decor.animate().cancel()
+        decor.animate()
+            .alpha(0f)
+            .setDuration(220L)
+            .withEndAction { if (liveDrawerDialog === dialog) dialog.dismiss() }
+            .start()
     }
 
     private fun playLiveChannel(channel: ParsedChannel, sourceId: String? = null) {
@@ -2549,18 +2601,23 @@ class MainActivity : Activity() {
     }
 
     private fun showPlaybackControls() {
+        liveDrawerDialog?.dismiss()
         val controls = playbackControls ?: return
-        controlsHideTask?.let(handler::removeCallbacks)
-        controlsHideTask = null
         controls.visibility = View.VISIBLE
         controls.alpha = 1f
         if (!controls.hasFocus()) {
             val first = controls.getChildAt(0)
             if (first != null) first.requestFocus() else controls.requestFocus()
         }
+        resetPlaybackControlsTimer()
+    }
+
+    private fun resetPlaybackControlsTimer() {
+        controlsHideTask?.let(handler::removeCallbacks)
+        if (playbackControls?.visibility != View.VISIBLE) return
         val task = Runnable { hidePlaybackControls() }
         controlsHideTask = task
-        handler.postDelayed(task, 4_000L)
+        handler.postDelayed(task, 5_000L)
     }
 
     private fun hidePlaybackControls() {
@@ -2596,10 +2653,7 @@ class MainActivity : Activity() {
                 view.elevation = dp(if (focused) 12 else 1).toFloat()
                 if (view is TextView) view.setTextColor(Color.WHITE)
                 if (focused && playbackControls?.visibility == View.VISIBLE) {
-                    controlsHideTask?.let(handler::removeCallbacks)
-                    val autoHide = Runnable { hidePlaybackControls() }
-                    controlsHideTask = autoHide
-                    handler.postDelayed(autoHide, 4_000L)
+                    resetPlaybackControlsTimer()
                 }
             }
             root.background = GradientDrawable().apply {
@@ -2610,6 +2664,10 @@ class MainActivity : Activity() {
             }
             root.isSelected = root.hasFocus()
             root.setOnKeyListener { view, keyCode, event ->
+                if (event.action == KeyEvent.ACTION_DOWN) {
+                    if (liveDrawerDialog?.isShowing == true) resetDrawerHideTimer()
+                    if (playbackControls?.visibility == View.VISIBLE) resetPlaybackControlsTimer()
+                }
                 if (view is ListView && event.action == KeyEvent.ACTION_DOWN) {
                     val count = view.adapter?.count ?: 0
                     when (keyCode) {
@@ -2677,12 +2735,12 @@ class MainActivity : Activity() {
                     dp(44)
                 )
                 row.setSingleLine(true)
-                row.ellipsize = android.text.TextUtils.TruncateAt.END
+                row.ellipsize = null
                 row.gravity = Gravity.CENTER_VERTICAL
                 row.textSize = 14f
                 row.setText(getItem(position).orEmpty())
                 row.setTextColor(Color.WHITE)
-                row.setPadding(dp(10), 0, dp(8), 0)
+                row.setPadding(dp(6), 0, dp(4), 0)
                 row.isFocusable = false
                 row.isFocusableInTouchMode = false
                 row.isClickable = false
