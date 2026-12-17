@@ -531,9 +531,16 @@ class MainActivity : Activity() {
             },
             onPlaybackError = { detail -> failMpvFallback(generation, detail) },
             onPositionChanged = { positionMs ->
-                if (generation == sessionGeneration && currentEpisodeIndex > 0 && !outroAdvanceTriggered) {
-                    val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
-                    if (marker.outroStartMs > 0 && positionMs >= marker.outroStartMs) advanceToNextEpisode()
+                if (generation == sessionGeneration && currentEpisodeIndex > 0) {
+                    if (System.currentTimeMillis() - lastHistorySavedAtMs >= 10_000L) {
+                        watchHistory.save(currentPlaybackTitle, currentPlaybackYear, currentEpisodeIndex,
+                            positionMs, null, currentSourceId)
+                        lastHistorySavedAtMs = System.currentTimeMillis()
+                    }
+                    if (!outroAdvanceTriggered) {
+                        val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
+                        if (marker.outroStartMs > 0 && positionMs >= marker.outroStartMs) advanceToNextEpisode()
+                    }
                 }
             }
         )
@@ -1031,7 +1038,8 @@ class MainActivity : Activity() {
                 Toast.makeText(this, "请先播放电视剧或动漫剧集", Toast.LENGTH_SHORT).show()
                 return
             }
-            val marker = episodeSkipStore.setIntroEnd(currentPlaybackTitle, currentPlaybackYear, player?.currentPosition ?: 0L)
+            val position = if (usingMpvFallback) mpvFallbackView?.currentPositionMs() ?: 0L else player?.currentPosition ?: 0L
+        val marker = episodeSkipStore.setIntroEnd(currentPlaybackTitle, currentPlaybackYear, position)
             Toast.makeText(this, "已记忆片头结束点：${marker.introEndMs / 1000} 秒", Toast.LENGTH_SHORT).show()
         }
     
@@ -1040,7 +1048,8 @@ class MainActivity : Activity() {
                 Toast.makeText(this, "请先播放电视剧或动漫剧集", Toast.LENGTH_SHORT).show()
                 return
             }
-            val marker = episodeSkipStore.setOutroStart(currentPlaybackTitle, currentPlaybackYear, player?.currentPosition ?: 0L)
+            val position = if (usingMpvFallback) mpvFallbackView?.currentPositionMs() ?: 0L else player?.currentPosition ?: 0L
+        val marker = episodeSkipStore.setOutroStart(currentPlaybackTitle, currentPlaybackYear, position)
             Toast.makeText(this, "已记忆片尾开始点：${marker.outroStartMs / 1000} 秒", Toast.LENGTH_SHORT).show()
         }
     
