@@ -1884,8 +1884,13 @@ class MainActivity : Activity() {
                         .setItems(rows.map { it.first }.toTypedArray()) { _, index ->
                             val entry = rows[index].second ?: return@setItems
                             if (entry.isCollection) browseWebDav(source, entry.url)
-                            else if (entry.isPlayableMedia) playWebDavFile(source, entry, username, password)
-                            else Toast.makeText(this, "暂不支持此文件格式", Toast.LENGTH_SHORT).show()
+                            else if (entry.isPlayableMedia) {
+                                AlertDialog.Builder(this).setTitle(entry.name)
+                                    .setItems(arrayOf("立即播放", "下载离线")) { _, action ->
+                                        if (action == 0) playWebDavFile(source, entry, username, password)
+                                        else downloadWebDavFile(entry, username, password)
+                                    }.setNegativeButton("取消", null).show().also { styleDialog(it) }
+                            } else Toast.makeText(this, "暂不支持此文件格式", Toast.LENGTH_SHORT).show()
                         }
                         .setNegativeButton("关闭", null)
                         .show().also { styleDialog(it) }
@@ -1894,6 +1899,28 @@ class MainActivity : Activity() {
                     Toast.makeText(this, "网盘读取失败：${failure.message}", Toast.LENGTH_LONG).show()
                 }
             }
+        }
+    }
+
+    private fun downloadWebDavFile(entry: WebDavEntry, username: String, password: String) {
+        runCatching {
+            val request = android.app.DownloadManager.Request(android.net.Uri.parse(entry.url))
+                .setTitle(entry.name)
+                .setDescription("JIEGEX-VELA 网盘离线下载")
+                .setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                .setAllowedOverMetered(true)
+                .setAllowedOverRoaming(false)
+            if (username.isNotBlank() || password.isNotBlank()) {
+                request.addRequestHeader("Authorization", WebDavClient.basicAuthHeader(username, password))
+            }
+            val safeName = entry.name.replace(Regex("[\\\\/:*?\\"<>|]"), "_").take(120)
+            request.setDestinationInExternalFilesDir(this, android.os.Environment.DIRECTORY_MOVIES, safeName)
+            val manager = getSystemService(DOWNLOAD_SERVICE) as android.app.DownloadManager
+            manager.enqueue(request)
+        }.onSuccess {
+            Toast.makeText(this, "已加入离线下载队列", Toast.LENGTH_SHORT).show()
+        }.onFailure {
+            Toast.makeText(this, "下载任务创建失败：${it.message}", Toast.LENGTH_LONG).show()
         }
     }
 
