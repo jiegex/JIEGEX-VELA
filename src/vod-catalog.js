@@ -1,3 +1,5 @@
+import { fetchTextCached } from './source-cache.js'
+
 const CATALOGS = {
   '电影': { path: 'trending/movie/day', type: 'movie' },
   '电视剧': { path: 'trending/tv/day', type: 'tv' },
@@ -7,6 +9,7 @@ const CATALOGS = {
 };
 const TMDB = 'https://api.themoviedb.org/3';
 const IMAGE = 'https://image.tmdb.org/t/p/w500';
+const VOD_MANIFEST_URL = 'https://vela.jiegex.workers.dev/vod.json';
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const readKey = () => { try { return localStorage.getItem('vela-tmdb-token') || ''; } catch { return ''; } };
 const readCustom = () => { try { const v=JSON.parse(localStorage.getItem('vela-cms-sources')||'[]'); return Array.isArray(v)?v.filter(x=>x&&typeof x.api==='string'):[]; } catch { return []; } };
@@ -53,9 +56,8 @@ async function searchCms(source, keyword) {
 async function loadCmsSources() {
   const custom=readCustom();
   try {
-    const response=await fetch('/sources/vod.json',{cache:'no-store'});
-    if(!response.ok)throw new Error('source manifest HTTP '+response.status);
-    const manifest=await response.json();
+    const {text}=await fetchTextCached(VOD_MANIFEST_URL);
+    const manifest=JSON.parse(text);
     const discovered=[];
     for(const provider of manifest.providers||[]) {
       for(const site of provider.sites||[]) {
@@ -143,12 +145,10 @@ export function mountVodCatalog(category, root) {
       }
       let items=[];
       try {
-        const response=await fetch('/data/daily-catalog.json',{cache:'no-store'});
-        if(response.ok){
-          const data=await response.json();
-          items=data.categories?.[category]||[];
-          if(items.length) status.textContent='每日免密钥公开榜单 · '+items.length+' 项 · '+(data.generatedAt||'');
-        }
+        const {text}=await fetchTextCached('/data/daily-catalog.json');
+        const data=JSON.parse(text);
+        items=data.categories?.[category]||[];
+        if(items.length) status.textContent='每日免密钥公开榜单 · '+items.length+' 项 · '+(data.generatedAt||'');
       } catch {}
       if(!items.length && ['电影','电视剧','综艺','短剧'].includes(category)){
         try {
