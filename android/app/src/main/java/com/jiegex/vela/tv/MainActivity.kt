@@ -422,11 +422,7 @@ class MainActivity : Activity() {
                 diagnostics.log(activeSessionId!!, "FIRST_FRAME", "route=${routeIndex + 1}", System.currentTimeMillis() - sessionStartedAtMs)
                 startProgressRecorder()
                 maybeSkipIntro(exo)
-                if (routeIndex == 0 && currentEpisodeIndex > 0) {
-                    danmakuStore.recent(currentPlaybackTitle, currentPlaybackYear, 10).forEachIndexed { index, message ->
-                        handler.postDelayed({ showDanmaku(message) }, index * 900L)
-                    }
-                }
+                showStoredDanmakuForCurrentEpisode()
                 updateStatus("首帧成功 · 线路 ${routeIndex + 1}/${routes.size} · 会话隔离正常")
             }
 
@@ -528,6 +524,7 @@ class MainActivity : Activity() {
                     if (currentEpisodeIndex > 0) {
                         val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
                         if (marker.introEndMs > 0) mpvFallbackView?.seekTo(marker.introEndMs)
+                        showStoredDanmakuForCurrentEpisode()
                     }
                     updateStatus("libmpv 软解已接管 · 线路 ${routeIndex + 1}/${routes.size}")
                 }
@@ -949,7 +946,14 @@ class MainActivity : Activity() {
             handler.postDelayed(task, 1000L)
         }
     
-        private fun showDanmaku(message: String) {
+        private fun showStoredDanmakuForCurrentEpisode() {
+        if (routeIndex != 0 || currentEpisodeIndex <= 0) return
+        danmakuStore.recent(currentPlaybackTitle, currentPlaybackYear, 10).forEachIndexed { index, message ->
+            handler.postDelayed({ showDanmaku(message) }, index * 900L)
+        }
+    }
+
+    private fun showDanmaku(message: String) {
             if (!danmakuEnabled || !::videoContainer.isInitialized || videoContainer.width <= 0) return
             val safe = message.trim().take(140)
             if (safe.isEmpty()) return
