@@ -292,6 +292,7 @@ class MainActivity : Activity() {
         routes = parsed
         routeIndex = 0
         routeList.adapter = remoteListAdapter(routes.mapIndexed { index, url -> "${index + 1}. ${url.take(54)}" })
+        routeList.setOnItemClickListener { _, _, index, _ -> selectPlaybackRoute(index, "用户手动选择线路") }
 
         val requestHeaders = linkedMapOf<String, String>().apply {
             userAgentInput.text.toString().trim().takeIf { it.isNotEmpty() }?.let { put("User-Agent", it) }
@@ -368,6 +369,28 @@ class MainActivity : Activity() {
             firstFrameTimeout = timeout
             handler.postDelayed(timeout, FIRST_FRAME_TIMEOUT_MS)
         }
+    }
+
+    private fun selectPlaybackRoute(index: Int, reason: String) {
+        if (activeSessionId == null || index !in routes.indices || index == routeIndex) return
+        routeIndex = index
+        routeList.setSelection(index)
+        diagnostics.log(activeSessionId!!, "ROUTE_MANUAL_SELECT", "$reason -> ${index + 1}")
+        startRoute(sessionGeneration)
+    }
+
+    private fun showRoutePicker() {
+        if (activeSessionId == null || routes.isEmpty()) return
+        AlertDialog.Builder(this)
+            .setTitle("选择播放线路 · ${routes.size} 条")
+            .setSingleChoiceItems(routes.mapIndexed { index, url ->
+                "${if (index == routeIndex) "● " else ""}${index + 1}. ${url.take(76)}"
+            }.toTypedArray(), routeIndex) { dialog, which ->
+                selectPlaybackRoute(which, "菜单手动切换")
+                dialog.dismiss()
+            }
+            .setNegativeButton("关闭", null)
+            .show().also { styleDialog(it) }
     }
 
     private fun switchToNextRoute(generation: Long, reason: String) {
@@ -837,6 +860,12 @@ class MainActivity : Activity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (keyCode == KeyEvent.KEYCODE_MENU || keyCode == KeyEvent.KEYCODE_SETTINGS) {
+            if (activeSessionId != null) {
+                showRoutePicker()
+                return true
+            }
+        }
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             if (activeSessionId != null || player != null) {
                 stopPlayback("播放已停止 · 再按返回键退出")
