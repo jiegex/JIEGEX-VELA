@@ -508,6 +508,7 @@ class MainActivity : Activity() {
         mpvFallbackView = fallback
         videoContainer.addView(fallback, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        attachPlaybackOverlays()
         try {
             fallback.initialize()
             fallback.play(routes.getOrNull(routeIndex) ?: routeInput.text.toString(),
@@ -804,312 +805,316 @@ class MainActivity : Activity() {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
             if (exo != null) exo.setVideoSurfaceView(surface)
         }
-        subtitleView = SubtitleView(this).apply {
-            setFractionalTextSize(subtitleTextSize)
-            setApplyEmbeddedStyles(true)
-            setApplyEmbeddedFontSizes(false)
-            isFocusable = false
-            isClickable = false
-        }
-        videoContainer.addView(subtitleView, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-
-        val controls = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER
-            setPadding(dp(8), dp(5), dp(8), dp(5))
-            background = GradientDrawable().apply {
-                cornerRadius = dp(12).toFloat()
-                setColor(Color.argb(185, 8, 17, 39))
-                setStroke(dp(1), Color.argb(120, 75, 160, 220))
-            }
-        }
-        fun control(title: String, action: () -> Unit) {
-            controls.addView(Button(this).apply {
-                text = title
-                isAllCaps = false
-                textSize = 11f
-                minHeight = dp(38)
-                setPadding(dp(9), 0, dp(9), 0)
-                setTextColor(Color.WHITE)
-                setOnClickListener { action() }
-            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)).apply {
-                marginStart = dp(3); marginEnd = dp(3)
-            })
-        }
-        if (currentEpisodeIndex > 0) {
-            control("设片头结束点") { setCurrentIntroMarker() }
-            control("设片尾开始点") { setCurrentOutroMarker() }
-        } else {
-            control("选台") { showLiveDrawer() }
-            control("线路") { showRoutePicker() }
-        }
-        control("字幕 / 音轨") { showTrackPicker() }
-        control(if (danmakuEnabled) "弹幕开" else "弹幕关") { toggleDanmaku() }
-        videoContainer.addView(controls, FrameLayout.LayoutParams(
-            FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
-            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-        ).apply { bottomMargin = dp(14) })
-        styleRemoteControls(controls)
+        attachPlaybackOverlays()
     }
 
-    private fun startProgressRecorder() {
-        stopProgressRecorder()
-        val task = object : Runnable {
-            override fun run() {
-                val exo = player
-                val session = activeSessionId
-                if (exo != null && session != null && exo.isPlaying) {
-                    val raw = routes.getOrNull(routeIndex).orEmpty()
-                    val title = currentPlaybackTitle.ifBlank { raw.substringBefore('?').substringAfterLast('/').substringBeforeLast('.').ifBlank { "直播线路" } }
-                    if (System.currentTimeMillis() - lastHistorySavedAtMs >= 10_000L) {
-                        watchHistory.save(title, currentPlaybackYear, currentEpisodeIndex, exo.currentPosition,
-                            exo.duration.takeIf { it > 0 }, currentSourceId)
-                        lastHistorySavedAtMs = System.currentTimeMillis()
+    private fun attachPlaybackOverlays() {
+            subtitleView = SubtitleView(this).apply {
+                setFractionalTextSize(subtitleTextSize)
+                setApplyEmbeddedStyles(true)
+                setApplyEmbeddedFontSizes(false)
+                isFocusable = false
+                isClickable = false
+            }
+            videoContainer.addView(subtitleView, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+    
+            val controls = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+                setPadding(dp(8), dp(5), dp(8), dp(5))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat()
+                    setColor(Color.argb(185, 8, 17, 39))
+                    setStroke(dp(1), Color.argb(120, 75, 160, 220))
+                }
+            }
+            fun control(title: String, action: () -> Unit) {
+                controls.addView(Button(this).apply {
+                    text = title
+                    isAllCaps = false
+                    textSize = 11f
+                    minHeight = dp(38)
+                    setPadding(dp(9), 0, dp(9), 0)
+                    setTextColor(Color.WHITE)
+                    setOnClickListener { action() }
+                }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)).apply {
+                    marginStart = dp(3); marginEnd = dp(3)
+                })
+            }
+            if (currentEpisodeIndex > 0) {
+                control("设片头结束点") { setCurrentIntroMarker() }
+                control("设片尾开始点") { setCurrentOutroMarker() }
+            } else {
+                control("选台") { showLiveDrawer() }
+                control("线路") { showRoutePicker() }
+            }
+            control("字幕 / 音轨") { showTrackPicker() }
+            control(if (danmakuEnabled) "弹幕开" else "弹幕关") { toggleDanmaku() }
+            videoContainer.addView(controls, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+            ).apply { bottomMargin = dp(14) })
+            styleRemoteControls(controls)
+        }
+    
+        private fun startProgressRecorder() {
+            stopProgressRecorder()
+            val task = object : Runnable {
+                override fun run() {
+                    val exo = player
+                    val session = activeSessionId
+                    if (exo != null && session != null && exo.isPlaying) {
+                        val raw = routes.getOrNull(routeIndex).orEmpty()
+                        val title = currentPlaybackTitle.ifBlank { raw.substringBefore('?').substringAfterLast('/').substringBeforeLast('.').ifBlank { "直播线路" } }
+                        if (System.currentTimeMillis() - lastHistorySavedAtMs >= 10_000L) {
+                            watchHistory.save(title, currentPlaybackYear, currentEpisodeIndex, exo.currentPosition,
+                                exo.duration.takeIf { it > 0 }, currentSourceId)
+                            lastHistorySavedAtMs = System.currentTimeMillis()
+                        }
+                        if (currentEpisodeIndex > 0 && !outroAdvanceTriggered) {
+                            val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
+                            if (marker.outroStartMs > 0 && exo.currentPosition >= marker.outroStartMs) {
+                                advanceToNextEpisode()
+                            }
+                        }
+                        diagnostics.log(session, "PROGRESS_SAVED", title, exo.currentPosition)
                     }
-                    if (currentEpisodeIndex > 0 && !outroAdvanceTriggered) {
-                        val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
-                        if (marker.outroStartMs > 0 && exo.currentPosition >= marker.outroStartMs) {
-                            advanceToNextEpisode()
+                    if (activeSessionId != null) handler.postDelayed(this, 1000L)
+                }
+            }
+            progressTask = task
+            lastHistorySavedAtMs = 0L
+            handler.postDelayed(task, 1000L)
+        }
+    
+        private fun showDanmaku(message: String) {
+            if (!danmakuEnabled || !::videoContainer.isInitialized || videoContainer.width <= 0) return
+            val safe = message.trim().take(140)
+            if (safe.isEmpty()) return
+            while (danmakuViews.size >= 12) {
+                val oldest = danmakuViews.firstOrNull() ?: break
+                danmakuViews.remove(oldest)
+                videoContainer.removeView(oldest)
+            }
+            val view = TextView(this).apply {
+                text = safe
+                textSize = 19f
+                setTextColor(Color.WHITE)
+                alpha = danmakuAlpha
+                setShadowLayer(dp(3).toFloat(), 1f, 2f, Color.BLACK)
+                isFocusable = false
+                isClickable = false
+            }
+            danmakuViews += view
+            val lane = (danmakuViews.size - 1) % 3
+            val regionTop = (videoContainer.height * danmakuRegion / 3).coerceAtLeast(0)
+            val params = FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.END
+            ).apply { topMargin = regionTop + dp(18 + lane * 34); marginEnd = -dp(8) }
+            videoContainer.addView(view, params)
+            view.post {
+                val animator = android.animation.ValueAnimator.ofFloat(videoContainer.width.toFloat(), -view.width.toFloat() - dp(24))
+                animator.duration = (8500L + (safe.length * 35L)).coerceIn(8500L, 14000L)
+                animator.interpolator = android.view.animation.LinearInterpolator()
+                animator.addUpdateListener { view.translationX = it.animatedValue as Float }
+                animator.addListener(object : android.animation.AnimatorListenerAdapter() {
+                    override fun onAnimationEnd(animation: android.animation.Animator) {
+                        danmakuViews.remove(view)
+                        videoContainer.removeView(view)
+                    }
+                })
+                animator.start()
+            }
+        }
+    
+        private fun toggleDanmaku() {
+            danmakuEnabled = !danmakuEnabled
+            if (!danmakuEnabled) {
+                danmakuViews.toList().forEach(videoContainer::removeView)
+                danmakuViews.clear()
+            }
+            Toast.makeText(this, if (danmakuEnabled) "弹幕已开启" else "弹幕已关闭", Toast.LENGTH_SHORT).show()
+        }
+    
+        private fun maybeSkipIntro(exo: ExoPlayer) {
+            if (currentEpisodeIndex <= 0 || currentPlaybackTitle.isBlank()) return
+            val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
+            if (marker.introEndMs > 0 && exo.currentPosition < marker.introEndMs - 1500) {
+                exo.seekTo(marker.introEndMs)
+                diagnostics.log(activeSessionId ?: return, "INTRO_SKIPPED", "to=${marker.introEndMs}")
+            }
+        }
+    
+        private fun advanceToNextEpisode() {
+            if (outroAdvanceTriggered) return
+            val nextIndex = currentEpisodeIndex
+            val nextUrl = currentEpisodeUrls.getOrNull(nextIndex) ?: return
+            outroAdvanceTriggered = true
+            currentEpisodeIndex = nextIndex + 1
+            routeInput.setText(nextUrl)
+            diagnostics.log(activeSessionId ?: "", "AUTO_NEXT_EPISODE", "episode=${currentEpisodeIndex}")
+            beginPlayback("$currentPlaybackTitle · 第 ${currentEpisodeIndex} 集")
+        }
+    
+        private fun setCurrentIntroMarker() {
+            if (currentEpisodeIndex <= 0 || currentPlaybackTitle.isBlank()) {
+                Toast.makeText(this, "请先播放电视剧或动漫剧集", Toast.LENGTH_SHORT).show()
+                return
+            }
+            val marker = episodeSkipStore.setIntroEnd(currentPlaybackTitle, currentPlaybackYear, player?.currentPosition ?: 0L)
+            Toast.makeText(this, "已记忆片头结束点：${marker.introEndMs / 1000} 秒", Toast.LENGTH_SHORT).show()
+        }
+    
+        private fun setCurrentOutroMarker() {
+            if (currentEpisodeIndex <= 0 || currentPlaybackTitle.isBlank()) {
+                Toast.makeText(this, "请先播放电视剧或动漫剧集", Toast.LENGTH_SHORT).show()
+                return
+            }
+            val marker = episodeSkipStore.setOutroStart(currentPlaybackTitle, currentPlaybackYear, player?.currentPosition ?: 0L)
+            Toast.makeText(this, "已记忆片尾开始点：${marker.outroStartMs / 1000} 秒", Toast.LENGTH_SHORT).show()
+        }
+    
+        private fun stopProgressRecorder() {
+            progressTask?.let(handler::removeCallbacks)
+            progressTask = null
+        }
+    
+        private fun showDiagnostics() {
+            AlertDialog.Builder(this).setTitle("播放诊断日志")
+                .setMessage(diagnostics.dump())
+                .setPositiveButton("关闭", null)
+                .setNeutralButton("复制") { _, _ ->
+                    val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("VELA diagnostics", diagnostics.dump()))
+                    Toast.makeText(this, "诊断日志已复制", Toast.LENGTH_SHORT).show()
+                }.show()
+        }
+    
+        private fun showSourceManager() {
+            val entries = sourceManager.all()
+            val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(8), dp(16), dp(8)) }
+            content.addView(Button(this).apply {
+                text = "📱 扫码新增源"; isFocusable = true
+                setOnClickListener { startQrSourceTransfer() }
+            }, LinearLayout.LayoutParams.MATCH_PARENT, dp(50))
+            if (entries.isEmpty()) content.addView(label("暂无已添加订阅源。可扫码新增，或手动添加。", 14, Color.LTGRAY))
+            entries.forEach { source ->
+                val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(10), dp(10), dp(10)); setBackgroundColor(Color.rgb(26, 34, 46)) }
+                val count = source.config.optInt("lastChannelCount", -1)
+                val statusText = source.config.optString("lastRefreshStatus", "尚未拉取")
+                row.addView(label("${if (source.enabled) "●" else "○"} ${source.name}  ·  ${source.kind}", 15, Color.WHITE))
+                row.addView(label(source.config.optString("url"), 11, Color.LTGRAY).apply { setPadding(0, dp(4), 0, dp(4)) })
+                row.addView(label("状态：$statusText  ·  ${if (count >= 0) "$count 个频道" else "频道数未知"}", 12, if (statusText == "成功") Color.rgb(98, 213, 199) else Color.LTGRAY))
+                source.config.optString("lastRefreshError").takeIf { it.isNotBlank() }?.let { row.addView(label("错误：$it", 11, Color.rgb(255, 170, 130))) }
+                val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+                fun actionButton(title: String, click: () -> Unit) {
+                    actions.addView(Button(this@MainActivity).apply { text = title; isFocusable = true; setOnClickListener { click() } },
+                        LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(4) })
+                }
+                actionButton("立即加载 / 切换") { loadLiveSource(source) }
+                actionButton("刷新") { refreshSource(source) }
+                actionButton("删除") {
+                    AlertDialog.Builder(this).setTitle("删除订阅源").setMessage("确定删除「${source.name}」？")
+                        .setPositiveButton("删除") { _, _ -> sourceManager.hardDelete(source.id); sourceManagerDialog?.dismiss(); showSourceManager() }
+                        .setNegativeButton("取消", null).show()
+                }
+                row.addView(actions)
+                content.addView(row, LinearLayout.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
+                content.addView(View(this), LinearLayout.LayoutParams(1, dp(8)))
+            }
+            content.addView(Button(this).apply { text = "＋ 手动添加订阅源"; isFocusable = true; setOnClickListener { chooseSourceKind() } },
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(48))
+            val scroll = android.widget.ScrollView(this).apply { addView(content) }
+            sourceManagerDialog = AlertDialog.Builder(this).setTitle("订阅源管理 · ${entries.size} 个")
+                .setView(scroll).setNegativeButton("关闭", null).create().also { styleDialog(it); it.show() }
+        }
+    
+        private fun loadLiveSource(source: VelaSource) {
+            if (!source.enabled) { Toast.makeText(this, "该源已停用，请先启用", Toast.LENGTH_SHORT).show(); return }
+            sourceManagerDialog?.dismiss()
+            updateStatus("正在汇总已启用订阅源（包含：${source.name}）…")
+            io.execute {
+                val enabledSources = sourceManager.all().filter { it.enabled && it.kind == "M3U" }
+                val loaded = mutableListOf<LiveChannelEntry>()
+                val failures = mutableListOf<String>()
+                enabledSources.forEach { enabled ->
+                    runCatching {
+                        val sourceUrl = enabled.config.getString("url")
+                        val channels = if (isDirectMediaUrl(sourceUrl)) {
+                            listOf(ParsedChannel(enabled.name, enabled.name, listOf(ParsedRoute(sourceUrl))))
+                        } else {
+                            LiveSourceParser.parse(SourceHttp.get(sourceUrl)).map { channel ->
+                                channel.copy(group = "${enabled.name} · ${channel.group}")
+                            }.also { if (it.isEmpty()) error("未识别到频道") }
+                        }
+                        loaded += channels.map { LiveChannelEntry(enabled.id, it) }
+                        sourceManager.updateRefreshResult(enabled.id, "成功", channels.size)
+                    }.onFailure { error ->
+                        val reason = error.message ?: error.javaClass.simpleName
+                        sourceManager.updateRefreshResult(enabled.id, "失败", error = reason)
+                        failures += "${enabled.name}：$reason"
+                    }
+                }
+                // Merge channels across every enabled subscription by normalized display name.
+                // Preserve route order (source order, then playlist order) and remove duplicate URLs.
+                val merged = linkedMapOf<String, LiveChannelEntry>()
+                loaded.forEach { entry ->
+                    val key = normalizeChannelMatchKey(entry.channel.name)
+                    val previous = merged[key]
+                    if (previous == null) {
+                        merged[key] = entry
+                    } else {
+                        val combinedRoutes = (previous.channel.routes + entry.channel.routes)
+                            .distinctBy { it.url }
+                        merged[key] = previous.copy(channel = previous.channel.copy(routes = combinedRoutes))
+                    }
+                }
+                val aggregated = merged.values.toList()
+                runOnUiThread {
+                    loadedLiveChannels = aggregated
+                    val groups = aggregated.map { it.channel.group }.distinct()
+                    groupList.adapter = remoteListAdapter(groups.map { group ->
+                        "$group  ·  ${aggregated.count { it.channel.group == group }}"
+                    })
+                    fun showGroup(position: Int) {
+                        val rows = aggregated.filter { it.channel.group == groups.getOrNull(position) }
+                        channelList.adapter = remoteListAdapter(rows.map {
+                            "${it.channel.name}  ·  ${it.channel.routes.size} 条线路"
+                        })
+                        channelList.setSelection(0)
+                        channelList.setOnItemClickListener { _, _, index, _ ->
+                            rows.getOrNull(index)?.let { playLiveChannel(it.channel, it.sourceId) }
                         }
                     }
-                    diagnostics.log(session, "PROGRESS_SAVED", title, exo.currentPosition)
-                }
-                if (activeSessionId != null) handler.postDelayed(this, 1000L)
-            }
-        }
-        progressTask = task
-        lastHistorySavedAtMs = 0L
-        handler.postDelayed(task, 1000L)
-    }
-
-    private fun showDanmaku(message: String) {
-        if (!danmakuEnabled || !::videoContainer.isInitialized || videoContainer.width <= 0) return
-        val safe = message.trim().take(140)
-        if (safe.isEmpty()) return
-        while (danmakuViews.size >= 12) {
-            val oldest = danmakuViews.firstOrNull() ?: break
-            danmakuViews.remove(oldest)
-            videoContainer.removeView(oldest)
-        }
-        val view = TextView(this).apply {
-            text = safe
-            textSize = 19f
-            setTextColor(Color.WHITE)
-            alpha = danmakuAlpha
-            setShadowLayer(dp(3).toFloat(), 1f, 2f, Color.BLACK)
-            isFocusable = false
-            isClickable = false
-        }
-        danmakuViews += view
-        val lane = (danmakuViews.size - 1) % 3
-        val regionTop = (videoContainer.height * danmakuRegion / 3).coerceAtLeast(0)
-        val params = FrameLayout.LayoutParams(
-            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-            Gravity.TOP or Gravity.END
-        ).apply { topMargin = regionTop + dp(18 + lane * 34); marginEnd = -dp(8) }
-        videoContainer.addView(view, params)
-        view.post {
-            val animator = android.animation.ValueAnimator.ofFloat(videoContainer.width.toFloat(), -view.width.toFloat() - dp(24))
-            animator.duration = (8500L + (safe.length * 35L)).coerceIn(8500L, 14000L)
-            animator.interpolator = android.view.animation.LinearInterpolator()
-            animator.addUpdateListener { view.translationX = it.animatedValue as Float }
-            animator.addListener(object : android.animation.AnimatorListenerAdapter() {
-                override fun onAnimationEnd(animation: android.animation.Animator) {
-                    danmakuViews.remove(view)
-                    videoContainer.removeView(view)
-                }
-            })
-            animator.start()
-        }
-    }
-
-    private fun toggleDanmaku() {
-        danmakuEnabled = !danmakuEnabled
-        if (!danmakuEnabled) {
-            danmakuViews.toList().forEach(videoContainer::removeView)
-            danmakuViews.clear()
-        }
-        Toast.makeText(this, if (danmakuEnabled) "弹幕已开启" else "弹幕已关闭", Toast.LENGTH_SHORT).show()
-    }
-
-    private fun maybeSkipIntro(exo: ExoPlayer) {
-        if (currentEpisodeIndex <= 0 || currentPlaybackTitle.isBlank()) return
-        val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
-        if (marker.introEndMs > 0 && exo.currentPosition < marker.introEndMs - 1500) {
-            exo.seekTo(marker.introEndMs)
-            diagnostics.log(activeSessionId ?: return, "INTRO_SKIPPED", "to=${marker.introEndMs}")
-        }
-    }
-
-    private fun advanceToNextEpisode() {
-        if (outroAdvanceTriggered) return
-        val nextIndex = currentEpisodeIndex
-        val nextUrl = currentEpisodeUrls.getOrNull(nextIndex) ?: return
-        outroAdvanceTriggered = true
-        currentEpisodeIndex = nextIndex + 1
-        routeInput.setText(nextUrl)
-        diagnostics.log(activeSessionId ?: "", "AUTO_NEXT_EPISODE", "episode=${currentEpisodeIndex}")
-        beginPlayback("$currentPlaybackTitle · 第 ${currentEpisodeIndex} 集")
-    }
-
-    private fun setCurrentIntroMarker() {
-        if (currentEpisodeIndex <= 0 || currentPlaybackTitle.isBlank()) {
-            Toast.makeText(this, "请先播放电视剧或动漫剧集", Toast.LENGTH_SHORT).show()
-            return
-        }
-        val marker = episodeSkipStore.setIntroEnd(currentPlaybackTitle, currentPlaybackYear, player?.currentPosition ?: 0L)
-        Toast.makeText(this, "已记忆片头结束点：${marker.introEndMs / 1000} 秒", Toast.LENGTH_SHORT).show()
-    }
-
-    private fun setCurrentOutroMarker() {
-        if (currentEpisodeIndex <= 0 || currentPlaybackTitle.isBlank()) {
-            Toast.makeText(this, "请先播放电视剧或动漫剧集", Toast.LENGTH_SHORT).show()
-            return
-        }
-        val marker = episodeSkipStore.setOutroStart(currentPlaybackTitle, currentPlaybackYear, player?.currentPosition ?: 0L)
-        Toast.makeText(this, "已记忆片尾开始点：${marker.outroStartMs / 1000} 秒", Toast.LENGTH_SHORT).show()
-    }
-
-    private fun stopProgressRecorder() {
-        progressTask?.let(handler::removeCallbacks)
-        progressTask = null
-    }
-
-    private fun showDiagnostics() {
-        AlertDialog.Builder(this).setTitle("播放诊断日志")
-            .setMessage(diagnostics.dump())
-            .setPositiveButton("关闭", null)
-            .setNeutralButton("复制") { _, _ ->
-                val clipboard = getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager
-                clipboard.setPrimaryClip(android.content.ClipData.newPlainText("VELA diagnostics", diagnostics.dump()))
-                Toast.makeText(this, "诊断日志已复制", Toast.LENGTH_SHORT).show()
-            }.show()
-    }
-
-    private fun showSourceManager() {
-        val entries = sourceManager.all()
-        val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(8), dp(16), dp(8)) }
-        content.addView(Button(this).apply {
-            text = "📱 扫码新增源"; isFocusable = true
-            setOnClickListener { startQrSourceTransfer() }
-        }, LinearLayout.LayoutParams.MATCH_PARENT, dp(50))
-        if (entries.isEmpty()) content.addView(label("暂无已添加订阅源。可扫码新增，或手动添加。", 14, Color.LTGRAY))
-        entries.forEach { source ->
-            val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(10), dp(10), dp(10)); setBackgroundColor(Color.rgb(26, 34, 46)) }
-            val count = source.config.optInt("lastChannelCount", -1)
-            val statusText = source.config.optString("lastRefreshStatus", "尚未拉取")
-            row.addView(label("${if (source.enabled) "●" else "○"} ${source.name}  ·  ${source.kind}", 15, Color.WHITE))
-            row.addView(label(source.config.optString("url"), 11, Color.LTGRAY).apply { setPadding(0, dp(4), 0, dp(4)) })
-            row.addView(label("状态：$statusText  ·  ${if (count >= 0) "$count 个频道" else "频道数未知"}", 12, if (statusText == "成功") Color.rgb(98, 213, 199) else Color.LTGRAY))
-            source.config.optString("lastRefreshError").takeIf { it.isNotBlank() }?.let { row.addView(label("错误：$it", 11, Color.rgb(255, 170, 130))) }
-            val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-            fun actionButton(title: String, click: () -> Unit) {
-                actions.addView(Button(this@MainActivity).apply { text = title; isFocusable = true; setOnClickListener { click() } },
-                    LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(4) })
-            }
-            actionButton("立即加载 / 切换") { loadLiveSource(source) }
-            actionButton("刷新") { refreshSource(source) }
-            actionButton("删除") {
-                AlertDialog.Builder(this).setTitle("删除订阅源").setMessage("确定删除「${source.name}」？")
-                    .setPositiveButton("删除") { _, _ -> sourceManager.hardDelete(source.id); sourceManagerDialog?.dismiss(); showSourceManager() }
-                    .setNegativeButton("取消", null).show()
-            }
-            row.addView(actions)
-            content.addView(row, LinearLayout.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT)
-            content.addView(View(this), LinearLayout.LayoutParams(1, dp(8)))
-        }
-        content.addView(Button(this).apply { text = "＋ 手动添加订阅源"; isFocusable = true; setOnClickListener { chooseSourceKind() } },
-            LinearLayout.LayoutParams.MATCH_PARENT, dp(48))
-        val scroll = android.widget.ScrollView(this).apply { addView(content) }
-        sourceManagerDialog = AlertDialog.Builder(this).setTitle("订阅源管理 · ${entries.size} 个")
-            .setView(scroll).setNegativeButton("关闭", null).create().also { styleDialog(it); it.show() }
-    }
-
-    private fun loadLiveSource(source: VelaSource) {
-        if (!source.enabled) { Toast.makeText(this, "该源已停用，请先启用", Toast.LENGTH_SHORT).show(); return }
-        sourceManagerDialog?.dismiss()
-        updateStatus("正在汇总已启用订阅源（包含：${source.name}）…")
-        io.execute {
-            val enabledSources = sourceManager.all().filter { it.enabled && it.kind == "M3U" }
-            val loaded = mutableListOf<LiveChannelEntry>()
-            val failures = mutableListOf<String>()
-            enabledSources.forEach { enabled ->
-                runCatching {
-                    val sourceUrl = enabled.config.getString("url")
-                    val channels = if (isDirectMediaUrl(sourceUrl)) {
-                        listOf(ParsedChannel(enabled.name, enabled.name, listOf(ParsedRoute(sourceUrl))))
+                    groupList.setOnItemClickListener { _, _, position, _ -> showGroup(position) }
+                    if (groups.isNotEmpty()) {
+                        groupList.setSelection(0)
+                        showGroup(0)
                     } else {
-                        LiveSourceParser.parse(SourceHttp.get(sourceUrl)).map { channel ->
-                            channel.copy(group = "${enabled.name} · ${channel.group}")
-                        }.also { if (it.isEmpty()) error("未识别到频道") }
+                        channelList.adapter = null
                     }
-                    loaded += channels.map { LiveChannelEntry(enabled.id, it) }
-                    sourceManager.updateRefreshResult(enabled.id, "成功", channels.size)
-                }.onFailure { error ->
-                    val reason = error.message ?: error.javaClass.simpleName
-                    sourceManager.updateRefreshResult(enabled.id, "失败", error = reason)
-                    failures += "${enabled.name}：$reason"
+                    val count = aggregated.size
+                    val routeTotal = aggregated.sumOf { it.channel.routes.size }
+                    val summary = "已汇总 ${enabledSources.size} 个启用源：${groups.size} 个分组 / $count 个频道 / $routeTotal 条线路"
+                    updateStatus(if (failures.isEmpty()) summary else "$summary；失败 ${failures.size} 个源")
+                    Toast.makeText(this, summary, Toast.LENGTH_LONG).show()
+                    if (failures.isNotEmpty()) Toast.makeText(this, failures.joinToString("\n"), Toast.LENGTH_LONG).show()
                 }
-            }
-            // Merge channels across every enabled subscription by normalized display name.
-            // Preserve route order (source order, then playlist order) and remove duplicate URLs.
-            val merged = linkedMapOf<String, LiveChannelEntry>()
-            loaded.forEach { entry ->
-                val key = normalizeChannelMatchKey(entry.channel.name)
-                val previous = merged[key]
-                if (previous == null) {
-                    merged[key] = entry
-                } else {
-                    val combinedRoutes = (previous.channel.routes + entry.channel.routes)
-                        .distinctBy { it.url }
-                    merged[key] = previous.copy(channel = previous.channel.copy(routes = combinedRoutes))
-                }
-            }
-            val aggregated = merged.values.toList()
-            runOnUiThread {
-                loadedLiveChannels = aggregated
-                val groups = aggregated.map { it.channel.group }.distinct()
-                groupList.adapter = remoteListAdapter(groups.map { group ->
-                    "$group  ·  ${aggregated.count { it.channel.group == group }}"
-                })
-                fun showGroup(position: Int) {
-                    val rows = aggregated.filter { it.channel.group == groups.getOrNull(position) }
-                    channelList.adapter = remoteListAdapter(rows.map {
-                        "${it.channel.name}  ·  ${it.channel.routes.size} 条线路"
-                    })
-                    channelList.setSelection(0)
-                    channelList.setOnItemClickListener { _, _, index, _ ->
-                        rows.getOrNull(index)?.let { playLiveChannel(it.channel, it.sourceId) }
-                    }
-                }
-                groupList.setOnItemClickListener { _, _, position, _ -> showGroup(position) }
-                if (groups.isNotEmpty()) {
-                    groupList.setSelection(0)
-                    showGroup(0)
-                } else {
-                    channelList.adapter = null
-                }
-                val count = aggregated.size
-                val routeTotal = aggregated.sumOf { it.channel.routes.size }
-                val summary = "已汇总 ${enabledSources.size} 个启用源：${groups.size} 个分组 / $count 个频道 / $routeTotal 条线路"
-                updateStatus(if (failures.isEmpty()) summary else "$summary；失败 ${failures.size} 个源")
-                Toast.makeText(this, summary, Toast.LENGTH_LONG).show()
-                if (failures.isNotEmpty()) Toast.makeText(this, failures.joinToString("\n"), Toast.LENGTH_LONG).show()
             }
         }
-    }
-
-    private fun normalizeChannelMatchKey(value: String): String =
-        value.trim().lowercase()
-            .replace(Regex("""[\\s_]+"""), "")
-            .replace(Regex("""^(?:cctv)[\\s_-]*"""), "cctv")
-            .replace(Regex("""[（(].*?[）)]"""), "")
-            .replace(Regex("""[-—:：]"""), "")
-
-    private fun isDirectMediaUrl(value: String): Boolean {
-        val path = runCatching { java.net.URL(value).path.lowercase() }.getOrDefault(value.substringBefore('?').lowercase())
-        return listOf(".m3u8", ".mp4", ".flv", ".ts", ".m4v", ".mpd", ".mov", ".mkv").any { path.endsWith(it) }
+    
+        private fun normalizeChannelMatchKey(value: String): String =
+            value.trim().lowercase()
+                .replace(Regex("""[\\s_]+"""), "")
+                .replace(Regex("""^(?:cctv)[\\s_-]*"""), "cctv")
+                .replace(Regex("""[（(].*?[）)]"""), "")
+                .replace(Regex("""[-—:：]"""), "")
+    
+        private fun isDirectMediaUrl(value: String): Boolean {
+            val path = runCatching { java.net.URL(value).path.lowercase() }.getOrDefault(value.substringBefore('?').lowercase())
+            return listOf(".m3u8", ".mp4", ".flv", ".ts", ".m4v", ".mpd", ".mov", ".mkv").any { path.endsWith(it) }
     }
 
     private fun showLiveDrawer() {
