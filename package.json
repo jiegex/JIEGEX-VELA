@@ -3,17 +3,56 @@
   "private": true,
   "version": "0.2.0",
   "type": "module",
+  "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node --test shared-contracts/test/*.test.mjs"
+    "test": "node --test shared-contracts/test/*.test.mjs",
+    "build:windows": "npm run build && electron-builder --win nsis portable"
   },
   "dependencies": {
     "hls.js": "^1.6.15"
   },
   "devDependencies": {
     "vite": "^6.1.0",
-    "ajv": "^8.17.1"
+    "ajv": "^8.17.1",
+    "electron": "^34.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.jiegex.vela",
+    "productName": "JIEGEX VELA",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "electron/main.cjs"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "artifactName": "JIEGEX-VELA-${version}-${arch}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   }
 }
