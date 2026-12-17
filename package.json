@@ -42,7 +42,7 @@
           ]
         }
       ],
-      "artifactName": "JIEGEX-VELA-${version}-${arch}.${ext}"
+      "artifactName": "JIEGEX-VELA-${version}-portable-${arch}.${ext}"
     },
     "compression": "maximum",
     "electronLanguages": [
