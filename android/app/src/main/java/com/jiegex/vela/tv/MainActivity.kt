@@ -1366,7 +1366,7 @@ class MainActivity : Activity() {
                 probePool.submit<LiveChannelEntry> { rawEntry.copy(channel = rankLiveRoutes(rawEntry.channel)) }
             }
             rankedEntries.forEach { future ->
-                val entry = runCatching { future.get(3, java.util.concurrent.TimeUnit.SECONDS) }.getOrDefault(entries[rankedEntries.indexOf(future)])
+                val entry = runCatching { future.get(3, java.util.concurrent.TimeUnit.SECONDS) }.getOrElse { entries[rankedEntries.indexOf(future)] }
                 val key = normalizeChannelMatchKey(entry.channel.name)
                 val previous = merged[key]
                 if (previous == null) merged[key] = entry
