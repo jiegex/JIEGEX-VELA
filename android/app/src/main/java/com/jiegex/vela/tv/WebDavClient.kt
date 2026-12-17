@@ -34,14 +34,15 @@ object WebDavClient {
 
     fun list(baseUrl: String, username: String, password: String): List<WebDavEntry> {
         val normalized = baseUrl.trim().trimEnd('/') + "/"
-        val request = Request.Builder()
+        val requestBuilder = Request.Builder()
             .url(normalized)
             .header("Depth", "1")
             .header("Content-Type", "application/xml; charset=utf-8")
             .header("Accept", "application/xml")
-            .header("Authorization", basicAuth(username, password))
-            .method("PROPFIND", propfindBody)
-            .build()
+        if (username.isNotBlank() || password.isNotBlank()) {
+            requestBuilder.header("Authorization", basicAuth(username, password))
+        }
+        val request = requestBuilder.method("PROPFIND", propfindBody).build()
         NetworkCompat.httpClient().newCall(request).execute().use { response ->
             if (response.code != 207 && !response.isSuccessful) {
                 throw java.io.IOException("WebDAV HTTP ${response.code}: ${response.message}")
