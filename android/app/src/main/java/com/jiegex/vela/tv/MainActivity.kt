@@ -331,7 +331,7 @@ class MainActivity : Activity() {
         capsule("搜索") { showYouTubeSearch() }
         capsule("源管理") { showSourceManager() }
         shell.addView(header, LinearLayout.LayoutParams.MATCH_PARENT, dp(62))
-        shell.addView(root, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        shell.addView(root, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(shell)
         shell.post { styleRemoteControls(shell) }
         playButton.requestFocus()
