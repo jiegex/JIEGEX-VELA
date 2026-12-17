@@ -620,13 +620,13 @@ class MainActivity : Activity() {
                     firstFrameRendered = true
                     mpvFallbackTimeout?.let(handler::removeCallbacks)
                     mpvFallbackTimeout = null
-                    diagnostics.log(activeSessionId!!, "MPV_FALLBACK_FIRST_FRAME", "route=${routeIndex + 1}")
+                    diagnostics.log(activeSessionId!!, "MPV_VIDEO_OUTPUT_READY", "route=${routeIndex + 1}; signals=VIDEO_RECONFIG+PLAYBACK_RESTART")
                     if (currentEpisodeIndex > 0) {
                         val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
                         if (marker.introEndMs > 0) mpvFallbackView?.seekTo(marker.introEndMs)
                         showStoredDanmakuForCurrentEpisode()
                     }
-                    updateStatus("libmpv 软解已接管 · 线路 ${routeIndex + 1}/${routes.size}")
+                    updateStatus("libmpv 视频输出链路已就绪 · 线路 ${routeIndex + 1}/${routes.size}")
                 }
             },
             onPlaybackError = { detail -> failMpvFallback(generation, detail) },
@@ -2036,6 +2036,12 @@ class MainActivity : Activity() {
                     .setDuration(140L).start()
                 view.elevation = dp(if (focused) 12 else 1).toFloat()
                 if (view is TextView) view.setTextColor(Color.WHITE)
+                if (focused && playbackControls?.visibility == View.VISIBLE) {
+                    controlsHideTask?.let(handler::removeCallbacks)
+                    val autoHide = Runnable { hidePlaybackControls() }
+                    controlsHideTask = autoHide
+                    handler.postDelayed(autoHide, 4_000L)
+                }
             }
             root.background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
