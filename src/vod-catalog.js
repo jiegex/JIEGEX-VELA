@@ -37,10 +37,42 @@ function cmsUrl(api, params) {
   return url.toString();
 }
 async function searchCms(source, keyword) {
-  const response = await fetch(cmsUrl(source.api,{ac:'videolist',wd:keyword}),{headers:{Accept:'application/json'}});
-  if(!response.ok) throw new Error(source.name+' HTTP '+response.status);
-  const payload=await response.json();
-  return normalizeCmsRows(payload).map(x=>({...x,source:source.name,__api:source.api}));
+  let lastError;
+  for (const action of ['videolist','list']) {
+    try {
+      const response = await fetch(cmsUrl(source.api,{ac:action,wd:keyword}),{headers:{Accept:'application/json'}});
+      if(!response.ok) throw new Error(source.name+' HTTP '+response.status);
+      const payload=await response.json();
+      const rows=normalizeCmsRows(payload);
+      if(rows.length)return rows.map(x=>({...x,source:source.name,__api:source.api}));
+    } catch(error) { lastError=error; }
+  }
+  if(lastError)throw lastError;
+  return [];
+}
+async function loadCmsSources() {
+  const custom=readCustom();
+  try {
+    const response=await fetch('/sources/vod.json',{cache:'no-store'});
+    if(!response.ok)throw new Error('source manifest HTTP '+response.status);
+    const manifest=await response.json();
+    const discovered=[];
+    for(const provider of manifest.providers||[]) {
+      for(const site of provider.sites||[]) {
+        if(site.status==='online'&&site.samplePlaybackStatus==='sample-verified'&&site.api)
+          discovered.push({name:site.name||provider.name,api:site.api});
+      }
+    }
+    for(const site of manifest.publicCmsApis||[]) {
+      if(site.status==='online'&&site.samplePlaybackStatus==='sample-verified'&&site.api)
+        discovered.push({name:site.name||'公开 CMS',api:site.api});
+    }
+    const unique=new Map();
+    [...discovered,...custom].forEach(source=>{if(source?.api)unique.set(source.api,{name:source.name||'CMS',api:source.api})});
+    return [...unique.values()];
+  } catch {
+    return custom;
+  }
 }
 async function verifyAndPlay(routes, title, status) {
   const unique=[...new Set(routes)].filter(x=>/^https?:\/\//i.test(x));
@@ -183,15 +215,15 @@ export function mountVodCatalog(category, root) {
   });
   root.querySelector('#cms-search').addEventListener('click',async()=>{
     const keyword=root.querySelector('#cms-keyword').value.trim();if(!keyword)return;
-    const result=root.querySelector('#cms-results');const sources=readCustom();
-    status.textContent='正在并行搜索 '+sources.length+' 个自定义 CMS 源…';
-    if(!sources.length){status.textContent='尚未添加自定义 CMS 源。';return;}
+    const result=root.querySelector('#cms-results');const sources=await loadCmsSources();
+    status.textContent='正在并行搜索 '+sources.length+' 个已验证及自定义 CMS 源…';
+    if(!sources.length){status.textContent='当前 sources/vod.json 暂无通过样本播放验证的站点；可添加你有权使用的标准 CMS JSON 接口。';return;}
     const settled=await Promise.allSettled(sources.map(source=>searchCms(source,keyword)));
     const items=settled.flatMap(x=>x.status==='fulfilled'?x.value:[]);
     result.innerHTML=items.map((item,index)=>'<button class="vod-card cms-card" data-index="'+index+'"><span class="vod-poster">'+(item.poster?'<img loading="lazy" src="'+esc(item.poster)+'" alt="">':'<span class="vod-fallback">VELA</span>')+'</span><b>'+esc(item.title)+'</b><small>'+esc(item.year||'')+' · '+esc(item.source)+'</small></button>').join('')||'<p class="catalog-empty">没有找到结果；请检查接口是否支持跨域访问。</p>';
     result.querySelectorAll('.cms-card').forEach((button,index)=>button.addEventListener('click',()=>openCmsItem(items[index],status)));
     const failed=settled.filter(x=>x.status==='rejected').length;
-    status.textContent='搜索完成：'+items.length+' 条结果，'+failed+' 个源失败。点击影片后将并行测速直连线路。';
+    status.textContent='搜索完成：'+items.length+' 条结果，'+failed+' 个源失败；已过滤未通过样本播放验证的内置站点。点击影片后将并行测速直连线路。';
   });
   root.addEventListener('click',event=>{
     const card=event.target.closest('.vod-card[data-kind="public"]');if(!card)return;
