@@ -1460,7 +1460,7 @@ class MainActivity : Activity() {
             setPadding(dp(6), dp(4), 0, dp(10))
         })
         val columns = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val groups = loadedLiveChannels.map { it.channel.group }.distinct()
+        val groups = listOf("📺 央视频道", "📡 卫视频道", "🌏 港澳频道", "🏅 体育频道", "⚽ 赛事直播")
         val groupsView = ListView(this).apply {
             divider = null
             isFocusable = true
