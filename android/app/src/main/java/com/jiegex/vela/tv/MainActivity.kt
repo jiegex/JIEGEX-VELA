@@ -1465,8 +1465,12 @@ class MainActivity : Activity() {
     }
 
     private fun handleIncomingTransfer(payload: TransferPayload) {
-        qrTransferDialog?.dismiss()
-        stopQrSourceTransfer()
+        // Keep the short-lived QR session open for multiple real-time danmaku messages.
+        // Source and quick-play submissions remain single-confirmation operations.
+        if (payload !is TransferPayload.Danmaku) {
+            qrTransferDialog?.dismiss()
+            stopQrSourceTransfer()
+        }
         when (payload) {
             is TransferPayload.Subscription -> {
                 val detail = "类型：${payload.kind}\n名称：${payload.name.ifBlank { "自动命名" }}\n地址：${runCatching { java.net.URL(payload.url).host }.getOrDefault("订阅地址")}"
