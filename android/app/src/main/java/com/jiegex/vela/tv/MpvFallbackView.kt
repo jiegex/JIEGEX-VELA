@@ -19,6 +19,8 @@ class MpvFallbackView(
     private var hasSurface = false
     private var destroyed = false
     private var ready = false
+    private var videoOutputConfigured = false
+    private var playbackRestarted = false
     private var pendingUrl: String? = null
     private var pendingUserAgent = ""
     private var pendingReferer = ""
@@ -33,10 +35,13 @@ class MpvFallbackView(
         }
         override fun event(eventId: Int) {
             if (eventId == MPVLib.MpvEvent.MPV_EVENT_VIDEO_RECONFIG && !ready) {
-                ready = true
-                post { onVideoReady() }
+                videoOutputConfigured = true
+                signalVideoOutputReady()
+            } else if (eventId == MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART && !ready) {
+                playbackRestarted = true
+                signalVideoOutputReady()
             } else if (eventId == MPVLib.MpvEvent.MPV_EVENT_END_FILE && !ready) {
-                post { onPlaybackError("libmpv 在首帧前结束播放") }
+                post { onPlaybackError("libmpv 在视频输出就绪前结束播放") }
             }
         }
     }
@@ -49,6 +54,13 @@ class MpvFallbackView(
         }
     }
 
+    private fun signalVideoOutputReady() {
+        if (!ready && videoOutputConfigured && playbackRestarted) {
+            ready = true
+            post { onVideoReady() }
+        }
+    }
+
     fun initialize() {
         check(!initialized && !destroyed) { "libmpv fallback already initialized" }
         MPVLib.create(context.applicationContext)
@@ -56,12 +68,21 @@ class MpvFallbackView(
         MPVLib.setOptionString("config", "no")
         MPVLib.setOptionString("terminal", "no")
         MPVLib.setOptionString("hwdec", "no")
-        MPVLib.setOptionString("vd-lavc-threads", "2")
-        MPVLib.setOptionString("cache", "yes")
+        val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
         val memoryInfo = android.app.ActivityManager.MemoryInfo()
-        (context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager).getMemoryInfo(memoryInfo)
+        activityManager.getMemoryInfo(memoryInfo)
         val availableMb = memoryInfo.availMem / (1024L * 1024L)
-        val cacheBytes = when { availableMb < 128L -> "4MiB"; availableMb < 256L -> "8MiB"; else -> "12MiB" }
+        val totalMb = memoryInfo.totalMem / (1024L * 1024L)
+        val lowRam = activityManager.isLowRamDevice
+        val cpuCores = Runtime.getRuntime().availableProcessors()
+        val cacheBytes = when {
+            lowRam || totalMb < 1536L || availableMb < 128L -> "4MiB"
+            totalMb < 3072L || availableMb < 256L -> "8MiB"
+            totalMb < 4096L || availableMb < 512L -> "12MiB"
+            else -> "24MiB"
+        }
+        MPVLib.setOptionString("vd-lavc-threads", (cpuCores / 2).coerceIn(1, 4).toString())
+        MPVLib.setOptionString("cache", "yes")
         MPVLib.setOptionString("demuxer-max-bytes", cacheBytes)
         MPVLib.setOptionString("demuxer-max-back-bytes", "2MiB")
         MPVLib.setOptionString("cache-secs", "4")
@@ -81,6 +102,8 @@ class MpvFallbackView(
     fun play(url: String, userAgent: String = "", referer: String = "") {
         check(initialized && !destroyed) { "libmpv fallback is not initialized" }
         ready = false
+        videoOutputConfigured = false
+        playbackRestarted = false
         pendingUrl = url
         pendingUserAgent = userAgent
         pendingReferer = referer
