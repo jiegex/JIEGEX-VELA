@@ -184,7 +184,15 @@ object SourceHttp {
     private const val GITHUB_SPORTS_URL = "https://raw.githubusercontent.com/jiegex/jieiptv/main/VELA-SPORTS.m3u"
     private const val JSDELIVR_URL = "https://cdn.jsdelivr.net/gh/jiegex/jieiptv@main/JIEGEX-IPTV.m3u"
 
-    fun get(url: String, timeoutMs: Int = 5000): String {
+    fun get(url: String, timeoutMs: Int = 5000, allowCacheFirst: Boolean = true): String {
+        if (allowCacheFirst) {
+            val cached = readCache(url)
+            if (!cached.isNullOrBlank()) {
+                Thread({ runCatching { get(url, timeoutMs, allowCacheFirst = false) } }, "VELA-source-refresh")
+                    .apply { isDaemon = true; start() }
+                return cached
+            }
+        }
         val host = runCatching { java.net.URL(url).host.lowercase() }.getOrDefault("")
         val isPublicGithubRaw = host == "raw.githubusercontent.com" ||
             host == "raw.github.com" || host == "githubusercontent.com" ||
