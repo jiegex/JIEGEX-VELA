@@ -1174,9 +1174,10 @@ class MainActivity : Activity() {
         channelsView.id = View.generateViewId()
         groupsView.nextFocusRightId = channelsView.id
         channelsView.nextFocusLeftId = groupsView.id
-        columns.addView(groupsView, LinearLayout.LayoutParams(dp(170), 0, 1f))
-        columns.addView(channelsView, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
-        panel.addView(columns, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams(0, 1f))
+        columns.addView(groupsView, LinearLayout.LayoutParams(dp(170), LinearLayout.LayoutParams.MATCH_PARENT))
+        columns.addView(channelsView, LinearLayout.LayoutParams(dp(360), LinearLayout.LayoutParams.MATCH_PARENT))
+        panel.addView(columns, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT))
         groupsView.adapter = remoteListAdapter(groups)
         fun showGroup(position: Int) {
             val rows = loadedLiveChannels.filter { it.channel.group == groups.getOrNull(position) }
@@ -1588,7 +1589,7 @@ class MainActivity : Activity() {
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (activeSessionId != null && videoContainer.hasFocus() &&
-            (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_DPAD_ENTER)) {
+            (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER)) {
             showLiveDrawer()
             return true
         }
