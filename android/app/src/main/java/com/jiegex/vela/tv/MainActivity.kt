@@ -403,10 +403,6 @@ class MainActivity : Activity() {
     }
 
     private fun beginPlayback(connectingTitle: String? = null) {
-        liveBrowserPanel?.visibility = View.GONE
-        videoContainer.visibility = View.VISIBLE
-        enterFullscreenPlayback()
-        videoContainer.post { videoContainer.requestFocus() }
         playbackRequestLabel = connectingTitle?.takeIf { it.isNotBlank() }
         val parsed = routeInput.text.toString()
             .lineSequence()
@@ -419,6 +415,10 @@ class MainActivity : Activity() {
             routeInput.requestFocus()
             return
         }
+        liveBrowserPanel?.visibility = View.GONE
+        videoContainer.visibility = View.VISIBLE
+        enterFullscreenPlayback()
+        videoContainer.post { videoContainer.requestFocus() }
 
         if (routeMetadata.size != parsed.size || routeMetadata.map { it.url } != parsed) {
             val ua = userAgentInput.text.toString().trim().ifBlank { null }
@@ -1913,6 +1913,8 @@ class MainActivity : Activity() {
     }
 
     private fun enterFullscreenPlayback() {
+        geekPanelVisible = false
+        geekPanel?.visibility = View.GONE
         shellHeader?.visibility = View.GONE
         rootContent?.setPadding(0, 0, 0, 0)
         homeScreen?.setPadding(0, 0, 0, 0)
