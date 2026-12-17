@@ -2,7 +2,7 @@ name: Refresh VELA VOD sources
 
 on:
   schedule:
-    - cron: "23 3 * * *"
+    - cron: "31 3 * * *"
   workflow_dispatch:
   push:
     paths:
