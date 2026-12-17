@@ -9,7 +9,7 @@
     "build": "vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test shared-contracts/test/*.test.mjs",
-    "build:windows": "npm run build && electron-builder --win nsis portable"
+    "build:windows": "npm run build && electron-builder --win"
   },
   "dependencies": {
     "hls.js": "^1.6.15"
