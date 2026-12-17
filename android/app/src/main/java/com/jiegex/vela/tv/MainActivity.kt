@@ -448,7 +448,7 @@ class MainActivity : Activity() {
         diagnostics.log(activeSessionId!!, "SESSION_START", "routes=${parsed.size}")
         routes = parsed
         routeIndex = 0
-        routeList.adapter = remoteListAdapter(routes.mapIndexed { index, url -> "${index + 1}. ${url.take(54)}" })
+        routeList.adapter = remoteListAdapter(routeMetadata.mapIndexed { index, route -> "线路${index + 1}${route.latencyMs?.let { " · ${it}ms" } ?: ""}${if (index == 0) " · 极速" else ""}  ${route.url.take(42)}" })
         routeList.setOnItemClickListener { _, _, index, _ -> selectPlaybackRoute(index, "用户手动选择线路") }
 
         val initialRoute = routeMetadata.firstOrNull()
@@ -1323,6 +1323,32 @@ class MainActivity : Activity() {
             }
         }
 
+        private fun rankLiveRoutes(channel: ParsedChannel): ParsedChannel {
+            if (channel.routes.size < 2) return channel
+            val ranked = channel.routes.map { route ->
+                val started = System.nanoTime()
+                val latency = runCatching {
+                    val connection = java.net.URL(route.url).openConnection() as java.net.HttpURLConnection
+                    connection.connectTimeout = 1400
+                    connection.readTimeout = 1400
+                    connection.instanceFollowRedirects = true
+                    connection.requestMethod = "GET"
+                    connection.setRequestProperty("Range", "bytes=0-0")
+                    route.userAgent?.takeIf { it.isNotBlank() }?.let { connection.setRequestProperty("User-Agent", it) }
+                    route.referer?.takeIf { it.isNotBlank() }?.let { connection.setRequestProperty("Referer", it) }
+                    val code = connection.responseCode
+                    if (code !in 200..206) error("HTTP $code")
+                    runCatching { connection.inputStream.use { it.read() } }
+                    connection.disconnect()
+                    (System.nanoTime() - started) / 1_000_000L
+                }.getOrNull()
+                route.copy(latencyMs = latency)
+            }
+            val measured = ranked.filter { it.latencyMs != null }
+            val ordered = if (measured.isNotEmpty()) ranked.sortedBy { it.latencyMs ?: Long.MAX_VALUE } else channel.routes
+            return channel.copy(routes = ordered)
+        }
+
         private fun renderLiveChannels(
             entries: List<LiveChannelEntry>,
             enabledSourceCount: Int,
@@ -1330,12 +1356,13 @@ class MainActivity : Activity() {
             final: Boolean
         ) {
             val merged = linkedMapOf<String, LiveChannelEntry>()
-            entries.forEach { entry ->
+            entries.forEach { rawEntry ->
+                val entry = rawEntry.copy(channel = rankLiveRoutes(rawEntry.channel))
                 val key = normalizeChannelMatchKey(entry.channel.name)
                 val previous = merged[key]
                 if (previous == null) merged[key] = entry
                 else {
-                    val combinedRoutes = (previous.channel.routes + entry.channel.routes).distinctBy { it.url }
+                    val combinedRoutes = (previous.channel.routes + entry.channel.routes).distinctBy { it.url }.sortedBy { it.latencyMs ?: Long.MAX_VALUE }
                     merged[key] = previous.copy(channel = previous.channel.copy(routes = combinedRoutes))
                 }
             }
