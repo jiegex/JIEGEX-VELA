@@ -1246,8 +1246,15 @@ class MainActivity : Activity() {
                     actions.addView(Button(this@MainActivity).apply { text = title; isFocusable = true; setOnClickListener { click() } },
                         LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(4) })
                 }
-                actionButton("立即加载 / 切换") { loadLiveSource(source) }
-                actionButton("刷新") { refreshSource(source) }
+                actionButton(if (source.kind == "WEBDAV") "浏览网盘" else "立即加载 / 切换") {
+                    if (source.kind == "WEBDAV") browseWebDav(source, source.config.optString("url"))
+                    else if (source.kind == "M3U") loadLiveSource(source)
+                    else showCmsBrowser(source)
+                }
+                actionButton(if (source.kind == "WEBDAV") "刷新目录" else "刷新") {
+                    if (source.kind == "WEBDAV") browseWebDav(source, source.config.optString("url"))
+                    else refreshSource(source)
+                }
                 actionButton("删除") {
                     AlertDialog.Builder(this).setTitle("删除订阅源").setMessage("确定删除「${source.name}」？")
                         .setPositiveButton("删除") { _, _ -> sourceManager.hardDelete(source.id); sourceManagerDialog?.dismiss(); showSourceManager() }
@@ -1830,7 +1837,86 @@ class MainActivity : Activity() {
             }.setNegativeButton("取消", null).show()
     }
 
+    private fun browseWebDav(source: VelaSource, folderUrl: String) {
+        if (!source.enabled) {
+            Toast.makeText(this, "该网盘挂载已停用", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val username = runCatching {
+            SecureCredentialStore.decrypt(this, source.config.optString("usernameEncrypted"))
+        }.getOrDefault("")
+        val password = runCatching {
+            SecureCredentialStore.decrypt(this, source.config.optString("passwordEncrypted"))
+        }.getOrDefault("")
+        updateStatus("正在读取网盘目录…")
+        io.execute {
+            val result = runCatching { WebDavClient.list(folderUrl, username, password) }
+            runOnUiThread {
+                result.onSuccess { entries ->
+                    sourceManager.updateRefreshResult(source.id, "成功", entries.size)
+                    val current = folderUrl.trimEnd('/')
+                    val rootUrl = source.config.optString("url").trimEnd('/')
+                    val rows = mutableListOf<Pair<String, WebDavEntry?>>()
+                    if (current != rootUrl) {
+                        val parent = runCatching { java.net.URI(current + "/").resolve("../").toString() }.getOrNull()
+                        if (parent != null && parent.startsWith(rootUrl.substringBeforeLast('/') + "/")) {
+                            rows += "⬆️  .." to WebDavEntry("..", parent, true)
+                        }
+                    }
+                    entries.forEach { entry ->
+                        val icon = when {
+                            entry.isCollection -> "📁"
+                            entry.isPlayableMedia -> "🎬"
+                            else -> "📄"
+                        }
+                        val size = if (entry.sizeBytes > 0) " · ${entry.sizeBytes / (1024 * 1024)} MB" else ""
+                        rows += "$icon  ${entry.name}$size" to entry
+                    }
+                    if (rows.isEmpty()) {
+                        Toast.makeText(this, "当前目录为空", Toast.LENGTH_SHORT).show()
+                        return@onSuccess
+                    }
+                    AlertDialog.Builder(this)
+                        .setTitle("${source.name} · 网盘目录")
+                        .setItems(rows.map { it.first }.toTypedArray()) { _, index ->
+                            val entry = rows[index].second ?: return@setItems
+                            if (entry.isCollection) browseWebDav(source, entry.url)
+                            else if (entry.isPlayableMedia) playWebDavFile(source, entry, username, password)
+                            else Toast.makeText(this, "暂不支持此文件格式", Toast.LENGTH_SHORT).show()
+                        }
+                        .setNegativeButton("关闭", null)
+                        .show().also { styleDialog(it) }
+                }.onFailure { failure ->
+                    sourceManager.updateRefreshResult(source.id, "失败", error = failure.message ?: "WebDAV 读取失败")
+                    Toast.makeText(this, "网盘读取失败：${failure.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
+    private fun playWebDavFile(source: VelaSource, entry: WebDavEntry, username: String, password: String) {
+        val authorization = if (username.isNotBlank() || password.isNotBlank()) {
+            WebDavClient.basicAuthHeader(username, password)
+        } else ""
+        routeInput.setText(entry.url)
+        userAgentInput.setText("")
+        refererInput.setText("")
+        routeMetadata = listOf(ParsedRoute(entry.url, authorization = authorization))
+        currentPlaybackTitle = entry.name
+        currentPlaybackYear = 0
+        currentEpisodeIndex = 0
+        currentEpisodeUrls = emptyList()
+        currentSourceId = source.id
+        livePlaybackSession = false
+        liveGuard.isChecked = false
+        beginPlayback(entry.name)
+    }
+
     private fun browseSource(source: VelaSource) {
+        if (source.kind == "WEBDAV") {
+            browseWebDav(source, source.config.optString("url"))
+            return
+        }
         if (!source.enabled) {
             Toast.makeText(this, "该订阅源已禁用，请先启用", Toast.LENGTH_SHORT).show()
             return
