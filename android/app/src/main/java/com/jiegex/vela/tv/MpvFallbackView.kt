@@ -97,6 +97,10 @@ class MpvFallbackView(
         if (initialized && !destroyed) runCatching { MPVLib.command(arrayOf("sub-remove")) }
     }
 
+    fun setSubtitleFontSize(size: Int) {
+        if (initialized && !destroyed) runCatching { MPVLib.setPropertyInt("sub-font-size", size.coerceIn(18, 60)) }
+    }
+
     fun cycleTrack(kind: String) {
         if (initialized && !destroyed && (kind == "audio" || kind == "sub")) {
             runCatching { MPVLib.command(arrayOf("cycle", kind)) }
