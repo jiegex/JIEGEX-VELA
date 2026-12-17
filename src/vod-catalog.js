@@ -1,0 +1,145 @@
+const CATALOGS = {
+  '电影': { path: 'trending/movie/day', type: 'movie' },
+  '电视剧': { path: 'trending/tv/day', type: 'tv' },
+  '综艺': { path: 'discover/tv', type: 'tv', params: { with_genres: '10764,10767', sort_by: 'popularity.desc' } },
+  '动漫': { path: 'discover/tv', type: 'tv', params: { with_genres: '16', sort_by: 'popularity.desc' } },
+  '短剧': { path: 'trending/tv/day', type: 'tv' }
+};
+const TMDB = 'https://api.themoviedb.org/3';
+const IMAGE = 'https://image.tmdb.org/t/p/w500';
+const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const readKey = () => { try { return localStorage.getItem('vela-tmdb-token') || ''; } catch { return ''; } };
+const readCustom = () => { try { const v=JSON.parse(localStorage.getItem('vela-cms-sources')||'[]'); return Array.isArray(v)?v.filter(x=>x&&typeof x.api==='string'):[]; } catch { return []; } };
+async function tmdb(path, token, params={}) {
+  const url = new URL(TMDbPath(path));
+  Object.entries(params).forEach(([k,v])=>url.searchParams.set(k,v));
+  const response = await fetch(url, { headers: { Authorization: 'Bearer '+token, Accept: 'application/json' } });
+  if (!response.ok) throw new Error('影视榜单 HTTP '+response.status);
+  return response.json();
+}
+function TMDbPath(path) { return TMDB+'/'+path; }
+function normalizeCmsRows(payload) {
+  const rows = payload?.list || payload?.data?.list || payload?.data || [];
+  return (Array.isArray(rows)?rows:[]).map(x=>({
+    id:String(x.vod_id??x.id??''),
+    title:x.vod_name??x.title??'未命名影片',
+    poster:x.vod_pic??x.pic??'',
+    year:Number(String(x.vod_year??'').match(/\d{4}/)?.[0]||0),
+    rating:x.vod_score??x.score??'',
+    overview:x.vod_blurb??x.vod_content??x.content??'',
+    source:x.__source||'CMS',
+    raw:x
+  })).filter(x=>x.id);
+}
+function cmsUrl(api, params) {
+  const url = new URL(api);
+  Object.entries(params).forEach(([k,v])=>url.searchParams.set(k,v));
+  return url.toString();
+}
+async function searchCms(source, keyword) {
+  const response = await fetch(cmsUrl(source.api,{ac:'videolist',wd:keyword}),{headers:{Accept:'application/json'}});
+  if(!response.ok) throw new Error(source.name+' HTTP '+response.status);
+  const payload=await response.json();
+  return normalizeCmsRows(payload).map(x=>({...x,source:source.name,__api:source.api}));
+}
+async function verifyAndPlay(routes, title, status) {
+  const unique=[...new Set(routes)].filter(x=>/^https?:\/\//i.test(x));
+  if(!unique.length){status.textContent='此影片没有解析到可用的直连播放地址。';return;}
+  status.textContent='正在并行测速 '+unique.length+' 条线路…';
+  const checks=await Promise.all(unique.map(async url=>{
+    const start=performance.now();
+    try {
+      const r=await fetch(url,{method:'GET',headers:{Range:'bytes=0-0'},mode:'cors'});
+      if(!r.ok && r.status!==206) throw new Error('HTTP '+r.status);
+      return {url,ms:performance.now()-start};
+    } catch { return {url,ms:Infinity}; }
+  }));
+  const ordered=checks.sort((a,b)=>a.ms-b.ms);
+  const winner=ordered.find(x=>Number.isFinite(x.ms))?.url || unique[0];
+  status.textContent=Number.isFinite(ordered[0]?.ms)?'已选响应最快线路，正在打开播放器…':'浏览器无法跨域测速，按源站顺序尝试首条线路…';
+  window.dispatchEvent(new CustomEvent('vela:play-vod',{detail:{url:winner,title}}));
+}
+function extractRoutes(detail) {
+  const rows=detail?.list||detail?.data?.list||detail?.data||[];
+  const item=Array.isArray(rows)?rows[0]:rows;
+  const text=item?.vod_play_url||'';
+  const found=[];
+  for(const part of String(text).split(/[$#|]+/)){
+    const candidate=part.includes('$')?part.slice(part.lastIndexOf('$')+1):part;
+    if(/^https?:\/\//i.test(candidate.trim()))found.push(candidate.trim());
+  }
+  return [...new Set(found)];
+}
+async function openCmsItem(item, status) {
+  status.textContent='正在读取影片详情…';
+  try {
+    const response=await fetch(cmsUrl(item.__api,{ac:'detail',ids:item.id}),{headers:{Accept:'application/json'}});
+    if(!response.ok) throw new Error('详情 HTTP '+response.status);
+    const routes=extractRoutes(await response.json());
+    await verifyAndPlay(routes,item.title,status);
+  } catch(error) { status.textContent='详情读取失败：'+error.message; }
+}
+function renderCards(items, kind) {
+  if(!items.length)return '<p class="catalog-empty">当前没有可展示的内容。请配置公开榜单凭据或添加 CMS 源。</p>';
+  return items.map(item=>{
+    const title=item.title||item.name||'未命名';
+    const poster=item.poster_path?IMAGE+item.poster_path:item.poster||'';
+    const rating=item.vote_average?Number(item.vote_average).toFixed(1):(item.rating||'');
+    const year=(item.release_date||item.first_air_date||'').slice(0,4)||item.year||'';
+    return '<button class="vod-card" data-id="'+esc(item.id||'')+'" data-kind="'+kind+'" aria-label="播放 '+esc(title)+'">'+
+      '<span class="vod-poster">'+(poster?'<img loading="lazy" src="'+esc(poster)+'" alt="'+esc(title)+'">':'<span class="vod-fallback">VELA</span>')+
+      (rating?'<i class="vod-rating">★ '+esc(rating)+'</i>':'')+'</span><b>'+esc(title)+'</b><small>'+esc(year)+'</small></button>';
+  }).join('');
+}
+export function mountVodCatalog(category, root) {
+  if(root.dataset.category===category && root.dataset.ready==='1')return;
+  root.dataset.category=category;root.dataset.ready='1';
+  const config=CATALOGS[category]||CATALOGS['电影'];
+  root.innerHTML='<div class="catalog-toolbar"><p class="eyebrow">DAILY DISCOVERY</p><div><button id="vod-refresh">↻ 刷新榜单</button><button id="vod-settings">⚙ 榜单设置</button><button id="cms-add">＋ 添加 CMS 源</button></div></div><p class="catalog-status" id="vod-status">正在读取每日公开榜单…</p><div class="vod-grid" id="vod-grid"></div><section class="cms-search"><h3>多源并行搜索</h3><div><input id="cms-keyword" placeholder="输入影片名称"><button id="cms-search">并行搜索</button></div><div class="vod-grid" id="cms-results"></div></section>';
+  const status=root.querySelector('#vod-status'), grid=root.querySelector('#vod-grid');
+  async function load() {
+    const token=readKey();
+    if(!token){status.textContent='公开榜单需要 TMDB Read Access Token。点击「榜单设置」添加自己的凭据；不会内置或伪造评分。';grid.innerHTML='';return;}
+    status.textContent='正在读取每日榜单…';
+    try {
+      const params={language:'zh-CN',...(config.params||{})};
+      const payload=await tmdb(config.path,token,params);
+      const items=(payload.results||[]).map(x=>({...x,title:x.title||x.name}));
+      grid.innerHTML=renderCards(items,'tmdb');
+      status.textContent='每日公开榜单 · '+items.length+' 项 · 数据由 TMDB 提供';
+    } catch(error){status.textContent='榜单读取失败：'+error.message+'。可先使用自定义 CMS 源搜索。';}
+  }
+  root.querySelector('#vod-refresh').addEventListener('click',load);
+  root.querySelector('#vod-settings').addEventListener('click',()=>{
+    const value=prompt('输入 TMDB Read Access Token（仅保存在本机浏览器）',readKey());
+    if(value!==null){try{localStorage.setItem('vela-tmdb-token',value.trim())}catch{}load();}
+  });
+  root.querySelector('#cms-add').addEventListener('click',()=>{
+    const api=prompt('标准 MacCMS JSON API 地址（例如以 /api.php/provide/vod 结尾）');
+    if(!api)return;
+    try { const url=new URL(api.trim()); if(!['http:','https:'].includes(url.protocol))throw new Error('只允许 HTTP(S)');
+      const name=prompt('给这个点播源起个名称',url.hostname)||url.hostname;
+      const list=readCustom();if(!list.some(x=>x.api===url.toString()))list.push({name,api:url.toString()});
+      localStorage.setItem('vela-cms-sources',JSON.stringify(list));status.textContent='已保存 '+name+'；可在下方多源并行搜索。';
+    } catch(error){status.textContent='添加失败：'+error.message;}
+  });
+  root.querySelector('#cms-search').addEventListener('click',async()=>{
+    const keyword=root.querySelector('#cms-keyword').value.trim();if(!keyword)return;
+    const result=root.querySelector('#cms-results');const sources=readCustom();
+    status.textContent='正在并行搜索 '+sources.length+' 个自定义 CMS 源…';
+    if(!sources.length){status.textContent='尚未添加自定义 CMS 源。';return;}
+    const settled=await Promise.allSettled(sources.map(source=>searchCms(source,keyword)));
+    const items=settled.flatMap(x=>x.status==='fulfilled'?x.value:[]);
+    result.innerHTML=items.map((item,index)=>'<button class="vod-card cms-card" data-index="'+index+'"><span class="vod-poster">'+(item.poster?'<img loading="lazy" src="'+esc(item.poster)+'" alt="">':'<span class="vod-fallback">VELA</span>')+'</span><b>'+esc(item.title)+'</b><small>'+esc(item.year||'')+' · '+esc(item.source)+'</small></button>').join('')||'<p class="catalog-empty">没有找到结果；请检查接口是否支持跨域访问。</p>';
+    result.querySelectorAll('.cms-card').forEach((button,index)=>button.addEventListener('click',()=>openCmsItem(items[index],status)));
+    const failed=settled.filter(x=>x.status==='rejected').length;
+    status.textContent='搜索完成：'+items.length+' 条结果，'+failed+' 个源失败。点击影片后将并行测速直连线路。';
+  });
+  root.addEventListener('click',async event=>{
+    const card=event.target.closest('.vod-card[data-kind="tmdb"]');if(!card)return;
+    const item=await tmdb(config.type+'/'+card.dataset.id,readKey(),{language:'zh-CN'});
+    const routes=extractRoutes(item);
+    status.textContent='TMDB 提供片名、海报和评分；播放需匹配已添加 CMS 源。请使用下方多源搜索。';
+  });
+  load();
+}
