@@ -478,12 +478,13 @@ class MainActivity : Activity() {
         val fallback = MpvFallbackView(
             this,
             onVideoReady = {
-                if (generation != sessionGeneration || activeSessionId == null || mpvFallbackView !== mpvFallbackView) return@MpvFallbackView
-                firstFrameRendered = true
-                mpvFallbackTimeout?.let(handler::removeCallbacks)
-                mpvFallbackTimeout = null
-                diagnostics.log(activeSessionId!!, "MPV_FALLBACK_FIRST_FRAME", "route=${routeIndex + 1}")
-                updateStatus("libmpv 软解已接管 · 线路 ${routeIndex + 1}/${routes.size}")
+                if (generation == sessionGeneration && activeSessionId != null && usingMpvFallback) {
+                    firstFrameRendered = true
+                    mpvFallbackTimeout?.let(handler::removeCallbacks)
+                    mpvFallbackTimeout = null
+                    diagnostics.log(activeSessionId!!, "MPV_FALLBACK_FIRST_FRAME", "route=${routeIndex + 1}")
+                    updateStatus("libmpv 软解已接管 · 线路 ${routeIndex + 1}/${routes.size}")
+                }
             },
             onPlaybackError = { detail -> failMpvFallback(generation, detail) }
         )
