@@ -1239,7 +1239,8 @@ class MainActivity : Activity() {
                 val statusText = source.config.optString("lastRefreshStatus", "尚未拉取")
                 row.addView(label("${if (source.enabled) "●" else "○"} ${source.name}  ·  ${source.kind}", 15, Color.WHITE))
                 row.addView(label(source.config.optString("url"), 11, Color.LTGRAY).apply { setPadding(0, dp(4), 0, dp(4)) })
-                row.addView(label("状态：$statusText  ·  ${if (count >= 0) "$count 个频道" else "频道数未知"}", 12, if (statusText == "成功") Color.rgb(98, 213, 199) else Color.LTGRAY))
+                val countLabel = if (source.kind == "WEBDAV") "个文件/文件夹" else "个频道"
+                row.addView(label("状态：$statusText  ·  ${if (count >= 0) "$count $countLabel" else "尚未读取"}", 12, if (statusText == "成功") Color.rgb(98, 213, 199) else Color.LTGRAY))
                 source.config.optString("lastRefreshError").takeIf { it.isNotBlank() }?.let { row.addView(label("错误：$it", 11, Color.rgb(255, 170, 130))) }
                 val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 fun actionButton(title: String, click: () -> Unit) {
@@ -1858,9 +1859,11 @@ class MainActivity : Activity() {
                     val rootUrl = source.config.optString("url").trimEnd('/')
                     val rows = mutableListOf<Pair<String, WebDavEntry?>>()
                     if (current != rootUrl) {
-                        val parent = runCatching { java.net.URI(current + "/").resolve("../").toString() }.getOrNull()
-                        if (parent != null && parent.startsWith(rootUrl.substringBeforeLast('/') + "/")) {
-                            rows += "⬆️  .." to WebDavEntry("..", parent, true)
+                        val parent = runCatching { java.net.URI(current + "/").resolve("../") }.getOrNull()
+                        val rootUri = runCatching { java.net.URI(rootUrl) }.getOrNull()
+                        if (parent != null && rootUri != null && parent.host == rootUri.host &&
+                            parent.path.startsWith(rootUri.path.trimEnd('/') + "/")) {
+                            rows += "⬆️  .." to WebDavEntry("..", parent.toString(), true)
                         }
                     }
                     entries.forEach { entry ->
