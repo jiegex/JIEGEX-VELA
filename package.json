@@ -6,10 +6,11 @@
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build": "vite build",
+    "build:web": "vite build",
+    "build": "npm run build:web",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test shared-contracts/test/*.test.mjs src/*.test.mjs",
-    "build:windows": "npm run build && electron-builder --win nsis --x64 --publish never --config.directories.output=release/installer && electron-builder --win portable --x64 --publish never --config.directories.output=release/portable"
+    "build:windows": "npm run build:web && electron-builder --win nsis --x64 --publish never --config.directories.output=release/installer && electron-builder --win portable --x64 --publish never --config.directories.output=release/portable"
   },
   "dependencies": {
     "hls.js": "^1.6.15"
