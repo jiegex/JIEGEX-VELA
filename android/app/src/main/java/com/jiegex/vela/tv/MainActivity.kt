@@ -1163,6 +1163,9 @@ class MainActivity : Activity() {
             }
             val aggregated = merged.values.toList()
             runOnUiThread {
+                val previousGroups = loadedLiveChannels.map { it.channel.group }.distinct()
+                val previousGroup = previousGroups.getOrNull(groupList.selectedItemPosition)
+                val previousChannelName = channelList.selectedItem?.toString()?.substringBefore("  ·")
                 loadedLiveChannels = aggregated
                 val groups = aggregated.map { it.channel.group }.distinct()
                 groupList.adapter = remoteListAdapter(groups.map { group ->
@@ -1173,15 +1176,17 @@ class MainActivity : Activity() {
                     channelList.adapter = remoteListAdapter(rows.map {
                         "${it.channel.name}  ·  ${it.channel.routes.size} 条线路"
                     })
-                    channelList.setSelection(0)
+                    val selectedChannel = rows.indexOfFirst { it.channel.name == previousChannelName }
+                    channelList.setSelection(selectedChannel.coerceAtLeast(0))
                     channelList.setOnItemClickListener { _, _, index, _ ->
                         rows.getOrNull(index)?.let { playLiveChannel(it.channel, it.sourceId) }
                     }
                 }
                 groupList.setOnItemClickListener { _, _, position, _ -> showGroup(position) }
                 if (groups.isNotEmpty()) {
-                    groupList.setSelection(0)
-                    showGroup(0)
+                    val targetGroup = groups.indexOf(previousGroup).takeIf { it >= 0 } ?: 0
+                    groupList.setSelection(targetGroup)
+                    showGroup(targetGroup)
                 } else {
                     channelList.adapter = null
                 }
