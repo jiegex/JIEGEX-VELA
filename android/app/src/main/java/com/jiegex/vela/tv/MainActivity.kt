@@ -405,15 +405,15 @@ class MainActivity : Activity() {
                 setOnClickListener { action() }
             }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)).apply { marginEnd = dp(7) })
         }
-        capsule("直播") { groupList.requestFocus() }
+        capsule("电视直播") { groupList.requestFocus() }
         capsule("电影") { showCmsSourcePicker("电影") }
         capsule("电视剧") { showCmsSourcePicker("电视剧") }
         capsule("综艺") { showCmsSourcePicker("综艺") }
         capsule("动漫") { showCmsSourcePicker("动漫") }
         capsule("短剧") { showCmsSourcePicker("短剧") }
         capsule("YouTube") { showYouTubeHub() }
-        capsule("搜索") { showYouTubeSearch() }
-        capsule("源管理") { showSourceManager() }
+        capsule("我的网盘") { showSourceManager() }
+        capsule("⚙ 源管理与设置") { showSourceManager() }
         shellHeader = header
         shell.addView(header, LinearLayout.LayoutParams.MATCH_PARENT, dp(62))
         shell.addView(root, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
