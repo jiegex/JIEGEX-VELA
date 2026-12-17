@@ -86,6 +86,27 @@ def normalize_site(item: Any, base_url: str) -> dict[str, Any] | None:
     return result
 
 
+def count_excluded_plugins(payload: Any) -> int:
+    candidates: list[Any] = []
+    if isinstance(payload, dict):
+        for key in ("sites", "sources", "source", "providers", "data"):
+            value = payload.get(key)
+            if isinstance(value, list):
+                candidates.extend(value)
+            elif isinstance(value, dict):
+                candidates.extend(value.values())
+    elif isinstance(payload, list):
+        candidates.extend(payload)
+    return sum(
+        1 for item in candidates
+        if isinstance(item, dict) and (
+            cookie_required(item)
+            or bool(item.get("jar") or item.get("spider"))
+            or str(item.get("type") or "1").lower() not in ("0", "1", "cms", "json", "api")
+        )
+    )
+
+
 def collect_sites(payload: Any, base_url: str) -> list[dict[str, Any]]:
     candidates: list[Any] = []
     if isinstance(payload, dict):
@@ -147,6 +168,7 @@ def build() -> dict[str, Any]:
             "responseMs": elapsed,
             "contentType": content_type[:100],
             "cookieFreeSites": len(sites),
+            "excludedPluginOrCookieSources": count_excluded_plugins(payload),
             "sites": sites,
         }
         # Retain last-known-good metadata when an upstream is temporarily down.
