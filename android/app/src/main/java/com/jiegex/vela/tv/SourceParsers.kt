@@ -231,6 +231,37 @@ object SourceHttp {
     }
 }
 
+data class VerifiedCmsSource(val name: String, val api: String)
+
+object VodManifestParser {
+    fun parse(json: String): List<VerifiedCmsSource> {
+        val root = JSONObject(json)
+        val found = linkedMapOf<String, VerifiedCmsSource>()
+        fun collect(rows: JSONArray?, providerName: String) {
+            if (rows == null) return
+            for (index in 0 until rows.length()) {
+                val site = rows.optJSONObject(index) ?: continue
+                val api = site.optString("api").trim()
+                val status = site.optString("status")
+                val playback = site.optString("samplePlaybackStatus")
+                if (status != "online" || playback != "sample-verified") continue
+                if (!api.startsWith("https://", true) && !api.startsWith("http://", true)) continue
+                val name = site.optString("name").ifBlank { providerName.ifBlank { "公开 CMS" } }
+                found.putIfAbsent(api, VerifiedCmsSource(name, api))
+            }
+        }
+        val providers = root.optJSONArray("providers")
+        if (providers != null) {
+            for (index in 0 until providers.length()) {
+                val provider = providers.optJSONObject(index) ?: continue
+                collect(provider.optJSONArray("sites"), provider.optString("name"))
+            }
+        }
+        collect(root.optJSONArray("publicCmsApis"), "公开 CMS")
+        return found.values.toList()
+    }
+}
+
 object CmsApiClient {
     private fun requestUrl(baseUrl: String, query: Map<String, String>): String {
         val separator = if (baseUrl.contains("?")) "&" else "?"
