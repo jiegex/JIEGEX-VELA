@@ -97,6 +97,7 @@ function webPlaybackProfile(mode='live'){
  return {tier,targetMiB,lowLatencyMode:false,maxBufferLength:tier==='entry'?20:tier==='high'?60:40,maxMaxBufferLength:tier==='entry'?30:tier==='high'?90:60,backBufferLength:tier==='entry'?15:30}
 }
 function failCurrentRoute(reason){
+ routeLatencies.set(currentRoutes[currentRouteIndex],Number.MAX_SAFE_INTEGER)
  if(currentRouteIndex+1<currentRoutes.length){
   const next=currentRouteIndex+1
   $('#player-message').textContent=reason+' 正在自动切换到第 '+(next+1)+' 条线路…'
@@ -142,7 +143,7 @@ function play(url,name,routes=[url],mode='live'){
 window.addEventListener('vela:play-vod',event=>{const detail=event.detail||{};if(detail.url)play(detail.url,detail.title||'影视播放',[detail.url],'vod')})
 function close(){if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-overlay').hidden=true}
 $('#close-player').addEventListener('click',close)
-$('#switch-route').addEventListener('click',()=>{if(currentRoutes.length<2)return;currentRouteIndex=(currentRouteIndex+1)%currentRoutes.length;play(currentRoutes[currentRouteIndex],$('#playing-name').textContent,currentRoutes)})
+$('#switch-route').addEventListener('click',()=>{if(currentRoutes.length<2)return;autoRoute=false;currentRouteIndex=(currentRouteIndex+1)%currentRoutes.length;play(currentRoutes[currentRouteIndex],$('#playing-name').textContent,currentRoutes)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#player-overlay').hidden)close();if(e.key==='/'&&document.activeElement!==$('#search')){$('#search').focus();e.preventDefault()}})
 
 document.addEventListener('keydown',e=>{
