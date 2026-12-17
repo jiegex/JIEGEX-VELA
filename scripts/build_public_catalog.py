@@ -20,33 +20,19 @@ def get(url):
     with urllib.request.urlopen(req, timeout=20) as response:
         return response.read()
 
-def imdb_chart(url, limit=30):
-    html = get(url).decode("utf-8", "ignore")
-    blocks = re.findall(r'<script[^>]+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>', html, re.I | re.S)
-    results = []
-    def walk(obj):
-        if isinstance(obj, dict):
-            typ = obj.get("@type")
-            if typ in ("Movie", "TVSeries", "TVEpisode"):
-                title = obj.get("name")
-                image = obj.get("image")
-                rating = (obj.get("aggregateRating") or {}).get("ratingValue")
-                if title:
-                    results.append({"title": title, "poster": image if isinstance(image, str) else "",
-                                    "rating": str(rating or ""), "year": str(obj.get("datePublished", ""))[:4],
-                                    "overview": obj.get("description", ""), "id": obj.get("url", title)})
-            for value in obj.values(): walk(value)
-        elif isinstance(obj, list):
-            for value in obj: walk(value)
-    for block in blocks:
-        try: walk(json.loads(block))
-        except Exception: pass
-    seen=set(); unique=[]
-    for item in results:
-        key=item["title"].casefold()
-        if key not in seen:
-            seen.add(key); unique.append(item)
-    return unique[:limit]
+def cinemeta_catalog(kind, extra=""):
+    base = "https://cinemeta-catalogs.strem.io/top/catalog/" + kind + "/top"
+    url = base + (("/" + extra) if extra else "") + ".json"
+    payload = json.loads(get(url))
+    items = []
+    for row in payload.get("metas", []):
+        items.append({"id": row.get("imdb_id") or row.get("id") or "",
+                      "title": row.get("name") or "",
+                      "poster": row.get("poster") or "",
+                      "rating": str(row.get("imdbRating") or ""),
+                      "year": str(row.get("releaseInfo") or "")[:4],
+                      "overview": row.get("description") or ""})
+    return [x for x in items if x["title"]][:60]
 
 def tvmaze_schedule(date):
     payload=json.loads(get("https://api.tvmaze.com/schedule?country=US&date="+date))
@@ -87,16 +73,16 @@ def safe(call):
 
 def main():
     today=dt.datetime.now(dt.timezone.utc).date().isoformat()
-    movies=safe(lambda: imdb_chart("https://www.imdb.com/chart/moviemeter/"))
-    tv=safe(lambda: imdb_chart("https://www.imdb.com/chart/tvmeter/"))
+    movies=safe(lambda: cinemeta_catalog("movie"))
+    tv=safe(lambda: cinemeta_catalog("series"))
     schedule=safe(lambda: tvmaze_schedule(today))
     anime=safe(kitsu_trending)
     if not tv: tv=schedule
-    variety=[x for x in schedule if any(g.lower() in ("talk show","game show","variety") for g in x.get("genres",[]))]
-    if not variety: variety=[x for x in tv if any(w in x["title"].lower() for w in ("show","talk","variety"))]
-    short_drama=[x for x in tv if any(w in x.get("title","").lower() for w in ("short","mini","drama"))]
+    variety=safe(lambda: cinemeta_catalog("series", "genre=Reality"))
+    if not variety: variety=[x for x in schedule if any(g.lower() in ("talk show","game show","variety") for g in x.get("genres",[]))]
+    short_drama=safe(lambda: cinemeta_catalog("series", "genre=Short"))
     data={"generatedAt":dt.datetime.now(dt.timezone.utc).isoformat(),"sourcePolicy":"public-no-key; empty means upstream unavailable",
-          "sources":{"movies":"IMDb public chart","tv":"IMDb public chart / TVMaze schedule","variety":"TVMaze schedule","anime":"Kitsu trending"},
+          "sources":{"movies":"Cinemeta public top catalogue","tv":"Cinemeta public top catalogue / TVMaze schedule","variety":"Cinemeta Reality catalogue / TVMaze schedule","anime":"Kitsu trending","shortDrama":"Cinemeta Short genre"},
           "categories":{"电影":movies,"电视剧":tv,"综艺":variety,"动漫":anime,"短剧":short_drama}}
     OUT.parent.mkdir(parents=True,exist_ok=True)
     OUT.write_text(json.dumps(data,ensure_ascii=False,indent=2)+"\n",encoding="utf-8")
