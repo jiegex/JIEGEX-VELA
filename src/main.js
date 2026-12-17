@@ -33,7 +33,7 @@ function parseM3U(raw){
  if(item){if(!item.routes.includes(url))item.routes.push(url)}
  else merged.set(key,{name,group:(line.match(/group-title="([^"]*)"/i)||[])[1]||'未分类',logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})
  }
- return [...merged.values()]
+ return [...merged.values()].map(channel=>({...channel,routes:[...channel.routes].sort((a,b)=>(b.startsWith('https://')?1:0)-(a.startsWith('https://')?1:0))}))
 }
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function channelMark(name){return String(name||'TV').replace(/[^a-z0-9\u4e00-\u9fff]/gi,'').slice(0,6).toUpperCase()||'TV'}
