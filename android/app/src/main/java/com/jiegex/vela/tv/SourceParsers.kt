@@ -8,7 +8,14 @@ data class ParsedChannel(val name: String, val group: String, val routes: List<P
     val route: ParsedRoute get() = routes.first()
 }
 data class CmsCategory(val id: String, val name: String)
-data class CmsVodItem(val id: String, val name: String, val year: Int = 0, val remarks: String = "")
+data class CmsVodItem(
+    val id: String,
+    val name: String,
+    val year: Int = 0,
+    val remarks: String = "",
+    val posterUrl: String = "",
+    val score: String = ""
+)
 data class CmsEpisodeLine(val lineName: String, val episodes: List<Pair<String, String>>)
 
 /** Parses common IPTV M3U and TXT/#genre# playlists and merges duplicate channel names into failover routes. */
@@ -114,7 +121,9 @@ object CmsJsonParser {
             val name = it.optString("vod_name", it.optString("name"))
             if (id.isBlank() || name.isBlank()) null else CmsVodItem(
                 id, name, it.optString("vod_year").toIntOrNull() ?: 0,
-                it.optString("vod_remarks")
+                it.optString("vod_remarks"),
+                it.optString("vod_pic", it.optString("vod_pic_thumb")),
+                it.optString("vod_score")
             )
         }
     }
