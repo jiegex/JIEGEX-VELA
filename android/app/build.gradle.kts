@@ -1,3 +1,7 @@
+import java.net.URL
+import java.util.zip.ZipFile
+import java.io.RandomAccessFile
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -43,14 +47,13 @@ val prepareMpvNativeLibs by tasks.registering {
             val apk = archive.get().asFile
             apk.parentFile.mkdirs()
             if (!apk.isFile || apk.length() < 10_000_000L) {
-                val url = java.net.URL("https://github.com/mpv-android/mpv-android/releases/download/2025-12-27/app-api29-universal-release.apk")
-                url.openConnection().apply {
-                    connectTimeout = 30_000
-                    readTimeout = 120_000
-                    setRequestProperty("User-Agent", "JIEGEX-VELA-Build")
-                }.getInputStream().use { input -> apk.outputStream().use { output -> input.copyTo(output) } }
+                val connection = URL("https://github.com/mpv-android/mpv-android/releases/download/2025-12-27/app-api29-universal-release.apk").openConnection()
+                connection.connectTimeout = 30_000
+                connection.readTimeout = 120_000
+                connection.setRequestProperty("User-Agent", "JIEGEX-VELA-Build")
+                connection.getInputStream().use { input -> apk.outputStream().use { output -> input.copyTo(output) } }
             }
-            java.util.zip.ZipFile(apk).use { zip ->
+            ZipFile(apk).use { zip ->
                 val entries = zip.entries()
                 while (entries.hasMoreElements()) {
                     val entry = entries.nextElement()
@@ -79,7 +82,7 @@ val verifyMpvNativeLibs by tasks.registering {
                 "Missing libmpv JNI libraries for $abi"
             }
             libraries.forEach { library ->
-                java.io.RandomAccessFile(library, "r").use { elf ->
+                RandomAccessFile(library, "r").use { elf ->
                     val header = ByteArray(20)
                     elf.readFully(header)
                     check(header[0] == 0x7f.toByte() && header[1] == 'E'.code.toByte() &&
