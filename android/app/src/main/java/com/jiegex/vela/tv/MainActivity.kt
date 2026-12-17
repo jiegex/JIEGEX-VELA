@@ -283,8 +283,50 @@ class MainActivity : Activity() {
 
         root.addView(panel)
         root.addView(screen, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
-        setContentView(root)
-        root.post { styleRemoteControls(root) }
+
+        // TV-first deep-space shell with capsule navigation; core panels remain mounted to preserve focus state.
+        val shell = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(11, 19, 43), Color.rgb(28, 37, 65)))
+        }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(22), dp(8), dp(22), dp(8))
+            setBackgroundColor(Color.argb(90, 8, 17, 39))
+        }
+        header.addView(label("JIEGEX-VELA", 19, Color.WHITE).apply {
+            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
+            setPadding(0, 0, dp(18), 0)
+        })
+        fun capsule(title: String, action: () -> Unit) {
+            header.addView(Button(this).apply {
+                text = title
+                isAllCaps = false
+                textSize = 12f
+                setTextColor(Color.WHITE)
+                setPadding(dp(12), 0, dp(12), 0)
+                background = GradientDrawable().apply {
+                    shape = GradientDrawable.RECTANGLE
+                    cornerRadius = dp(22).toFloat()
+                    setColor(Color.argb(115, 65, 105, 153))
+                    setStroke(dp(1), Color.argb(100, 124, 175, 220))
+                }
+                setOnClickListener { action() }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)).apply { marginEnd = dp(7) })
+        }
+        capsule("直播") { groupList.requestFocus() }
+        capsule("电影") { showCmsSourcePicker("电影") }
+        capsule("电视剧") { showCmsSourcePicker("电视剧") }
+        capsule("YouTube") { showYouTubeSearch() }
+        capsule("短剧") { Toast.makeText(this, "短剧专区入口已预留", Toast.LENGTH_SHORT).show() }
+        capsule("搜索") { showYouTubeSearch() }
+        capsule("源管理") { showSourceManager() }
+        shell.addView(header, LinearLayout.LayoutParams.MATCH_PARENT, dp(62))
+        shell.addView(root, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        setContentView(shell)
+        shell.post { styleRemoteControls(shell) }
         playButton.requestFocus()
     }
 
@@ -1051,6 +1093,18 @@ class MainActivity : Activity() {
                 } else showCmsBrowser(source)
             }
         }
+    }
+
+    private fun showCmsSourcePicker(category: String) {
+        val sources = sourceManager.all().filter { it.enabled && it.kind == "CMS_JSON" }
+        if (sources.isEmpty()) {
+            Toast.makeText(this, "请先在源管理中添加 CMS JSON 点播源", Toast.LENGTH_LONG).show()
+            showSourceManager()
+            return
+        }
+        AlertDialog.Builder(this).setTitle("$category · 选择点播源")
+            .setItems(sources.map { it.name }.toTypedArray()) { _, index -> showCmsBrowser(sources[index]) }
+            .setNegativeButton("关闭", null).show().also { styleDialog(it) }
     }
 
     private fun showCmsBrowser(source: VelaSource) {
