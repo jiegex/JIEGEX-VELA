@@ -78,6 +78,31 @@ class SourceManager(context: Context) {
 
     @Synchronized fun updateRefreshTime(id: String) = updateRefreshResult(id, "成功")
 
+    /** Installs the built-in VELA live list once without overwriting user sources or preferences. */
+    @Synchronized fun ensureDefaultSources(): VelaSource {
+        val defaultUrl = "https://velatv.jiegex.workers.dev/JIEGEX-IPTV.m3u"
+        val existing = all(true).firstOrNull {
+            it.config.optString("url") == defaultUrl || it.id == DEFAULT_SOURCE_ID
+        }
+        if (existing != null) return existing
+        val now = System.currentTimeMillis()
+        val source = VelaSource(
+            id = DEFAULT_SOURCE_ID,
+            name = "VELATV 高速直播源",
+            kind = "M3U",
+            enabled = true,
+            config = JSONObject().put("url", defaultUrl).put("builtIn", true),
+            createdAtMs = now,
+            updatedAtMs = now
+        )
+        persist(all(true) + source)
+        return source
+    }
+
+    companion object {
+        private const val DEFAULT_SOURCE_ID = "vela-default-velatv-live"
+    }
+
     private fun mutate(id: String, transform: VelaSource.() -> VelaSource) {
         persist(all(true).map { if (it.id == id) it.transform() else it })
     }
