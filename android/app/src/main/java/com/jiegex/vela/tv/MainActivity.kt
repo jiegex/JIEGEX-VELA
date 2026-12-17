@@ -1790,11 +1790,11 @@ class MainActivity : Activity() {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = dp(9).toFloat()
                     setStroke((resources.displayMetrics.density * if (focused) 2.5f else 1f).toInt().coerceAtLeast(1),
-                        if (focused) Color.WHITE else Color.rgb(75, 94, 116))
+                        if (focused) Color.rgb(137, 220, 255) else Color.rgb(75, 94, 116))
                 }
-                view.scaleX = if (focused) 1.035f else 1f
-                view.scaleY = if (focused) 1.035f else 1f
-                view.elevation = dp(if (focused) 9 else 1).toFloat()
+                view.scaleX = if (focused) 1.04f else 1f
+                view.scaleY = if (focused) 1.04f else 1f
+                view.elevation = dp(if (focused) 12 else 1).toFloat()
                 if (view is TextView) view.setTextColor(Color.WHITE)
             }
             root.background = GradientDrawable().apply {
