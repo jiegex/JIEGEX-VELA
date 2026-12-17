@@ -48,6 +48,11 @@ test("安全红线：同步包拒绝明文密码、Token、Cookie 和授权字�
   }
 });
 
+test("隐私红线：个人网盘源配置禁止进入跨设备同步", () => {
+  const privateSource = { schemaVersion: "1.0.0", messageId: "m-private", deviceId: "tv-private", entityType: "SOURCE_CONFIG", entityId: "nas-1", operation: "UPSERT", updatedAtMs: 1797420000000, isDeleted: false, revision: 1, payload: { config: { url: "http://nas.lan:5244/dav" } } };
+  assert.throws(() => assertSafeSyncEnvelope(privateSource), /device-local/);
+});
+
 test("冲突合并：设备 B 晚 10 毫秒修改覆盖设备 A 的离线旧删除", () => {
   const deletedA = { entityType: "WATCH_HISTORY", entityId: "h1", operation: "DELETE", isDeleted: true, updatedAtMs: 1000, revision: 8, deviceId: "device-a", messageId: "a-delete" };
   const modifiedB = { entityType: "WATCH_HISTORY", entityId: "h1", operation: "UPSERT", isDeleted: false, updatedAtMs: 1010, revision: 9, deviceId: "device-b", messageId: "b-update" };
