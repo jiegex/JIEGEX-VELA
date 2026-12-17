@@ -492,7 +492,9 @@ class MainActivity : Activity() {
                     routeIndex == expectedRoute &&
                     !firstFrameRendered
                 ) {
-                    startMpvFallback(generation, "Media3 6 秒内没有首帧")
+                    // A route is considered usable only after Media3 reports a rendered frame.
+                    // Do not spend another 8 seconds on the same silent/black route: advance immediately.
+                    switchToNextRoute(generation, "Media3 6 秒内无首帧（疑似连接成功但黑屏/有声无画）")
                 }
             }
             firstFrameTimeout = timeout
@@ -1731,10 +1733,19 @@ class MainActivity : Activity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
-        if (activeSessionId != null && videoContainer.hasFocus() &&
-            (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_ENTER)) {
-            showLiveDrawer()
-            return true
+        if (activeSessionId != null && videoContainer.hasFocus()) {
+            when (keyCode) {
+                KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                    showLiveDrawer()
+                    return true
+                }
+                KeyEvent.KEYCODE_DPAD_RIGHT -> {
+                    if (routes.size > 1) {
+                        selectPlaybackRoute((routeIndex + 1) % routes.size, "遥控器右键切换线路")
+                        return true
+                    }
+                }
+            }
         }
         if (keyCode == KeyEvent.KEYCODE_MENU || keyCode == KeyEvent.KEYCODE_SETTINGS) {
             if (activeSessionId != null) {
