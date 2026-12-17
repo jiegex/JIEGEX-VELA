@@ -78,6 +78,21 @@ class SourceManager(context: Context) {
         return source
     }
 
+    @Synchronized fun updateUrl(id: String, url: String): VelaSource {
+        val normalized = url.trim()
+        require(normalized.startsWith("https://", true) || normalized.startsWith("http://", true)) {
+            "只接受 HTTP(S) 地址"
+        }
+        require(normalized.length <= 1800) { "源地址过长" }
+        val current = all(true).firstOrNull { it.id == id } ?: error("订阅源不存在")
+        val updated = current.copy(
+            config = JSONObject(current.config.toString()).put("url", normalized),
+            updatedAtMs = System.currentTimeMillis()
+        )
+        persist(all(true).map { if (it.id == id) updated else it })
+        return updated
+    }
+
     @Synchronized fun setEnabled(id: String, enabled: Boolean) = mutate(id) {
         copy(enabled = enabled, updatedAtMs = System.currentTimeMillis())
     }
