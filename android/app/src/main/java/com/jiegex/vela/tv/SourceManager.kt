@@ -44,7 +44,7 @@ class SourceManager(context: Context) {
     }
 
     @Synchronized fun add(name: String, kind: String, url: String): VelaSource {
-        require(kind in setOf("M3U", "CMS_JSON", "WEBDAV"))
+        require(kind in setOf("M3U", "CMS_JSON"))
         require(url.startsWith("https://") || url.startsWith("http://")) { "只接受 HTTP(S) 地址" }
         val now = System.currentTimeMillis()
         val source = VelaSource(
