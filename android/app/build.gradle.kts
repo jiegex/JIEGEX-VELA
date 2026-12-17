@@ -21,6 +21,7 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
     }
     kotlinOptions { jvmTarget = "17" }
 }
@@ -31,4 +32,8 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // Pure-Java QR encoder; no Google Play Services dependency (Android 5.0+).
     implementation("com.google.zxing:core:3.5.3")
+    // NewPipe Extractor v0.27.1 is Java 17 based and does not depend on Google Play Services.
+    implementation("com.github.TeamNewPipe:NewPipeExtractor:v0.27.1")
+    // NewPipe uses java.nio APIs; NIO desugaring keeps API 21 devices supported.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
 }
