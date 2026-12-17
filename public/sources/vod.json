@@ -1,0 +1,103 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-17T07:37:06+00:00",
+  "policy": {
+    "defaultMode": "smart",
+    "cookieRequiredSources": "excluded",
+    "remoteCodeExecution": "disabled",
+    "note": "Source metadata only; upstream availability and playback compatibility must be verified by the client."
+  },
+  "providers": [
+    {
+      "name": "饭太硬",
+      "configUrl": "http://www.饭太硬.net/tv",
+      "status": "unavailable",
+      "httpStatus": null,
+      "responseMs": 14,
+      "contentType": "",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "deadSites": 0,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "sites": []
+    },
+    {
+      "name": "饭太硬备用",
+      "configUrl": "http://fty.xxooo.cf/tv",
+      "status": "unavailable",
+      "httpStatus": null,
+      "responseMs": 170,
+      "contentType": "",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "deadSites": 0,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "sites": []
+    },
+    {
+      "name": "肥猫",
+      "configUrl": "http://肥猫.net",
+      "status": "unavailable",
+      "httpStatus": null,
+      "responseMs": 0,
+      "contentType": "",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "deadSites": 0,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "sites": []
+    },
+    {
+      "name": "摸鱼儿",
+      "configUrl": "http://我不是.摸鱼儿.top",
+      "status": "unavailable",
+      "httpStatus": null,
+      "responseMs": 0,
+      "contentType": "",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "deadSites": 0,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "sites": []
+    },
+    {
+      "name": "王二小",
+      "configUrl": "http://tvbox.王二小放牛娃.top",
+      "status": "unavailable",
+      "httpStatus": null,
+      "responseMs": 0,
+      "contentType": "",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "deadSites": 0,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "sites": []
+    },
+    {
+      "name": "王二小新接口",
+      "configUrl": "https://9280.kstore.vip/newwex.json",
+      "status": "online",
+      "httpStatus": 200,
+      "responseMs": 686,
+      "contentType": "application/json",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "deadSites": 0,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 97,
+      "sites": []
+    }
+  ],
+  "publicCmsApis": []
+}
