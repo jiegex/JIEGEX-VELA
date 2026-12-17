@@ -21,16 +21,22 @@ app.innerHTML = `
 <section class="section" id="live-view" hidden><div class="section-heading"><div><p class="eyebrow">LIVE TELEVISION</p><h2>电视直播</h2></div><button id="refresh-live" class="refresh">↻ 重新加载</button></div><div class="live-layout"><aside id="group-list"></aside><div><div class="channel-heading"><h3 id="group-title">全部频道</h3><span id="channel-count"></span></div><div class="channel-grid" id="channel-grid"><p>正在读取直播列表…</p></div></div></div><p class="source-note">直播列表来自 JIEGEX-IPTV；线路可用性取决于源站与网络。</p></section>
 <section class="section" id="catalog-view" hidden><p class="eyebrow">COMING INTO VIEW</p><h2 id="catalog-title"></h2><div class="empty-catalog"><b>影视内容源接入中</b><p>完成订阅配置与可播放性验证后，将在这里展示内容。</p></div></section>
 </main><footer>© 2026 JIEGEX · VELA <span>MADE FOR THE BIG SCREEN</span></footer></div>
-<div class="player-overlay" id="player-overlay" hidden><div class="player-window"><div class="player-top"><b id="playing-name">正在播放</b><button id="close-player">✕</button></div><video id="video" controls autoplay playsinline></video><p id="player-message">正在连接线路…</p></div></div>`
+<div class="player-overlay" id="player-overlay" hidden><div class="player-window"><div class="player-top"><b id="playing-name">正在播放</b><div class="player-actions"><button id="switch-route" hidden>切换线路</button><button id="close-player">✕</button></div></div><video id="video" controls autoplay playsinline></video><p id="player-message">正在连接线路…</p></div></div>`
 const $ = s => document.querySelector(s)
-let channels=[], selectedGroup='全部', hls=null
+let channels=[], selectedGroup='全部', hls=null, currentRoutes=[], currentRouteIndex=0
 function parseM3U(raw){
- const lines=raw.replace(/^\uFEFF/,'').split(/\r?\n/), out=[]
+ const lines=raw.replace(/^\uFEFF/,'').split(/\r?\n/), merged=new Map()
  for(let i=0;i<lines.length;i++){const line=lines[i].trim();if(!line.startsWith('#EXTINF:'))continue
  const url=lines.slice(i+1).find(x=>x.trim()&&!x.trim().startsWith('#'))?.trim();if(!url)continue
- out.push({name:line.split(',').slice(1).join(',').trim()||'未命名频道',group:(line.match(/group-title="([^"]*)"/i)||[])[1]||'未分类',logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url})}
- return out
+ const name=line.split(',').slice(1).join(',').trim()||'未命名频道', key=name.toLocaleLowerCase()
+ const item=merged.get(key)
+ if(item){if(!item.routes.includes(url))item.routes.push(url)}
+ else merged.set(key,{name,group:(line.match(/group-title="([^"]*)"/i)||[])[1]||'未分类',logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})
+ }
+ return [...merged.values()]
 }
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
+function channelMark(name){return String(name||'TV').replace(/[^a-z0-9\u4e00-\u9fff]/gi,'').slice(0,6).toUpperCase()||'TV'}
 function page(p){
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===p))
  $('#home-view').hidden=p!=='首页';$('#quick-view').hidden=p!=='首页'
@@ -48,8 +54,8 @@ function render(){
  $('#group-list').innerHTML=all.map(g=>'<button class="group-button '+(selectedGroup===g[0]?'selected':'')+'" data-group="'+g[0]+'">'+g[1]+' <small>'+(g[0]==='全部'?channels.length:channels.filter(c=>c.group===g[0]).length)+'</small></button>').join('')
  document.querySelectorAll('[data-group]').forEach(b=>b.addEventListener('click',()=>{selectedGroup=b.dataset.group;render()}))
  $('#group-title').textContent=(all.find(g=>g[0]===selectedGroup)||all[0])[1];$('#channel-count').textContent=list.length+' 个频道'
- $('#channel-grid').innerHTML=list.length?list.map(c=>'<button class="channel-card" data-url="'+encodeURIComponent(c.url)+'" data-name="'+c.name.replace(/"/g,'&quot;')+'"><span class="channel-logo">'+(c.logo?'<img src="'+c.logo+'" alt="">':'TV')+'</span><b>'+c.name+'</b><i>▶</i></button>').join(''):'<p>没有找到频道</p>'
- document.querySelectorAll('.channel-card').forEach(b=>b.addEventListener('click',()=>play(decodeURIComponent(b.dataset.url),b.dataset.name)))
+ $('#channel-grid').innerHTML=list.length?list.map(c=>'<button class="channel-card" data-name="'+escapeHtml(c.name)+'" data-routes="'+encodeURIComponent(JSON.stringify(c.routes))+'"><span class="channel-logo"><span class="logo-fallback">'+escapeHtml(channelMark(c.name))+'</span>'+(c.logo?'<img src="'+escapeHtml(c.logo)+'" alt="" onerror="this.style.display=\'none\'">':'')+'</span><b>'+escapeHtml(c.name)+'</b>'+(c.routes.length>1?'<small class="route-count">'+c.routes.length+'线</small>':'')+'<i>▶</i></button>').join(''):'<p>没有找到频道</p>'
+ document.querySelectorAll('.channel-card').forEach(b=>b.addEventListener('click',()=>{const routes=JSON.parse(decodeURIComponent(b.dataset.routes));play(routes[0],b.dataset.name,routes)}))
 }
 async function loadLive(force=false){
  if(channels.length&&!force){render();return}
@@ -58,7 +64,10 @@ async function loadLive(force=false){
  catch(e){$('#channel-grid').innerHTML='<div class="load-error">直播列表读取失败：'+e.message+' <button id="retry">重试</button></div>';$('#retry')?.addEventListener('click',()=>loadLive(true))}
 }
 $('#refresh-live').addEventListener('click',()=>loadLive(true));$('#search').addEventListener('input',()=>{if(!$('#live-view').hidden)render()})
-function play(url,name){
+function play(url,name,routes=[url]){
+ currentRoutes=routes.length?routes:[url];currentRouteIndex=Math.max(0,currentRoutes.indexOf(url))
+ $('#switch-route').hidden=currentRoutes.length<2
+ $('#switch-route').textContent='切换线路（'+(currentRouteIndex+1)+'/'+currentRoutes.length+'）'
  const v=$('#video');$('#player-overlay').hidden=false;$('#playing-name').textContent=name;$('#player-message').textContent='正在连接直播线路…'
  if(hls){hls.destroy();hls=null}v.pause();v.removeAttribute('src');v.load()
  if(Hls.isSupported()){hls=new Hls({enableWorker:true,backBufferLength:30});hls.loadSource(url);hls.attachMedia(v);hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>$('#player-message').textContent='请按播放键开始观看'));hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)$('#player-message').textContent='线路播放失败，请返回切换其他频道。'})}
@@ -67,6 +76,7 @@ function play(url,name){
 }
 function close(){if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-overlay').hidden=true}
 $('#close-player').addEventListener('click',close)
+$('#switch-route').addEventListener('click',()=>{if(currentRoutes.length<2)return;currentRouteIndex=(currentRouteIndex+1)%currentRoutes.length;play(currentRoutes[currentRouteIndex],$('#playing-name').textContent,currentRoutes)})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#player-overlay').hidden)close();if(e.key==='/'&&document.activeElement!==$('#search')){$('#search').focus();e.preventDefault()}})
 
 document.addEventListener('keydown',e=>{
