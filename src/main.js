@@ -150,17 +150,27 @@ function mergeLiveFeeds(feeds){
  }
  return [...merged.values()]
 }
+function formatLiveUpdateLabel(feeds){
+ const stamps=feeds.map(feed=>{
+  const raw=(feed.text.match(/^# JIEGEX-UPDATED:\\s*(.+)$/m)||[])[1]||''
+  const match=raw.match(/(\\d{4}-\\d{2}-\\d{2})[ T](\\d{2}:\\d{2})/)
+  return match?match[1]+' '+match[2]:null
+ }).filter(Boolean).sort()
+ const latest=stamps.at(-1)||'源文件未提供'
+ const cached=feeds.some(feed=>feed.fromCache)
+ return '最新更新：'+latest+(cached?'（本地缓存）':'')
+}
 async function loadLive(force=false,sportsOnly=false){
  const mode=sportsOnly?'sports':'all'
  if(loadedFeedMode===mode&&channels.length&&!force){render();return}
  const urls=getLiveSourceUrls(sportsOnly)
  const cached=await Promise.all(urls.map(url=>readSourceCache(url)))
- const cachedFeeds=cached.map((text,index)=>text?{url:urls[index],text}:null).filter(Boolean)
+ const cachedFeeds=cached.map((text,index)=>text?{url:urls[index],text,fromCache:true}:null).filter(Boolean)
  if(cachedFeeds.length){
   channels=mergeLiveFeeds(cachedFeeds.map(feed=>parseM3U(feed.text)))
   loadedFeedMode=mode
   selectedGroup=sportsOnly?'全部体育':groups[0][0]
-  $('#live-updated').textContent='已显示本地缓存 · 后台检查云端更新'
+  $('#live-updated').textContent=formatLiveUpdateLabel(cachedFeeds)
   render()
  }else if(!channels.length){
   $('#channel-grid').innerHTML='<p>正在读取直播列表…</p>'
@@ -174,8 +184,7 @@ async function loadLive(force=false,sportsOnly=false){
   if(!channels.length)throw new Error('直播源没有解析到可用频道')
   loadedFeedMode=mode
   selectedGroup=sportsOnly?'全部体育':groups[0][0]
-  const stamp=(feeds.map(feed=>(feed.text.match(/^# JIEGEX-UPDATED:\s*(.+)$/m)||[])[1]).find(Boolean)||'源文件未提供')
-  $('#live-updated').textContent=feeds.some(feed=>feed.fromCache)?'网络暂不可用 · 已使用本地缓存':'最新更新：'+stamp
+  $('#live-updated').textContent=formatLiveUpdateLabel(feeds)
   render()
  }else if(!channels.length){
   const error=results.find(result=>result.error)?.error||new Error('所有内置直播源暂不可用')
