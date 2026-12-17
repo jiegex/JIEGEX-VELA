@@ -97,6 +97,10 @@ class MpvFallbackView(
         if (initialized && !destroyed) runCatching { MPVLib.command(arrayOf("sub-remove")) }
     }
 
+    fun setSubtitleDelay(delayMs: Long) {
+        if (initialized && !destroyed) runCatching { MPVLib.setPropertyDouble("sub-delay", delayMs / 1000.0) }
+    }
+
     fun setSubtitleFontSize(size: Int) {
         if (initialized && !destroyed) runCatching { MPVLib.setPropertyInt("sub-font-size", size.coerceIn(18, 60)) }
     }
