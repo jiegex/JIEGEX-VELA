@@ -1289,7 +1289,11 @@ class MainActivity : Activity() {
                 val statusText = source.config.optString("lastRefreshStatus", "尚未拉取")
                 row.addView(label("${if (source.enabled) "●" else "○"} ${source.name}  ·  ${source.kind}", 15, Color.WHITE))
                 row.addView(label(source.config.optString("url"), 11, Color.LTGRAY).apply { setPadding(0, dp(4), 0, dp(4)) })
-                val countLabel = if (source.kind == "WEBDAV") "个文件/文件夹" else "个频道"
+                val countLabel = when (source.kind) {
+                    "WEBDAV" -> "个文件/文件夹"
+                    "VOD_MANIFEST" -> "个已验证可播接口"
+                    else -> "个频道"
+                }
                 row.addView(label("状态：$statusText  ·  ${if (count >= 0) "$count $countLabel" else "尚未读取"}", 12, if (statusText == "成功") Color.rgb(98, 213, 199) else Color.LTGRAY))
                 source.config.optString("lastRefreshError").takeIf { it.isNotBlank() }?.let { row.addView(label("错误：$it", 11, Color.rgb(255, 170, 130))) }
                 val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -1297,9 +1301,10 @@ class MainActivity : Activity() {
                     actions.addView(Button(this@MainActivity).apply { text = title; isFocusable = true; setOnClickListener { click() } },
                         LinearLayout.LayoutParams(0, dp(42), 1f).apply { marginEnd = dp(4) })
                 }
-                actionButton(if (source.kind == "WEBDAV") "浏览网盘" else "立即加载 / 切换") {
+                actionButton(if (source.kind == "WEBDAV") "浏览网盘" else if (source.kind == "VOD_MANIFEST") "浏览影视目录" else "立即加载 / 切换") {
                     if (source.kind == "WEBDAV") browseWebDav(source, source.config.optString("url"))
-                    else if (source.kind == "M3U") loadLiveSource(source)
+                    else if (source.kind == "M3U") loadLiveSource(source, onlyThisSource = source.id == "vela-default-velatv-sports")
+                    else if (source.kind == "VOD_MANIFEST") showVodManifest(source)
                     else showCmsBrowser(source)
                 }
                 actionButton(if (source.kind == "WEBDAV") "刷新目录" else "刷新") {
@@ -1322,12 +1327,13 @@ class MainActivity : Activity() {
                 .setView(scroll).setNegativeButton("关闭", null).create().also { styleDialog(it); it.show() }
         }
     
-        private fun loadLiveSource(source: VelaSource) {
+        private fun loadLiveSource(source: VelaSource, onlyThisSource: Boolean = false) {
             if (!source.enabled) { Toast.makeText(this, "该源已停用，请先启用", Toast.LENGTH_SHORT).show(); return }
             sourceManagerDialog?.dismiss()
             updateStatus("优先加载 VELATV 默认源，并继续汇总其他启用源…")
             io.execute {
-                val enabledSources = sourceManager.all().filter { it.enabled && it.kind == "M3U" }
+                val enabledSources = (if (onlyThisSource) listOf(source) else sourceManager.all().filter { it.enabled && it.kind == "M3U" })
+                    .filter { it.enabled && it.kind == "M3U" }
                     .sortedBy { if (it.id == "vela-default-velatv-live") 0 else 1 }
                 val loaded = mutableListOf<LiveChannelEntry>()
                 val failures = mutableListOf<String>()
@@ -2231,6 +2237,38 @@ class MainActivity : Activity() {
             .setNegativeButton("关闭", null).show().also { styleDialog(it) }
     }
 
+    private fun showVodManifest(source: VelaSource) {
+        io.execute {
+            val result = runCatching {
+                VodManifestParser.parse(SourceHttp.get(source.config.getString("url")))
+            }
+            runOnUiThread {
+                result.onSuccess { providers ->
+                    if (providers.isEmpty()) {
+                        AlertDialog.Builder(this)
+                            .setTitle("影视源目录已加载")
+                            .setMessage("JSON 结构解析成功，但当前目录没有通过样本播放验证的公开 CMS 接口。五大分类海报墙使用每日目录数据；实际播放请添加可用的 CMS JSON API。")
+                            .setPositiveButton("添加自定义 CMS 源") { _, _ -> showAddSourceDialog("CMS_JSON") }
+                            .setNegativeButton("关闭", null)
+                            .show().also { styleDialog(it) }
+                    } else {
+                        AlertDialog.Builder(this).setTitle("选择已验证影视接口")
+                            .setItems(providers.map { it.name }.toTypedArray()) { _, index ->
+                                val provider = providers[index]
+                                showCmsBrowser(source.copy(
+                                    name = provider.name,
+                                    kind = "CMS_JSON",
+                                    config = JSONObject().put("url", provider.api)
+                                ))
+                            }.setNegativeButton("关闭", null).show().also { styleDialog(it) }
+                    }
+                }.onFailure {
+                    Toast.makeText(this, "影视目录读取失败：${it.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
     private fun showCmsBrowser(source: VelaSource) {
         val baseUrl = source.config.optString("url")
         AlertDialog.Builder(this).setTitle("${source.name} · CMS JSON")
@@ -2510,6 +2548,10 @@ class MainActivity : Activity() {
                     val count = if (isDirectMediaUrl(sourceUrl)) 1 else LiveSourceParser.parse(SourceHttp.get(sourceUrl)).size
                     sourceManager.updateRefreshResult(source.id, "成功", count)
                     if (isDirectMediaUrl(sourceUrl)) "识别为单条直链：1 个频道" else "解析成功：$count 个频道"
+                } else if (source.kind == "VOD_MANIFEST") {
+                    val count = VodManifestParser.parse(SourceHttp.get(sourceUrl)).size
+                    sourceManager.updateRefreshResult(source.id, "成功", count)
+                    "JSON目录读取成功：$count 个已验证可播接口"
                 } else {
                     val body = SourceHttp.get(sourceUrl)
                     val count = CmsJsonParser.categories(body).size
