@@ -4,6 +4,7 @@ import android.app.Activity
 import android.app.AlertDialog
 import android.app.Dialog
 import android.graphics.Color
+import android.graphics.BitmapFactory
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
 import android.os.Handler
@@ -22,6 +23,8 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ListView
 import android.widget.ImageView
+import android.widget.GridLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import androidx.media3.common.MediaItem
@@ -1754,16 +1757,131 @@ class MainActivity : Activity() {
     }
 
     private fun showCmsItems(source: VelaSource, items: List<CmsVodItem>) {
-        if (items.isEmpty()) { Toast.makeText(this, "没有找到影片", Toast.LENGTH_SHORT).show(); return }
-        AlertDialog.Builder(this).setTitle("影片列表 · ${items.size} 条")
-            .setItems(items.map { "${it.name}  ${it.year.takeIf { y -> y > 0 }?.toString().orEmpty()}  ${it.remarks}" }.toTypedArray()) { _, index ->
-                val item = items[index]
-                io.execute {
-                    val result = runCatching { CmsApiClient.detail(source.config.getString("url"), item.id) }
-                    runOnUiThread { result.onSuccess { lines -> showCmsDetailPage(source, item, lines) }
-                        .onFailure { Toast.makeText(this, "影片详情失败：${it.message}", Toast.LENGTH_LONG).show() } }
+        if (items.isEmpty()) {
+            Toast.makeText(this, "没有找到影片", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val dialog = Dialog(this)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(14), dp(20), dp(14))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(11, 19, 43), Color.rgb(28, 37, 65)))
+        }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        header.addView(label("精选影视 · ${items.size} 部", 21, Color.WHITE),
+            LinearLayout.LayoutParams(0, dp(48), 1f))
+        header.addView(Button(this).apply {
+            text = "关闭"
+            isAllCaps = false
+            setOnClickListener { dialog.dismiss() }
+        }, LinearLayout.LayoutParams(dp(92), dp(42)))
+        root.addView(header)
+
+        val scroll = ScrollView(this).apply { fillViewport = true }
+        val grid = GridLayout(this).apply {
+            columnCount = (resources.displayMetrics.widthPixels / dp(178)).coerceIn(3, 7)
+            alignmentMode = GridLayout.ALIGN_BOUNDS
+            useDefaultMargins = false
+        }
+        items.forEach { item ->
+            val card = LinearLayout(this).apply {
+                orientation = LinearLayout.VERTICAL
+                isFocusable = true
+                isFocusableInTouchMode = true
+                isClickable = true
+                setPadding(dp(7), dp(7), dp(7), dp(8))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat()
+                    setColor(Color.argb(220, 18, 38, 63))
+                    setStroke(dp(1), Color.argb(90, 86, 151, 205))
                 }
-            }.setNegativeButton("关闭", null).show().also { styleDialog(it) }
+                setOnClickListener {
+                    dialog.dismiss()
+                    io.execute {
+                        val result = runCatching { CmsApiClient.detail(source.config.getString("url"), item.id) }
+                        runOnUiThread {
+                            result.onSuccess { lines -> showCmsDetailPage(source, item, lines) }
+                                .onFailure { Toast.makeText(this@MainActivity, "影片详情失败：${it.message}", Toast.LENGTH_LONG).show() }
+                        }
+                    }
+                }
+            }
+            val poster = ImageView(this).apply {
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                contentDescription = item.name
+                setBackgroundColor(Color.rgb(22, 48, 75))
+                tag = item.posterUrl
+            }
+            card.addView(poster, LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, dp(172)))
+            if (item.posterUrl.startsWith("https://") || item.posterUrl.startsWith("http://")) {
+                loadCmsPoster(item.posterUrl, poster)
+            } else {
+                poster.setImageDrawable(GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(Color.rgb(26, 72, 111), Color.rgb(8, 23, 43))))
+            }
+            card.addView(label(item.name, 14, Color.WHITE).apply {
+                maxLines = 2
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setPadding(dp(2), dp(8), dp(2), dp(2))
+            })
+            val metadata = listOfNotNull(
+                item.year.takeIf { it > 0 }?.toString(),
+                item.score.takeIf { it.isNotBlank() }?.let { "评分 $it" },
+                item.remarks.takeIf { it.isNotBlank() }
+            ).joinToString(" · ")
+            card.addView(label(metadata.ifBlank { "影视资源" }, 10, Color.rgb(143, 184, 215)).apply {
+                maxLines = 1
+                ellipsize = android.text.TextUtils.TruncateAt.END
+                setPadding(dp(2), dp(3), dp(2), 0)
+            })
+            grid.addView(card, GridLayout.LayoutParams().apply {
+                width = dp(156)
+                height = dp(242)
+                setMargins(dp(6), dp(7), dp(6), dp(7))
+                columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+            })
+            styleRemoteControls(card)
+        }
+        scroll.addView(grid)
+        root.addView(scroll, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        dialog.setContentView(root)
+        dialog.show()
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            setDimAmount(0.08f)
+        }
+        styleRemoteControls(root)
+        grid.getChildAt(0)?.requestFocus()
+    }
+
+    private fun loadCmsPoster(url: String, target: ImageView) {
+        if (!(url.startsWith("https://") || url.startsWith("http://"))) return
+        target.tag = url
+        io.execute {
+            val bitmap = runCatching {
+                val connection = java.net.URL(url).openConnection().apply {
+                    connectTimeout = 5_000
+                    readTimeout = 7_000
+                    setRequestProperty("User-Agent", "JIEGEX-VELA/0.1")
+                }
+                connection.getInputStream().use { input ->
+                    BitmapFactory.decodeStream(input, null, BitmapFactory.Options().apply {
+                        inSampleSize = 4
+                        inPreferredConfig = android.graphics.Bitmap.Config.RGB_565
+                    })
+                }
+            }.getOrNull()
+            if (bitmap != null) runOnUiThread {
+                if (target.tag == url) target.setImageBitmap(bitmap)
+            }
+        }
     }
 
     /** Two-column detail view with the live player surface reparented into a small preview window. */
@@ -2010,7 +2128,7 @@ class MainActivity : Activity() {
 
     private fun styleRemoteControls(root: View?) {
         if (root == null) return
-        if (root is Button || root is CheckBox || root is ListView || (root is TextView && root.isFocusable)) {
+        if (root is Button || root is CheckBox || root is ListView || (root.isFocusable && root.isClickable) || (root is TextView && root.isFocusable)) {
             root.isFocusable = true
             root.isFocusableInTouchMode = true
             root.setOnFocusChangeListener { view, focused ->
