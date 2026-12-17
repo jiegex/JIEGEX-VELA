@@ -1473,61 +1473,167 @@ class MainActivity : Activity() {
     }
 
     private fun showYouTubeHub() {
-        AlertDialog.Builder(this).setTitle("YouTube · 原生专区")
-            .setItems(arrayOf("搜索视频 / 频道", "热门游戏视频", "热门音乐", "正在直播")) { _, which ->
-                when (which) {
-                    0 -> showYouTubeSearch()
-                    1 -> showYouTubeBrowse("trending_gaming", "YouTube 热门游戏视频")
-                    2 -> showYouTubeBrowse("trending_music", "YouTube 热门音乐")
-                    3 -> showYouTubeBrowse("live", "YouTube 正在直播")
-                }
-            }.setNegativeButton("关闭", null).show().also { styleDialog(it) }
+        val dialog = Dialog(this)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(22), dp(16), dp(22), dp(16))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(8, 18, 39), Color.rgb(23, 47, 76)))
+        }
+        val header = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        header.addView(label("YouTube · 大屏视频中心", 22, Color.WHITE),
+            LinearLayout.LayoutParams(0, dp(48), 1f))
+        header.addView(Button(this).apply {
+            text = "关闭"
+            isAllCaps = false
+            setOnClickListener { dialog.dismiss() }
+        }, LinearLayout.LayoutParams(dp(92), dp(42)))
+        root.addView(header)
+
+        val searchRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(10), 0, dp(10))
+        }
+        val searchInput = EditText(this).apply {
+            hint = "搜索视频、频道或直播"
+            setSingleLine(true)
+            setTextColor(Color.WHITE)
+            setHintTextColor(Color.rgb(137, 164, 190))
+            textSize = 16f
+            setPadding(dp(14), dp(6), dp(14), dp(6))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(10).toFloat()
+                setColor(Color.argb(180, 14, 34, 58))
+                setStroke(dp(1), Color.argb(120, 75, 160, 220))
+            }
+        }
+        searchRow.addView(searchInput, LinearLayout.LayoutParams(0, dp(52), 1f))
+        val searchButton = Button(this).apply {
+            text = "搜索"
+            isAllCaps = false
+            setOnClickListener {
+                val query = searchInput.text.toString().trim()
+                if (query.isNotBlank()) loadYouTubeCards(dialog, resultGrid, query = query)
+            }
+        }
+        searchRow.addView(searchButton, LinearLayout.LayoutParams(dp(112), dp(48)).apply {
+            marginStart = dp(10)
+        })
+        root.addView(searchRow)
+
+        val categoryRow = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+        }
+        listOf(
+            "综合热门" to "trending",
+            "热门游戏" to "trending_gaming",
+            "热门音乐" to "trending_music",
+            "正在直播" to "live"
+        ).forEach { (title, kiosk) ->
+            categoryRow.addView(Button(this).apply {
+                text = title
+                isAllCaps = false
+                textSize = 12f
+                setOnClickListener { loadYouTubeCards(dialog, resultGrid, kioskId = kiosk) }
+            }, LinearLayout.LayoutParams(0, dp(44), 1f).apply {
+                marginEnd = dp(6)
+            })
+        }
+        root.addView(categoryRow)
+
+        val resultScroll = ScrollView(this).apply { fillViewport = true }
+        val resultGrid = GridLayout(this).apply {
+            columnCount = (resources.displayMetrics.widthPixels / dp(270)).coerceIn(2, 5)
+            alignmentMode = GridLayout.ALIGN_BOUNDS
+        }
+        resultScroll.addView(resultGrid)
+        root.addView(resultScroll, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        dialog.setContentView(root)
+        dialog.show()
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+            setDimAmount(0.05f)
+        }
+        styleRemoteControls(root)
+        searchInput.requestFocus()
+        loadYouTubeCards(dialog, resultGrid, kioskId = "trending")
+        searchInput.setOnEditorActionListener { _, _, _ ->
+            val query = searchInput.text.toString().trim()
+            if (query.isNotBlank()) loadYouTubeCards(dialog, resultGrid, query = query)
+            true
+        }
     }
 
-    private fun showYouTubeBrowse(kioskId: String, title: String) {
-        updateStatus("正在加载$title…")
+    private fun loadYouTubeCards(
+        dialog: Dialog,
+        resultGrid: GridLayout,
+        query: String? = null,
+        kioskId: String? = null
+    ) {
+        resultGrid.removeAllViews()
+        resultGrid.addView(label("正在加载 YouTube 内容…", 15, Color.rgb(158, 194, 222)),
+            GridLayout.LayoutParams().apply {
+                width = ViewGroup.LayoutParams.MATCH_PARENT
+                height = dp(64)
+                columnSpec = GridLayout.spec(0, resultGrid.columnCount)
+            })
         io.execute {
-            val result = runCatching { YouTubeExtractorClient.browse(kioskId) }
+            val result = runCatching {
+                if (!query.isNullOrBlank()) YouTubeExtractorClient.search(query)
+                else YouTubeExtractorClient.browse(kioskId ?: "trending")
+            }
             runOnUiThread {
+                if (!dialog.isShowing) return@runOnUiThread
+                resultGrid.removeAllViews()
                 result.onSuccess { items ->
-                    if (items.isEmpty()) Toast.makeText(this, "当前没有可显示的项目", Toast.LENGTH_SHORT).show()
-                    else AlertDialog.Builder(this).setTitle("$title · ${items.size}")
-                        .setItems(items.map { it.title }.toTypedArray()) { _, index ->
-                            val item = items[index]
-                            playYouTubeUrl(item.title, item.url)
-                        }.setNegativeButton("关闭", null).show().also { styleDialog(it) }
-                }.onFailure { Toast.makeText(this, "$title 加载失败：${it.message}", Toast.LENGTH_LONG).show() }
+                    if (items.isEmpty()) {
+                        resultGrid.addView(label("暂时没有可显示的视频", 15, Color.LTGRAY))
+                    } else items.forEach { item ->
+                        val card = Button(this).apply {
+                            text = item.title
+                            isAllCaps = false
+                            textSize = 14f
+                            gravity = Gravity.CENTER_VERTICAL
+                            setPadding(dp(14), dp(8), dp(14), dp(8))
+                            setTextColor(Color.WHITE)
+                            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                                intArrayOf(Color.rgb(24, 57, 88), Color.rgb(10, 28, 50))).apply {
+                                cornerRadius = dp(12).toFloat()
+                                setStroke(dp(1), Color.argb(100, 76, 155, 205))
+                            }
+                            setOnClickListener {
+                                dialog.dismiss()
+                                playYouTubeUrl(item.title, item.url)
+                            }
+                        }
+                        resultGrid.addView(card, GridLayout.LayoutParams().apply {
+                            width = dp(250)
+                            height = dp(104)
+                            setMargins(dp(7), dp(7), dp(7), dp(7))
+                            columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
+                        })
+                    }
+                }.onFailure { failure ->
+                    resultGrid.addView(label("加载失败：${failure.message}", 14, Color.rgb(255, 170, 170)))
+                }
+                styleRemoteControls(resultGrid)
             }
         }
     }
 
+    private fun showYouTubeBrowse(kioskId: String, title: String) {
+        showYouTubeHub()
+    }
+
     private fun showYouTubeSearch() {
-        val input = EditText(this).apply {
-            hint = "搜索 YouTube 视频 / 直播"
-            setSingleLine(true)
-            setTextColor(Color.WHITE)
-        }
-        AlertDialog.Builder(this).setTitle("YouTube 原生专区")
-            .setView(input)
-            .setPositiveButton("搜索") { _, _ ->
-                val query = input.text.toString().trim()
-                if (query.isNotEmpty()) {
-                    updateStatus("正在通过 NewPipe 搜索 YouTube…")
-                    io.execute {
-                        val result = runCatching { YouTubeExtractorClient.search(query) }
-                        runOnUiThread {
-                            result.onSuccess { items ->
-                                if (items.isEmpty()) Toast.makeText(this, "没有找到视频", Toast.LENGTH_SHORT).show()
-                                else AlertDialog.Builder(this).setTitle("YouTube 搜索结果 · ${items.size}")
-                                    .setItems(items.map { it.title }.toTypedArray()) { _, index ->
-                                        val item = items[index]
-                                        playYouTubeUrl(item.title, item.url)
-                                    }.setNegativeButton("关闭", null).show().also { styleDialog(it) }
-                            }.onFailure { Toast.makeText(this, "YouTube 搜索失败：${it.message}", Toast.LENGTH_LONG).show() }
-                        }
-                    }
-                }
-            }.setNegativeButton("取消", null).show().also { styleDialog(it) }
+        showYouTubeHub()
     }
 
     private fun playYouTubeUrl(title: String, url: String) {
