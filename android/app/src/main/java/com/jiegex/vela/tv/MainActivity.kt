@@ -1304,11 +1304,12 @@ class MainActivity : Activity() {
 
     private fun showYouTubeHub() {
         AlertDialog.Builder(this).setTitle("YouTube · 原生专区")
-            .setItems(arrayOf("搜索视频 / 频道", "热门视频", "正在直播")) { _, which ->
+            .setItems(arrayOf("搜索视频 / 频道", "热门游戏视频", "热门音乐", "正在直播")) { _, which ->
                 when (which) {
                     0 -> showYouTubeSearch()
-                    1 -> showYouTubeBrowse("Trending", "YouTube 热门视频")
-                    2 -> showYouTubeBrowse("live", "YouTube 正在直播")
+                    1 -> showYouTubeBrowse("trending_gaming", "YouTube 热门游戏视频")
+                    2 -> showYouTubeBrowse("trending_music", "YouTube 热门音乐")
+                    3 -> showYouTubeBrowse("live", "YouTube 正在直播")
                 }
             }.setNegativeButton("关闭", null).show().also { styleDialog(it) }
     }
