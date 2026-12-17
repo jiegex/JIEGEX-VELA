@@ -1368,7 +1368,7 @@ class MainActivity : Activity() {
                                     val stamp = "${match.groupValues[1]} ${match.groupValues[2]}"
                                     getSharedPreferences("vela_settings", MODE_PRIVATE).edit()
                                         .putString("live_last_refresh", stamp).apply()
-                                    handler.post { sourceUpdatedLabel.text = "最新更新：$stamp" }
+                                    handler.post { if (::sourceUpdatedLabel.isInitialized) sourceUpdatedLabel.text = "最新更新：$stamp" }
                                 }
                             LiveSourceParser.parse(playlistText).map { channel ->
                                 channel.copy(group = channel.group.removePrefix("${enabled.name} · ").trim())
@@ -1482,7 +1482,7 @@ class MainActivity : Activity() {
                     val refreshedAt = savedStamp?.takeIf {
                         Regex("""\d{4}-\d{2}-\d{2} \d{2}:\d{2}""").matches(it)
                     } ?: "源文件未提供"
-                    sourceUpdatedLabel.text = "最新更新：$refreshedAt"
+                    if (::sourceUpdatedLabel.isInitialized) sourceUpdatedLabel.text = "最新更新：$refreshedAt"
                     Toast.makeText(this, summary, Toast.LENGTH_LONG).show()
                     if (failures.isNotEmpty()) Toast.makeText(this, failures.joinToString("\n"), Toast.LENGTH_LONG).show()
                 }
