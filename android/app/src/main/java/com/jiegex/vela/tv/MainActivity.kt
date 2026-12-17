@@ -110,13 +110,13 @@ class MainActivity : Activity() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(dp(24), dp(20), dp(24), dp(20))
-            setBackgroundColor(Color.rgb(16, 21, 29))
+            setBackgroundColor(Color.TRANSPARENT)
             isFocusableInTouchMode = true
         }
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), dp(16), dp(12))
-            setBackgroundColor(Color.rgb(26, 34, 46))
+            setBackgroundColor(Color.argb(218, 26, 37, 61))
         }
         panel.layoutParams = LinearLayout.LayoutParams(dp(380), ViewGroup.LayoutParams.MATCH_PARENT)
 
@@ -247,6 +247,7 @@ class MainActivity : Activity() {
         val screen = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(12), 0, dp(12))
+            setBackgroundColor(Color.argb(64, 28, 37, 65))
         }
         screen.addView(label("直播频道 · 分组 / 频道", 15, Color.WHITE).apply {
             setPadding(0, 0, 0, dp(6))
@@ -491,6 +492,10 @@ class MainActivity : Activity() {
         }
         labels += "字幕延迟 +0.5 秒"; applyActions += {
             subtitleDelayMs = (subtitleDelayMs + 500L).coerceAtMost(5000L)
+            Toast.makeText(this, "字幕显示延迟：${subtitleDelayMs}ms", Toast.LENGTH_SHORT).show()
+        }
+        labels += "字幕延迟 −0.5 秒"; applyActions += {
+            subtitleDelayMs = (subtitleDelayMs - 500L).coerceAtLeast(0L)
             Toast.makeText(this, "字幕显示延迟：${subtitleDelayMs}ms", Toast.LENGTH_SHORT).show()
         }
         labels += "字幕延迟重置"; applyActions += {
