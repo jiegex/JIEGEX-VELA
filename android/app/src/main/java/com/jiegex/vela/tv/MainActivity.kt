@@ -1913,7 +1913,7 @@ class MainActivity : Activity() {
             if (username.isNotBlank() || password.isNotBlank()) {
                 request.addRequestHeader("Authorization", WebDavClient.basicAuthHeader(username, password))
             }
-            val safeName = entry.name.replace(Regex("[\\\\/:*?\\"<>|]"), "_").take(120)
+            val safeName = entry.name.map { if (it.isLetterOrDigit() || it in " ._-()") it else '_' }.joinToString("").take(120)
             request.setDestinationInExternalFilesDir(this, android.os.Environment.DIRECTORY_MOVIES, safeName)
             val manager = getSystemService(DOWNLOAD_SERVICE) as android.app.DownloadManager
             manager.enqueue(request)
