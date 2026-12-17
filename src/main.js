@@ -64,13 +64,21 @@ async function loadLive(force=false){
  catch(e){$('#channel-grid').innerHTML='<div class="load-error">直播列表读取失败：'+e.message+' <button id="retry">重试</button></div>';$('#retry')?.addEventListener('click',()=>loadLive(true))}
 }
 $('#refresh-live').addEventListener('click',()=>loadLive(true));$('#search').addEventListener('input',()=>{if(!$('#live-view').hidden)render()})
+function failCurrentRoute(reason){
+ if(currentRouteIndex+1<currentRoutes.length){
+  const next=currentRouteIndex+1
+  $('#player-message').textContent=reason+' 正在自动切换到第 '+(next+1)+' 条线路…'
+  play(currentRoutes[next],$('#playing-name').textContent,currentRoutes)
+ }else $('#player-message').textContent=reason+'；所有备用线路均已尝试，可手动切换或稍后重试。'
+}
 function play(url,name,routes=[url]){
  currentRoutes=routes.length?routes:[url];currentRouteIndex=Math.max(0,currentRoutes.indexOf(url))
  $('#switch-route').hidden=currentRoutes.length<2
  $('#switch-route').textContent='切换线路（'+(currentRouteIndex+1)+'/'+currentRoutes.length+'）'
- const v=$('#video');$('#player-overlay').hidden=false;$('#playing-name').textContent=name;$('#player-message').textContent='正在连接直播线路…'
- if(hls){hls.destroy();hls=null}v.pause();v.removeAttribute('src');v.load()
- if(Hls.isSupported()){hls=new Hls({enableWorker:true,backBufferLength:30});hls.loadSource(url);hls.attachMedia(v);hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>$('#player-message').textContent='请按播放键开始观看'));hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)$('#player-message').textContent='线路播放失败，请返回切换其他频道。'})}
+ const v=$('#video');$('#player-overlay').hidden=false;$('#playing-name').textContent=name;$('#player-message').textContent='正在连接线路 '+(currentRouteIndex+1)+'/'+currentRoutes.length+'…'
+ if(hls){hls.destroy();hls=null}v.onerror=null;v.pause();v.removeAttribute('src');v.load()
+ v.onerror=()=>failCurrentRoute('当前线路解码或网络错误。')
+ if(Hls.isSupported()){hls=new Hls({enableWorker:true,backBufferLength:30});hls.loadSource(url);hls.attachMedia(v);hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>$('#player-message').textContent='请按播放键开始观看'));hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)failCurrentRoute('当前线路播放失败。')})}
  else if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=url;v.play().catch(()=>$('#player-message').textContent='请按播放键开始观看')}
  else $('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'
 }
