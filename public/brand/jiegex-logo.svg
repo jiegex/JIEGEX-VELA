@@ -1,12 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
-  <title id="title">JIEGEX</title>
-  <desc id="desc">Black geometric jie wordmark with a golden smile.</desc>
-  <rect width="512" height="512" rx="72" fill="#ffffff"/>
-  <g fill="#090909">
-    <path d="M154 178h92v112c0 50-29 79-81 79h-23v-37h20c28 0 43-15 43-43v-73h-51z"/>
-    <path d="M270 178h38v190h-38z"/>
-    <path d="M345 178h92v37h-54v24h54v37h-54c0 35 18 55 54 55v38c-61 0-92-35-92-96z"/>
-    <path d="M270 121h38v38h-38z"/>
-  </g>
-  <path d="M172 388c22 48 70 75 125 75s103-27 125-75" fill="none" stroke="#E2A326" stroke-width="26" stroke-linecap="butt"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 320" role="img" aria-labelledby="title desc">
+<title id="title">JIEGEX JIE smile logo</title>
+<desc id="desc">White JIE geometric wordmark with a golden smile on a deep space blue background.</desc>
+<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#102b47"/><stop offset="1" stop-color="#061426"/></linearGradient></defs>
+<rect width="512" height="320" rx="28" fill="url(#bg)"/>
+<g fill="#fff">
+<path d="M93 76h99v118c0 49-29 77-79 77H91v-38h19c27 0 42-15 42-42v-77H93z"/>
+<path d="M229 76h40v195h-40z"/>
+<path d="M307 76h112v39H347v27h72v38h-72c0 37 19 57 72 57v39c-74 0-112-40-112-112z"/>
+<path d="M229 23h40v40h-40z"/>
+</g>
+<path d="M139 276c35 34 72 47 117 47s82-13 117-47" fill="none" stroke="#e2a326" stroke-width="19" stroke-linecap="round"/>
 </svg>
