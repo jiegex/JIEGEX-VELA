@@ -123,6 +123,28 @@ class EpisodeSkipStore(context: Context) {
     }
 }
 
+class DanmakuStore(context: Context) {
+    private val prefs = context.getSharedPreferences("vela_danmaku_store", Context.MODE_PRIVATE)
+    private val keys = EpisodeSkipStore(context)
+
+    @Synchronized fun add(title: String, year: Int, message: String) {
+        if (title.isBlank() || message.isBlank()) return
+        val key = keys.seriesKey(title, year)
+        val array = runCatching { JSONArray(prefs.getString(key, "[]")) }.getOrElse { JSONArray() }
+        array.put(JSONObject().put("text", message.take(140)).put("at", System.currentTimeMillis()))
+        while (array.length() > 100) array.remove(0)
+        prefs.edit().putString(key, array.toString()).apply()
+    }
+
+    @Synchronized fun recent(title: String, year: Int, limit: Int = 20): List<String> {
+        if (title.isBlank()) return emptyList()
+        val key = keys.seriesKey(title, year)
+        val array = runCatching { JSONArray(prefs.getString(key, "[]")) }.getOrElse { JSONArray() }
+        return (0 until array.length()).mapNotNull { array.optJSONObject(it)?.optString("text")?.takeIf(String::isNotBlank) }
+            .takeLast(limit.coerceIn(1, 100))
+    }
+}
+
 class Diagnostics(context: Context) {
     private val prefs = context.getSharedPreferences("vela_diagnostics", Context.MODE_PRIVATE)
 
