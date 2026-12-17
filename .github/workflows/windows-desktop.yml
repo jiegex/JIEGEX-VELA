@@ -8,7 +8,7 @@ on:
     branches: [main]
 
 concurrency:
-  group: vela-windows-${{ github.workflow }}
+  group: vela-windows-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
