@@ -472,7 +472,7 @@ class MainActivity : Activity() {
         usingMpvFallback = true
         diagnostics.log(activeSessionId!!, "MPV_FALLBACK_START", reason)
         player?.let { exo ->
-            runCatching { exo.pause(); exo.clearVideoSurface() }
+            runCatching { exo.pause(); exo.stop(); exo.clearVideoSurface() }
         }
         videoContainer.removeAllViews()
         val fallback = MpvFallbackView(
