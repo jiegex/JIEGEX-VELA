@@ -20,7 +20,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python3 -m py_compile scripts/build_vod_sources.py
+      - run: python3 -m py_compile scripts/build_vod_sources.py scripts/build_public_catalog.py
       - uses: actions/setup-node@v4
         with:
           node-version: 22
