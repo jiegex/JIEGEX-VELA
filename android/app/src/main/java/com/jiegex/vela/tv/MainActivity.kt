@@ -210,6 +210,11 @@ class MainActivity : Activity() {
             setOnClickListener { showDiagnostics() }
         }
         panel.addView(diagnosticsButton, LinearLayout.LayoutParams.MATCH_PARENT, dp(46))
+        val youtubeButton = Button(this).apply {
+            text = "YouTube · 搜索 / 播放"
+            setOnClickListener { showYouTubeSearch() }
+        }
+        panel.addView(youtubeButton, LinearLayout.LayoutParams.MATCH_PARENT, dp(46))
 
         panel.addView(label("备用线路顺序", 14, Color.LTGRAY).apply {
             setPadding(0, dp(10), 0, dp(4))
@@ -726,6 +731,56 @@ class MainActivity : Activity() {
         beginPlayback(channel.name)
     }
 
+    private fun showYouTubeSearch() {
+        val input = EditText(this).apply {
+            hint = "搜索 YouTube 视频 / 直播"
+            setSingleLine(true)
+            setTextColor(Color.WHITE)
+        }
+        AlertDialog.Builder(this).setTitle("YouTube 原生专区")
+            .setView(input)
+            .setPositiveButton("搜索") { _, _ ->
+                val query = input.text.toString().trim()
+                if (query.isNotEmpty()) {
+                    updateStatus("正在通过 NewPipe 搜索 YouTube…")
+                    io.execute {
+                        val result = runCatching { YouTubeExtractorClient.search(query) }
+                        runOnUiThread {
+                            result.onSuccess { items ->
+                                if (items.isEmpty()) Toast.makeText(this, "没有找到视频", Toast.LENGTH_SHORT).show()
+                                else AlertDialog.Builder(this).setTitle("YouTube 搜索结果 · ${items.size}")
+                                    .setItems(items.map { it.title }.toTypedArray()) { _, index ->
+                                        val item = items[index]
+                                        playYouTubeUrl(item.title, item.url)
+                                    }.setNegativeButton("关闭", null).show().also { styleDialog(it) }
+                            }.onFailure { Toast.makeText(this, "YouTube 搜索失败：${it.message}", Toast.LENGTH_LONG).show() }
+                        }
+                    }
+                }
+            }.setNegativeButton("取消", null).show().also { styleDialog(it) }
+    }
+
+    private fun playYouTubeUrl(title: String, url: String) {
+        updateStatus("正在解析 YouTube 视频流…")
+        io.execute {
+            val result = runCatching { YouTubeExtractorClient.resolvePlayableUrl(url) }
+            runOnUiThread {
+                result.onSuccess { playable ->
+                    currentPlaybackTitle = title
+                    currentPlaybackYear = 0
+                    currentEpisodeIndex = 0
+                    currentEpisodeUrls = emptyList()
+                    currentSourceId = null
+                    userAgentInput.setText("")
+                    refererInput.setText("https://www.youtube.com/")
+                    routeInput.setText(playable)
+                    liveGuard.isChecked = true
+                    beginPlayback(title)
+                }.onFailure { Toast.makeText(this, "YouTube 解析失败：${it.message}", Toast.LENGTH_LONG).show() }
+            }
+        }
+    }
+
     private fun startQrSourceTransfer() {
         runCatching {
             qrTransferServer?.stop()
@@ -801,14 +856,19 @@ class MainActivity : Activity() {
                 AlertDialog.Builder(this).setTitle("收到手机直链试播请求")
                     .setMessage("$detail\n\n确认后直接交给播放器测试，不会保存为订阅源。")
                     .setPositiveButton("确认试播") { _, _ ->
-                        routeInput.setText(payload.url)
-                        userAgentInput.setText(payload.userAgent)
-                        refererInput.setText(payload.referer)
-                        currentPlaybackTitle = payload.name
-                        currentPlaybackYear = 0
-                        currentEpisodeIndex = 0
-                        currentSourceId = null
-                        beginPlayback(payload.name)
+                        if (YouTubeExtractorClient.isYouTubeUrl(payload.url)) {
+                            playYouTubeUrl(payload.name, payload.url)
+                        } else {
+                            routeInput.setText(payload.url)
+                            userAgentInput.setText(payload.userAgent)
+                            refererInput.setText(payload.referer)
+                            currentPlaybackTitle = payload.name
+                            currentPlaybackYear = 0
+                            currentEpisodeIndex = 0
+                            currentEpisodeUrls = emptyList()
+                            currentSourceId = null
+                            beginPlayback(payload.name)
+                        }
                     }
                     .setNegativeButton("取消", null)
                     .create().also { styleDialog(it); it.show() }
