@@ -11,8 +11,8 @@ function normalizeGroup(value,name=''){
  const group=String(value||'')
  const channel=String(name||'')
  if(/足球|篮球|赛事/.test(group)||/英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯|NBA赛事|CBA赛事/.test(channel))return '⚽ 赛事直播'
- if(/体育/.test(group)||/CCTV[- ]?5\\+?|广东体育|五星体育|纬来体育|东森体育|ELTA体育|Now Sports/i.test(channel))return '🏅 体育频道'
- if(/央视频道|央视/.test(group)||/^CCTV[- ]?\\d+/i.test(channel))return /^CCTV[- ]?5\\+?/i.test(channel)?'🏅 体育频道':'📺 央视频道'
+ if(/体育/.test(group)||/CCTV[- ]?5\+?|广东体育|五星体育|纬来体育|东森体育|ELTA体育|Now Sports/i.test(channel))return '🏅 体育频道'
+ if(/央视频道|央视/.test(group)||/^CCTV[- ]?\d+/i.test(channel))return /^CCTV[- ]?5\+?/i.test(channel)?'🏅 体育频道':'📺 央视频道'
  if(/卫视/.test(group))return '📡 卫视频道'
  if(/港澳|香港|澳门|台湾|港台|TVB|TVBS|东森|纬来|Now News|无线新闻|星空/.test(group+' '+channel))return '🌏 港澳频道'
  return ''
@@ -33,7 +33,7 @@ app.innerHTML = `
 <section class="section" id="live-view" hidden><div class="section-heading"><div><p class="eyebrow">LIVE TELEVISION</p><h2>电视直播</h2></div><button id="refresh-live" class="refresh">↻ 重新加载</button></div><div class="live-layout"><aside id="live-sidebar"><div class="live-brand"><img src="/brand/jiegex-logo.svg" alt="JIE 金色笑脸"><span id="live-updated">最新更新：读取中</span></div><div id="group-list"></div></aside><div><div class="channel-heading"><h3 id="group-title">全部频道</h3><span id="channel-count"></span></div><div class="channel-grid" id="channel-grid"><p>正在读取直播列表…</p></div></div></div><p class="source-note">直播列表来自 JIEGEX-IPTV；线路可用性取决于源站与网络。</p></section>
 <section class="section" id="catalog-view" hidden><p class="eyebrow">COMING INTO VIEW</p><h2 id="catalog-title"></h2><div class="empty-catalog"><b>影视内容源接入中</b><p>完成订阅配置与可播放性验证后，将在这里展示内容。</p></div></section>
 </main><footer>© 2026 JIEGEX · VELA <span>MADE FOR THE BIG SCREEN</span></footer></div>
-<div class="player-overlay" id="player-overlay" hidden><div class="player-window"><div class="player-top"><b id="playing-name">正在播放</b><div class="player-actions"><button id="switch-route" hidden>切换线路</button><button id="close-player">✕</button></div></div><video id="video" controls autoplay playsinline></video><p id="player-message">正在连接线路…</p></div></div>`
+<div class="player-overlay" id="player-overlay" hidden><div class="player-window"><div class="player-top"><b id="playing-name">正在播放</b><div class="player-actions"><button id="switch-route" hidden>切换线路</button><button id="close-player">✕</button></div></div><video id="video" controls autoplay playsinline></video><div id="route-bar" class="route-bar"></div><p id="player-message">正在连接线路…</p></div></div>`
 const $ = s => document.querySelector(s)
 let channels=[], selectedGroup='📺 央视频道', hls=null, currentRoutes=[], currentRouteIndex=0, routeLatencies=new Map(), autoRoute=true
 const favorites=new Set()
@@ -92,8 +92,25 @@ function failCurrentRoute(reason){
   play(currentRoutes[next],$('#playing-name').textContent,currentRoutes)
  }else $('#player-message').textContent=reason+'；所有备用线路均已尝试，可手动切换或稍后重试。'
 }
+function renderRouteBar(){
+ const bar=$('#route-bar');if(!bar)return
+ bar.innerHTML=currentRoutes.map((route,i)=>'<button class="route-chip '+(i===currentRouteIndex?'active':'')+'" data-route="'+i+'">线路'+(i+1)+(routeLatencies.has(route)?' · '+routeLatencies.get(route)+'ms':'')+(i===0?' · 极速':'')+'</button>').join('')+'<button class="route-mode" id="route-mode">'+(autoRoute?'自动优选最快':'手动指定线路')+'</button>'
+ bar.querySelectorAll('[data-route]').forEach(b=>b.addEventListener('click',()=>{autoRoute=false;play(currentRoutes[Number(b.dataset.route)],$('#playing-name').textContent,currentRoutes)}))
+ $('#route-mode').addEventListener('click',()=>{autoRoute=!autoRoute;renderRouteBar()})
+}
+async function probeRoute(url){
+ const start=performance.now()
+ try{const response=await fetch(url,{headers:{Range:'bytes=0-0'},cache:'no-store',signal:AbortSignal.timeout(1800)});if(!response.ok)return null;return Math.round(performance.now()-start)}catch{return null}
+}
 function play(url,name,routes=[url],mode='live'){
- currentRoutes=routes.length?routes:[url];currentRouteIndex=Math.max(0,currentRoutes.indexOf(url))
+ currentRoutes=routes.length?routes:[url];currentRouteIndex=Math.max(0,currentRoutes.indexOf(url));renderRouteBar()
+ if(autoRoute&&currentRoutes.length>1){
+  Promise.all(currentRoutes.map(async route=>{if(!routeLatencies.has(route)){const ms=await probeRoute(route);if(ms!==null)routeLatencies.set(route,ms)}})).then(()=>{
+   currentRoutes.sort((a,b)=>(routeLatencies.get(a)??99999)-(routeLatencies.get(b)??99999))
+   const best=currentRoutes[0];renderRouteBar()
+   if(best!==url&&$('#player-overlay').hidden===false&&currentRouteIndex===0)$('#player-message').textContent='测速完成 · 已优选最快线路'
+  })
+ }
  $('#switch-route').hidden=currentRoutes.length<2
  $('#switch-route').textContent='切换线路（'+(currentRouteIndex+1)+'/'+currentRoutes.length+'）'
  const v=$('#video');$('#player-overlay').hidden=false;$('#playing-name').textContent=name;$('#player-message').textContent='正在连接线路 '+(currentRouteIndex+1)+'/'+currentRoutes.length+'…'
