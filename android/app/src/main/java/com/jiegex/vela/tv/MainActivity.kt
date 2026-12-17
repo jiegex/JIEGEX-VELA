@@ -86,6 +86,9 @@ class MainActivity : Activity() {
         window.statusBarColor = Color.rgb(16, 21, 29)
         window.navigationBarColor = Color.rgb(16, 21, 29)
         buildDebugScreen()
+        // First launch installs the built-in subscription and starts loading without user setup.
+        val defaultSource = sourceManager.ensureDefaultSources()
+        if (defaultSource.enabled) handler.post { loadLiveSource(defaultSource) }
     }
 
     private fun buildDebugScreen() {
