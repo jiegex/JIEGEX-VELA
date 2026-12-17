@@ -1,62 +1,78 @@
 # JIEGEX · VELA
 
-A calm, TV-first entertainment interface for the big screen.
+A TV-first personal entertainment client for Android TV, browser-based big screens and Windows browsers.
 
-## Current features
+## Current foundation
 
-- TV-oriented home screen with clear category navigation.
-- Live TV section reads the public M3U playlist from the separate `jiegex/jieiptv` repository.
-- Live channels are grouped using the playlist's group metadata (CCTV, satellite, Hong Kong/Macao, sports, basketball and football).
-- HLS playback uses HLS.js in compatible browsers, with native HLS playback where the browser provides it.
-- Keyboard focus styles and basic remote/keyboard navigation support.
-- The VELA repository does not copy or modify the IPTV playlist.
+- Live M3U playback with duplicate-channel merging and HTTPS-first route ordering.
+- Unified football/basketball group, persistent browser favorites and high-contrast keyboard focus.
+- Browser HLS.js playback with device-aware low-latency buffering based on browser memory and CPU hints.
+- Android TV native player under `android/`: Media3 hardware decoding, SurfaceView default rendering, TextureView option and libmpv software fallback.
+- CMS VOD poster wall using poster/rating metadata when supplied by the configured CMS source.
+- Native YouTube search/browse page using NewPipe Extractor.
+- Daily generated VOD source metadata catalogue under `sources/vod.json`, copied to `public/sources/vod.json` for static hosting.
 
 ## Live playlist
 
-VELA reads this URL at runtime:
+The Web client reads:
 
 ```
 https://raw.githubusercontent.com/jiegex/jieiptv/main/JIEGEX-IPTV.m3u
 ```
 
-The playlist is maintained independently in `jiegex/jieiptv`. Channel availability depends on the upstream stream and the viewer's network. A listed channel is not a guarantee that its stream is currently online.
+The playlist remains maintained independently in `jiegex/jieiptv`. A listed channel is not a guarantee that its stream is currently online or playable from every ISP/region.
 
-## Development
+## Android compatibility
 
-```bash
+- `minSdk 21` (Android 5.0+).
+- Native ABI filters: `arm64-v8a` and `armeabi-v7a`.
+- Java 17 / Gradle 8.9 build.
+- Runtime capability tiering uses `ActivityManager` low-RAM state, available/total memory, CPU core count, Android API level and supported ABI. It does not use model-name allow/deny lists.
+
+## Playback policy
+
+- Default mode is adaptive smart buffering; 16 MiB is a balanced starting target, not a fixed memory ceiling.
+- Live playback uses shorter buffer windows; VOD uses deeper preloading. Loading is reduced again when available system memory falls.
+- Media3 playback success is determined by `Player.Listener.onRenderedFirstFrame()`, not `STATE_READY` or audio start.
+- If Media3 produces no video frame within four seconds, the client advances through alternate routes and then tries libmpv software decoding.
+- MPV uses `hwdec=no`, adaptive demux cache and `framedrop=vo`. MPV readiness is reported separately as video-output readiness because its Android bridge does not expose Media3's exact first-frame callback.
+- SurfaceView remains the default for hardware overlay compatibility; TextureView is available as a fallback option.
+
+The byte target is only one part of memory use. Decoder surfaces, frame queues, codec buffers and the Android system also consume memory; actual playback behavior must be measured on hardware.
+
+## VOD source catalogue
+
+Run locally:
+
+```sh
+python3 scripts/build_vod_sources.py
+```
+
+The daily workflow reads the user-specified upstream configurations, keeps only standard declarative HTTP(S) CMS/API entries, excludes explicit cookie/login requirements and executable CSP/JAR plugin entries, and preserves last-known-good metadata when an upstream temporarily fails. It never executes remote scripts or JARs.
+
+A reachable source configuration is not proof that its individual API endpoints or media streams work. The generated catalogue is metadata, not a guarantee of direct playback. Cloudflare must expose the built static asset at `/sources/vod.json`; this repository does not yet contain the Worker routing configuration needed to verify the public `workers.dev` path.
+
+## Build and validation
+
+Web:
+
+```sh
 npm install
-npm run dev
+npm test
 npm run build
 ```
 
-## Playback notes
-
-- Web playback depends on browser codec, HLS and CORS support.
-- Some streams may fail because of upstream availability, geo/network restrictions, or missing CORS headers.
-- Native Android TV playback (Media3/libmpv) remains a separate planned integration; this web interface does not yet provide a native APK.
-
-## Roadmap
-
-1. Connect and validate movie/series source adapters.
-2. Add detail pages, episode navigation and watch history.
-3. Improve remote-control focus management and player error recovery.
-4. Build the Android TV application and evaluate native playback engines.
-
-
-## Android TV native playback (foundation)
-
-A native Android TV project is scaffolded under `android/`. The first milestone is intentionally a minimal debug screen rather than the final home UI:
-
-- Media3 ExoPlayer renders video through a dedicated `SurfaceView`.
-- Each play request receives a new `sessionId` and generation guard so callbacks from an older playback cannot affect the current session.
-- Optional live first-frame protection switches to the next route after 6 seconds without a rendered frame; player errors also advance to the next route.
-- Remote Back stops/releases the active player first; a second Back exits the screen.
-- Paste one playback URL per line to test primary and fallback routes; HTTP and HTTPS are accepted for legacy IPTV compatibility (prefer HTTPS where available).
-
-Build locally with JDK 17 and Gradle 8.9:
+Android TV:
 
 ```sh
 gradle -p android :app:assembleDebug
 ```
 
-The generated debug APK is not yet a release build. Device testing is still required for codec compatibility, remote navigation, live-stream startup and route failover.
+GitHub Actions runs shared-contract tests, the Web production build and Android debug APK assembly. A successful CI build does not replace physical testing. N1 and F8 playback, decoder compatibility, real first-frame behavior, remote-control navigation and long-duration stability still require device validation.
+
+## Current limitations
+
+- The native Android app is still being iterated; the full finished TV home experience is not yet feature-complete.
+- Global public movie rankings require a stable metadata provider/API credential. The current VOD catalogue only indexes supported source metadata.
+- OpenList/WebDAV multi-cloud account mounting and secure credential storage are not yet implemented.
+- The permanent `jiegex/jieiptv/logos/` library still needs its own PR because that repository enforces PR-only changes.
