@@ -70,6 +70,8 @@ class MainActivity : Activity() {
     private var qrTransferServer: QrSourceTransferServer? = null
     private var qrTransferDialog: AlertDialog? = null
     private var sourceManagerDialog: AlertDialog? = null
+    private var liveDrawerDialog: AlertDialog? = null
+    private var drawerHideTask: Runnable? = null
 
     private lateinit var surface: SurfaceView
     private lateinit var videoContainer: FrameLayout
@@ -240,7 +242,7 @@ class MainActivity : Activity() {
         }
         panel.addView(status)
 
-        videoContainer = FrameLayout(this).apply { setBackgroundColor(Color.BLACK) }
+        videoContainer = FrameLayout(this).apply { setBackgroundColor(Color.BLACK); isFocusable = true; isFocusableInTouchMode = true }
         attachVideoOutput(null)
         val screen = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -882,6 +884,93 @@ class MainActivity : Activity() {
         return listOf(".m3u8", ".mp4", ".flv", ".ts", ".m4v", ".mpd", ".mov", ".mkv").any { path.endsWith(it) }
     }
 
+    private fun showLiveDrawer() {
+        if (loadedLiveChannels.isEmpty() || isFinishing) return
+        liveDrawerDialog?.dismiss()
+        val panel = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+            background = GradientDrawable().apply {
+                shape = GradientDrawable.RECTANGLE
+                cornerRadius = dp(18).toFloat()
+                setColor(Color.argb(226, 11, 19, 43))
+                setStroke(dp(1), Color.argb(180, 71, 155, 220))
+            }
+        }
+        panel.addView(label("LIVE CHANNELS · 悬浮选台", 16, Color.WHITE).apply {
+            setPadding(dp(6), dp(4), 0, dp(10))
+        })
+        val columns = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val groups = loadedLiveChannels.map { it.channel.group }.distinct()
+        val groupsView = ListView(this).apply {
+            divider = null
+            isFocusable = true
+            isFocusableInTouchMode = true
+            setBackgroundColor(Color.argb(110, 30, 48, 78))
+        }
+        val channelsView = ListView(this).apply {
+            divider = null
+            isFocusable = true
+            isFocusableInTouchMode = true
+            setBackgroundColor(Color.argb(70, 20, 35, 60))
+            nextFocusLeftId = groupsView.id
+        }
+        groupsView.id = View.generateViewId()
+        channelsView.id = View.generateViewId()
+        groupsView.nextFocusRightId = channelsView.id
+        columns.addView(groupsView, LinearLayout.LayoutParams(dp(170), 0, 1f))
+        columns.addView(channelsView, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
+        panel.addView(columns, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams(0, 1f))
+        groupsView.adapter = remoteListAdapter(groups)
+        fun showGroup(position: Int) {
+            val rows = loadedLiveChannels.filter { it.channel.group == groups.getOrNull(position) }
+            channelsView.adapter = remoteListAdapter(rows.map {
+                "${it.channel.name}    ·    ${it.channel.routes.size}条线路"
+            })
+            channelsView.setSelection(0)
+            channelsView.setOnItemClickListener { _, _, index, _ ->
+                rows.getOrNull(index)?.let { entry ->
+                    liveDrawerDialog?.dismiss()
+                    playLiveChannel(entry.channel, entry.sourceId)
+                }
+            }
+            resetDrawerHideTimer()
+        }
+        groupsView.setOnItemClickListener { _, _, position, _ -> showGroup(position) }
+        groupsView.setOnItemSelectedListener(object : android.widget.AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                showGroup(position)
+            }
+            override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+        })
+        val dialog = AlertDialog.Builder(this).setView(panel).create()
+        liveDrawerDialog = dialog
+        dialog.setOnDismissListener {
+            drawerHideTask?.let(handler::removeCallbacks)
+            drawerHideTask = null
+            liveDrawerDialog = null
+        }
+        dialog.show()
+        dialog.window?.apply {
+            setBackgroundDrawableResource(android.R.color.transparent)
+            setDimAmount(0.18f)
+            setLayout(dp(560), ViewGroup.LayoutParams.MATCH_PARENT)
+            setGravity(Gravity.START or Gravity.CENTER_VERTICAL)
+        }
+        groupsView.setSelection(0)
+        showGroup(0)
+        groupsView.requestFocus()
+        resetDrawerHideTimer()
+        styleRemoteControls(dialog.window?.decorView)
+    }
+
+    private fun resetDrawerHideTimer() {
+        drawerHideTask?.let(handler::removeCallbacks)
+        val task = Runnable { liveDrawerDialog?.dismiss() }
+        drawerHideTask = task
+        handler.postDelayed(task, 5_000L)
+    }
+
     private fun playLiveChannel(channel: ParsedChannel, sourceId: String? = null) {
         if (channel.routes.isEmpty()) return
         routeInput.setText(channel.routes.joinToString("\n") { it.url })
@@ -1207,6 +1296,11 @@ class MainActivity : Activity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (activeSessionId != null && videoContainer.hasFocus() &&
+            (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_CENTER || keyCode == KeyEvent.KEYCODE_DPAD_ENTER)) {
+            showLiveDrawer()
+            return true
+        }
         if (keyCode == KeyEvent.KEYCODE_MENU || keyCode == KeyEvent.KEYCODE_SETTINGS) {
             if (activeSessionId != null) {
                 showPlaybackMenu()
