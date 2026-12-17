@@ -166,9 +166,14 @@ object SourceHttp {
                     .callTimeout(timeoutMs.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
                     .build()
                 client.newCall(request).execute().use { response ->
-                    if (response.isSuccessful) return response.body?.string() ?: error("服务器返回空内容")
-                    val failure = java.io.IOException("HTTP ${response.code}: ${response.message}")
-                    lastFailure = failure
+                    if (response.isSuccessful) {
+                        val body = response.body?.string().orEmpty()
+                        if (body.isNotBlank() && !body.trimStart().startsWith("<!doctype html", true) &&
+                            !body.trimStart().startsWith("<html", true)) return body
+                        lastFailure = java.io.IOException("服务器返回空内容或 HTML 错误页")
+                    } else {
+                        lastFailure = java.io.IOException("HTTP ${response.code}: ${response.message}")
+                    }
                 }
             } catch (failure: java.io.IOException) {
                 lastFailure = failure
