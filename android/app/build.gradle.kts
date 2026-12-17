@@ -1,0 +1,134 @@
+import java.net.URL
+import java.util.zip.ZipFile
+import java.io.RandomAccessFile
+
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+}
+
+android {
+    namespace = "com.jiegex.vela.tv"
+    compileSdk = 35
+
+    defaultConfig {
+        applicationId = "com.jiegex.vela.tv"
+        minSdk = 21
+        targetSdk = 35
+        versionCode = 1
+        versionName = "0.1.0"
+        ndk {
+            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+        isCoreLibraryDesugaringEnabled = true
+    }
+    kotlinOptions { jvmTarget = "17" }
+}
+
+// Use the upstream 2025-12-27 API-29 flavor: minSdk 21, with both required ARM ABIs.
+val prepareMpvNativeLibs by tasks.registering {
+    val nativeDir = file("src/main/jniLibs")
+    val archive = layout.buildDirectory.file("mpv-native/app-api29-universal-release.apk")
+    outputs.dir(nativeDir)
+    inputs.property("mpvReleaseTag", "2025-12-27")
+    doLast {
+        val requiredAbis = listOf("arm64-v8a", "armeabi-v7a")
+        fun complete(): Boolean = requiredAbis.all { abi ->
+            val dir = File(nativeDir, abi)
+            File(dir, "libmpv.so").isFile && File(dir, "libplayer.so").isFile
+        }
+        if (!complete()) {
+            nativeDir.deleteRecursively()
+            val apk = archive.get().asFile
+            apk.parentFile.mkdirs()
+            if (!apk.isFile || apk.length() < 10_000_000L) {
+                val connection = URL("https://github.com/mpv-android/mpv-android/releases/download/2025-12-27/app-api29-universal-release.apk").openConnection()
+                connection.connectTimeout = 30_000
+                connection.readTimeout = 120_000
+                connection.setRequestProperty("User-Agent", "JIEGEX-VELA-Build")
+                connection.getInputStream().use { input -> apk.outputStream().use { output -> input.copyTo(output) } }
+            }
+            ZipFile(apk).use { zip ->
+                val entries = zip.entries()
+                while (entries.hasMoreElements()) {
+                    val entry = entries.nextElement()
+                    if (entry.isDirectory || !entry.name.startsWith("lib/")) continue
+                    val parts = entry.name.split("/")
+                    if (parts.size != 3 || parts[1] !in requiredAbis || !parts[2].endsWith(".so")) continue
+                    val target = File(File(nativeDir, parts[1]), parts[2])
+                    target.parentFile.mkdirs()
+                    zip.getInputStream(entry).use { input -> target.outputStream().use { output -> input.copyTo(output) } }
+                }
+            }
+            check(complete()) {
+                "libmpv native extraction failed: expected libmpv.so and libplayer.so for arm64-v8a and armeabi-v7a"
+            }
+        }
+    }
+}
+val verifyMpvNativeLibs by tasks.registering {
+    dependsOn(prepareMpvNativeLibs)
+    doLast {
+        val expected = mapOf("arm64-v8a" to Pair(2, 183), "armeabi-v7a" to Pair(1, 40))
+        expected.forEach { (abi, signature) ->
+            val dir = File(file("src/main/jniLibs"), abi)
+            val libraries = dir.listFiles()?.filter { it.isFile && it.name.endsWith(".so") }.orEmpty()
+            check(libraries.any { it.name == "libmpv.so" } && libraries.any { it.name == "libplayer.so" }) {
+                "Missing libmpv JNI libraries for $abi"
+            }
+            libraries.forEach { library ->
+                RandomAccessFile(library, "r").use { elf ->
+                    val header = ByteArray(20)
+                    elf.readFully(header)
+                    check(header[0] == 0x7f.toByte() && header[1] == 'E'.code.toByte() &&
+                        header[2] == 'L'.code.toByte() && header[3] == 'F'.code.toByte()) {
+                        "Invalid ELF native library: ${library.name}"
+                    }
+                    val elfClass = header[4].toInt() and 0xff
+                    val machine = (header[18].toInt() and 0xff) or ((header[19].toInt() and 0xff) shl 8)
+                    check(elfClass == signature.first && machine == signature.second) {
+                        "Wrong ELF ABI for ${library.name} in $abi (class=$elfClass, machine=$machine)"
+                    }
+                }
+            }
+        }
+    }
+}
+tasks.named("preBuild").configure { dependsOn(verifyMpvNativeLibs) }
+
+tasks.configureEach {
+    if (name == "assembleDebug") {
+        doLast {
+            val apk = file("build/outputs/apk/debug/app-debug.apk")
+            check(apk.isFile) { "Debug APK was not produced at ${apk.absolutePath}" }
+            ZipFile(apk).use { zip ->
+                listOf("arm64-v8a", "armeabi-v7a").forEach { abi ->
+                    listOf("libmpv.so", "libplayer.so").forEach { name ->
+                        check(zip.getEntry("lib/$abi/$name") != null) {
+                            "Debug APK is missing $abi/$name"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+dependencies {
+    implementation("androidx.media3:media3-exoplayer:1.6.1")
+    implementation("androidx.media3:media3-exoplayer-hls:1.6.1")
+    implementation("androidx.media3:media3-exoplayer-dash:1.6.1")
+    implementation("androidx.media3:media3-ui:1.6.1")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    // Pure-Java QR encoder; no Google Play Services dependency (Android 5.0+).
+    implementation("com.google.zxing:core:3.5.3")
+    // NewPipe Extractor v0.27.1 is Java 17 based and does not depend on Google Play Services.
+    implementation("com.github.teamnewpipe:NewPipeExtractor:v0.27.1")
+    // NewPipe uses java.nio APIs; NIO desugaring keeps API 21 devices supported.
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
+}
