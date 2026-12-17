@@ -913,11 +913,11 @@ class MainActivity : Activity() {
             isFocusable = true
             isFocusableInTouchMode = true
             setBackgroundColor(Color.argb(70, 20, 35, 60))
-            nextFocusLeftId = groupsView.id
         }
         groupsView.id = View.generateViewId()
         channelsView.id = View.generateViewId()
         groupsView.nextFocusRightId = channelsView.id
+        channelsView.nextFocusLeftId = groupsView.id
         columns.addView(groupsView, LinearLayout.LayoutParams(dp(170), 0, 1f))
         columns.addView(channelsView, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
         panel.addView(columns, LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams(0, 1f))
@@ -934,6 +934,12 @@ class MainActivity : Activity() {
                     playLiveChannel(entry.channel, entry.sourceId)
                 }
             }
+            channelsView.setOnItemSelectedListener(object : android.widget.AdapterView.OnItemSelectedListener {
+                override fun onItemSelected(parent: android.widget.AdapterView<*>?, view: View?, position: Int, id: Long) {
+                    resetDrawerHideTimer()
+                }
+                override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
+            })
             resetDrawerHideTimer()
         }
         groupsView.setOnItemClickListener { _, _, position, _ -> showGroup(position) }
