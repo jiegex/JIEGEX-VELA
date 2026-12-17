@@ -325,18 +325,27 @@ class MainActivity : Activity() {
         liveBrowser.clipChildren = false
         liveBrowser.clipToPadding = false
         val groupColumn = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
-        groupColumn.addView(label("VELATV", 19, Color.WHITE).apply {
-            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
-            letterSpacing = 0.12f
-            setPadding(dp(12), dp(12), dp(8), dp(4))
+        val jieBrand = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(10), dp(8), dp(2))
+        }
+        jieBrand.addView(label("JIE", 25, Color.WHITE).apply {
+            typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+            letterSpacing = 0.04f
         })
-        sourceUpdatedLabel = label("最近更新：等待首次拉取", 10, Color.rgb(132, 190, 226)).apply {
+        jieBrand.addView(label("⌣", 34, Color.rgb(226, 163, 38)).apply {
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
+            setPadding(dp(4), 0, 0, 0)
+        })
+        groupColumn.addView(jieBrand)
+        sourceUpdatedLabel = label("最新更新：等待首次拉取", 10, Color.rgb(132, 190, 226)).apply {
             setPadding(dp(12), 0, dp(8), dp(12))
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
         }
         getSharedPreferences("vela_settings", MODE_PRIVATE).getString("live_last_refresh", null)?.let {
-            sourceUpdatedLabel.text = "最近更新：$it"
+            sourceUpdatedLabel.text = "最新更新：$it"
         }
         groupColumn.addView(sourceUpdatedLabel)
         groupColumn.addView(groupList, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -1336,7 +1345,8 @@ class MainActivity : Activity() {
                 val previousGroup = previousGroups.getOrNull(groupList.selectedItemPosition)
                 val previousChannelName = channelList.selectedItem?.toString()?.substringBefore("  ·")
                 loadedLiveChannels = aggregated
-                val groups = aggregated.map { it.channel.group }.distinct()
+                val groupOrder = listOf("📺 央视频道", "📡 卫视频道", "🌏 港澳频道", "🏅 体育频道", "⚽ 赛事直播")
+                val groups = groupOrder.filter { group -> aggregated.any { it.channel.group == group } }
                 groupList.adapter = remoteListAdapter(groups.map { group ->
                     "$group  ·  ${aggregated.count { it.channel.group == group }}"
                 })
@@ -1367,7 +1377,7 @@ class MainActivity : Activity() {
                 updateStatus(if (failures.isEmpty()) summary else "$summary；失败 ${failures.size} 个源")
                 if (final) {
                     val refreshedAt = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
-                    sourceUpdatedLabel.text = "最近更新：$refreshedAt"
+                    sourceUpdatedLabel.text = "最新更新：$refreshedAt"
                     getSharedPreferences("vela_settings", MODE_PRIVATE).edit().putString("live_last_refresh", refreshedAt).apply()
                     Toast.makeText(this, summary, Toast.LENGTH_LONG).show()
                     if (failures.isNotEmpty()) Toast.makeText(this, failures.joinToString("\n"), Toast.LENGTH_LONG).show()
