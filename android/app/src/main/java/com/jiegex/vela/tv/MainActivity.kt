@@ -57,6 +57,9 @@ class MainActivity : Activity() {
     private var currentEpisodeUrls: List<String> = emptyList()
     private var outroAdvanceTriggered = false
     private var lastHistorySavedAtMs = 0L
+    private var mpvFallbackView: MpvFallbackView? = null
+    private var usingMpvFallback = false
+    private var mpvFallbackTimeout: Runnable? = null
     private var danmakuEnabled = true
     private var danmakuAlpha = 0.9f
     private var danmakuRegion = 0
@@ -401,7 +404,8 @@ class MainActivity : Activity() {
                 if (generation != sessionGeneration || activeSessionId == null) return
                 val detail = error.message ?: error.cause?.message ?: error.errorCodeName
                 diagnostics.log(activeSessionId!!, "PLAYER_ERROR", "${error.errorCodeName}: $detail")
-                switchToNextRoute(generation, "播放失败 [${error.errorCodeName}]：$detail")
+                if (usingMpvFallback) failMpvFallback(generation, "libmpv 接管后仍然失败：$detail")
+                else startMpvFallback(generation, "Media3 播放失败 [${error.errorCodeName}]：$detail")
             }
         })
         startRoute(generation)
@@ -409,6 +413,7 @@ class MainActivity : Activity() {
 
     private fun startRoute(generation: Long) {
         if (generation != sessionGeneration || activeSessionId == null) return
+        stopMpvFallback()
         if (routeIndex !in routes.indices) {
             updateStatus("所有线路均未能播放，请检查源地址或网络")
             releasePlayerOnly()
@@ -425,6 +430,7 @@ class MainActivity : Activity() {
         val exo = player ?: return
         exo.stop()
         exo.clearMediaItems()
+        attachVideoOutput(exo)
         val mediaItemBuilder = MediaItem.Builder().setUri(url)
         externalSubtitleUri?.let { subtitleUri ->
             val path = subtitleUri.lastPathSegment.orEmpty().lowercase()
@@ -448,12 +454,75 @@ class MainActivity : Activity() {
                     routeIndex == expectedRoute &&
                     !firstFrameRendered
                 ) {
-                    switchToNextRoute(generation, "6 秒未收到首帧，熔断切换")
+                    startMpvFallback(generation, "Media3 6 秒内没有首帧")
                 }
             }
             firstFrameTimeout = timeout
             handler.postDelayed(timeout, FIRST_FRAME_TIMEOUT_MS)
         }
+    }
+
+    private fun startMpvFallback(generation: Long, reason: String) {
+        if (generation != sessionGeneration || activeSessionId == null) return
+        if (usingMpvFallback) {
+            failMpvFallback(generation, "libmpv 软解也未能出画")
+            return
+        }
+        cancelFirstFrameTimeout()
+        usingMpvFallback = true
+        diagnostics.log(activeSessionId!!, "MPV_FALLBACK_START", reason)
+        player?.let { exo ->
+            runCatching { exo.pause(); exo.clearVideoSurface() }
+        }
+        videoContainer.removeAllViews()
+        val fallback = MpvFallbackView(
+            this,
+            onVideoReady = {
+                if (generation != sessionGeneration || activeSessionId == null || mpvFallbackView !== mpvFallbackView) return@MpvFallbackView
+                firstFrameRendered = true
+                mpvFallbackTimeout?.let(handler::removeCallbacks)
+                mpvFallbackTimeout = null
+                diagnostics.log(activeSessionId!!, "MPV_FALLBACK_FIRST_FRAME", "route=${routeIndex + 1}")
+                updateStatus("libmpv 软解已接管 · 线路 ${routeIndex + 1}/${routes.size}")
+            },
+            onPlaybackError = { detail -> failMpvFallback(generation, detail) }
+        )
+        mpvFallbackView = fallback
+        videoContainer.addView(fallback, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        try {
+            fallback.initialize()
+            fallback.play(routes.getOrNull(routeIndex) ?: routeInput.text.toString(),
+                userAgentInput.text.toString(), refererInput.text.toString())
+            val timeout = Runnable {
+                if (generation == sessionGeneration && usingMpvFallback && !firstFrameRendered) {
+                    failMpvFallback(generation, "libmpv 8 秒内未能渲染视频帧")
+                }
+            }
+            mpvFallbackTimeout = timeout
+            handler.postDelayed(timeout, 8_000L)
+        } catch (failure: Throwable) {
+            failMpvFallback(generation, "libmpv 初始化失败：${failure.message}")
+        }
+    }
+
+    private fun failMpvFallback(generation: Long, reason: String) {
+        if (generation != sessionGeneration || activeSessionId == null) return
+        diagnostics.log(activeSessionId!!, "MPV_FALLBACK_FAILED", reason)
+        stopMpvFallback()
+        switchToNextRoute(generation, reason)
+    }
+
+    private fun stopMpvFallback() {
+        mpvFallbackTimeout?.let(handler::removeCallbacks)
+        mpvFallbackTimeout = null
+        mpvFallbackView?.let { view ->
+            runCatching { view.stopPlayback() }
+            runCatching { view.release() }
+            videoContainer.removeView(view)
+        }
+        mpvFallbackView = null
+        usingMpvFallback = false
     }
 
     private fun selectPlaybackRoute(index: Int, reason: String) {
@@ -657,6 +726,7 @@ class MainActivity : Activity() {
 
     private fun stopPlayback(message: String) {
         activeSessionId?.let { diagnostics.log(it, "SESSION_STOP", message) }
+        stopMpvFallback()
         stopProgressRecorder()
         invalidateSession()
         releasePlayerOnly()
@@ -674,6 +744,7 @@ class MainActivity : Activity() {
 
     private fun releasePlayerOnly() {
         cancelFirstFrameTimeout()
+        stopMpvFallback()
         player?.let {
             it.clearVideoSurface()
             it.release()
