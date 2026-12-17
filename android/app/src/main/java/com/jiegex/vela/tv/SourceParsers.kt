@@ -3,7 +3,12 @@ package com.jiegex.vela.tv
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class ParsedRoute(val url: String, val userAgent: String? = null, val referer: String? = null)
+data class ParsedRoute(
+    val url: String,
+    val userAgent: String? = null,
+    val referer: String? = null,
+    val authorization: String? = null
+)
 data class ParsedChannel(val name: String, val group: String, val routes: List<ParsedRoute>) {
     val route: ParsedRoute get() = routes.first()
 }
