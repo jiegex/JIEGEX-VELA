@@ -3,9 +3,18 @@ import Hls from 'hls.js'
 
 const LIVE_URL = 'https://velatv.jiegex.workers.dev/JIEGEX-IPTV.m3u'
 const groups = [
-  ['📺央视频道','央视'],['📡卫视频道','卫视'],['🌏港澳频道','港澳'],
-  ['🏅体育频道','体育'],['🏀篮球直播','篮球'],['⚽足球频道','足球']
+  ['📺央视频道','📺 央视频道'],['📡卫视频道','📡 卫视频道'],['🌏港澳频道','🌏 港澳频道'],
+  ['⚽足球篮球','⚽ 足球篮球'],['🏅综合体育','🏅 综合体育']
 ]
+function normalizeGroup(value){
+ const group=String(value||'未分类')
+ if(/足球|篮球/.test(group))return '⚽足球篮球'
+ if(/体育/.test(group))return '🏅综合体育'
+ if(/央视频道|央视/.test(group))return '📺央视频道'
+ if(/卫视/.test(group))return '📡卫视频道'
+ if(/港澳|香港|澳门|台湾/.test(group))return '🌏港澳频道'
+ return group
+}
 const pages = ['首页','电视直播','电影','电视剧','综艺','动漫','体育']
 const app = document.querySelector('#app')
 app.innerHTML = `
@@ -31,7 +40,7 @@ function parseM3U(raw){
  const name=line.split(',').slice(1).join(',').trim()||'未命名频道', key=name.toLocaleLowerCase().replace(/[\s_-]+/g,'').replace(/[（）()]/g,'')
  const item=merged.get(key)
  if(item){if(!item.routes.includes(url))item.routes.push(url)}
- else merged.set(key,{name,group:(line.match(/group-title="([^"]*)"/i)||[])[1]||'未分类',logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})
+ else merged.set(key,{name,group:normalizeGroup((line.match(/group-title="([^"]*)"/i)||[])[1]||'未分类'),logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})
  }
  return [...merged.values()].map(channel=>({...channel,routes:[...channel.routes].sort((a,b)=>(b.startsWith('https://')?1:0)-(a.startsWith('https://')?1:0))}))
 }
