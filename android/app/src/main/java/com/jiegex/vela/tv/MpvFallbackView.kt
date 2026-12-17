@@ -29,13 +29,9 @@ class MpvFallbackView(
         override fun eventProperty(property: String, value: String) {}
         override fun eventProperty(property: String, value: Double) {}
         override fun event(eventId: Int) {
-            if (eventId == MPVLib.MpvEvent.MPV_EVENT_VIDEO_RECONFIG ||
-                eventId == MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART) {
-                val hasVideo = runCatching { !MPVLib.getPropertyString("video-params").isNullOrBlank() }.getOrDefault(false)
-                if (hasVideo && !ready) {
-                    ready = true
-                    post { onVideoReady() }
-                }
+            if (eventId == MPVLib.MpvEvent.MPV_EVENT_VIDEO_RECONFIG && !ready) {
+                ready = true
+                post { onVideoReady() }
             } else if (eventId == MPVLib.MpvEvent.MPV_EVENT_END_FILE && !ready) {
                 post { onPlaybackError("libmpv 在首帧前结束播放") }
             }
