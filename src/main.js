@@ -78,7 +78,46 @@ function page(p){
  if(p==='体育赛事')loadLive(false,true)
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)))
-$('#source-settings').addEventListener('click',()=>{page('电影');document.querySelector('#catalog-content')?.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>document.querySelector('#cms-add')?.focus(),250)})
+function readLiveSourceSettings(){
+ try{
+  const custom=JSON.parse(localStorage.getItem('vela-live-sources')||'[]')
+  const overrides=JSON.parse(localStorage.getItem('vela-live-overrides')||'{}')
+  return {custom:Array.isArray(custom)?custom.filter(x=>x&&/^https?:\\/\\//i.test(x.url||'')):[],overrides:overrides&&typeof overrides==='object'?overrides:{}}
+ }catch{return {custom:[],overrides:{}}}
+}
+function getLiveSourceUrls(sportsOnly=false){
+ const {custom,overrides}=readLiveSourceSettings()
+ const live=overrides.live||LIVE_URL,sports=overrides.sports||SPORTS_URL
+ const urls=sportsOnly?[sports,...custom.filter(x=>x.kind==='sports').map(x=>x.url)]
+  :[live,sports,...custom.map(x=>x.url)]
+ return [...new Set(urls)]
+}
+function openSourceManager(){
+ const {custom,overrides}=readLiveSourceSettings()
+ const list=['出厂直播总源：'+(overrides.live||LIVE_URL),'出厂体育赛事源：'+(overrides.sports||SPORTS_URL),
+  ...custom.map(x=>(x.kind==='sports'?'自定义体育':'自定义直播')+'：'+(x.name||x.url)+' · '+x.url)]
+ const action=prompt('VELA 源管理\\n'+list.join('\\n')+'\\n\\n1 添加直播 M3U\\n2 添加体育 M3U\\n3 覆盖直播总源\\n4 覆盖体育赛事源\\n5 恢复两个出厂地址\\n6 打开影视源管理\\n输入操作编号：')
+ if(action==='1'||action==='2'){
+  const name=prompt('源名称','我的'+(action==='2'?'体育源':'直播源'));if(name===null)return
+  const url=prompt('输入 M3U 地址（HTTP/HTTPS）');if(url===null)return
+  try{const parsed=new URL(url.trim());if(!['http:','https:'].includes(parsed.protocol))throw new Error('只接受 HTTP(S)')
+   const next=[...custom.filter(x=>x.url!==parsed.href),{name:name.trim()||parsed.hostname,url:parsed.href,kind:action==='2'?'sports':'live'}]
+   localStorage.setItem('vela-live-sources',JSON.stringify(next));loadedFeedMode=null;loadLive(true,currentPage==='体育赛事')
+  }catch(error){alert('添加失败：'+error.message)}
+ }else if(action==='3'||action==='4'){
+  const key=action==='3'?'live':'sports',fallback=key==='live'?LIVE_URL:SPORTS_URL
+  const url=prompt('输入新的 M3U 地址；留空恢复出厂地址',overrides[key]||fallback);if(url===null)return
+  const next={...overrides}
+  if(!url.trim())delete next[key]
+  else{try{const parsed=new URL(url.trim());if(!['http:','https:'].includes(parsed.protocol))throw new Error('只接受 HTTP(S)');next[key]=parsed.href}catch(error){alert('地址无效：'+error.message);return}}
+  localStorage.setItem('vela-live-overrides',JSON.stringify(next));loadedFeedMode=null;loadLive(true,currentPage==='体育赛事')
+ }else if(action==='5'){
+  if(confirm('恢复出厂直播与体育地址？自定义源会保留。')){localStorage.removeItem('vela-live-overrides');loadedFeedMode=null;loadLive(true,currentPage==='体育赛事')}
+ }else if(action==='6'){
+  page('电影');document.querySelector('#catalog-content')?.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>document.querySelector('#cms-add')?.focus(),250)
+ }
+}
+$('#source-settings').addEventListener('click',openSourceManager)
 function openYouTubeSearch(query){const value=String(query||$('#youtube-keyword').value||'').trim();if(!value){$('#youtube-status').textContent='请输入频道或视频关键词。';return}$('#youtube-keyword').value=value;$('#youtube-status').textContent='正在打开 YouTube 搜索：'+value;window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(value),'_blank','noopener,noreferrer')}
 $('#youtube-search-button').addEventListener('click',()=>openYouTubeSearch())
 $('#youtube-keyword').addEventListener('keydown',event=>{if(event.key==='Enter')openYouTubeSearch()})
@@ -114,7 +153,7 @@ function mergeLiveFeeds(feeds){
 async function loadLive(force=false,sportsOnly=false){
  const mode=sportsOnly?'sports':'all'
  if(loadedFeedMode===mode&&channels.length&&!force){render();return}
- const urls=sportsOnly?[SPORTS_URL]:[LIVE_URL,SPORTS_URL]
+ const urls=getLiveSourceUrls(sportsOnly)
  const cached=await Promise.all(urls.map(url=>readSourceCache(url)))
  const cachedFeeds=cached.map((text,index)=>text?{url:urls[index],text}:null).filter(Boolean)
  if(cachedFeeds.length){
