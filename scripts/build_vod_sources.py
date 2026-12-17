@@ -217,7 +217,7 @@ def probe_public_cms(entry: Any) -> dict[str, Any] | None:
         return None
     if parsed.username or parsed.password or parsed.fragment:
         return None
-    if not re.search(r"/api\\.php/provide/vod/?$", parsed.path, re.IGNORECASE):
+    if not re.search(r"/api\.php/provide/vod/?$", parsed.path, re.IGNORECASE):
         return None
     status, content_type, payload, elapsed = fetch(cms_api_url(api, ac="list"))
     rows = cms_rows(payload)
