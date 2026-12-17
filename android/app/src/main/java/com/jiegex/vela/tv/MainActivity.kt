@@ -1550,7 +1550,7 @@ class MainActivity : Activity() {
         }
         root.addView(categoryRow)
 
-        val resultScroll = ScrollView(this).apply { fillViewport = true }
+        val resultScroll = ScrollView(this).apply { isFillViewport = true }
         resultScroll.addView(resultGrid)
         root.addView(resultScroll, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -1891,7 +1891,7 @@ class MainActivity : Activity() {
         }, LinearLayout.LayoutParams(dp(92), dp(42)))
         root.addView(header)
 
-        val scroll = ScrollView(this).apply { fillViewport = true }
+        val scroll = ScrollView(this).apply { isFillViewport = true }
         val grid = GridLayout(this).apply {
             columnCount = (resources.displayMetrics.widthPixels / dp(178)).coerceIn(3, 7)
             alignmentMode = GridLayout.ALIGN_BOUNDS
