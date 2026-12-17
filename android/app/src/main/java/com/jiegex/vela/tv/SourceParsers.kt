@@ -178,8 +178,10 @@ object CmsJsonParser {
 }
 
 object SourceHttp {
-    private const val DEFAULT_VELA_URL = "https://velatv.jiegex.workers.dev/JIEGEX-IPTV.m3u"
+    private const val DEFAULT_VELA_URL = "https://velatv.jiegex.workers.dev/live.m3u"
+    private const val DEFAULT_SPORTS_URL = "https://velatv.jiegex.workers.dev/sports.m3u"
     private const val GITHUB_RAW_URL = "https://raw.githubusercontent.com/jiegex/jieiptv/main/JIEGEX-IPTV.m3u"
+    private const val GITHUB_SPORTS_URL = "https://raw.githubusercontent.com/jiegex/jieiptv/main/VELA-SPORTS.m3u"
     private const val JSDELIVR_URL = "https://cdn.jsdelivr.net/gh/jiegex/jieiptv@main/JIEGEX-IPTV.m3u"
 
     fun get(url: String, timeoutMs: Int = 5000): String {
@@ -189,8 +191,13 @@ object SourceHttp {
             host.endsWith(".githubusercontent.com")
         val candidates = linkedSetOf(url)
         if (url == DEFAULT_VELA_URL) candidates += GITHUB_RAW_URL
-        if (url == DEFAULT_VELA_URL || isPublicGithubRaw) {
-            val rawFallback = if (url == DEFAULT_VELA_URL) GITHUB_RAW_URL else url
+        if (url == DEFAULT_SPORTS_URL) candidates += GITHUB_SPORTS_URL
+        if (url == DEFAULT_VELA_URL || url == DEFAULT_SPORTS_URL || isPublicGithubRaw) {
+            val rawFallback = when (url) {
+                DEFAULT_VELA_URL -> GITHUB_RAW_URL
+                DEFAULT_SPORTS_URL -> GITHUB_SPORTS_URL
+                else -> url
+            }
             val rawPath = runCatching { java.net.URL(rawFallback).path.trim('/').split('/') }.getOrDefault(emptyList())
             val jsdelivrForUrl = if (rawPath.size >= 4) {
                 "https://cdn.jsdelivr.net/gh/${rawPath[0]}/${rawPath[1]}@${rawPath[2]}/${rawPath.drop(3).joinToString("/")}"
