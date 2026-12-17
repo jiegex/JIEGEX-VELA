@@ -522,7 +522,7 @@ class MainActivity : Activity() {
                 startProgressRecorder()
                 maybeSkipIntro(exo)
                 showStoredDanmakuForCurrentEpisode()
-                updateStatus("首帧成功 · 线路 ${routeIndex + 1}/${routes.size} · 会话隔离正常")
+                updateStatus("首帧成功 · 线路 ${routeIndex + 1}/${routes.size}" + routeMetadata.getOrNull(routeIndex)?.latencyMs?.let { " · ${it}ms 极速测速" }.orEmpty())
             }
 
             override fun onPlayerError(error: PlaybackException) {
@@ -1366,7 +1366,7 @@ class MainActivity : Activity() {
                 probePool.submit<LiveChannelEntry> { rawEntry.copy(channel = rankLiveRoutes(rawEntry.channel)) }
             }
             rankedEntries.forEach { future ->
-                val entry = runCatching { future.get(3, java.util.concurrent.TimeUnit.SECONDS) }.getOrNull() ?: return@forEach
+                val entry = runCatching { future.get(3, java.util.concurrent.TimeUnit.SECONDS) }.getOrDefault(entries[rankedEntries.indexOf(future)])
                 val key = normalizeChannelMatchKey(entry.channel.name)
                 val previous = merged[key]
                 if (previous == null) merged[key] = entry
@@ -1385,7 +1385,7 @@ class MainActivity : Activity() {
                 val previousChannelName = channelList.selectedItem?.toString()?.substringBefore("  ·")
                 loadedLiveChannels = aggregated
                 val groupOrder = listOf("📺 央视频道", "📡 卫视频道", "🌏 港澳频道", "🏅 体育频道", "⚽ 赛事直播")
-                val groups = groupOrder.filter { group -> aggregated.any { it.channel.group == group } }
+                val groups = groupOrder
                 groupList.adapter = remoteListAdapter(groups.map { group ->
                     "$group  ·  ${aggregated.count { it.channel.group == group }}"
                 })
