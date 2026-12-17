@@ -332,20 +332,13 @@ class MainActivity : Activity() {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(7, 19, 37), Color.rgb(15, 40, 66)))
         }
-        val jieBrand = LinearLayout(this).apply {
-            orientation = LinearLayout.HORIZONTAL
-            gravity = Gravity.CENTER_VERTICAL
-            setPadding(dp(12), dp(10), dp(8), dp(2))
+        val jieBrand = ImageView(this).apply {
+            setImageResource(R.drawable.jiegex_logo)
+            contentDescription = "JIE 金色笑脸"
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            setPadding(dp(8), dp(8), dp(8), dp(4))
         }
-        jieBrand.addView(label("JIE", 25, Color.WHITE).apply {
-            typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
-            letterSpacing = 0.04f
-        })
-        jieBrand.addView(label("⌣", 34, Color.rgb(226, 163, 38)).apply {
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
-            setPadding(dp(4), 0, 0, 0)
-        })
-        groupColumn.addView(jieBrand)
+        groupColumn.addView(jieBrand, LinearLayout.LayoutParams(dp(166), dp(104)))
         sourceUpdatedLabel = label("最新更新：等待首次拉取", 10, Color.rgb(132, 190, 226)).apply {
             setPadding(dp(12), 0, dp(8), dp(12))
             maxLines = 1
@@ -1370,9 +1363,13 @@ class MainActivity : Activity() {
                             listOf(ParsedChannel(enabled.name, enabled.name, listOf(ParsedRoute(sourceUrl))))
                         } else {
                             val playlistText = SourceHttp.get(sourceUrl)
-                            Regex("""# JIEGEX-UPDATED:\s*(.+)""").find(playlistText)?.groupValues?.getOrNull(1)?.trim()?.let { stamp ->
-                                handler.post { sourceUpdatedLabel.text = "最新更新：$stamp" }
-                            }
+                            Regex("""# JIEGEX-UPDATED:\s*(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})""")
+                                .find(playlistText)?.let { match ->
+                                    val stamp = "${match.groupValues[1]} ${match.groupValues[2]}"
+                                    getSharedPreferences("vela_settings", MODE_PRIVATE).edit()
+                                        .putString("live_last_refresh", stamp).apply()
+                                    handler.post { sourceUpdatedLabel.text = "最新更新：$stamp" }
+                                }
                             LiveSourceParser.parse(playlistText).map { channel ->
                                 channel.copy(group = channel.group.removePrefix("${enabled.name} · ").trim())
                             }.also { if (it.isEmpty()) error("未识别到频道") }
@@ -1480,9 +1477,15 @@ class MainActivity : Activity() {
                 }
                 updateStatus(if (failures.isEmpty()) summary else "$summary；失败 ${failures.size} 个源")
                 if (final) {
-                    val refreshedAt = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
+                    val savedStamp = getSharedPreferences("vela_settings", MODE_PRIVATE)
+                        .getString("live_last_refresh", null)
+                    val refreshedAt = savedStamp?.takeIf {
+                        Regex("""\d{4}-\d{2}-\d{2} \d{2}:\d{2}""").matches(it)
+                    } ?: java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault())
+                        .format(java.util.Date())
                     sourceUpdatedLabel.text = "最新更新：$refreshedAt"
-                    getSharedPreferences("vela_settings", MODE_PRIVATE).edit().putString("live_last_refresh", refreshedAt).apply()
+                    getSharedPreferences("vela_settings", MODE_PRIVATE).edit()
+                        .putString("live_last_refresh", refreshedAt).apply()
                     Toast.makeText(this, summary, Toast.LENGTH_LONG).show()
                     if (failures.isNotEmpty()) Toast.makeText(this, failures.joinToString("\n"), Toast.LENGTH_LONG).show()
                 }
