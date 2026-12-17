@@ -1,0 +1,96 @@
+const PROVIDERS = [
+  ["baidu", /(^|\.)pan\.baidu\.com$/i],
+  ["quark", /(^|\.)pan\.quark\.cn$/i],
+  ["115", /(^|\.)115\.com$/i],
+  ["aliyun", /(^|\.)(alipan\.com|aliyundrive\.com)$/i],
+  ["mobile", /(^|\.)(caiyun\.139\.com|yun\.139\.com|139\.com)$/i]
+];
+const MEDIA_EXT = /\.(m3u8|mpd|mp4|m4v|mkv|ts|mov|webm)(?:$|[?#])/i;
+const GB = 1024 ** 3;
+
+export function detectCloudProvider(value) {
+  try { const url = new URL(value); return PROVIDERS.find(([, pattern]) => pattern.test(url.hostname))?.[0] || null; }
+  catch { return null; }
+}
+export function cacheRootForMount(mountPath) {
+  const mount = String(mountPath || "").trim().replace(/\\/g, "/").replace(/\/+$/, "");
+  if (!mount.startsWith("/") || mount.startsWith("//") || mount.split("/").some(part => part === "." || part === "..")) throw new Error("OpenList mount path must be an absolute, normalized path");
+  if (mount === "/") throw new Error("A storage mount path is required; root-wide cache operations are forbidden");
+  return mount + "/VELA_Cache";
+}
+export function isInsideCache(cacheRoot, candidate) {
+  const root = String(cacheRoot || "").replace(/\/+$/, "");
+  const path = String(candidate || "").replace(/\\/g, "/");
+  if (!root.startsWith("/") || root.split("/").some(part => part === "..")) return false;
+  if (!path.startsWith(root + "/") || path.split("/").some(part => part === ".." || part === ".")) return false;
+  return path.length > root.length + 1;
+}
+export class OpenListClient {
+  constructor({ baseUrl, token, fetchImpl = fetch }) {
+    const base = new URL(baseUrl);
+    if (!["http:", "https:"].includes(base.protocol) || base.username || base.password || base.search || base.hash) throw new Error("OpenList base URL must be a clean HTTP(S) URL without embedded credentials");
+    if (!String(token || "").trim()) throw new Error("OpenList API token is required");
+    this.baseUrl = base.toString().replace(/\/+$/, "");
+    this.token = String(token).trim();
+    this.fetchImpl = fetchImpl;
+  }
+  async request(endpoint, body) {
+    const response = await this.fetchImpl(this.baseUrl + "/api/fs/" + endpoint, {
+      method: "POST", headers: { Authorization: this.token, "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body)
+    });
+    if (!response.ok) throw new Error("OpenList HTTP " + response.status);
+    const payload = await response.json();
+    if (payload?.code !== 200) throw new Error("OpenList: " + (payload?.message || "API request failed"));
+    return payload.data;
+  }
+  list(path, page = 1, perPage = 0) { return this.request("list", { path, password: "", page, per_page: perPage, refresh: true }); }
+  get(path) { return this.request("get", { path, password: "" }); }
+  async enqueueDirectTransfer(mountPath, mediaUrl) {
+    const cachePath = cacheRootForMount(mountPath);
+    const provider = detectCloudProvider(mediaUrl);
+    if (provider) return { status: "manual-required", provider, cachePath, reason: "Provider share links require that provider's own authorization/driver; a share page is not a direct media URL." };
+    const url = new URL(mediaUrl);
+    if (!["http:", "https:"].includes(url.protocol) || !MEDIA_EXT.test(url.href)) throw new Error("Only a direct HTTP(S) media URL can use OpenList SimpleHttp offline download");
+    const data = await this.request("add_offline_download", { path: cachePath, urls: [url.toString()], tool: "SimpleHttp", delete_policy: "delete_never" });
+    return { status: "queued", cachePath, data };
+  }
+  async listCacheFiles(mountPath, maxDepth = 8) {
+    const root = cacheRootForMount(mountPath), files = [];
+    const visit = async (dir, depth) => {
+      if (depth > maxDepth) throw new Error("Cache scan depth limit exceeded");
+      const data = await this.list(dir);
+      for (const item of data?.content || []) {
+        const path = dir.replace(/\/+$/, "") + "/" + item.name;
+        if (!isInsideCache(root, path)) throw new Error("OpenList returned a path outside the VELA_Cache whitelist");
+        if (item.is_dir) await visit(path, depth + 1); else files.push({ ...item, path, parent: dir });
+      }
+    };
+    await visit(root, 0);
+    return files;
+  }
+  async removeCacheFile(mountPath, filePath) {
+    const root = cacheRootForMount(mountPath);
+    if (!isInsideCache(root, filePath)) throw new Error("Refusing deletion outside the exact /VELA_Cache/ subtree");
+    const name = filePath.slice(filePath.lastIndexOf("/") + 1), parent = filePath.slice(0, filePath.lastIndexOf("/"));
+    if (!name || name === "." || name === "..") throw new Error("Invalid cache filename");
+    return this.request("remove", { dir: parent, names: [name] });
+  }
+  async cleanupCache(mountPath, quota, watchedAt = {}) {
+    if (!quota || !Number.isFinite(quota.availableBytes) || !Number.isFinite(quota.totalBytes) || quota.totalBytes <= 0) return { status: "skipped", reason: "Storage quota is unavailable; automatic deletion is disabled." };
+    const available = quota.availableBytes, usedRatio = 1 - available / quota.totalBytes;
+    if (!(available < 30 * GB || usedRatio > 0.90)) return { status: "not-needed", deleted: [] };
+    const targetFree = Math.max(30 * GB, quota.totalBytes * 0.10) + GB, required = Math.max(0, targetFree - available);
+    const files = await this.listCacheFiles(mountPath);
+    const ordered = files.filter(file => !file.is_dir && Number(file.size) >= 0).map(file => {
+      const watched = Number(watchedAt[file.path]), created = Date.parse(file.created || ""), modified = Date.parse(file.modified || "");
+      return { ...file, lastUse: Number.isFinite(watched) && watched > 0 ? watched : (Number.isFinite(created) ? created : (Number.isFinite(modified) ? modified : 0)) };
+    }).sort((a, b) => a.lastUse - b.lastUse);
+    let freed = 0; const deleted = [];
+    for (const file of ordered) {
+      if (freed >= required) break;
+      await this.removeCacheFile(mountPath, file.path);
+      freed += Number(file.size) || 0; deleted.push(file.path);
+    }
+    return { status: freed >= required ? "cleaned" : "insufficient-cache", freedBytes: freed, requiredBytes: required, deleted };
+  }
+}
