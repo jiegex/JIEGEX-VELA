@@ -136,7 +136,7 @@ class MpvFallbackView(
         runCatching {
             MPVLib.attachSurface(holder.surface)
             MPVLib.setOptionString("force-window", "yes")
-            loadPending()
+            if (pendingUrl != null) loadPending() else MPVLib.setPropertyString("vo", "gpu")
         }.onFailure { post { onPlaybackError(it.message ?: "libmpv Surface 初始化失败") } }
     }
 
@@ -151,7 +151,7 @@ class MpvFallbackView(
         if (initialized && !destroyed) {
             runCatching {
                 MPVLib.setPropertyString("vo", "null")
-                MPVLib.setOptionString("force-window", "no")
+                MPVLib.setPropertyString("force-window", "no")
                 MPVLib.detachSurface()
             }
         }
