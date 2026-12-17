@@ -813,6 +813,44 @@ class MainActivity : Activity() {
         }
         videoContainer.addView(subtitleView, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+
+        val controls = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            setPadding(dp(8), dp(5), dp(8), dp(5))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat()
+                setColor(Color.argb(185, 8, 17, 39))
+                setStroke(dp(1), Color.argb(120, 75, 160, 220))
+            }
+        }
+        fun control(title: String, action: () -> Unit) {
+            controls.addView(Button(this).apply {
+                text = title
+                isAllCaps = false
+                textSize = 11f
+                minHeight = dp(38)
+                setPadding(dp(9), 0, dp(9), 0)
+                setTextColor(Color.WHITE)
+                setOnClickListener { action() }
+            }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)).apply {
+                marginStart = dp(3); marginEnd = dp(3)
+            })
+        }
+        if (currentEpisodeIndex > 0) {
+            control("设片头结束点") { setCurrentIntroMarker() }
+            control("设片尾开始点") { setCurrentOutroMarker() }
+        } else {
+            control("选台") { showLiveDrawer() }
+            control("线路") { showRoutePicker() }
+        }
+        control("字幕 / 音轨") { showTrackPicker() }
+        control(if (danmakuEnabled) "弹幕开" else "弹幕关") { toggleDanmaku() }
+        videoContainer.addView(controls, FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+            Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
+        ).apply { bottomMargin = dp(14) })
+        styleRemoteControls(controls)
     }
 
     private fun startProgressRecorder() {
