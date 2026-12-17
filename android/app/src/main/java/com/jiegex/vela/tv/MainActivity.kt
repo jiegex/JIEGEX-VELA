@@ -565,8 +565,8 @@ class MainActivity : Activity() {
 
     private fun shiftSubtitleTimeline(text: String, extension: String, offsetMs: Long): String {
         return if (extension == "ass" || extension == "ssa") {
-            val time = Regex("""(?<!\\d)(\\d{1,2}):(\\d{2}):(\\d{2})\\.(\\d{2})(?!\\d)""")
-            text.lineSequence().joinToString("\\n") { line ->
+            val time = Regex("""(?<!\d)(\d{1,2}):(\d{2}):(\d{2})\.(\d{2})(?!\d)""")
+            text.lineSequence().joinToString("\n") { line ->
                 if (!line.startsWith("Dialogue:", true)) line else
                     time.replace(line) { match ->
                         val ms = (((match.groupValues[1].toLong() * 3600 + match.groupValues[2].toLong() * 60 +
@@ -580,7 +580,7 @@ class MainActivity : Activity() {
                     }
             }
         } else {
-            val time = Regex("""(\\d{2}):(\\d{2}):(\\d{2})[,.](\\d{3})""")
+            val time = Regex("""(\d{2}):(\d{2}):(\d{2})[,.](\d{3})""")
             time.replace(text) { match ->
                 val ms = (((match.groupValues[1].toLong() * 3600 + match.groupValues[2].toLong() * 60 +
                     match.groupValues[3].toLong()) * 1000) + match.groupValues[4].toLong() + offsetMs)
@@ -593,7 +593,6 @@ class MainActivity : Activity() {
             }
         }
     }
-
     private fun showPlaybackMenu() {
         if (activeSessionId == null) return
         val items = mutableListOf("选择播放线路")
