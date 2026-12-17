@@ -329,7 +329,7 @@ class MainActivity : Activity() {
         capsule("直播") { groupList.requestFocus() }
         capsule("电影") { showCmsSourcePicker("电影") }
         capsule("电视剧") { showCmsSourcePicker("电视剧") }
-        capsule("YouTube") { showYouTubeSearch() }
+        capsule("YouTube") { showYouTubeHub() }
         capsule("短剧") { Toast.makeText(this, "短剧专区入口已预留", Toast.LENGTH_SHORT).show() }
         capsule("搜索") { showYouTubeSearch() }
         capsule("源管理") { showSourceManager() }
@@ -1141,6 +1141,34 @@ class MainActivity : Activity() {
         currentSourceId = sourceId
         liveGuard.isChecked = true
         beginPlayback(channel.name)
+    }
+
+    private fun showYouTubeHub() {
+        AlertDialog.Builder(this).setTitle("YouTube · 原生专区")
+            .setItems(arrayOf("搜索视频 / 频道", "热门视频", "正在直播")) { _, which ->
+                when (which) {
+                    0 -> showYouTubeSearch()
+                    1 -> showYouTubeBrowse("Trending", "YouTube 热门视频")
+                    2 -> showYouTubeBrowse("live", "YouTube 正在直播")
+                }
+            }.setNegativeButton("关闭", null).show().also { styleDialog(it) }
+    }
+
+    private fun showYouTubeBrowse(kioskId: String, title: String) {
+        updateStatus("正在加载$title…")
+        io.execute {
+            val result = runCatching { YouTubeExtractorClient.browse(kioskId) }
+            runOnUiThread {
+                result.onSuccess { items ->
+                    if (items.isEmpty()) Toast.makeText(this, "当前没有可显示的项目", Toast.LENGTH_SHORT).show()
+                    else AlertDialog.Builder(this).setTitle("$title · ${items.size}")
+                        .setItems(items.map { it.title }.toTypedArray()) { _, index ->
+                            val item = items[index]
+                            playYouTubeUrl(item.title, item.url)
+                        }.setNegativeButton("关闭", null).show().also { styleDialog(it) }
+                }.onFailure { Toast.makeText(this, "$title 加载失败：${it.message}", Toast.LENGTH_LONG).show() }
+            }
+        }
     }
 
     private fun showYouTubeSearch() {
