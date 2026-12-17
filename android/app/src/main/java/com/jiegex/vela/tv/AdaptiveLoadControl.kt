@@ -9,16 +9,22 @@ import androidx.media3.exoplayer.LoadControl
  * Delegates allocation and start thresholds to Media3 while re-checking runtime
  * memory pressure during loading. The byte target is a starting target, not a hard cap.
  */
-class AdaptiveLoadControl(
+class AdaptiveLoadControl private constructor(
     context: Context,
     private val live: Boolean,
-    targetBufferBytes: Int,
-    private val performanceTier: String
-) : LoadControl by createDelegate(live, targetBufferBytes, performanceTier) {
+    private val performanceTier: String,
+    private val delegate: DefaultLoadControl
+) : LoadControl by delegate {
+
+    constructor(
+        context: Context,
+        live: Boolean,
+        targetBufferBytes: Int,
+        performanceTier: String
+    ) : this(context, live, performanceTier, createDelegate(live, targetBufferBytes, performanceTier))
 
     private val appContext = context.applicationContext
     private val activityManager = appContext.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
-    private val delegate = createDelegate(live, targetBufferBytes, performanceTier)
 
     override fun shouldContinueLoading(
         playbackPositionUs: Long,
