@@ -33,7 +33,8 @@ app.innerHTML = `
 <div class="player-overlay" id="player-overlay" hidden><div class="player-window"><div class="player-top"><b id="playing-name">正在播放</b><div class="player-actions"><button id="switch-route" hidden>切换线路</button><button id="close-player">✕</button></div></div><video id="video" controls autoplay playsinline></video><p id="player-message">正在连接线路…</p></div></div>`
 const $ = s => document.querySelector(s)
 let channels=[], selectedGroup='全部', hls=null, currentRoutes=[], currentRouteIndex=0
-const favorites=new Set(JSON.parse(localStorage.getItem('vela-favorites')||'[]'))
+const favorites=new Set()
+try{const savedFavorites=JSON.parse(localStorage.getItem('vela-favorites')||'[]');if(Array.isArray(savedFavorites))savedFavorites.forEach(name=>{if(typeof name==='string')favorites.add(name)})}catch{}
 function parseM3U(raw){
  const lines=raw.replace(/^\uFEFF/,'').split(/\r?\n/), merged=new Map()
  for(let i=0;i<lines.length;i++){const line=lines[i].trim();if(!line.startsWith('#EXTINF:'))continue
@@ -66,7 +67,7 @@ function render(){
  $('#group-title').textContent=(all.find(g=>g[0]===selectedGroup)||all[0])[1];$('#channel-count').textContent=list.length+' 个频道'
  $('#channel-grid').innerHTML=list.length?list.map(c=>'<div class="channel-card"><button class="channel-play" data-name="'+escapeHtml(c.name)+'" data-routes="'+encodeURIComponent(JSON.stringify(c.routes))+'"><span class="channel-logo"><span class="logo-fallback">'+escapeHtml(channelMark(c.name))+'</span>'+(c.logo?'<img src="'+escapeHtml(c.logo)+'" alt="" onerror="this.hidden=true">':'')+'</span><b>'+escapeHtml(c.name)+'</b>'+(c.routes.length>1?'<small class="route-count">'+c.routes.length+'线</small>':'')+'<i>▶</i></button><button class="favorite-toggle" data-name="'+escapeHtml(c.name)+'" aria-label="收藏频道">'+(favorites.has(c.name)?'★':'☆')+'</button></div>').join(''):'<p>没有找到频道</p>'
  document.querySelectorAll('.channel-play').forEach(b=>b.addEventListener('click',()=>{const routes=JSON.parse(decodeURIComponent(b.dataset.routes));play(routes[0],b.dataset.name,routes)}))
- document.querySelectorAll('.favorite-toggle').forEach(b=>b.addEventListener('click',()=>{const name=b.dataset.name;if(favorites.has(name))favorites.delete(name);else favorites.add(name);localStorage.setItem('vela-favorites',JSON.stringify([...favorites]));render()}))
+ document.querySelectorAll('.favorite-toggle').forEach(b=>b.addEventListener('click',()=>{const name=b.dataset.name;if(favorites.has(name))favorites.delete(name);else favorites.add(name);try{localStorage.setItem('vela-favorites',JSON.stringify([...favorites]))}catch{}render()}))
 }
 async function loadLive(force=false){
  if(channels.length&&!force){render();return}
