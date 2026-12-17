@@ -63,7 +63,8 @@ class MainActivity : Activity() {
     private var cmsDetailDialog: Dialog? = null
     private var cmsEpisodeListView: ListView? = null
     private var geekPanel: View? = null
-    private var geekPanelVisible = true
+    private var geekPanelVisible = false
+    private var liveBrowserPanel: View? = null
     private var activeVideoDecoderName = "未知"
     private var bandwidthMeter: DefaultBandwidthMeter? = null
     private var mpvFallbackView: MpvFallbackView? = null
@@ -267,8 +268,24 @@ class MainActivity : Activity() {
             setPadding(dp(16), dp(12), 0, dp(12))
             setBackgroundColor(Color.argb(64, 28, 37, 65))
         }
-        screen.addView(label("直播频道 · 分组 / 频道", 15, Color.WHITE).apply {
-            setPadding(0, 0, 0, dp(6))
+        val homeHero = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(16), dp(20), dp(16))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.argb(210, 25, 57, 91), Color.argb(175, 13, 29, 54))).apply {
+                cornerRadius = dp(18).toFloat()
+                setStroke(dp(1), Color.argb(115, 105, 180, 225))
+            }
+            addView(label("JIEGEX-VELA  ·  为大屏而生", 20, Color.WHITE).apply {
+                typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
+            })
+            addView(label("直播 · 电影 · 剧集 · YouTube     多源聚合 / 自动切线", 12, Color.rgb(177, 207, 231)).apply {
+                setPadding(0, dp(7), 0, 0)
+            })
+        }
+        screen.addView(homeHero, LinearLayout.LayoutParams.MATCH_PARENT, dp(92))
+        screen.addView(label("直播频道  /  选择分类与频道开始观看", 14, Color.WHITE).apply {
+            setPadding(dp(2), dp(12), 0, dp(8))
         })
         val liveBrowser = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         groupList = ListView(this).apply {
@@ -293,15 +310,20 @@ class MainActivity : Activity() {
         groupList.nextFocusRightId = channelList.id
         liveBrowser.clipChildren = false
         liveBrowser.clipToPadding = false
-        liveBrowser.addView(groupList, LinearLayout.LayoutParams(dp(180), dp(142)))
-        liveBrowser.addView(channelList, LinearLayout.LayoutParams(0, dp(142), 1f))
-        screen.addView(liveBrowser)
-        screen.addView(label("VIDEO OUTPUT · Media3", 14, Color.LTGRAY).apply { setPadding(0, dp(8), 0, dp(8)) })
+        liveBrowser.addView(groupList, LinearLayout.LayoutParams(dp(180), ViewGroup.LayoutParams.MATCH_PARENT))
+        liveBrowser.addView(channelList, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
+        liveBrowserPanel = liveBrowser
+        screen.addView(liveBrowser, LinearLayout.LayoutParams.MATCH_PARENT, 0).also { /* weighted below */ }
+        (liveBrowser.layoutParams as? LinearLayout.LayoutParams)?.let { it.height = 0; it.weight = 1f; liveBrowser.layoutParams = it }
+        videoContainer.visibility = View.GONE
         screen.addView(videoContainer, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         screen.addView(label("遥控器：方向键切换焦点 · 返回键停止 / 退出", 12, Color.GRAY).apply {
             setPadding(0, dp(8), 0, 0)
         })
 
+        // Diagnostics and raw URL inputs stay available, but never occupy the launch screen.
+        geekPanel = panel
+        panel.visibility = View.GONE
         root.addView(panel)
         root.addView(screen, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f))
 
@@ -348,10 +370,12 @@ class MainActivity : Activity() {
         shell.addView(root, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         setContentView(shell)
         shell.post { styleRemoteControls(shell) }
-        playButton.requestFocus()
+        groupList.requestFocus()
     }
 
     private fun beginPlayback(connectingTitle: String? = null) {
+        liveBrowserPanel?.visibility = View.GONE
+        videoContainer.visibility = View.VISIBLE
         playbackRequestLabel = connectingTitle?.takeIf { it.isNotBlank() }
         val parsed = routeInput.text.toString()
             .lineSequence()
@@ -771,6 +795,7 @@ class MainActivity : Activity() {
     private fun toggleGeekPanel() {
         geekPanelVisible = !geekPanelVisible
         geekPanel?.visibility = if (geekPanelVisible) View.VISIBLE else View.GONE
+        if (geekPanelVisible) routeInput.requestFocus() else videoContainer.requestFocus()
         Toast.makeText(this, if (geekPanelVisible) "极客参数面板已展开" else "极客参数面板已折叠", Toast.LENGTH_SHORT).show()
     }
 
@@ -847,6 +872,9 @@ class MainActivity : Activity() {
         routes = emptyList()
         routeList.adapter = null
         updateStatus(message)
+        liveBrowserPanel?.visibility = View.VISIBLE
+        videoContainer.visibility = View.GONE
+        groupList.requestFocus()
     }
 
     private fun invalidateSession() {
@@ -1796,10 +1824,8 @@ class MainActivity : Activity() {
             }
         }
         if (keyCode == KeyEvent.KEYCODE_MENU || keyCode == KeyEvent.KEYCODE_SETTINGS) {
-            if (activeSessionId != null) {
-                showPlaybackMenu()
-                return true
-            }
+            toggleGeekPanel()
+            return true
         }
         if (keyCode == KeyEvent.KEYCODE_BACK) {
             if (activeSessionId != null || player != null) {
