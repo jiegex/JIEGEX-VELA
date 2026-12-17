@@ -1305,7 +1305,7 @@ class MainActivity : Activity() {
                             listOf(ParsedChannel(enabled.name, enabled.name, listOf(ParsedRoute(sourceUrl))))
                         } else {
                             val playlistText = SourceHttp.get(sourceUrl)
-                            Regex("""# JIEGEX-UPDATED:\\s*(.+)""").find(playlistText)?.groupValues?.getOrNull(1)?.trim()?.let { stamp ->
+                            Regex("""# JIEGEX-UPDATED:\s*(.+)""").find(playlistText)?.groupValues?.getOrNull(1)?.trim()?.let { stamp ->
                                 handler.post { sourceUpdatedLabel.text = "最新更新：$stamp" }
                             }
                             LiveSourceParser.parse(playlistText).map { channel ->
