@@ -41,15 +41,27 @@ object OfficialYouTubeProvider : IYouTubeProvider {
     }
 
     override fun browse(category: String, limit: Int): List<YouTubeSearchResult> {
-        val url = HttpUrl.Builder().scheme("https").host("www.googleapis.com")
-            .addPathSegments("youtube/v3/videos")
-            .addQueryParameter("part", "snippet")
-            .addQueryParameter("chart", "mostPopular")
-            .addQueryParameter("regionCode", "US")
-            .addQueryParameter("maxResults", limit.coerceIn(1, 50).toString())
-            .addQueryParameter("key", apiKey())
-            .build()
-        return fetchItems(url)
+        val boundedLimit = limit.coerceIn(1, 50).toString()
+        val builder = HttpUrl.Builder().scheme("https").host("www.googleapis.com")
+        if (category == "live") {
+            builder.addPathSegments("youtube/v3/search")
+                .addQueryParameter("part", "snippet")
+                .addQueryParameter("type", "video")
+                .addQueryParameter("eventType", "live")
+                .addQueryParameter("maxResults", boundedLimit)
+        } else {
+            builder.addPathSegments("youtube/v3/videos")
+                .addQueryParameter("part", "snippet")
+                .addQueryParameter("chart", "mostPopular")
+                .addQueryParameter("regionCode", java.util.Locale.getDefault().country.ifBlank { "US" })
+                .addQueryParameter("maxResults", boundedLimit)
+            when (category) {
+                "trending_gaming" -> builder.addQueryParameter("videoCategoryId", "20")
+                "trending_music" -> builder.addQueryParameter("videoCategoryId", "10")
+            }
+        }
+        builder.addQueryParameter("key", apiKey())
+        return fetchItems(builder.build())
     }
 
     private fun fetchItems(url: HttpUrl): List<YouTubeSearchResult> {
