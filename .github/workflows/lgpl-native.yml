@@ -6,6 +6,8 @@ on:
     branches: [main]
     paths:
       - 'android/app/**'
+      - 'android/settings.gradle.kts'
+      - 'android/gradle.properties'
       - 'scripts/build_lgpl_native.sh'
       - 'scripts/patch_mpv_ffmpeg8.py'
       - '.github/workflows/lgpl-native.yml'
@@ -63,12 +65,15 @@ jobs:
           max_attempts=5
           for attempt in $(seq 1 "$max_attempts"); do
             echo "Gradle release build attempt $attempt/$max_attempts"
-            if gradle -p android :app:assembleRelease --no-daemon \
+            set +e
+            gradle -p android :app:assembleRelease --no-daemon \
               -Dorg.gradle.internal.http.connectionTimeout=30000 \
-              -Dorg.gradle.internal.http.socketTimeout=60000 2>&1 | tee "$log_file"; then
+              -Dorg.gradle.internal.http.socketTimeout=60000 2>&1 | tee "$log_file"
+            status=${PIPESTATUS[0]}
+            set -e
+            if [ "$status" -eq 0 ]; then
               exit 0
             fi
-            status=${PIPESTATUS[0]}
             if ! grep -Eqi 'HTTP[^0-9]*(429|500|502|503|504)|status code (429|500|502|503|504)|Too Many Requests|timed out|Read timed out|Connection reset' "$log_file"; then
               echo "Non-transient Gradle failure; refusing to retry."
               exit "$status"
