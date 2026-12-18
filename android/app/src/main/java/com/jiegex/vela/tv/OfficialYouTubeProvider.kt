@@ -61,8 +61,12 @@ object OfficialYouTubeProvider : IYouTubeProvider {
             val items = JSONObject(body).optJSONArray("items") ?: return emptyList()
             return (0 until items.length()).mapNotNull { index ->
                 val item = items.optJSONObject(index) ?: return@mapNotNull null
-                val id = item.optJSONObject("id")?.optString("videoId")
-                    ?.takeIf { it.isNotBlank() && it != "null" } ?: return@mapNotNull null
+                val rawId = item.opt("id")
+                val id = when (rawId) {
+                    is JSONObject -> rawId.optString("videoId")
+                    is String -> rawId
+                    else -> ""
+                }.takeIf { it.isNotBlank() && it != "null" } ?: return@mapNotNull null
                 val snippet = item.optJSONObject("snippet") ?: return@mapNotNull null
                 val title = snippet.optString("title").takeIf { it.isNotBlank() } ?: return@mapNotNull null
                 YouTubeSearchResult(title, "https://www.youtube.com/watch?v=$id", snippet.optString("channelTitle"))
