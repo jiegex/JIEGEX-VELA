@@ -2946,20 +2946,7 @@ class MainActivity : Activity() {
         }
         videoContainer.setBackgroundColor(Color.TRANSPARENT)
         videoContainer.bringToFront()
-        if (videoContainer.findViewWithTag<View>("jiegex-watermark") == null) {
-            val watermark = ImageView(this).apply {
-                tag = "jiegex-watermark"
-                setImageResource(R.drawable.jiegex_watermark)
-                scaleType = ImageView.ScaleType.FIT_CENTER
-                contentDescription = "JIE 品牌水印"
-                isFocusable = false
-                isClickable = false
-            }
-            videoContainer.addView(watermark, FrameLayout.LayoutParams(dp(126), dp(82), Gravity.TOP or Gravity.START).apply {
-                leftMargin = dp(26)
-                topMargin = dp(18)
-            })
-        }
+        // Live video remains completely clean: no JIE/VELA overlay or watermark.
         videoContainer.layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT)
         window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_FULLSCREEN or
