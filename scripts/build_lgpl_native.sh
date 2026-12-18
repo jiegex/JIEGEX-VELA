@@ -62,6 +62,24 @@ for old, new in pins.items():
 download.write_text(body)
 PY
 
+# mpv 0.40.0 predates FFmpeg 8's removal of deprecated FF_PROFILE_* aliases.
+# Keep the pinned FFmpeg n8.0 build and use the supported AV_PROFILE_* API.
+python3 - "$UPSTREAM/buildscripts/deps/mpv/demux/demux_mkv.c" <<'PY'
+from pathlib import Path
+import sys
+p = Path(sys.argv[1])
+s = p.read_text()
+for old, new in (
+    ("FF_PROFILE_ARIB_PROFILE_A", "AV_PROFILE_ARIB_PROFILE_A"),
+    ("FF_PROFILE_ARIB_PROFILE_C", "AV_PROFILE_ARIB_PROFILE_C"),
+    ("FF_PROFILE_UNKNOWN", "AV_PROFILE_UNKNOWN"),
+):
+    if old not in s:
+        raise SystemExit(f"Expected FFmpeg compatibility token missing in {p}: {old}")
+    s = s.replace(old, new)
+p.write_text(s)
+PY
+
 cd "$UPSTREAM/buildscripts"
 export IN_CI=1
 export DONT_BUILD_RELEASE=1
