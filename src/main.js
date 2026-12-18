@@ -1,5 +1,4 @@
 import './style.css'
-import Hls from 'hls.js'
 import { createPlaybackSessionGuard } from './playback-session.js'
 import { OpenListClient, detectCloudProvider } from './openlist-client.js'
 import { mountVodCatalog } from './vod-catalog.js'
@@ -51,7 +50,7 @@ app.innerHTML = `
 <nav class="floating-dock" id="floating-dock" aria-label="VELA 六大入口"><button data-home-page="电视直播"><span>▣</span><b>电视直播</b></button><button data-home-page="影视点播"><span>▧</span><b>影视点播</b></button><button data-home-page="体育赛事"><span>◎</span><b>体育赛事</b></button><button data-home-page="YouTube"><span>▶</span><b>YouTube</b></button><button data-home-page="家庭云盘"><span>▤</span><b>家庭云盘</b></button><button data-home-page="KTV"><span>♫</span><b>KTV</b></button></nav><div class="dock-glow" id="dock-glow" aria-hidden="true"></div>
  <div class="player-overlay" id="player-overlay" hidden><div class="player-window"><div class="player-top"><b id="playing-name">正在播放</b><div class="player-actions"><button id="switch-route" hidden>切换线路</button><button id="close-player">✕</button></div></div><video id="video" controls autoplay playsinline></video><div id="route-bar" class="route-bar"></div><p id="player-message">正在连接线路…</p></div></div>`
 const $ = s => document.querySelector(s)
-let channels=[], selectedGroup='📺 央视频道', hls=null, currentRoutes=[], currentRouteIndex=0, routeLatencies=new Map(), autoRoute=true, currentPage='电视直播', loadedFeedMode=null
+let channels=[], selectedGroup='📺 央视频道', hls=null, hlsModulePromise=null, currentRoutes=[], currentRouteIndex=0, routeLatencies=new Map(), autoRoute=true, currentPage='电视直播', loadedFeedMode=null
 let brandTimer=null
 function showBrand(){
   const liveMode=currentPage==='电视直播'
@@ -233,6 +232,10 @@ function webPlaybackProfile(mode='live'){
  if(mode==='live')return {tier,targetMiB,lowLatencyMode:true,liveSyncDurationCount:2,liveMaxLatencyDurationCount:5,maxBufferLength:8,maxMaxBufferLength:16,backBufferLength:12}
  return {tier,targetMiB,lowLatencyMode:false,maxBufferLength:tier==='entry'?20:tier==='high'?60:40,maxMaxBufferLength:tier==='entry'?30:tier==='high'?90:60,backBufferLength:tier==='entry'?15:30}
 }
+async function loadHlsEngine(){
+ if(!hlsModulePromise)hlsModulePromise=import('hls.js').then(module=>module.default).catch(error=>{hlsModulePromise=null;throw error})
+ return hlsModulePromise
+}
 function failCurrentRoute(reason){
  routeLatencies.set(currentRoutes[currentRouteIndex],Number.MAX_SAFE_INTEGER)
  if(currentRouteIndex+1<currentRoutes.length){
@@ -251,7 +254,7 @@ async function probeRoute(url){
  const start=performance.now()
  try{const response=await fetch(url,{headers:{Range:'bytes=0-0'},cache:'no-store',signal:AbortSignal.timeout(1800)});if(!response.ok)return null;return Math.round(performance.now()-start)}catch{return null}
 }
-function play(url,name,routes=[url],mode='live'){
+async function play(url,name,routes=[url],mode='live'){
  const sessionToken=playbackSession.begin()
  currentRoutes=routes.length?routes:[url];currentRouteIndex=Math.max(0,currentRoutes.indexOf(url));renderRouteBar()
  const routesForProbe=[...currentRoutes]
@@ -270,6 +273,11 @@ function play(url,name,routes=[url],mode='live'){
  const v=$('#video');$('#player-overlay').hidden=false;showBrand();if(mode==='live'){$('#live-empty').hidden=true;openLiveGuide()}$('#playing-name').textContent=name;$('#player-message').textContent='正在连接线路 '+(currentRouteIndex+1)+'/'+currentRoutes.length+'…'
  if(hls){hls.destroy();hls=null}v.onerror=null;v.pause();v.removeAttribute('src');v.load()
  v.onerror=()=>failCurrentRoute('当前线路解码或网络错误。')
+ const nativeHls=v.canPlayType('application/vnd.apple.mpegurl')
+ if(nativeHls){v.src=url;v.play().catch(()=>$('#player-message').textContent='请按播放键开始观看');return}
+ let Hls
+ try{Hls=await loadHlsEngine()}catch{if(playbackSession.isCurrent(sessionToken))$('#player-message').textContent='播放器组件加载失败，请稍后重试。';return}
+ if(!playbackSession.isCurrent(sessionToken))return
  if(Hls.isSupported()){
   const profile=webPlaybackProfile(mode)
   hls=new Hls({enableWorker:true,lowLatencyMode:profile.lowLatencyMode,liveSyncDurationCount:profile.liveSyncDurationCount,liveMaxLatencyDurationCount:profile.liveMaxLatencyDurationCount,maxBufferLength:profile.maxBufferLength,maxMaxBufferLength:profile.maxMaxBufferLength,maxBufferSize:profile.targetMiB*1024*1024,backBufferLength:profile.backBufferLength,capLevelToPlayerSize:true})
@@ -277,9 +285,7 @@ function play(url,name,routes=[url],mode='live'){
   hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>$('#player-message').textContent='请按播放键开始观看'))
   hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)failCurrentRoute('当前线路播放失败。')})
   $('#player-message').textContent='智能直播缓冲 · '+profile.tier+' 设备档位'
- }
- else if(v.canPlayType('application/vnd.apple.mpegurl')){v.src=url;v.play().catch(()=>$('#player-message').textContent='请按播放键开始观看')}
- else $('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'
+ }else $('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'
 }
 window.addEventListener('vela:play-vod',event=>{const detail=event.detail||{};if(detail.url)play(detail.url,detail.title||'影视播放',[detail.url],'vod')})
 function close(){playbackSession.invalidate();if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-overlay').hidden=true;showBrand();if(currentPage==='电视直播'||currentPage==='体育赛事'){$('#live-empty').hidden=false;if(currentPage==='电视直播')openLiveGuide()}}
