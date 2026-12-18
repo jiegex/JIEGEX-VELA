@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIR = ROOT / "pic"
 OUTPUT_DIR = ROOT / "assets" / "brand"
 PUBLIC_OUTPUT_DIR = ROOT / "public" / "brand"
+ANDROID_OUTPUT_DIR = ROOT / "android" / "app" / "src" / "main" / "res" / "drawable-nodpi"
 WATERMARK_ALPHA = 0.75
 BACKGROUND = np.array([255.0, 255.0, 255.0], dtype=np.float32)
 BACKGROUND_NOISE_CUTOFF = 0.025
@@ -150,6 +151,7 @@ def validate_asset(path: Path, expected_size: tuple[int, int], watermark: bool =
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     PUBLIC_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    ANDROID_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     for name in ("JGX", "NJG"):
         source = SOURCE_DIR / f"{name}.jpg"
         if not source.is_file():
@@ -169,11 +171,14 @@ def main() -> None:
         logo.save(public_original_path, optimize=True)
         night.save(public_night_path, optimize=True)
         watermark.save(public_watermark_path, optimize=True)
+        android_logo_path = ANDROID_OUTPUT_DIR / "jiegex_logo.png"
+        night.save(android_logo_path, optimize=True)
         validate_asset(original_path, logo.size)
         validate_night_asset(night_path)
         validate_asset(watermark_path, logo.size, watermark=True)
         validate_asset(public_original_path, logo.size)
         validate_night_asset(public_night_path)
+        validate_night_asset(android_logo_path)
         validate_asset(public_watermark_path, logo.size, watermark=True)
         print(f"{name}: generated source and public RGBA assets; silver-white/gold night logo; fit=contain")
 
