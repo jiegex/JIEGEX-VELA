@@ -17,7 +17,8 @@ import java.net.URL
 import java.security.SecureRandom
 import android.util.Base64
 import java.util.Collections
-import java.util.concurrent.Executors
+import java.util.concurrent.ArrayBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
 
 sealed class TransferPayload {
@@ -40,7 +41,11 @@ class QrSourceTransferServer(
         private const val MAX_REQUESTS = 240
     }
 
-    private val executor = Executors.newCachedThreadPool()
+    private fun newExecutor() = ThreadPoolExecutor(4, 4, 0L, TimeUnit.MILLISECONDS,
+        ArrayBlockingQueue<Runnable>(16), ThreadPoolExecutor.AbortPolicy())
+    private var executor = newExecutor()
+    private val activeSockets = Collections.synchronizedSet(mutableSetOf<Socket>())
+    @Volatile private var acceptThread: Thread? = null
     @Volatile private var running = false
     @Volatile private var submitted = false
     private var server: ServerSocket? = null
@@ -52,6 +57,7 @@ class QrSourceTransferServer(
 
     @Synchronized fun start(): String {
         stop()
+        executor = newExecutor()
         val ip = localIpv4() ?: error("未找到局域网 IPv4 地址，请确认电视已连接 Wi-Fi 或网线")
         val secret = ByteArray(24).also { SecureRandom().nextBytes(it) }
         token = Base64.encodeToString(secret, Base64.URL_SAFE or Base64.NO_WRAP or Base64.NO_PADDING)
@@ -63,7 +69,10 @@ class QrSourceTransferServer(
         submitted = false
         running = true
         pairingUrl = "http://$ip:${socket.localPort}/$token/"
-        Thread({ acceptLoop(socket) }, "VELA-QR-Acceptor").start()
+        acceptThread = Thread({ acceptLoop(socket) }, "VELA-QR-Acceptor").apply {
+            isDaemon = true
+            start()
+        }
         return pairingUrl
     }
 
@@ -73,6 +82,13 @@ class QrSourceTransferServer(
         pairingUrl = ""
         runCatching { server?.close() }
         server = null
+        acceptThread?.interrupt()
+        acceptThread = null
+        synchronized(activeSockets) {
+            activeSockets.toList().forEach { runCatching { it.close() } }
+            activeSockets.clear()
+        }
+        executor.shutdownNow()
         submitted = false
     }
 
@@ -95,7 +111,19 @@ class QrSourceTransferServer(
             }
             try {
                 val client = listener.accept()
-                executor.execute { handle(client) }
+                activeSockets.add(client)
+                runCatching {
+                    executor.execute {
+                        try {
+                            handle(client)
+                        } finally {
+                            activeSockets.remove(client)
+                        }
+                    }
+                }.onFailure {
+                    activeSockets.remove(client)
+                    runCatching { client.close() }
+                }
             } catch (_: java.net.SocketTimeoutException) {
                 // Periodically check expiry.
             } catch (_: Exception) {
