@@ -2354,7 +2354,7 @@ class MainActivity : Activity() {
         io.execute {
             val result = runCatching {
                 val url = source.config.getString("url")
-                if (source.kind == "M3U") M3UParser.parse(SourceHttp.get(url)) else emptyList()
+                if (source.kind == "M3U") M3UParser.parse(SourceHttp.get(url, sourceId = source.id)) else emptyList()
             }
             runOnUiThread {
                 if (source.kind == "M3U") {
@@ -2397,7 +2397,7 @@ class MainActivity : Activity() {
     private fun showVodManifest(source: VelaSource) {
         io.execute {
             val result = runCatching {
-                VodManifestParser.parse(SourceHttp.get(source.config.getString("url")))
+                VodManifestParser.parse(SourceHttp.get(source.config.getString("url"), sourceId = source.id))
             }
             runOnUiThread {
                 result.onSuccess { providers ->
@@ -2471,7 +2471,7 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this).setTitle("${source.name} · CMS JSON")
             .setItems(arrayOf("浏览影片分类", "搜索影片")) { _, which ->
                 if (which == 0) io.execute {
-                    val result = runCatching { CmsApiClient.categories(baseUrl) }
+                    val result = runCatching { CmsApiClient.categories(baseUrl, source.id) }
                     runOnUiThread {
                         result.onSuccess { categories ->
                             AlertDialog.Builder(this).setTitle("选择影片分类")
@@ -2746,15 +2746,15 @@ class MainActivity : Activity() {
             val outcome = runCatching {
                 val sourceUrl = source.config.getString("url")
                 if (source.kind == "M3U") {
-                    val count = if (isDirectMediaUrl(sourceUrl)) 1 else LiveSourceParser.parse(SourceHttp.get(sourceUrl)).size
+                    val count = if (isDirectMediaUrl(sourceUrl)) 1 else LiveSourceParser.parse(SourceHttp.get(sourceUrl, sourceId = source.id)).size
                     sourceManager.updateRefreshResult(source.id, "成功", count)
                     if (isDirectMediaUrl(sourceUrl)) "识别为单条直链：1 个频道" else "解析成功：$count 个频道"
                 } else if (source.kind == "VOD_MANIFEST") {
-                    val count = VodManifestParser.parse(SourceHttp.get(sourceUrl)).size
+                    val count = VodManifestParser.parse(SourceHttp.get(sourceUrl, sourceId = source.id)).size
                     sourceManager.updateRefreshResult(source.id, "成功", count)
                     "JSON目录读取成功：$count 个已验证可播接口"
                 } else {
-                    val body = SourceHttp.get(sourceUrl)
+                    val body = SourceHttp.get(sourceUrl, sourceId = source.id)
                     val count = CmsJsonParser.categories(body).size
                     sourceManager.updateRefreshResult(source.id, "成功", count)
                     "解析成功：$count 个分类"
