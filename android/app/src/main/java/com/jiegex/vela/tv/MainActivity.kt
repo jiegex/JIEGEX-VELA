@@ -2697,6 +2697,8 @@ class MainActivity : Activity() {
         stopPlayback("播放器已释放")
         handler.removeCallbacksAndMessages(null)
         io.shutdownNow()
+        // Subtitle timeline adjustments create app-private cache files; remove them with the Activity.
+        runCatching { java.io.File(cacheDir, "subtitles").deleteRecursively() }
         super.onDestroy()
     }
 
