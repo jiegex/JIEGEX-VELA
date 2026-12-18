@@ -85,21 +85,21 @@ function oauthJson(response) {
 }
 
 async function handleGoogleOAuth(request, env, pathname) {
-  if (request.method !== "POST") return textError("Method Not Allowed", 405);
+  if (request.method !== "POST") return oauthError("Method Not Allowed", 405);
   if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
-    return textError("Content-Type must be application/json", 415);
+    return oauthError("Content-Type must be application/json", 415);
   }
   if (!env.GOOGLE_OAUTH_CLIENT_ID || !env.GOOGLE_OAUTH_CLIENT_SECRET) {
-    return textError("Google TV OAuth credentials are not configured on this Worker", 503);
+    return oauthError("Google TV OAuth credentials are not configured on this Worker", 503);
   }
 
   let body;
   try {
     const raw = await request.text();
-    if (raw.length > 8192) return textError("Request too large", 413);
+    if (raw.length > 8192) return oauthError("Request too large", 413);
     body = JSON.parse(raw);
   } catch {
-    return textError("Invalid JSON request", 400);
+    return oauthError("Invalid JSON request", 400);
   }
 
   const form = new URLSearchParams({ client_id: env.GOOGLE_OAUTH_CLIENT_ID });
@@ -108,7 +108,7 @@ async function handleGoogleOAuth(request, env, pathname) {
     const requested = Array.isArray(body.scopes) ? body.scopes : ["https://www.googleapis.com/auth/youtube.readonly"];
     const allowed = new Set(["https://www.googleapis.com/auth/youtube.readonly"]);
     if (!requested.length || requested.some((scope) => !allowed.has(scope))) {
-      return textError("Requested OAuth scope is not allowed", 400);
+      return oauthError("Requested OAuth scope is not allowed", 400);
     }
     form.set("scope", requested.join(" "));
     endpoint = "https://oauth2.googleapis.com/device/code";
@@ -121,12 +121,12 @@ async function handleGoogleOAuth(request, env, pathname) {
       form.set("refresh_token", body.refresh_token.slice(0, 4096));
       form.set("grant_type", grantType);
     } else {
-      return textError("Unsupported OAuth grant request", 400);
+      return oauthError("Unsupported OAuth grant request", 400);
     }
     form.set("client_secret", env.GOOGLE_OAUTH_CLIENT_SECRET);
     endpoint = "https://oauth2.googleapis.com/token";
   } else {
-    return textError("Not Found", 404);
+    return oauthError("Not Found", 404);
   }
 
   try {
@@ -138,7 +138,7 @@ async function handleGoogleOAuth(request, env, pathname) {
     });
     return oauthJson(upstream);
   } catch {
-    return textError("Google OAuth service unavailable", 502);
+    return oauthError("Google OAuth service unavailable", 502);
   }
 }
 
