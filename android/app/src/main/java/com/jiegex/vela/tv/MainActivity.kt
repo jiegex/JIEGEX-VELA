@@ -295,15 +295,23 @@ class MainActivity : Activity() {
         val homeHero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(16), dp(20), dp(16))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.argb(210, 25, 57, 91), Color.argb(175, 13, 29, 54))).apply {
-                cornerRadius = dp(18).toFloat()
-                setStroke(dp(1), Color.argb(115, 105, 180, 225))
+            background = if (deviceProfile.renderTier == DeviceProfile.RenderTier.ENTRY) {
+                GradientDrawable().apply {
+                    setColor(Color.argb(226, 16, 39, 65))
+                    cornerRadius = dp(18).toFloat()
+                    setStroke(dp(1), Color.argb(115, 105, 180, 225))
+                }
+            } else {
+                GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(Color.argb(210, 25, 57, 91), Color.argb(175, 13, 29, 54))).apply {
+                    cornerRadius = dp(18).toFloat()
+                    setStroke(dp(1), Color.argb(115, 105, 180, 225))
+                }
             }
             addView(label("JIEGEX-VELA  ·  为大屏而生", 20, Color.WHITE).apply {
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
             })
-            addView(label("直播 · 电影 · 剧集 · YouTube     多源聚合 / 自动切线", 12, Color.rgb(177, 207, 231)).apply {
+            addView(label("直播 · 电影 · 剧集 · YouTube     多源聚合 / 自动切线 · UI ${deviceProfile.renderTier}", 12, Color.rgb(177, 207, 231)).apply {
                 setPadding(0, dp(7), 0, 0)
             })
         }
