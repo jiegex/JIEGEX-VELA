@@ -48,7 +48,7 @@ jobs:
       - name: Upload logo preview files
         uses: actions/upload-artifact@v4
         with:
-          name: vela-logo-preview-\${{ github.sha }}
+          name: vela-logo-preview
           path: assets/brand/*.png
           if-no-files-found: error
           retention-days: 30
