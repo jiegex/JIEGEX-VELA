@@ -184,11 +184,11 @@ object SourceHttp {
     private const val GITHUB_SPORTS_URL = "https://raw.githubusercontent.com/jiegex/jieiptv/main/VELA-SPORTS.m3u"
     private const val JSDELIVR_URL = "https://cdn.jsdelivr.net/gh/jiegex/jieiptv@main/JIEGEX-IPTV.m3u"
 
-    fun get(url: String, timeoutMs: Int = 5000, allowCacheFirst: Boolean = true): String {
+    fun get(url: String, timeoutMs: Int = 5000, allowCacheFirst: Boolean = true, sourceId: String? = null): String {
         if (allowCacheFirst) {
             val cached = readCache(url)
             if (!cached.isNullOrBlank()) {
-                Thread({ runCatching { get(url, timeoutMs, allowCacheFirst = false) } }, "VELA-source-refresh")
+                Thread({ runCatching { get(url, timeoutMs, allowCacheFirst = false, sourceId = sourceId) } }, "VELA-source-refresh")
                     .apply { isDaemon = true; start() }
                 return cached
             }
@@ -222,7 +222,7 @@ object SourceHttp {
                     .header("User-Agent", "JIEGEX-VELA/0.1")
                     .header("Accept", "*/*")
                     .build()
-                val client = NetworkCompat.httpClient().newBuilder()
+                val client = NetworkCompat.httpClient(sourceId).newBuilder()
                     .connectTimeout(timeoutMs.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
                     .readTimeout(timeoutMs.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
                     .callTimeout(timeoutMs.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
@@ -312,15 +312,15 @@ object CmsApiClient {
         return baseUrl + separator + encoded
     }
 
-    fun categories(baseUrl: String): List<CmsCategory> =
-        CmsJsonParser.categories(SourceHttp.get(requestUrl(baseUrl, mapOf("ac" to "list"))))
+    fun categories(baseUrl: String, sourceId: String? = null): List<CmsCategory> =
+        CmsJsonParser.categories(SourceHttp.get(requestUrl(baseUrl, mapOf("ac" to "list")), sourceId = sourceId))
 
-    fun search(baseUrl: String, keyword: String): List<CmsVodItem> =
-        CmsJsonParser.searchResults(SourceHttp.get(requestUrl(baseUrl, mapOf("wd" to keyword))))
+    fun search(baseUrl: String, keyword: String, sourceId: String? = null): List<CmsVodItem> =
+        CmsJsonParser.searchResults(SourceHttp.get(requestUrl(baseUrl, mapOf("wd" to keyword)), sourceId = sourceId))
 
-    fun categoryItems(baseUrl: String, categoryId: String): List<CmsVodItem> =
-        CmsJsonParser.searchResults(SourceHttp.get(requestUrl(baseUrl, mapOf("ac" to "list", "t" to categoryId))))
+    fun categoryItems(baseUrl: String, categoryId: String, sourceId: String? = null): List<CmsVodItem> =
+        CmsJsonParser.searchResults(SourceHttp.get(requestUrl(baseUrl, mapOf("ac" to "list", "t" to categoryId)), sourceId = sourceId))
 
-    fun detail(baseUrl: String, vodId: String): List<CmsEpisodeLine> =
-        CmsJsonParser.detailLines(SourceHttp.get(requestUrl(baseUrl, mapOf("ac" to "detail", "ids" to vodId))))
+    fun detail(baseUrl: String, vodId: String, sourceId: String? = null): List<CmsEpisodeLine> =
+        CmsJsonParser.detailLines(SourceHttp.get(requestUrl(baseUrl, mapOf("ac" to "detail", "ids" to vodId)), sourceId = sourceId))
 }
