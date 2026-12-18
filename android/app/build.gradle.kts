@@ -89,7 +89,7 @@ val verifyMpvNativeLibs by tasks.registering {
                     val elfClass = header[4].toInt() and 0xff
                     val machine = (header[18].toInt() and 0xff) or ((header[19].toInt() and 0xff) shl 8)
                     check(elfClass == signature.first && machine == signature.second) {
-                        "Wrong ELF ABI for \${library.name} in $abi (class=$elfClass, machine=$machine)"
+                        "Wrong ELF ABI for ${library.name} in $abi (class=$elfClass, machine=$machine)"
                     }
                 }
             }
