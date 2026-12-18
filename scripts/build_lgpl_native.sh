@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+WORK="${RUNNER_TEMP:-${TMPDIR:-/tmp}}/vela-lgpl-native"
+UPSTREAM="$WORK/mpv-android"
+DEST="$ROOT/android/app/src/main/jniLibs"
+NOTICE="$ROOT/android/app/src/main/native-license"
+
+MPV_ANDROID_COMMIT=6deb01cee00e347c8e72fc57dd61fbb43916a528
+MPV_COMMIT=e48ac7ce08462f5e33af6ef9deeac6fa87eef01e
+FFMPEG_COMMIT=a4044e04486d1136022498891088a90baf5b2775
+DAV1D_COMMIT=42b2b24fb8819f1ed3643aa9cf2a62f03868e3aa
+LIBASS_COMMIT=bbb3c7f1570a4a021e52683f3fbdf74fe492ae84
+LIBPLACEBO_COMMIT=1fd3c7bde7b943fe8985c893310b5269a09b46c5
+FREETYPE_COMMIT=526ec5c47b9ebccc4754c85ac0c0cdf7c85a5e9b
+
+rm -rf "$WORK" "$DEST" "$NOTICE"
+mkdir -p "$WORK" "$DEST" "$NOTICE"
+git clone https://github.com/mpv-android/mpv-android.git "$UPSTREAM"
+git -C "$UPSTREAM" checkout "$MPV_ANDROID_COMMIT"
+
+python3 - "$UPSTREAM" <<'PY'
+from pathlib import Path
+import sys
+root = Path(sys.argv[1])
+
+def replace(path, old, new):
+    file = root / path
+    text = file.read_text()
+    if old not in text:
+        raise SystemExit(f"Pinned upstream patch anchor missing: {path}: {old}")
+    file.write_text(text.replace(old, new, 1))
+
+replace("buildscripts/scripts/ffmpeg.sh",
+        "--disable-static --enable-shared --enable-{gpl,version3}",
+        "--disable-static --enable-shared --disable-gpl --disable-version3")
+replace("buildscripts/scripts/mpv.sh",
+        "--default-library shared \\",
+        "--default-library shared \\\n\t-Dgpl=false \\")
+
+pins = {
+    "git clone https://github.com/videolan/dav1d":
+        "git clone https://github.com/videolan/dav1d && git -C dav1d checkout 42b2b24fb8819f1ed3643aa9cf2a62f03868e3aa",
+    "git clone https://github.com/FFmpeg/FFmpeg ffmpeg":
+        "git clone https://github.com/FFmpeg/FFmpeg ffmpeg && git -C ffmpeg checkout a4044e04486d1136022498891088a90baf5b2775",
+    "git clone --recurse-submodules https://gitlab.freedesktop.org/freetype/freetype.git freetype2 -b VER-${v_freetype//./-}":
+        "git clone --recurse-submodules https://gitlab.freedesktop.org/freetype/freetype.git freetype2 -b VER-${v_freetype//./-} && git -C freetype2 checkout 526ec5c47b9ebccc4754c85ac0c0cdf7c85a5e9b && git -C freetype2 submodule update --init --recursive",
+    "git clone https://github.com/libass/libass":
+        "git clone https://github.com/libass/libass && git -C libass checkout bbb3c7f1570a4a021e52683f3fbdf74fe492ae84",
+    "git clone --recursive https://github.com/haasn/libplacebo":
+        "git clone --recursive https://github.com/haasn/libplacebo && git -C libplacebo checkout 1fd3c7bde7b943fe8985c893310b5269a09b46c5 && git -C libplacebo submodule update --init --recursive",
+    "git clone https://github.com/mpv-player/mpv":
+        "git clone https://github.com/mpv-player/mpv && git -C mpv checkout e48ac7ce08462f5e33af6ef9deeac6fa87eef01e",
+}
+download = root / "buildscripts/include/download-deps.sh"
+body = download.read_text()
+for old, new in pins.items():
+    if old not in body:
+        raise SystemExit(f"Dependency pin anchor missing: {old}")
+    body = body.replace(old, new, 1)
+download.write_text(body)
+PY
+
+cd "$UPSTREAM/buildscripts"
+export IN_CI=1
+export DONT_BUILD_RELEASE=1
+export ANDROID_HOME="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+test -n "$ANDROID_HOME"
+./download.sh
+
+build_abi() {
+  local arch="$1" abi="$2"
+  ./buildall.sh --clean --arch "$arch" mpv-android
+  local libdir
+  libdir="$(find "$UPSTREAM/app/src/main" -type d -path "*/$abi" -print -quit)"
+  test -n "$libdir"
+  mkdir -p "$DEST/$abi"
+  find "$libdir" -maxdepth 1 -type f -name '*.so' -exec cp -v '{}' "$DEST/$abi/" \;
+  test -s "$DEST/$abi/libmpv.so"
+  test -s "$DEST/$abi/libplayer.so"
+  local ffmpeg_build="$UPSTREAM/buildscripts/deps/ffmpeg/_build"
+  local mpv_build="$UPSTREAM/buildscripts/deps/mpv/_build"
+  test -s "$ffmpeg_build/config.h"
+  grep -Eq '^#define CONFIG_GPL 0$' "$ffmpeg_build/config.h"
+  grep -Eq '^#define CONFIG_NONFREE 0$' "$ffmpeg_build/config.h"
+  grep -Eq '^#define CONFIG_MEDIACODEC 1$' "$ffmpeg_build/config.h"
+  grep -Eq '^#define CONFIG_JNI 1$' "$ffmpeg_build/config.h"
+  meson configure "$mpv_build" | grep -E 'gpl[[:space:]]+false'
+  local readelf="$ANDROID_HOME/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+  for lib in "$DEST/$abi"/*.so; do
+    "$readelf" -h "$lib" >/dev/null
+  done
+}
+build_abi armv7l armeabi-v7a
+build_abi arm64 arm64-v8a
+
+cat > "$NOTICE/THIRD_PARTY_NOTICES.md" <<'EOF'
+# VELA LGPL-only native media notices
+
+Native build uses the upstream mpv-android Android integration (MIT), mpv 0.40.0 (LGPL-2.1-or-later configuration), FFmpeg n8.0 (LGPL configuration), and the dependency versions pinned in the build manifest.
+
+GPL and nonfree FFmpeg components are disabled. mpv is configured with `-Dgpl=false`. FFmpeg JNI and MediaCodec support are required and verified by the build script.
+
+Source revisions:
+- mpv-android: `6deb01cee00e347c8e72fc57dd61fbb43916a528`
+- mpv: `e48ac7ce08462f5e33af6ef9deeac6fa87eef01e` (v0.40.0)
+- FFmpeg: `a4044e04486d1136022498891088a90baf5b2775` (n8.0)
+- dav1d: `42b2b24fb8819f1ed3643aa9cf2a62f03868e3aa`
+- libass: `bbb3c7f1570a4a021e52683f3fbdf74fe492ae84`
+- libplacebo: `1fd3c7bde7b943fe8985c893310b5269a09b46c5`
+- freetype: `526ec5c47b9ebccc4754c85ac0c0cdf7c85a5e9b`
+- mbedTLS 3.6.5; FriBidi 1.0.16; HarfBuzz 12.2.0; libunibreak 6.1; Lua 5.2.4.
+
+Retain the corresponding upstream license files and source archives with every redistributed binary release. This document is a summary, not a substitute for the full license texts.
+EOF
+
+cat > "$NOTICE/native-build-metadata.json" <<EOF
+{
+  "licenseProfile": "LGPL-only",
+  "mpvGpl": false,
+  "ffmpegGpl": false,
+  "ffmpegNonfree": false,
+  "ffmpegMediaCodec": true,
+  "androidNdk": "29.0.14206865",
+  "abis": ["armeabi-v7a", "arm64-v8a"],
+  "mpvAndroidCommit": "$MPV_ANDROID_COMMIT",
+  "mpvCommit": "$MPV_COMMIT",
+  "ffmpegCommit": "$FFMPEG_COMMIT"
+}
+EOF
+
+curl -sSfL https://raw.githubusercontent.com/anchore/syft/v1.20.0/install.sh | sh -s -- -b "$WORK/bin" v1.20.0
+"$WORK/bin/syft" dir:"$UPSTREAM" -o spdx-json="$NOTICE/SBOM.spdx.json"
+"$WORK/bin/syft" dir:"$DEST" -o spdx-json="$NOTICE/native-binaries.spdx.json"
+echo "LGPL-only dual-ABI native build completed."
