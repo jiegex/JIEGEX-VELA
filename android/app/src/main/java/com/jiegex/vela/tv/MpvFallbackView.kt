@@ -69,6 +69,8 @@ class MpvFallbackView(
         MPVLib.setOptionString("config", "no")
         MPVLib.setOptionString("terminal", "no")
         MPVLib.setOptionString("hwdec", "no")
+        // Do not let libmpv follow an authorized URL to an unauthorized HTTP redirect target.
+        MPVLib.setOptionString("http-max-redirects", "0")
         val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
         val memoryInfo = android.app.ActivityManager.MemoryInfo()
         activityManager.getMemoryInfo(memoryInfo)
