@@ -108,6 +108,7 @@ class MainActivity : Activity() {
     private var controlsHideTask: Runnable? = null
     private var shellHeader: View? = null
     private var shellDock: View? = null
+    private var dockHintLine: View? = null
     private var dockHideTask: Runnable? = null
     private var homeScreen: LinearLayout? = null
     private var rootContent: LinearLayout? = null
@@ -462,7 +463,14 @@ class MainActivity : Activity() {
         dockItem("家庭云盘") { showSourceManager() }
         dockItem("KTV") { Toast.makeText(this, "KTV 曲库与点歌模块尚在接入", Toast.LENGTH_LONG).show() }
         shellDock = dock
-        shell.addView(dock, LinearLayout.LayoutParams.MATCH_PARENT, dp(72))
+        shell.addView(dock, LinearLayout.LayoutParams.MATCH_PARENT, dp(68))
+        val hintLine = View(this).apply {
+            background = GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                intArrayOf(Color.TRANSPARENT, Color.rgb(229, 183, 91), Color.TRANSPARENT))
+            visibility = View.GONE
+        }
+        dockHintLine = hintLine
+        shell.addView(hintLine, LinearLayout.LayoutParams(dp(88), dp(2)).apply { gravity = Gravity.CENTER_HORIZONTAL })
         setContentView(shell)
         resetDockHideTimer()
         shell.post { styleRemoteControls(shell) }
@@ -1017,6 +1025,7 @@ class MainActivity : Activity() {
         shellHeader?.visibility = View.VISIBLE
         shellDock?.visibility = View.VISIBLE
         shellDock?.alpha = 1f
+        dockHintLine?.visibility = View.GONE
         resetDockHideTimer()
         rootContent?.setPadding(0, 0, 0, 0)
         homeScreen?.setPadding(0, 0, 0, 0)
@@ -1671,6 +1680,7 @@ class MainActivity : Activity() {
         dock.animate().cancel()
         dock.visibility = View.VISIBLE
         dock.alpha = 1f
+        dockHintLine?.visibility = View.GONE
         resetDockHideTimer()
     }
 
@@ -1682,7 +1692,10 @@ class MainActivity : Activity() {
         val task = Runnable {
             dock.animate().cancel()
             dock.animate().alpha(0f).setDuration(180L).withEndAction {
-                if (activeSessionId == null && shellDock === dock) dock.visibility = View.GONE
+                if (activeSessionId == null && shellDock === dock) {
+                    dock.visibility = View.GONE
+                    dockHintLine?.visibility = View.VISIBLE
+                }
             }.start()
         }
         dockHideTask = task
@@ -2920,6 +2933,7 @@ class MainActivity : Activity() {
         geekPanel?.visibility = View.GONE
         shellHeader?.visibility = View.GONE
         shellDock?.visibility = View.GONE
+        dockHintLine?.visibility = View.GONE
         rootContent?.setPadding(0, 0, 0, 0)
         homeScreen?.setPadding(0, 0, 0, 0)
         homeScreen?.let { screen ->
