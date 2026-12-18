@@ -3,9 +3,10 @@ package com.jiegex.vela.tv
 import android.content.Context
 import android.os.Build
 import okhttp3.ConnectionSpec
+import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.OkHttpClient
 import okhttp3.TlsVersion
-import okhttp3.HttpUrl
 import java.security.KeyStore
 import java.io.IOException
 import java.security.SecureRandom
@@ -79,18 +80,20 @@ object NetworkCompat {
     }
 
     private fun enforceHttpPolicy(url: HttpUrl, sourceId: String?) {
-        if (url.scheme == "http"s) return
-        if (url.scheme != "http" || !isRfc1918OrLocalHost(url.host) ||
+        // HTTPS is always allowed; cleartext HTTP remains restricted to explicitly authorized LAN sources.
+        if (url.scheme != "http") return
+        if (!isRfc1918OrLocalHost(url.host) ||
             !SourceManager(checkNotNull(applicationContext) { "NetworkCompat 尚未初始化" }).allowsLanHttp(sourceId)) {
             throw IOException("已阻止明文 HTTP：仅允许已明确授权源访问 RFC1918 私网或 .local 主机")
         }
     }
 
     fun isUrlAllowed(url: String, sourceId: String? = null): Boolean = runCatching {
-        val parsed = HttpUrl.parse(url) ?: return false
-        parsed.isHttps || (parsed.isHttp && isRfc1918OrLocalHost(parsed.host) &&
+        val parsed = url.toHttpUrlOrNull() ?: return false
+        parsed.scheme == "https" || (parsed.scheme == "http" && isRfc1918OrLocalHost(parsed.host) &&
             SourceManager(checkNotNull(applicationContext) { "NetworkCompat 尚未初始化" }).allowsLanHttp(sourceId))
     }.getOrDefault(false)
+
     fun sourceCacheFile(key: String): java.io.File? {
         val context = applicationContext ?: return null
         val digest = java.security.MessageDigest.getInstance("SHA-256")
