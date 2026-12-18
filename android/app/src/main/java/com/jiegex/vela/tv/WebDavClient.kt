@@ -53,6 +53,21 @@ object WebDavClient {
         }
     }
 
+    fun download(url: String, username: String, password: String, sourceId: String, destination: java.io.File) {
+        val builder = Request.Builder().url(url).get()
+        if (username.isNotBlank() || password.isNotBlank()) {
+            builder.header("Authorization", basicAuth(username, password))
+        }
+        NetworkCompat.httpClient(sourceId).newCall(builder.build()).execute().use { response ->
+            if (!response.isSuccessful) throw java.io.IOException("WebDAV 下载失败 HTTP ${response.code}")
+            val body = response.body ?: throw java.io.IOException("WebDAV 下载响应为空")
+            destination.parentFile?.let { if (!it.exists() && !it.mkdirs()) throw java.io.IOException("无法创建下载目录") }
+            body.byteStream().use { input ->
+                destination.outputStream().buffered().use { output -> input.copyTo(output) }
+            }
+        }
+    }
+
     fun basicAuthHeader(username: String, password: String): String = basicAuth(username, password)
 
     private fun basicAuth(username: String, password: String): String =
