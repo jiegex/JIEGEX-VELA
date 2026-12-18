@@ -142,3 +142,12 @@ footer{display:none}
 .cloud-api-panel h3,.cloud-webdav-panel h3{font-size:19px;font-weight:500}
 #cloud-share-url{scroll-margin-top:24px}
 @media(max-width:760px){.cloud-layout{grid-template-columns:1fr}.cloud-categories{position:static;flex-direction:row;overflow:auto}.cloud-categories a{white-space:nowrap}.cloud-content{grid-template-columns:1fr}}
+
+/* Sports channels use wide 16:9 cards while retaining their real M3U logos and labels. */
+#live-view.sports-view .live-guide{width:min(1100px,88vw)}
+#live-view.sports-view .channel-grid{grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+#live-view.sports-view .channel-card{aspect-ratio:16/9;border-radius:16px;background:linear-gradient(145deg,rgba(25,57,83,.94),rgba(7,19,33,.96));border:1px solid #ffffff28;overflow:hidden}
+#live-view.sports-view .channel-play{height:100%;min-height:0;padding:18px;gap:16px}
+#live-view.sports-view .channel-logo{width:58px;height:58px;border-radius:14px;background:#ffffff18}
+#live-view.sports-view .channel-play b{font-size:16px}
+#live-view.sports-view .favorite-toggle{position:absolute;right:10px;top:8px}
