@@ -67,5 +67,3 @@ jobs:
           ! unzip -Z1 "$ARM64" | grep -q '^lib/armeabi-v7a/'
           unzip -Z1 "$UNIVERSAL" | grep -q '^lib/arm64-v8a/'
           unzip -Z1 "$UNIVERSAL" | grep -q '^lib/armeabi-v7a/'
-      # Do not publish debug APKs while the pinned native libmpv payload is GPL-enabled.
-      # Keep the package on the ephemeral runner for ABI verification only.
