@@ -64,10 +64,10 @@ async function handleGoogleOAuth(request, env, pathname) {
     endpoint = "https://oauth2.googleapis.com/device/code";
   } else if (pathname === "/oauth/google/token") {
     const grantType = body.grant_type;
-    if (grantType === "urn:ietf:params:oauth:grant-type:device_code" && typeof body.device_code === "string") {
+    if (grantType === "urn:ietf:params:oauth:grant-type:device_code" && typeof body.device_code === "string" && body.device_code.length > 0) {
       form.set("device_code", body.device_code.slice(0, 2048));
       form.set("grant_type", grantType);
-    } else if (grantType === "refresh_token" && typeof body.refresh_token === "string") {
+    } else if (grantType === "refresh_token" && typeof body.refresh_token === "string" && body.refresh_token.length > 0) {
       form.set("refresh_token", body.refresh_token.slice(0, 4096));
       form.set("grant_type", grantType);
     } else {
@@ -98,7 +98,7 @@ export default {
     const host = url.hostname.toLowerCase();
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
-    if (url.pathname.startsWith("/oauth/google/")) {
+    if (host === "vela.jiegex.workers.dev" && url.pathname.startsWith("/oauth/google/")) {
       return handleGoogleOAuth(request, env, url.pathname);
     }
     if (request.method !== "GET" && request.method !== "HEAD") {
