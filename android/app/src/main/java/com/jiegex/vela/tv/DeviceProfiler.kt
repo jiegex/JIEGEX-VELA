@@ -34,8 +34,10 @@ object DeviceProfiler {
         val memory = ActivityManager.MemoryInfo().also(manager::getMemoryInfo)
         val lowRam = Build.VERSION.SDK_INT >= Build.VERSION_CODES.KITKAT && manager.isLowRamDevice
         val available = memory.availMem
+        val legacyOr32Bit = Build.VERSION.SDK_INT < Build.VERSION_CODES.N ||
+            Build.SUPPORTED_ABIS.none { it == "arm64-v8a" }
         val tier = when {
-            lowRam || available < 512L * 1024L * 1024L -> DeviceProfile.RenderTier.ENTRY
+            lowRam || legacyOr32Bit || available < 512L * 1024L * 1024L -> DeviceProfile.RenderTier.ENTRY
             available < 1536L * 1024L * 1024L -> DeviceProfile.RenderTier.BALANCED
             else -> DeviceProfile.RenderTier.HIGH
         }
