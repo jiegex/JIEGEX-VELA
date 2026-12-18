@@ -130,3 +130,15 @@ footer{display:none}
 .vod-card:hover,.vod-card:focus-visible{transform:scale(1.06);border-color:#f5fbff;box-shadow:0 0 0 1px #ffffff55,0 12px 34px #4ca9e966;z-index:5}
 .vod-card:hover>b,.vod-card:focus-visible>b{opacity:1;transform:translateY(0)}
 @media(prefers-reduced-motion:reduce){.vod-card,.vod-card>b{transition:none}}
+
+/* Family cloud: 20/80 category rail and connection workspace. */
+#cloud-view{padding-top:112px;min-height:100vh;background:radial-gradient(ellipse at 70% 0%,#14334f 0,transparent 45%)}
+.cloud-layout{display:grid;grid-template-columns:minmax(170px,20%) minmax(0,80%);gap:24px;margin-top:24px;align-items:start}
+.cloud-categories{position:sticky;top:24px;display:flex;flex-direction:column;gap:8px;padding:12px;border:1px solid #ffffff20;border-radius:16px;background:rgba(12,30,48,.65)}
+.cloud-categories a{padding:14px 12px;border-radius:11px;color:#d6e3ee;text-decoration:none;font-size:14px;background:rgba(255,255,255,.04)}
+.cloud-categories a:hover,.cloud-categories a:focus-visible{background:rgba(255,255,255,.14);outline:1px solid #ffffff55}
+.cloud-content{min-width:0;display:grid;gap:18px}
+.cloud-api-panel,.cloud-webdav-panel{padding:24px;border:1px solid #ffffff20;border-radius:18px;background:rgba(10,27,44,.72);box-shadow:0 16px 44px #0004}
+.cloud-api-panel h3,.cloud-webdav-panel h3{font-size:19px;font-weight:500}
+#cloud-share-url{scroll-margin-top:24px}
+@media(max-width:760px){.cloud-layout{grid-template-columns:1fr}.cloud-categories{position:static;flex-direction:row;overflow:auto}.cloud-categories a{white-space:nowrap}.cloud-content{grid-template-columns:1fr}}
