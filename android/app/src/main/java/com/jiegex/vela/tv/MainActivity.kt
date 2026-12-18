@@ -1740,13 +1740,17 @@ class MainActivity : Activity() {
             "综合热门" to "trending",
             "热门游戏" to "trending_gaming",
             "热门音乐" to "trending_music",
-            "正在直播" to "live"
+            "正在直播" to "live",
+            "我的播放列表" to "my_playlists"
         ).forEach { (title, kiosk) ->
             categoryRow.addView(Button(this).apply {
                 text = title
                 isAllCaps = false
                 textSize = 12f
-                setOnClickListener { loadYouTubeCards(dialog, resultGrid, kioskId = kiosk) }
+                setOnClickListener {
+                    if (kiosk == "my_playlists") loadYouTubeCards(dialog, resultGrid, myPlaylists = true)
+                    else loadYouTubeCards(dialog, resultGrid, kioskId = kiosk)
+                }
             }, LinearLayout.LayoutParams(0, dp(44), 1f).apply {
                 marginEnd = dp(6)
             })
@@ -1832,7 +1836,8 @@ class MainActivity : Activity() {
         dialog: Dialog,
         resultGrid: GridLayout,
         query: String? = null,
-        kioskId: String? = null
+        kioskId: String? = null,
+        myPlaylists: Boolean = false
     ) {
         resultGrid.removeAllViews()
         resultGrid.addView(label("正在加载 YouTube 内容…", 15, Color.rgb(158, 194, 222)),
@@ -1843,8 +1848,11 @@ class MainActivity : Activity() {
             })
         io.execute {
             val result = runCatching {
-                if (!query.isNullOrBlank()) OfficialYouTubeProvider.search(query)
-                else OfficialYouTubeProvider.browse(kioskId ?: "trending")
+                when {
+                    myPlaylists -> OfficialYouTubeProvider.myPlaylists(this)
+                    !query.isNullOrBlank() -> OfficialYouTubeProvider.search(query)
+                    else -> OfficialYouTubeProvider.browse(kioskId ?: "trending")
+                }
             }
             runOnUiThread {
                 if (!dialog.isShowing) return@runOnUiThread
