@@ -39,7 +39,7 @@ lock = {
 }
 with open(sys.argv[1], "w", encoding="utf-8") as stream:
     json.dump(lock, stream, sort_keys=True, indent=2)
-    stream.write("\\n")
+    stream.write("\n")
 PY
 }
 
