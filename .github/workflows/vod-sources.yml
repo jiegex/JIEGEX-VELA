@@ -5,6 +5,7 @@ on:
     - cron: "31 3 * * *"
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - "scripts/build_vod_sources.py"
       - "sources/**"
