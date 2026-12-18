@@ -1,6 +1,7 @@
 import java.net.URL
 import java.util.zip.ZipFile
 import java.io.RandomAccessFile
+import java.security.MessageDigest
 
 plugins {
     id("com.android.application")
@@ -52,6 +53,21 @@ val prepareMpvNativeLibs by tasks.registering {
                 connection.readTimeout = 120_000
                 connection.setRequestProperty("User-Agent", "JIEGEX-VELA-Build")
                 connection.getInputStream().use { input -> apk.outputStream().use { output -> input.copyTo(output) } }
+            }
+            // Pin the exact upstream release asset before extracting native code.
+            check(apk.length() == 70_121_244L) { "Unexpected mpv-android release APK size" }
+            val digest = MessageDigest.getInstance("SHA-256")
+            apk.inputStream().use { input ->
+                val buffer = ByteArray(64 * 1024)
+                while (true) {
+                    val count = input.read(buffer)
+                    if (count < 0) break
+                    digest.update(buffer, 0, count)
+                }
+            }
+            val actualSha256 = digest.digest().joinToString("") { "%02x".format(it) }
+            check(actualSha256 == "3603923ac687e5685b6c0b59d1a77c0f853739522cee02c52ff1d81835c756c7") {
+                "mpv-android release APK SHA-256 mismatch"
             }
             ZipFile(apk).use { zip ->
                 val entries = zip.entries()
