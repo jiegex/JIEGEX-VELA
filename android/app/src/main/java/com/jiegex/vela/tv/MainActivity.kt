@@ -306,7 +306,7 @@ class MainActivity : Activity() {
             addView(label("JIEGEX-VELA  ·  为大屏而生", 20, Color.WHITE).apply {
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
             })
-            addView(label("直播 · 电影 · 剧集 · YouTube     多源聚合 / 自动切线 · UI ${deviceProfile.renderTier}", 12, Color.rgb(177, 207, 231)).apply {
+            addView(label("电视直播 · 影视点播 · 体育赛事 · YouTube · 家庭云盘 · KTV", 15, Color.rgb(205, 220, 234)).apply {
                 setPadding(0, dp(7), 0, 0)
             })
         }
