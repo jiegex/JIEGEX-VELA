@@ -7,7 +7,7 @@ concurrency:
 on:
   workflow_dispatch:
   push:
-    branches: [feat/native-dual-platform-foundation, feat/qr-source-transfer, feat/smart-buffer-first-frame, feat/vela-main-source-defaults]
+    branches: [feat/native-dual-platform-foundation, feat/qr-source-transfer, feat/smart-buffer-first-frame, feat/vela-main-source-defaults, feat/phase1-design-focus-brand]
   pull_request:
     branches: [main]
 
