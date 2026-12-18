@@ -8,5 +8,43 @@
     "directory": "./dist",
     "binding": "ASSETS",
     "not_found_handling": "single-page-application"
-  }
+  },
+  "previews": {
+    "ratelimits": [
+      {
+        "name": "OAUTH_DEVICE_LIMITER",
+        "namespace_id": "202612189301",
+        "simple": {
+          "limit": 10,
+          "period": 60
+        }
+      },
+      {
+        "name": "OAUTH_TOKEN_LIMITER",
+        "namespace_id": "202612189302",
+        "simple": {
+          "limit": 30,
+          "period": 60
+        }
+      }
+    ]
+  },
+  "ratelimits": [
+    {
+      "name": "OAUTH_DEVICE_LIMITER",
+      "namespace_id": "2026121801",
+      "simple": {
+        "limit": 10,
+        "period": 60
+      }
+    },
+    {
+      "name": "OAUTH_TOKEN_LIMITER",
+      "namespace_id": "2026121802",
+      "simple": {
+        "limit": 30,
+        "period": 60
+      }
+    }
+  ]
 }
