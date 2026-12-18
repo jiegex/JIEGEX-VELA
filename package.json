@@ -10,7 +10,7 @@
     "build": "npm run build:web",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test shared-contracts/test/*.test.mjs src/*.test.mjs",
-    "build:windows": "npm run build:web && electron-builder --win nsis --x64 --publish never --config.directories.output=release/installer && electron-builder --win portable --x64 --publish never --config.directories.output=release/portable"
+    "build:windows": "npm run build:web && electron-builder --win portable --x64 --publish never"
   },
   "dependencies": {
     "hls.js": "^1.6.15"
@@ -30,18 +30,11 @@
     "files": [
       "dist/**/*",
       "electron/main.cjs",
-      "electron/preload.cjs",
-      "electron/assets/jiegex.ico"
+      "electron/preload.cjs"
     ],
     "asar": true,
     "win": {
       "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        },
         {
           "target": "portable",
           "arch": [
@@ -49,17 +42,12 @@
           ]
         }
       ],
-      "artifactName": "JIEGEX-VELA-${version}-${arch}.${ext}",
-      "icon": "build/icon.ico"
+      "artifactName": "JIEGEX-VELA-${version}-portable-${arch}.${ext}"
     },
-    "nsis": {
-      "oneClick": false,
-      "allowToChangeInstallationDirectory": true,
-      "createDesktopShortcut": true,
-      "createStartMenuShortcut": true,
-      "installerIcon": "build/icon.ico",
-      "uninstallerIcon": "build/icon.ico",
-      "installerHeaderIcon": "build/icon.ico"
-    }
+    "compression": "maximum",
+    "electronLanguages": [
+      "zh-CN",
+      "en-US"
+    ]
   }
 }
