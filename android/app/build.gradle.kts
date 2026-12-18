@@ -18,8 +18,15 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
-        ndk {
-            abiFilters += listOf("arm64-v8a", "armeabi-v7a")
+    }
+
+    // Release outputs are split by ABI so 32-bit boxes never receive arm64 native libraries.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("armeabi-v7a", "arm64-v8a")
+            isUniversalApk = true
         }
     }
 
@@ -29,6 +36,18 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
     kotlinOptions { jvmTarget = "17" }
+}
+
+// Stable names for ABI-specific distributable APKs; keep a universal fallback.
+android.applicationVariants.all {
+    outputs.all {
+        val abi = filters.find { it.filterType == com.android.build.OutputFile.ABI }?.identifier
+        outputFileName = when (abi) {
+            "armeabi-v7a" -> "VELA-android-armeabi-v7a.apk"
+            "arm64-v8a" -> "VELA-android-arm64-v8a.apk"
+            else -> "VELA-android-universal.apk"
+        }
+    }
 }
 
 // Use the upstream 2025-12-27 API-29 flavor: minSdk 21, with both required ARM ABIs.
@@ -121,13 +140,21 @@ tasks.named("preBuild").configure { dependsOn(verifyMpvNativeLibs) }
 tasks.configureEach {
     if (name == "assembleDebug") {
         doLast {
-            val apk = file("build/outputs/apk/debug/app-debug.apk")
-            check(apk.isFile) { "Debug APK was not produced at ${apk.absolutePath}" }
-            ZipFile(apk).use { zip ->
+            val apks = fileTree("build/outputs/apk/debug") { include("**/*.apk") }.files
+            val universal = apks.firstOrNull { apk ->
+                runCatching {
+                    ZipFile(apk).use { zip ->
+                        zip.getEntry("lib/arm64-v8a/libmpv.so") != null &&
+                            zip.getEntry("lib/armeabi-v7a/libmpv.so") != null
+                    }
+                }.getOrDefault(false)
+            }
+            check(universal != null) { "Debug universal fallback APK with both ARM ABIs was not produced" }
+            ZipFile(universal).use { zip ->
                 listOf("arm64-v8a", "armeabi-v7a").forEach { abi ->
                     listOf("libmpv.so", "libplayer.so").forEach { name ->
                         check(zip.getEntry("lib/$abi/$name") != null) {
-                            "Debug APK is missing $abi/$name"
+                            "Debug universal APK is missing $abi/$name"
                         }
                     }
                 }
