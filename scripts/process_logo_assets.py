@@ -79,6 +79,10 @@ def make_watermark(logo: Image.Image) -> Image.Image:
     mark = Image.new("RGBA", logo.size, (255, 255, 255, 0))
     mark.putalpha(source_alpha.point(lambda value: round(value * WATERMARK_ALPHA)))
     result.alpha_composite(mark)
+    # The glow is additive only at the edge; cap the final visible alpha so
+    # the brand mark never exceeds the specified 75% watermark opacity.
+    final_alpha = result.getchannel("A").point(lambda value: min(value, round(255 * WATERMARK_ALPHA)))
+    result.putalpha(final_alpha)
     return result
 
 
