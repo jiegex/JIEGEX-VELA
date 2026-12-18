@@ -43,20 +43,20 @@ class SourceManager(context: Context) {
         }.filter { includeDeleted || !it.isDeleted }
     }
 
-    @Synchronized fun add(name: String, kind: String, url: String): VelaSource {
+    @Synchronized fun add(name: String, kind: String, url: String, allowLanHttp: Boolean = false): VelaSource {
         require(kind in setOf("M3U", "CMS_JSON"))
         require(url.startsWith("https://") || url.startsWith("http://")) { "只接受 HTTP(S) 地址" }
         val now = System.currentTimeMillis()
         val source = VelaSource(
             id = UUID.randomUUID().toString(), name = name.ifBlank { url.substringAfter("://").take(48) },
-            kind = kind, enabled = true, config = JSONObject().put("url", url),
+            kind = kind, enabled = true, config = JSONObject().put("url", url).put("allowLanHttp", allowLanHttp),
             createdAtMs = now, updatedAtMs = now
         )
         persist(all(true) + source)
         return source
     }
 
-    @Synchronized fun addWebDav(name: String, url: String, username: String, password: String): VelaSource {
+    @Synchronized fun addWebDav(name: String, url: String, username: String, password: String, allowLanHttp: Boolean = false): VelaSource {
         require(url.startsWith("https://") || url.startsWith("http://")) { "WebDAV 只接受 HTTP(S) 地址" }
         require(url.length <= 1800) { "WebDAV 地址过长" }
         val now = System.currentTimeMillis()
@@ -65,6 +65,7 @@ class SourceManager(context: Context) {
             .put("usernameEncrypted", SecureCredentialStore.encrypt(appContext, username))
             .put("passwordEncrypted", SecureCredentialStore.encrypt(appContext, password))
             .put("credentialEncryption", "AndroidKeyStore-RSA")
+            .put("allowLanHttp", allowLanHttp)
         val source = VelaSource(
             id = UUID.randomUUID().toString(),
             name = name.ifBlank { "我的网盘" },
@@ -76,6 +77,19 @@ class SourceManager(context: Context) {
         )
         persist(all(true) + source)
         return source
+    }
+
+    @Synchronized fun allowsLanHttp(id: String?): Boolean = id?.let { sourceId ->
+        all(includeDeleted = true).firstOrNull { it.id == sourceId && !it.isDeleted }
+            ?.config?.optBoolean("allowLanHttp", false) == true
+    } ?: false
+
+    @Synchronized fun setLanHttpAllowed(id: String, allowed: Boolean): VelaSource {
+        val source = all(includeDeleted = true).firstOrNull { it.id == id && !it.isDeleted } ?: error("订阅源不存在")
+        val config = JSONObject(source.config.toString()).put("allowLanHttp", allowed)
+        val next = source.copy(config = config, updatedAtMs = System.currentTimeMillis())
+        persist(all(true).map { if (it.id == id) next else it })
+        return next
     }
 
     @Synchronized fun setEnabled(id: String, enabled: Boolean) = mutate(id) {
