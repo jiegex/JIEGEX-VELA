@@ -1,3 +1,4 @@
+@import './styles/tokens.css';
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap');
 :root{font-family:'DM Sans','Noto Sans SC',sans-serif;color:#f2f4f8;background:#080f1b;font-synthesis:none;text-rendering:optimizeLegibility}
 *{box-sizing:border-box}body{margin:0;min-width:320px;background:radial-gradient(ellipse at 78% 8%,#102b49 0,transparent 38%),#080f1b}button,input{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 5px #168bd0aa,0 8px 28px #168bd088;transform:scale(1.04);background:linear-gradient(145deg,#168bd0,#124b91);transition:transform .14s ease,background .14s ease,box-shadow .14s ease}[hidden]{display:none!important}

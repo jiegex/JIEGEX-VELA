@@ -50,6 +50,7 @@ class MainActivity : Activity() {
     private data class LiveChannelEntry(val sourceId: String, val channel: ParsedChannel)
 
     private val handler = Handler(Looper.getMainLooper())
+    private val focusCoordinator = FocusCoordinator()
     private val sourceManager by lazy { SourceManager(this) }
     private val watchHistory by lazy { WatchHistory(this) }
     private val episodeSkipStore by lazy { EpisodeSkipStore(this) }
@@ -2759,6 +2760,7 @@ class MainActivity : Activity() {
             root.isFocusable = true
             root.isFocusableInTouchMode = true
             root.setOnFocusChangeListener { view, focused ->
+                if (focused) focusCoordinator.remember(view)
                 view.background = GradientDrawable(
                     if (focused) GradientDrawable.Orientation.TOP_BOTTOM else GradientDrawable.Orientation.LEFT_RIGHT,
                     if (focused) intArrayOf(Color.rgb(30, 136, 229), Color.rgb(13, 71, 161))
