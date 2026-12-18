@@ -74,7 +74,7 @@ function page(p){
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===p))
  $('#home-view').hidden=p!=='首页';$('#quick-view').hidden=p!=='首页'
  const livePage=p==='电视直播'||p==='体育赛事'
- $('#live-view').hidden=!livePage;$('#catalog-view').hidden=!['电影','电视剧','综艺','动漫','短剧'].includes(p);$('#youtube-view').hidden=p!=='YouTube';$('#cloud-view').hidden=p!=='我的网盘';$('#ktv-view').hidden=p!=='KTV'
+ $('#live-view').hidden=!livePage;$('#live-view').classList.toggle('sports-view',p==='体育赛事');$('#catalog-view').hidden=!['电影','电视剧','综艺','动漫','短剧'].includes(p);$('#youtube-view').hidden=p!=='YouTube';$('#cloud-view').hidden=p!=='我的网盘';$('#ktv-view').hidden=p!=='KTV'
  if(!$('#catalog-view').hidden){$('#catalog-title').textContent=p==='电影'?'影视点播':p;mountVodCatalog(p,$('#catalog-content'))}
  
  if(p==='电视直播')loadLive(false,false)
