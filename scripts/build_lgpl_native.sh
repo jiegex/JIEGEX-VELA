@@ -62,6 +62,13 @@ for old, new in pins.items():
 download.write_text(body)
 PY
 
+cd "$UPSTREAM/buildscripts"
+export IN_CI=1
+export DONT_BUILD_RELEASE=1
+export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+test -n "$ANDROID_HOME"
+./download.sh
+
 # mpv 0.40.0 predates FFmpeg 8's removal of deprecated FF_PROFILE_* aliases.
 # Keep the pinned FFmpeg n8.0 build and use the supported AV_PROFILE_* API.
 python3 - "$UPSTREAM/buildscripts/deps/mpv/demux/demux_mkv.c" <<'PY'
@@ -79,13 +86,6 @@ for old, new in (
     s = s.replace(old, new)
 p.write_text(s)
 PY
-
-cd "$UPSTREAM/buildscripts"
-export IN_CI=1
-export DONT_BUILD_RELEASE=1
-export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-test -n "$ANDROID_HOME"
-./download.sh
 
 build_abi() {
   local arch="$1" abi="$2"
