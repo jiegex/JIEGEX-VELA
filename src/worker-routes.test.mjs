@@ -74,3 +74,86 @@ test("routes remain scoped to their configured workers.dev hostnames", async () 
     globalThis.fetch = originalFetch;
   }
 });
+
+test("Google TV OAuth device-code request is proxied with a server-side client ID", async (t) => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  globalThis.fetch = async (url, init) => {
+    assert.equal(url, "https://oauth2.googleapis.com/device/code");
+    const form = new URLSearchParams(init.body);
+    assert.equal(form.get("client_id"), "vela-tv-client");
+    assert.equal(form.get("scope"), "https://www.googleapis.com/auth/youtube.readonly");
+    assert.equal(form.has("client_secret"), false);
+    return Response.json({ device_code: "device-code", user_code: "ABCD-EFGH", expires_in: 1800, interval: 5 });
+  };
+  const response = await worker.fetch(new Request("https://vela.jiegex.workers.dev/oauth/google/device/code", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scopes: ["https://www.googleapis.com/auth/youtube.readonly"] }),
+  }), { ASSETS: { fetch: async () => new Response() }, GOOGLE_OAUTH_CLIENT_ID: "vela-tv-client", GOOGLE_OAUTH_CLIENT_SECRET: "server-secret" });
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("cache-control"), /no-store/);
+  assert.deepEqual(await response.json(), { device_code: "device-code", user_code: "ABCD-EFGH", expires_in: 1800, interval: 5 });
+});
+
+test("Google TV OAuth token exchange injects the secret only at the Worker", async (t) => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  globalThis.fetch = async (url, init) => {
+    assert.equal(url, "https://oauth2.googleapis.com/token");
+    const form = new URLSearchParams(init.body);
+    assert.equal(form.get("client_id"), "vela-tv-client");
+    assert.equal(form.get("client_secret"), "server-secret");
+    assert.equal(form.get("device_code"), "device-code");
+    assert.equal(form.get("grant_type"), "urn:ietf:params:oauth:grant-type:device_code");
+    return Response.json({ access_token: "access", refresh_token: "refresh", expires_in: 3600 });
+  };
+  const response = await worker.fetch(new Request("https://vela.jiegex.workers.dev/oauth/google/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ grant_type: "urn:ietf:params:oauth:grant-type:device_code", device_code: "device-code" }),
+  }), { ASSETS: { fetch: async () => new Response() }, GOOGLE_OAUTH_CLIENT_ID: "vela-tv-client", GOOGLE_OAUTH_CLIENT_SECRET: "server-secret" });
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("cache-control"), /no-store/);
+  assert.deepEqual(await response.json(), { access_token: "access", refresh_token: "refresh", expires_in: 3600 });
+});
+
+test("Google TV OAuth rejects unapproved scopes and missing Worker secrets", async () => {
+  const base = "https://vela.jiegex.workers.dev/oauth/google/device/code";
+  const request = (scopes) => new Request(base, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scopes }),
+  });
+  const env = { ASSETS: { fetch: async () => new Response() }, GOOGLE_OAUTH_CLIENT_ID: "id", GOOGLE_OAUTH_CLIENT_SECRET: "secret" };
+  const denied = await worker.fetch(request(["https://www.googleapis.com/auth/youtube"]), env);
+  assert.equal(denied.status, 400);
+  const missing = await worker.fetch(request(["https://www.googleapis.com/auth/youtube.readonly"]), { ASSETS: env.ASSETS });
+  assert.equal(missing.status, 503);
+});
+
+test("Google OAuth proxy is not exposed on the live-playlist hostname", async () => {
+  const response = await worker.fetch(new Request("https://velatv.jiegex.workers.dev/oauth/google/device/code", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scopes: ["https://www.googleapis.com/auth/youtube.readonly"] }),
+  }), { ASSETS: { fetch: async () => new Response("fallback") } });
+  assert.equal(response.status, 405);
+});
+
+test("Google OAuth device-code route applies the configured Cloudflare limiter", async () => {
+  let calls = 0;
+  const response = await worker.fetch(new Request("https://vela.jiegex.workers.dev/oauth/google/device/code", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.10" },
+    body: JSON.stringify({ scopes: ["https://www.googleapis.com/auth/youtube.readonly"] }),
+  }), {
+    ASSETS: { fetch: async () => new Response() },
+    GOOGLE_OAUTH_CLIENT_ID: "id",
+    GOOGLE_OAUTH_CLIENT_SECRET: "secret",
+    OAUTH_DEVICE_LIMITER: { limit: async ({ key }) => { calls++; assert.equal(key, "192.0.2.10"); return { success: false }; } },
+  });
+  assert.equal(calls, 1);
+  assert.equal(response.status, 429);
+  assert.match(response.headers.get("cache-control"), /no-store/);
+});
