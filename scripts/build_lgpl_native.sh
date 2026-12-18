@@ -34,7 +34,7 @@ def replace(path, old, new):
 
 replace("buildscripts/scripts/ffmpeg.sh",
         "--disable-static --enable-shared --enable-{gpl,version3}",
-        "--disable-static --enable-shared --disable-gpl --disable-version3")
+        "--disable-static --enable-shared --disable-gpl --enable-version3")
 replace("buildscripts/scripts/mpv.sh",
         "--default-library shared \\",
         "--default-library shared \\\n\t-Dgpl=false \\")
