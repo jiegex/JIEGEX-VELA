@@ -9,7 +9,7 @@ NOTICE="$ROOT/android/app/src/main/native-license"
 
 MPV_ANDROID_COMMIT=6deb01cee00e347c8e72fc57dd61fbb43916a528
 MPV_COMMIT=e48ac7ce08462f5e33af6ef9deeac6fa87eef01e
-FFMPEG_COMMIT=a4044e04486d1136022498891088a90baf5b2775
+FFMPEG_COMMIT=140fd653aed8cad774f991ba083e2d01e86420c7
 DAV1D_COMMIT=42b2b24fb8819f1ed3643aa9cf2a62f03868e3aa
 LIBASS_COMMIT=bbb3c7f1570a4a021e52683f3fbdf74fe492ae84
 LIBPLACEBO_COMMIT=1fd3c7bde7b943fe8985c893310b5269a09b46c5
@@ -43,7 +43,7 @@ pins = {
     "git clone https://github.com/videolan/dav1d":
         "git clone https://github.com/videolan/dav1d && git -C dav1d checkout 42b2b24fb8819f1ed3643aa9cf2a62f03868e3aa",
     "git clone https://github.com/FFmpeg/FFmpeg ffmpeg":
-        "git clone https://github.com/FFmpeg/FFmpeg ffmpeg && git -C ffmpeg checkout a4044e04486d1136022498891088a90baf5b2775",
+        "git clone https://github.com/FFmpeg/FFmpeg ffmpeg && git -C ffmpeg checkout 140fd653aed8cad774f991ba083e2d01e86420c7",
     "git clone --recurse-submodules https://gitlab.freedesktop.org/freetype/freetype.git freetype2 -b VER-${v_freetype//./-}":
         "git clone --recurse-submodules https://gitlab.freedesktop.org/freetype/freetype.git freetype2 -b VER-${v_freetype//./-} && git -C freetype2 checkout 526ec5c47b9ebccc4754c85ac0c0cdf7c85a5e9b && git -C freetype2 submodule update --init --recursive",
     "git clone https://github.com/libass/libass":
@@ -65,7 +65,7 @@ PY
 cd "$UPSTREAM/buildscripts"
 export IN_CI=1
 export DONT_BUILD_RELEASE=1
-export ANDROID_HOME="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 test -n "$ANDROID_HOME"
 ./download.sh
 
@@ -107,7 +107,7 @@ GPL and nonfree FFmpeg components are disabled. mpv is configured with `-Dgpl=fa
 Source revisions:
 - mpv-android: `6deb01cee00e347c8e72fc57dd61fbb43916a528`
 - mpv: `e48ac7ce08462f5e33af6ef9deeac6fa87eef01e` (v0.40.0)
-- FFmpeg: `a4044e04486d1136022498891088a90baf5b2775` (n8.0)
+- FFmpeg: `140fd653aed8cad774f991ba083e2d01e86420c7` (n8.0)
 - dav1d: `42b2b24fb8819f1ed3643aa9cf2a62f03868e3aa`
 - libass: `bbb3c7f1570a4a021e52683f3fbdf74fe492ae84`
 - libplacebo: `1fd3c7bde7b943fe8985c893310b5269a09b46c5`
