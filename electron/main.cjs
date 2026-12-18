@@ -12,7 +12,6 @@ function openWindow() {
     show: false,
     autoHideMenuBar: true,
     backgroundColor: '#080d16',
-    icon: path.join(__dirname, 'assets', 'jiegex.ico'),
     title: 'JIEGEX VELA',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
