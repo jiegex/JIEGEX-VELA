@@ -68,7 +68,10 @@ export async function fetchTextCached(url, options = {}) {
     return { text, fromCache: false };
   } catch (error) {
     const cached = await readSourceCache(url);
-    if (cached !== null) return { text: cached, fromCache: true, error };
+    if (cached !== null && (typeof options.validate !== 'function' || options.validate(cached))) {
+      return { text: cached, fromCache: true, error };
+    }
+    if (cached !== null) await clearSourceCache(url);
     throw error;
   }
 }
