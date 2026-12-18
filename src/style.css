@@ -216,3 +216,5 @@ footer{display:none}
  .quick-card b{font-size:18px}
  .quick-card small{font-size:14px}
 }
+.catalog-note{margin:10px 0 16px;color:#9db4c9;font-size:11px;line-height:1.6}
+@media(min-width:1920px){.catalog-note{font-size:14px}}
