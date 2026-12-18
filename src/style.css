@@ -113,3 +113,20 @@ footer{display:none}
 @media(prefers-reduced-motion:reduce){.floating-dock,.floating-dock button{transition:none}}
 
 .dock-glow{position:fixed;z-index:79;left:50%;bottom:18px;width:86px;height:2px;transform:translateX(-50%);border-radius:50%;background:linear-gradient(90deg,transparent,#d9b15d 50%,transparent);box-shadow:0 0 12px #d9b15d;opacity:0;transition:opacity .25s ease;pointer-events:none}.dock-glow.visible{opacity:.62}
+
+/* VOD poster wall: the focused card drives the cinematic featured backdrop. */
+.vod-featured{position:relative;isolation:isolate;height:clamp(230px,34vw,430px);margin:20px 0 24px;border:1px solid #ffffff20;border-radius:18px;overflow:hidden;background:radial-gradient(ellipse at 75% 35%,#285477,#091827 68%);box-shadow:0 18px 54px #0006}
+.vod-featured:after{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(4,12,21,.94),rgba(4,12,21,.5) 50%,rgba(4,12,21,.08)),linear-gradient(0deg,rgba(4,12,21,.68),transparent 65%)}
+.vod-featured-image{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%;opacity:.8}
+.vod-featured-copy{position:absolute;z-index:2;left:5%;bottom:13%;display:flex;flex-direction:column;gap:13px;max-width:55%;color:#fff}
+.vod-featured-copy span{font-size:11px;letter-spacing:.22em;color:#c1d6e9}
+.vod-featured-copy b{font-size:clamp(26px,3vw,46px);font-weight:600;text-shadow:0 3px 18px #0009}
+.vod-featured-copy small{font-size:14px;color:#e2edf6}
+.vod-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px}
+.vod-card{position:relative;padding:0;border:1px solid transparent;border-radius:13px;background:transparent;overflow:visible;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease;z-index:1}
+.vod-card .vod-poster{aspect-ratio:2/3;border-radius:13px;box-shadow:0 8px 22px #0006}
+.vod-card>b{position:absolute;left:0;right:0;bottom:0;padding:30px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.92));color:#fff;font-size:13px;opacity:0;transform:translateY(5px);transition:opacity .16s ease,transform .16s ease;border-radius:0 0 13px 13px;white-space:normal}
+.vod-card>small{display:none}
+.vod-card:hover,.vod-card:focus-visible{transform:scale(1.06);border-color:#f5fbff;box-shadow:0 0 0 1px #ffffff55,0 12px 34px #4ca9e966;z-index:5}
+.vod-card:hover>b,.vod-card:focus-visible>b{opacity:1;transform:translateY(0)}
+@media(prefers-reduced-motion:reduce){.vod-card,.vod-card>b{transition:none}}
