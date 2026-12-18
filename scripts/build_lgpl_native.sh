@@ -23,16 +23,58 @@ mkdir -p "$WORK" "$DEST" "$NOTICE"
 : > "$NOTICE/native-elf-isolation-report.txt"
 printf "VELA native ELF isolation report\nSource SHA: %s\nNDK: 29.0.14206865\n" "$MPV_ANDROID_COMMIT" >> "$NOTICE/native-elf-isolation-report.txt"
 
+write_source_lock() {
+  python3 - "$WORK/.vela-native-source-lock.json" "$MPV_ANDROID_COMMIT" "$MPV_COMMIT" "$FFMPEG_COMMIT" "$DAV1D_COMMIT" "$LIBASS_COMMIT" "$LIBPLACEBO_COMMIT" "$FREETYPE_COMMIT" <<'PY'
+import json, sys
+lock = {
+    "schema": 1,
+    "ndk": "29.0.14206865",
+    "mpvAndroid": sys.argv[2],
+    "mpv": sys.argv[3],
+    "ffmpeg": sys.argv[4],
+    "dav1d": sys.argv[5],
+    "libass": sys.argv[6],
+    "libplacebo": sys.argv[7],
+    "freetype2": sys.argv[8],
+}
+with open(sys.argv[1], "w", encoding="utf-8") as stream:
+    json.dump(lock, stream, sort_keys=True, indent=2)
+    stream.write("\\n")
+PY
+}
+
+verify_source_lock() {
+  python3 - "$WORK/.vela-native-source-lock.json" <<'PY'
+import json, sys
+expected = {
+    "schema": 1,
+    "ndk": "29.0.14206865",
+    "mpvAndroid": "6deb01cee00e347c8e72fc57dd61fbb43916a528",
+    "mpv": "e48ac7ce08462f5e33af6ef9deeac6fa87eef01e",
+    "ffmpeg": "140fd653aed8cad774f991ba083e2d01e86420c7",
+    "dav1d": "42b2b24fb8819f1ed3643aa9cf2a62f03868e3aa",
+    "libass": "bbb3c7f1570a4a021e52683f3fbdf74fe492ae84",
+    "libplacebo": "1fd3c7bde7b943fe8985c893310b5269a09b46c5",
+    "freetype2": "526ec5c47b9ebccc4754c85ac0c0cdf7c85a5e9b",
+}
+with open(sys.argv[1], encoding="utf-8") as stream:
+    actual = json.load(stream)
+if actual != expected:
+    raise SystemExit("Native cache source lock does not match the pinned source revisions and NDK.")
+PY
+}
+
+verify_git_pin() {
+  local repo="$1" expected="$2"
+  local actual
+  actual="$(git -C "$repo" rev-parse HEAD)"
+  test "$actual" = "$expected"
+}
+
 if [[ "${VELA_NATIVE_CACHE_HIT:-false}" == "true" ]]; then
-  echo "Exact native cache restored; validating pinned source checkout and artifacts."
-  test -d "$UPSTREAM/.git"
-  test "$(git -C "$UPSTREAM" rev-parse HEAD)" = "$MPV_ANDROID_COMMIT"
-  test "$(git -C "$UPSTREAM/buildscripts/deps/mpv" rev-parse HEAD)" = "$MPV_COMMIT"
-  test "$(git -C "$UPSTREAM/buildscripts/deps/ffmpeg" rev-parse HEAD)" = "$FFMPEG_COMMIT"
-  test "$(git -C "$UPSTREAM/buildscripts/deps/dav1d" rev-parse HEAD)" = "$DAV1D_COMMIT"
-  test "$(git -C "$UPSTREAM/buildscripts/deps/libass" rev-parse HEAD)" = "$LIBASS_COMMIT"
-  test "$(git -C "$UPSTREAM/buildscripts/deps/libplacebo" rev-parse HEAD)" = "$LIBPLACEBO_COMMIT"
-  test "$(git -C "$UPSTREAM/buildscripts/deps/freetype2" rev-parse HEAD)" = "$FREETYPE_COMMIT"
+  echo "Exact native cache restored; validating source lock and artifacts."
+  test -s "$WORK/.vela-native-source-lock.json"
+  verify_source_lock
   test -s "$DEST/armeabi-v7a/libmpv.so"
   test -s "$DEST/armeabi-v7a/libplayer.so"
   test -s "$DEST/arm64-v8a/libmpv.so"
@@ -151,6 +193,15 @@ PY
   python3 "$ROOT/scripts/patch_mpv_ffmpeg8.py" \
     "$UPSTREAM/buildscripts/deps/mpv" "$UPSTREAM/buildscripts/deps/ffmpeg" \
     "$MPV_COMMIT" "$FFMPEG_COMMIT"
+
+  verify_git_pin "$UPSTREAM" "$MPV_ANDROID_COMMIT"
+  verify_git_pin "$UPSTREAM/buildscripts/deps/mpv" "$MPV_COMMIT"
+  verify_git_pin "$UPSTREAM/buildscripts/deps/ffmpeg" "$FFMPEG_COMMIT"
+  verify_git_pin "$UPSTREAM/buildscripts/deps/dav1d" "$DAV1D_COMMIT"
+  verify_git_pin "$UPSTREAM/buildscripts/deps/libass" "$LIBASS_COMMIT"
+  verify_git_pin "$UPSTREAM/buildscripts/deps/libplacebo" "$LIBPLACEBO_COMMIT"
+  verify_git_pin "$UPSTREAM/buildscripts/deps/freetype2" "$FREETYPE_COMMIT"
+  write_source_lock
 
   build_abi armv7l armeabi-v7a
   build_abi arm64 arm64-v8a
