@@ -151,3 +151,34 @@ footer{display:none}
 #live-view.sports-view .channel-logo{width:58px;height:58px;border-radius:14px;background:#ffffff18}
 #live-view.sports-view .channel-play b{font-size:16px}
 #live-view.sports-view .favorite-toggle{position:absolute;right:10px;top:8px}
+
+
+/* JIE · VELA final scene system: A horizontal identity, B cinematic variant, C ambient startup. */
+.brand{gap:24px;min-width:0;opacity:1;transition:opacity .6s ease}
+.brand-logo{display:block;width:76px;height:54px;object-fit:contain;object-position:center;flex:0 0 auto}
+.brand-name{font-size:28px;letter-spacing:.16em;font-weight:600;color:#fff;line-height:1}
+.cinema-brand{display:flex;align-items:center;gap:18px;margin:0 0 20px;min-height:54px;opacity:1;transition:opacity .6s ease}
+.cinema-brand img{width:76px;height:54px;object-fit:contain;object-position:center}
+.cinema-brand span,.ambient-brand span{font-size:30px;letter-spacing:.16em;font-weight:600;color:#fff}
+.sports-brand{position:absolute;left:5vw;top:6vh;z-index:62;margin:0}
+.ambient-brand{position:fixed;z-index:95;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:24px;pointer-events:none;opacity:1;transition:opacity .6s ease}
+.ambient-brand img{width:116px;height:82px;object-fit:contain}
+.brand-idle .brand,.brand-idle .cinema-brand,.brand-idle .ambient-brand{opacity:0;pointer-events:none}
+.live-active .ambient-brand{display:none}
+.live-watermark{display:none!important}
+.live-guide{width:34vw;max-width:34vw;min-width:320px;left:0}
+.live-layout{grid-template-columns:34% minmax(0,66%);gap:8px}
+.live-empty{left:67%;width:62vw;max-width:62vw;white-space:normal;text-align:center}
+.floating-dock{width:min(92vw,1280px);max-width:92vw;left:50%;transform:translateX(-50%);display:flex;justify-content:center}
+.floating-dock button{flex:1 1 0;min-width:0}
+#live-view.sports-view .live-guide{width:34vw;max-width:34vw;min-width:320px}
+@media(max-width:760px){
+  .brand{gap:12px}.brand-logo{width:58px;height:44px}.brand-name{font-size:22px}
+  .cinema-brand img{width:58px;height:44px}.cinema-brand span,.ambient-brand span{font-size:23px}
+  .ambient-brand{gap:14px}.ambient-brand img{width:82px;height:60px}
+  .live-guide{width:34vw;max-width:34vw;min-width:280px;padding:12px}
+  .live-layout{grid-template-columns:34% minmax(0,66%);gap:6px}
+  .floating-dock{width:92vw;max-width:92vw;gap:0;padding:8px 4px;bottom:12px}
+  .floating-dock button{flex:1 1 0;min-width:0;padding:8px 2px}
+}
+@media(prefers-reduced-motion:reduce){.brand,.cinema-brand,.ambient-brand{transition:none}}
