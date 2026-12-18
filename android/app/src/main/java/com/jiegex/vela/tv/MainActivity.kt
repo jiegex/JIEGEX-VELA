@@ -2738,7 +2738,7 @@ class MainActivity : Activity() {
         if (playbackControls?.visibility != View.VISIBLE) return
         val task = Runnable { hidePlaybackControls() }
         controlsHideTask = task
-        handler.postDelayed(task, 5_000L)
+        handler.postDelayed(task, 2_500L)
     }
 
     private fun hidePlaybackControls() {
