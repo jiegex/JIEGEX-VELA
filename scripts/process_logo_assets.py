@@ -16,7 +16,12 @@ SHADOW_OPACITY = 0.16
 def remove_white(src):
     rgb = np.asarray(Image.open(src).convert("RGB"), dtype=np.float32)
     distance = np.sqrt(np.square(255.0 - rgb).sum(axis=2))
-    alpha = np.clip((distance - 35.0) / 220.0, 0.0, 1.0)
+    red, green, blue = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    is_gold = (red > green * 1.12) & (green > blue * 1.35) & ((red - green) > 20)
+    gold_alpha = np.clip(distance / 220.0, 0.0, 1.0)
+    dark_alpha = np.clip((255.0 - rgb.min(axis=2)) / 255.0, 0.0, 1.0)
+    alpha = np.where(is_gold, gold_alpha, dark_alpha)
+    alpha[alpha < 0.06] = 0.0
     a = np.maximum(alpha[..., None], 1e-6)
     foreground = np.clip((rgb - 255.0 * (1.0 - a)) / a, 0, 255).astype(np.uint8)
     alpha_channel = Image.fromarray(np.round(alpha * 255).astype(np.uint8), "L")
