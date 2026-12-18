@@ -111,3 +111,5 @@ footer{display:none}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.floating-dock,.live-guide,.glass-tool{background:rgba(7,25,48,.92)}}
 @media(max-width:760px){.hero{height:75vh;min-height:480px;padding:0 7vw 12vh}.floating-dock{width:94vw;gap:0;padding:8px 4px;bottom:12px}.floating-dock button{min-width:0;flex:1;padding:8px 2px}.floating-dock button b{font-size:10px}.floating-dock button span{font-size:20px}.live-guide{width:94vw;padding:16px}.live-layout{grid-template-columns:34% 1fr;gap:8px}.channel-grid{grid-template-columns:1fr}.live-watermark{width:112px;height:76px;top:14px;left:14px}}
 @media(prefers-reduced-motion:reduce){.floating-dock,.floating-dock button{transition:none}}
+
+.dock-glow{position:fixed;z-index:79;left:50%;bottom:18px;width:86px;height:2px;transform:translateX(-50%);border-radius:50%;background:linear-gradient(90deg,transparent,#d9b15d 50%,transparent);box-shadow:0 0 12px #d9b15d;opacity:0;transition:opacity .25s ease;pointer-events:none}.dock-glow.visible{opacity:.62}
