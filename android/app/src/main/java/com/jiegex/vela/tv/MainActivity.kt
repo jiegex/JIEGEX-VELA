@@ -45,6 +45,7 @@ import androidx.media3.ui.SubtitleView
 import org.json.JSONObject
 import java.util.UUID
 import java.util.concurrent.Executors
+import java.util.concurrent.Future
 
 /**
  * Minimal TV-first playback harness. It deliberately avoids decorative home UI until
@@ -61,6 +62,9 @@ class MainActivity : Activity() {
     private val danmakuStore by lazy { DanmakuStore(this) }
     private val diagnostics by lazy { Diagnostics(this) }
     private val io = Executors.newSingleThreadExecutor()
+    private val oauthExecutor = Executors.newSingleThreadExecutor()
+    private var oauthFuture: Future<*>? = null
+    private var oauthDialog: AlertDialog? = null
     private var sessionStartedAtMs = 0L
     private var progressTask: Runnable? = null
     private var currentPlaybackTitle = ""
@@ -1681,6 +1685,11 @@ class MainActivity : Activity() {
         header.addView(label("YouTube · 大屏视频中心", 22, Color.WHITE),
             LinearLayout.LayoutParams(0, dp(48), 1f))
         header.addView(Button(this).apply {
+            text = if (runCatching { GoogleOAuthTokenStore.loadRefreshToken(this@MainActivity) }.getOrNull() != null) "Google 已授权" else "Google 授权"
+            isAllCaps = false
+            setOnClickListener { startGoogleTvOAuth() }
+        }, LinearLayout.LayoutParams(dp(132), dp(42)))
+        header.addView(Button(this).apply {
             text = "关闭"
             isAllCaps = false
             setOnClickListener { dialog.dismiss() }
@@ -1762,6 +1771,60 @@ class MainActivity : Activity() {
             val query = searchInput.text.toString().trim()
             if (query.isNotBlank()) loadYouTubeCards(dialog, resultGrid, query = query)
             true
+        }
+    }
+
+    private fun startGoogleTvOAuth() {
+        oauthFuture?.cancel(true)
+        oauthFuture = oauthExecutor.submit {
+            try {
+                val authorization = GoogleTvOAuthClient.requestDeviceAuthorization()
+                runOnUiThread {
+                    val message = "请使用手机或电脑打开：\n${authorization.verificationUrl}\n\n输入此代码（区分大小写）：\n\n${authorization.userCode}\n\n授权有效期约 ${authorization.expiresInSeconds / 60} 分钟。保持电视此窗口开启，授权完成后会自动连接。"
+                    oauthDialog = AlertDialog.Builder(this)
+                        .setTitle("Google 官方设备授权")
+                        .setMessage(message)
+                        .setNegativeButton("取消", null)
+                        .create()
+                    oauthDialog?.setOnDismissListener { oauthFuture?.cancel(true) }
+                    oauthDialog?.let { styleDialog(it); it.show() }
+                }
+
+                val deadline = System.currentTimeMillis() + authorization.expiresInSeconds * 1000L
+                var interval = authorization.intervalSeconds.coerceAtLeast(5L)
+                while (!Thread.currentThread().isInterrupted && System.currentTimeMillis() < deadline) {
+                    Thread.sleep(interval * 1000L)
+                    try {
+                        val token = GoogleTvOAuthClient.pollDeviceAuthorization(authorization.deviceCode)
+                        if (token != null) {
+                            token.refreshToken?.let { GoogleOAuthTokenStore.saveRefreshToken(this, it) }
+                            runOnUiThread {
+                                oauthDialog?.dismiss()
+                                oauthDialog = null
+                                Toast.makeText(this, "Google 官方账号授权成功", Toast.LENGTH_LONG).show()
+                            }
+                            return@submit
+                        }
+                    } catch (_: GoogleOAuthSlowDownException) {
+                        interval += 5L
+                    }
+                }
+                if (!Thread.currentThread().isInterrupted) {
+                    runOnUiThread {
+                        oauthDialog?.dismiss()
+                        oauthDialog = null
+                        Toast.makeText(this, "Google 授权已超时，请重新尝试", Toast.LENGTH_LONG).show()
+                    }
+                }
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+            } catch (failure: Exception) {
+                runOnUiThread {
+                    oauthDialog?.dismiss()
+                    oauthDialog = null
+                    Toast.makeText(this, "Google 授权失败：${failure.message}", Toast.LENGTH_LONG).show()
+                }
+            }
         }
     }
 
@@ -2753,6 +2816,10 @@ class MainActivity : Activity() {
     override fun onDestroy() {
         stopPlayback("播放器已释放")
         handler.removeCallbacksAndMessages(null)
+        oauthFuture?.cancel(true)
+        oauthDialog?.dismiss()
+        oauthDialog = null
+        oauthExecutor.shutdownNow()
         io.shutdownNow()
         // Subtitle timeline adjustments create app-private cache files; remove them with the Activity.
         runCatching { java.io.File(cacheDir, "subtitles").deleteRecursively() }
