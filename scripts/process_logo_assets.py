@@ -14,12 +14,14 @@ SHADOW_OPACITY = 0.16
 
 def remove_white(src):
     rgb = np.asarray(Image.open(src).convert("RGB"), dtype=np.float32)
-    brightest = rgb.max(axis=2)
-    alpha = np.clip((255.0 - brightest) / (255.0 - WHITE_CUTOFF), 0.0, 1.0)
-    alpha[brightest <= WHITE_CUTOFF] = 1.0
+    distance = np.sqrt(np.square(255.0 - rgb).sum(axis=2))
+    alpha = np.clip((distance - 35.0) / 220.0, 0.0, 1.0)
     a = np.maximum(alpha[..., None], 1e-6)
     foreground = np.clip((rgb - 255.0 * (1.0 - a)) / a, 0, 255).astype(np.uint8)
-    image = Image.fromarray(np.dstack((foreground, np.round(alpha * 255).astype(np.uint8))), "RGBA")
+    alpha_channel = Image.fromarray(np.round(alpha * 255).astype(np.uint8), "L")
+    # Ignore JPEG background noise when finding the visible artwork bounds.
+    alpha_channel = alpha_channel.point(lambda value: 0 if value < 18 else value)
+    image = Image.fromarray(np.dstack((foreground, np.asarray(alpha_channel))), "RGBA")
     bbox = image.getchannel("A").getbbox()
     if bbox:
         image = image.crop(bbox)
@@ -47,5 +49,13 @@ for name in ("JGX", "NJG"):
         raise SystemExit(f"Missing source: {source}")
     clean = remove_white(source)
     clean.save(OUT / f"{name}-transparent.png", optimize=True)
-    watermark(clean).save(OUT / f"{name}-home-watermark.png", optimize=True)
-    print(f"{name}: exported {clean.size} transparent PNG and 78% watermark")
+    home = watermark(clean)
+    home.save(OUT / f"{name}-home-watermark.png", optimize=True)
+    preview_dir = OUT / "previews"
+    preview_dir.mkdir(parents=True, exist_ok=True)
+    preview = Image.new("RGBA", (1920, 1080), (7, 18, 39, 255))
+    logo_preview = home.copy()
+    logo_preview.thumbnail((260, 260), Image.Resampling.LANCZOS)
+    preview.alpha_composite(logo_preview, (80, 70))
+    preview.convert("RGB").save(preview_dir / f"{name}-home-preview-dark.jpg", quality=94, optimize=True)
+    print(f"{name}: exported {clean.size} transparent PNG, 78% watermark and dark-background preview")
