@@ -69,6 +69,8 @@ class MpvFallbackView(
         MPVLib.setOptionString("config", "no")
         MPVLib.setOptionString("terminal", "no")
         MPVLib.setOptionString("hwdec", "no")
+        // Do not let libmpv follow an authorized URL to an unauthorized HTTP redirect target.
+        MPVLib.setOptionString("http-max-redirects", "0")
         val activityManager = context.getSystemService(Context.ACTIVITY_SERVICE) as android.app.ActivityManager
         val memoryInfo = android.app.ActivityManager.MemoryInfo()
         activityManager.getMemoryInfo(memoryInfo)
@@ -192,16 +194,20 @@ class MpvFallbackView(
 
     fun release() {
         if (destroyed) return
+        // Mark terminal before touching native state so a concurrent Surface callback is a no-op.
         destroyed = true
         holder.removeCallback(this)
+        val detach = hasSurface
+        hasSurface = false
+        pendingUrl = null
         if (initialized) {
+            runCatching { MPVLib.command(arrayOf("stop")) }
             runCatching { MPVLib.removeObserver(observer) }
             runCatching { MPVLib.removeLogObserver(logObserver) }
-            if (hasSurface) runCatching { MPVLib.detachSurface() }
+            if (detach) runCatching { MPVLib.detachSurface() }
             runCatching { MPVLib.destroy() }
         }
         initialized = false
-        hasSurface = false
     }
 
     companion object { private const val TAG = "VELA-MPV" }
