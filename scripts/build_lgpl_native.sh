@@ -79,15 +79,17 @@ build_abi() {
   find "$libdir" -maxdepth 1 -type f -name '*.so' -exec cp -v '{}' "$DEST/$abi/" \;
   test -s "$DEST/$abi/libmpv.so"
   test -s "$DEST/$abi/libplayer.so"
-  local ffmpeg_build="$UPSTREAM/buildscripts/deps/ffmpeg/_build"
-  local mpv_build="$UPSTREAM/buildscripts/deps/mpv/_build"
+  local suffix=""
+  [[ "$arch" == "arm64" ]] && suffix="-arm64"
+  local ffmpeg_build="$UPSTREAM/buildscripts/deps/ffmpeg/_build$suffix"
+  local mpv_build="$UPSTREAM/buildscripts/deps/mpv/_build$suffix"
   test -s "$ffmpeg_build/config.h"
   grep -Eq '^#define CONFIG_GPL 0$' "$ffmpeg_build/config.h"
   grep -Eq '^#define CONFIG_NONFREE 0$' "$ffmpeg_build/config.h"
   grep -Eq '^#define CONFIG_MEDIACODEC 1$' "$ffmpeg_build/config.h"
   grep -Eq '^#define CONFIG_JNI 1$' "$ffmpeg_build/config.h"
   meson configure "$mpv_build" | grep -E 'gpl[[:space:]]+false'
-  local readelf="$ANDROID_HOME/ndk/29.0.14206865/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+  local readelf="$UPSTREAM/buildscripts/sdk/android-ndk-r29/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
   for lib in "$DEST/$abi"/*.so; do
     "$readelf" -h "$lib" >/dev/null
   done
@@ -133,4 +135,7 @@ EOF
 curl -sSfL https://raw.githubusercontent.com/anchore/syft/v1.20.0/install.sh | sh -s -- -b "$WORK/bin" v1.20.0
 "$WORK/bin/syft" dir:"$UPSTREAM" -o spdx-json="$NOTICE/SBOM.spdx.json"
 "$WORK/bin/syft" dir:"$DEST" -o spdx-json="$NOTICE/native-binaries.spdx.json"
+tar -czf "$NOTICE/native-source-bundle.tar.gz" \\
+  --exclude="*/.git" --exclude="*/_build*" --exclude="*/build" \\
+  --exclude="*/sdk" --exclude="*/prefix" -C "$UPSTREAM" .
 echo "LGPL-only dual-ABI native build completed."
