@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.BitmapFactory
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
@@ -47,6 +48,7 @@ import java.util.concurrent.Executors
  * native playback, first-frame recovery, session isolation and remote Back are proven.
  */
 class MainActivity : Activity() {
+    private lateinit var deviceProfile: DeviceProfile
     private data class LiveChannelEntry(val sourceId: String, val channel: ParsedChannel)
 
     private val handler = Handler(Looper.getMainLooper())
@@ -126,6 +128,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        deviceProfile = DeviceProfiler.profile(this)
         val settings = getSharedPreferences("vela_settings", MODE_PRIVATE)
         NetworkCompat.install(this, settings.getBoolean("legacy_tls", true))
         useTextureView = settings.getBoolean("texture_view", false)
@@ -2688,8 +2691,19 @@ class MainActivity : Activity() {
         return super.onKeyDown(keyCode, event)
     }
 
+    override fun onPause() {
+        // Android 5.0–6.0: release the decoder as soon as the Activity is paused.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N && (activeSessionId != null || player != null)) {
+            stopPlayback("旧版 Android 进入暂停态，播放器已安全释放")
+        }
+        super.onPause()
+    }
+
     override fun onStop() {
-        stopPlayback("应用进入后台，播放器已释放")
+        // Android 7.0+ follows the Media3 lifecycle guidance and releases at onStop.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopPlayback("应用进入后台，播放器已释放")
+        }
         super.onStop()
     }
 
