@@ -20,11 +20,19 @@ if [[ "${VELA_NATIVE_CACHE_HIT:-false}" != "true" ]]; then
 fi
 rm -rf "$NOTICE"
 mkdir -p "$WORK" "$DEST" "$NOTICE"
+: > "$NOTICE/native-elf-isolation-report.txt"
+printf "VELA native ELF isolation report\\nSource SHA: %s\\nNDK: 29.0.14206865\\n" "$MPV_ANDROID_COMMIT" >> "$NOTICE/native-elf-isolation-report.txt"
 
 if [[ "${VELA_NATIVE_CACHE_HIT:-false}" == "true" ]]; then
   echo "Exact native cache restored; validating pinned source checkout and artifacts."
   test -d "$UPSTREAM/.git"
   test "$(git -C "$UPSTREAM" rev-parse HEAD)" = "$MPV_ANDROID_COMMIT"
+  test "$(git -C "$UPSTREAM/buildscripts/deps/mpv" rev-parse HEAD)" = "$MPV_COMMIT"
+  test "$(git -C "$UPSTREAM/buildscripts/deps/ffmpeg" rev-parse HEAD)" = "$FFMPEG_COMMIT"
+  test "$(git -C "$UPSTREAM/buildscripts/deps/dav1d" rev-parse HEAD)" = "$DAV1D_COMMIT"
+  test "$(git -C "$UPSTREAM/buildscripts/deps/libass" rev-parse HEAD)" = "$LIBASS_COMMIT"
+  test "$(git -C "$UPSTREAM/buildscripts/deps/libplacebo" rev-parse HEAD)" = "$LIBPLACEBO_COMMIT"
+  test "$(git -C "$UPSTREAM/buildscripts/deps/freetype2" rev-parse HEAD)" = "$FREETYPE_COMMIT"
   test -s "$DEST/armeabi-v7a/libmpv.so"
   test -s "$DEST/armeabi-v7a/libplayer.so"
   test -s "$DEST/arm64-v8a/libmpv.so"
@@ -57,6 +65,9 @@ verify_abi() {
     local header
     header="$("$readelf" -h "$lib")"
     grep -q "Machine:.*$expected_machine" <<< "$header"
+    elf_class="$(grep -m1 'Class:' <<< "$header" | awk '{print $2}')"
+    machine="$(grep -m1 'Machine:' <<< "$header" | sed 's/^[[:space:]]*//')"
+    printf "%s | %s | ELF%s | %s\\n" "$abi" "$(basename "$lib")" "$elf_class" "$machine" >> "$NOTICE/native-elf-isolation-report.txt"
     count=$((count + 1))
   done
   test "$count" -ge 2
@@ -179,7 +190,20 @@ if [[ ! -x "$WORK/bin/syft" ]]; then
 fi
 "$WORK/bin/syft" dir:"$UPSTREAM" -o spdx-json="$NOTICE/SBOM.spdx.json"
 "$WORK/bin/syft" dir:"$DEST" -o spdx-json="$NOTICE/native-binaries.spdx.json"
+python3 - "$NOTICE/SBOM.spdx.json" "$NOTICE/native-binaries.spdx.json" <<'PY'
+import json, sys
+for path in sys.argv[1:]:
+    with open(path, encoding="utf-8") as stream:
+        document = json.load(stream)
+    if not document.get("spdxVersion", "").startswith("SPDX-"):
+        raise SystemExit(f"Invalid SPDX document: {path}")
+PY
 tar -czf "$NOTICE/native-source-bundle.tar.gz" \
   --exclude="*/.git" --exclude="*/_build*" --exclude="*/build" \
   --exclude="*/sdk" --exclude="*/prefix" -C "$UPSTREAM" .
-echo "LGPL-only dual-ABI native build completed."
+tar -tzf "$NOTICE/native-source-bundle.tar.gz" >/dev/null
+test -s "$NOTICE/native-source-bundle.tar.gz"
+test -s "$NOTICE/native-elf-isolation-report.txt"
+grep -q 'armeabi-v7a.*libmpv.so' "$NOTICE/native-elf-isolation-report.txt"
+grep -q 'arm64-v8a.*libmpv.so' "$NOTICE/native-elf-isolation-report.txt"
+echo "LGPL-only dual-ABI native build completed; ELF report, SPDX SBOMs and source bundle verified."
