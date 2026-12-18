@@ -56,7 +56,7 @@ object OfficialYouTubeProvider : IYouTubeProvider {
             val body = response.body?.string().orEmpty()
             if (!response.isSuccessful) {
                 val message = runCatching { JSONObject(body).optJSONObject("error")?.optString("message") }.getOrNull()
-                throw IOException("YouTube Data API 请求失败 (\${response.code})：\${message ?: response.message}")
+                throw IOException("YouTube Data API 请求失败 (${response.code})：${message ?: response.message}")
             }
             val items = JSONObject(body).optJSONArray("items") ?: return emptyList()
             return (0 until items.length()).mapNotNull { index ->
