@@ -61,7 +61,35 @@ jobs:
         env:
           VELA_NATIVE_CACHE_HIT: ${{ steps.native-cache.outputs.cache-hit }}
         run: bash scripts/build_lgpl_native.sh
-      - run: gradle -p android :app:assembleDebug
+      - name: Build Android TV debug APK with transient repository retry
+        shell: bash
+        run: |
+          set -uo pipefail
+          log_file="$RUNNER_TEMP/vela-gradle-debug.log"
+          max_attempts=5
+          for attempt in $(seq 1 "$max_attempts"); do
+            echo "Gradle debug build attempt $attempt/$max_attempts"
+            set +e
+            gradle -p android :app:assembleDebug --no-daemon \
+              -Dorg.gradle.internal.http.connectionTimeout=30000 \
+              -Dorg.gradle.internal.http.socketTimeout=60000 2>&1 | tee "$log_file"
+            status=${PIPESTATUS[0]}
+            set -e
+            if [ "$status" -eq 0 ]; then
+              exit 0
+            fi
+            if ! grep -Eqi 'HTTP[^0-9]*(429|500|502|503|504)|status code (429|500|502|503|504)|Bad Gateway|Too Many Requests|timed out|Read timed out|Connection reset|Temporary failure in name resolution' "$log_file"; then
+              echo "Non-transient Gradle failure; refusing to retry."
+              exit "$status"
+            fi
+            if [ "$attempt" -eq "$max_attempts" ]; then
+              echo "Transient repository/network failure persisted after $max_attempts attempts."
+              exit "$status"
+            fi
+            delay=$(( (2 ** attempt) * 5 + RANDOM % 7 ))
+            echo "Transient repository/network failure; retrying in ${delay}s."
+            sleep "$delay"
+          done
       - name: Verify ABI-specific and universal APK payloads (minSdk 21 is enforced by Gradle config)
         shell: bash
         run: |
