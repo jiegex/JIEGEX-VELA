@@ -3,10 +3,11 @@ name: VELA public no-key catalog refresh
 on:
   workflow_dispatch:
   push:
-    branches: [feat/smart-buffer-first-frame]
+    branches: [main]
     paths:
       - 'scripts/build_public_catalog.py'
       - '.github/workflows/public-catalog.yml'
+      - 'src/vod-catalog.js'
   schedule:
     - cron: '17 2 * * *'
 

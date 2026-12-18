@@ -121,16 +121,23 @@ function renderCards(items, kind) {
     const poster=item.poster_path?IMAGE+item.poster_path:item.poster||'';
     const rating=item.vote_average?Number(item.vote_average).toFixed(1):(item.rating||'');
     const year=(item.release_date||item.first_air_date||'').slice(0,4)||item.year||'';
-    return '<button class="vod-card" data-id="'+esc(item.id||'')+'" data-kind="'+kind+'" aria-label="播放 '+esc(title)+'">'+
+    return '<button class="vod-card" data-id="'+esc(item.id||'')+'" data-kind="'+kind+'" aria-label="查找播放源 '+esc(title)+'">'+
       '<span class="vod-poster">'+(poster?'<img loading="lazy" src="'+esc(poster)+'" alt="'+esc(title)+'">':'<span class="vod-fallback">VELA</span>')+
       (rating?'<i class="vod-rating">★ '+esc(rating)+'</i>':'')+'</span><b>'+esc(title)+'</b><small>'+esc(year)+'</small></button>';
   }).join('');
+}
+function catalogFreshnessLabel(generatedAt){
+  const timestamp=Date.parse(generatedAt||'');
+  if(!Number.isFinite(timestamp))return '更新时间未知';
+  const ageHours=(Date.now()-timestamp)/36e5;
+  const updated=new Date(timestamp).toLocaleString();
+  return ageHours>24?'目录超过24小时未更新 · '+updated:'更新于 '+updated;
 }
 export function mountVodCatalog(category, root) {
   if(root.dataset.category===category && root.dataset.ready==='1')return;
   root.dataset.category=category;root.dataset.ready='1';
   const config=CATALOGS[category]||CATALOGS['电影'];
-  root.innerHTML='<div class="catalog-toolbar"><div><button id="vod-refresh">↻ 刷新榜单</button><button id="vod-settings">⚙ 榜单设置</button><button id="cms-add">＋ 添加 CMS 源</button></div></div><div class="vod-featured" id="vod-featured"><div class="vod-featured-copy"><span>VELA · 精选推荐</span><b>将焦点移至海报，查看影片详情</b></div></div><p class="catalog-status" id="vod-status">正在读取每日公开榜单…</p><div class="vod-grid" id="vod-grid"></div><section class="cms-search"><h3>多源并行搜索</h3><div><input id="cms-keyword" placeholder="输入影片名称"><button id="cms-search">并行搜索</button></div><div class="vod-grid" id="cms-results"></div></section>';
+  root.innerHTML='<div class="catalog-toolbar"><div><button id="vod-refresh">↻ 刷新榜单</button><button id="vod-settings">⚙ 榜单设置</button><button id="cms-add">＋ 添加 CMS 源</button></div></div><p class="catalog-note">公开榜单仅提供影片资料；可播放性以通过样本播放验证的 CMS 源为准。</p><div class="vod-featured" id="vod-featured"><div class="vod-featured-copy"><span>VELA · 精选推荐</span><b>将焦点移至海报，查看影片详情</b></div></div><p class="catalog-status" id="vod-status">正在读取每日公开榜单…</p><div class="vod-grid" id="vod-grid"></div><section class="cms-search"><h3>多源并行搜索</h3><div><input id="cms-keyword" placeholder="输入影片名称"><button id="cms-search">并行搜索</button></div><div class="vod-grid" id="cms-results"></div></section>';
   const status=root.querySelector('#vod-status'), grid=root.querySelector('#vod-grid');
   async function load() {
     const token=readKey();
@@ -145,11 +152,12 @@ export function mountVodCatalog(category, root) {
         return;
       }
       let items=[];
+      let freshness='';
       try {
         const {text}=await fetchTextCached('/data/daily-catalog.json');
         const data=JSON.parse(text);
         items=data.categories?.[category]||[];
-        if(items.length) status.textContent='每日免密钥公开榜单 · '+items.length+' 项 · '+(data.generatedAt||'');
+        if(items.length) freshness=catalogFreshnessLabel(data.generatedAt);
       } catch {}
       if(!items.length && ['电影','电视剧','综艺','短剧'].includes(category)){
         try {
@@ -197,7 +205,7 @@ export function mountVodCatalog(category, root) {
         } catch {}
       }
       grid.innerHTML=renderCards(items,'public');
-      status.textContent=items.length?'每日免密钥公开榜单 · '+items.length+' 项':'公开榜单正在首次生成或上游暂不可用；可使用自定义 CMS 源搜索。';
+      status.textContent=items.length?'公开上游目录 · '+items.length+' 项'+(freshness?' · '+freshness:''):'公开榜单正在首次生成或上游暂不可用；可使用自定义 CMS 源搜索。';
     } catch(error){status.textContent='榜单读取失败：'+error.message+'。可使用自定义 CMS 源搜索。';}
   }
   root.querySelector('#vod-refresh').addEventListener('click',load);
@@ -232,7 +240,7 @@ export function mountVodCatalog(category, root) {
     const title=card.querySelector('b')?.textContent||'VELA 精选';
     const poster=card.querySelector('.vod-poster img')?.src||'';
     featured.innerHTML=(poster?'<img class="vod-featured-image" src="'+esc(poster)+'" alt="">':'')+
-      '<div class="vod-featured-copy"><span>VELA · '+esc(category)+'</span><b>'+esc(title)+'</b><small>▶ 选择立即观看</small></div>';
+      '<div class="vod-featured-copy"><span>VELA · '+esc(category)+'</span><b>'+esc(title)+'</b><small>选择后匹配可用播放源</small></div>';
   }
   root.addEventListener('focusin',event=>updateFeatured(event.target.closest('.vod-card')));
   root.addEventListener('pointerover',event=>updateFeatured(event.target.closest('.vod-card')));
