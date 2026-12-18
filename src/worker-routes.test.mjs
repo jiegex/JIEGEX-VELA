@@ -131,3 +131,12 @@ test("Google TV OAuth rejects unapproved scopes and missing Worker secrets", asy
   const missing = await worker.fetch(request(["https://www.googleapis.com/auth/youtube.readonly"]), { ASSETS: env.ASSETS });
   assert.equal(missing.status, 503);
 });
+
+test("Google OAuth proxy is not exposed on the live-playlist hostname", async () => {
+  const response = await worker.fetch(new Request("https://velatv.jiegex.workers.dev/oauth/google/device/code", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ scopes: ["https://www.googleapis.com/auth/youtube.readonly"] }),
+  }), { ASSETS: { fetch: async () => new Response("fallback") } });
+  assert.equal(response.status, 405);
+});
