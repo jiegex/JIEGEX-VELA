@@ -152,11 +152,12 @@ export function mountVodCatalog(category, root) {
         return;
       }
       let items=[];
+      let freshness='';
       try {
         const {text}=await fetchTextCached('/data/daily-catalog.json');
         const data=JSON.parse(text);
         items=data.categories?.[category]||[];
-        if(items.length) status.textContent='每日免密钥公开榜单 · '+items.length+' 项 · '+catalogFreshnessLabel(data.generatedAt);
+        if(items.length) freshness=catalogFreshnessLabel(data.generatedAt);
       } catch {}
       if(!items.length && ['电影','电视剧','综艺','短剧'].includes(category)){
         try {
@@ -204,7 +205,7 @@ export function mountVodCatalog(category, root) {
         } catch {}
       }
       grid.innerHTML=renderCards(items,'public');
-      status.textContent=items.length?'公开上游目录 · '+items.length+' 项':'公开榜单正在首次生成或上游暂不可用；可使用自定义 CMS 源搜索。';
+      status.textContent=items.length?'公开上游目录 · '+items.length+' 项'+(freshness?' · '+freshness:''):'公开榜单正在首次生成或上游暂不可用；可使用自定义 CMS 源搜索。';
     } catch(error){status.textContent='榜单读取失败：'+error.message+'。可使用自定义 CMS 源搜索。';}
   }
   root.querySelector('#vod-refresh').addEventListener('click',load);
