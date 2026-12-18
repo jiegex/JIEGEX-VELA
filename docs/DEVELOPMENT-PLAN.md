@@ -1,50 +1,70 @@
 # JIEGEX-VELA Development Plan
 
-## Phase 1 — Shared foundation
+## Delivery baseline
 
-- [x] Confirm Android native UI direction: Kotlin + Jetpack Compose for TV.
-- [x] Confirm Android Media3 primary engine and libmpv compatibility path.
-- [x] Create isolated feature branch.
-- [x] Establish shared media, route, queue and player contracts.
-- [x] Add monotonically increasing playback session primitive (full coordinator state machine remains pending).
-- [x] Add SourceManager adapter registry and validated stream route resolver.
-- [x] Define deep-space blue design tokens.
-- [x] Add versioned JSON Schemas for media items, routes, live channels, source configs, playback events and sync envelopes.
-- [x] Add TypeScript wire-contract definitions and cross-device sync/security rules.
-- [x] Parse-check all six JSON Schema files as valid JSON.
-- [ ] Add playback coordinator, engine selection, serialized switching and route fallback.
-- [ ] Add source persistence/registry configuration and M3U/CMS JSON adapters.
+The repository currently contains:
+- Android Kotlin native View application, Media3 primary playback, libmpv fallback path, SourceManager, WebDAV, QR source transfer and playback diagnostics.
+- Electron desktop host with Vite renderer and browser playback layer.
+- Vite static preview build for Cloudflare Workers.
+- TypeScript shared contracts, playback session primitive and source-engine abstractions.
 
-## Phase 2 — Android TV playback-first implementation
+The repository does not currently prove a Jetpack Compose UI, a Windows native mpv integration, or official YouTube OAuth playback. Do not mark these as complete until code and tests exist.
 
-- Create the native Kotlin + Jetpack Compose for TV application shell.
-- Implement the Android-native player adapter with Media3 as the primary engine.
-- Connect the shared playback lifecycle semantics to Android session IDs and stale-callback rejection.
-- Implement M3U import and CMS JSON source loading.
-- Validate movie VOD playback and football live route fallback on a real Android TV device.
-- Add libmpv compatibility only after the Media3 baseline is stable.
+## Phase A — architecture and compliance alignment
 
-## Phase 3 — UI reconstruction and feature parity
+- [x] Align architecture documentation with Kotlin native View + Media3/libmpv, Electron + Vite, and TypeScript shared contracts.
+- [x] Freeze six formal specifications 01–06.
+- [ ] Remove or replace GPL-incompatible YouTube extraction dependency for closed-source distribution, or obtain an explicit product/legal decision to distribute the combined work under applicable GPL obligations.
+- [ ] Verify every mpv native library license, build option, source offer and checksum.
+- [ ] Replace unofficial YouTube extraction with Google OAuth 2.0, YouTube Data API and official embedded playback path.
+- [ ] Narrow Android cleartext traffic policy and add dependency/SBOM/license scanning.
 
-- Rebuild the Vite desktop UI around the approved JIEGEX-VELA home layout.
-- Keep live TV entry points and current channel groups.
-- Add remote-friendly focus behavior and keyboard navigation.
-- Add native Android TV Compose screens using the same design tokens and product navigation model.
+## Phase B — Android playback correctness
 
-## Phase 4 — Windows desktop client
+- [x] Preserve minSdk 21 and arm64-v8a + armeabi-v7a packaging constraints.
+- [x] Add Media3 rendered-first-frame guard and route recovery logic.
+- [x] Add runtime memory/performance tiers and dynamic buffer starting targets.
+- [ ] Verify Media3 and libmpv transitions on real API 21 hardware and current Android TV hardware.
+- [ ] Stress test repeated play/stop/route switch, Surface recreation, app backgrounding and low-memory conditions.
+- [ ] Add tests for stale callback rejection, idempotent release and native observer lifecycle.
+- [ ] Validate actual 32-bit ARM devices; APK payload presence alone is not a device compatibility claim.
 
-- Add the Tauri desktop shell around the Vite UI.
-- Integrate mpv behind the Windows native player adapter.
-- Validate video-surface composition, headers, first-frame detection, route switching and resource release.
-- Build and test Windows installers.
+## Phase C — source management and private media
 
-## Phase 5 — Product features and release
+- [x] Android SourceManager stores source definitions and preserves custom source configuration during default-source installation.
+- [x] Built-in live, sports and VOD manifest endpoints are defined.
+- [x] WebDAV credentials use Android Keystore-backed encryption.
+- [ ] Add migration/recovery tests for credential key loss, app backup/restore and malformed source data.
+- [ ] Verify QR pairing expiry, one-time confirmation, LAN exposure and request abuse limits on-device.
+- [ ] Validate M3U, CMS JSON, VOD manifest, WebDAV and OpenList with authorized test sources.
 
-- Add watch history, favorites, episode queue, continue watching and settings.
-- Add sports/live playback resilience and configurable fallback thresholds.
-- Reserve short-drama portrait playback and adaptive next-item preloading.
-- Complete automated tests and real-device verification for both platforms.
+## Phase D — Windows and preview
 
-## Release rule
+- [x] Electron host and Vite renderer build.
+- [x] Renderer isolation settings are enabled.
+- [x] Windows x64 portable package workflow exists.
+- [ ] Implement and test Windows native mpv adapter if native playback is a release requirement.
+- [ ] Validate Windows video surface, audio, seek, subtitle, headers, route fallback and release.
+- [ ] Validate Cloudflare preview build and browser-only playback limitations.
 
-Do not claim Windows or Android TV playback compatibility until the corresponding native build and real-device playback tests pass.
+## Phase E — home experience
+
+- [ ] Implement final 75/15/10 immersive home composition across native Android and Electron/web.
+- [ ] Implement six Dock items in fixed order: 电视直播、影视点播、体育赛事、YouTube、家庭云盘、KTV.
+- [ ] Implement 15px pointer dead zone and 3.5s / 1.2s / 2.5s visibility timing with cancellable timers.
+- [ ] Verify remote focus stability, last-row layout and one-primary-action Hero.
+- [ ] Complete actual YouTube official OAuth and embedded player integration before marking YouTube done.
+
+## Phase F — release gate
+
+- [ ] Latest PR HEAD has all required GitHub Actions and Cloudflare preview checks green.
+- [ ] No P0/P1 code, security, compatibility, supply-chain or license blocker.
+- [ ] API 21 and both ARM ABI builds verified; real devices tested.
+- [ ] Windows portable build and desktop playback limitations accurately recorded.
+- [ ] Preview web acceptance completed.
+- [ ] Docs 01–06 and architecture/plan remain aligned with shipped code.
+- [ ] Product owner approval before merge.
+
+## Merge rule
+
+Do not merge solely because CI is green. PR #3 remains blocked until the GPL/YouTube boundary, native dependency integrity, branch divergence and real-device acceptance are resolved. No claim of complete Windows native playback or official YouTube OAuth is permitted before implementation evidence exists.
