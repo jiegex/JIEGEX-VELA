@@ -512,12 +512,8 @@ class MainActivity : Activity() {
             totalMb >= 4096L && availableMb >= 512L && cpuCores >= 4 && has64BitAbi -> "high"
             else -> "balanced"
         }
-        val targetBufferBytes = when (performanceTier) {
-            "entry" -> 8 * 1024 * 1024
-            "mainstream" -> 12 * 1024 * 1024
-            "balanced" -> 16 * 1024 * 1024
-            else -> 32 * 1024 * 1024
-        }
+        // UI hardware tier never reduces playback buffers: 16 MiB is the shared dynamic starting target.
+        val targetBufferBytes = 16 * 1024 * 1024
         val isLivePlayback = livePlaybackSession
         val loadControl = AdaptiveLoadControl(this, isLivePlayback, targetBufferBytes, performanceTier)
         diagnostics.log(activeSessionId!!, "SMART_BUFFER",
