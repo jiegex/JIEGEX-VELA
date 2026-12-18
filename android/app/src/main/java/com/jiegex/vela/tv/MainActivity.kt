@@ -456,9 +456,9 @@ class MainActivity : Activity() {
             routeInput.requestFocus()
             return
         }
-        val blockedHttp = parsed.firstOrNull { !NetworkCompat.isUrlAllowed(it) }
+        val blockedHttp = parsed.firstOrNull { !NetworkCompat.isUrlAllowed(it, currentSourceId) }
         if (blockedHttp != null) {
-            updateStatus("安全策略已阻止非 X220 NAS/本机的明文 HTTP 地址")
+            updateStatus("安全策略已阻止未获逐源授权的公网或私网明文 HTTP 地址")
             routeInput.requestFocus()
             return
         }
@@ -489,7 +489,7 @@ class MainActivity : Activity() {
             initialRoute?.referer?.takeIf { it.isNotBlank() }?.let { put("Referer", it) }
             initialRoute?.authorization?.takeIf { it.isNotBlank() }?.let { put("Authorization", it) }
         }
-        val httpFactory = OkHttpDataSource.Factory(NetworkCompat.httpClient())
+        val httpFactory = OkHttpDataSource.Factory(NetworkCompat.httpClient(currentSourceId))
             .setDefaultRequestProperties(requestHeaders)
         httpDataSourceFactory = httpFactory
         val dataSourceFactory = DefaultDataSource.Factory(this, httpFactory)
@@ -688,7 +688,11 @@ class MainActivity : Activity() {
         try {
             fallback.initialize()
             val routeInfo = routeMetadata.getOrNull(routeIndex)
-            fallback.play(routes.getOrNull(routeIndex) ?: routeInput.text.toString(),
+            val mpvUrl = routes.getOrNull(routeIndex) ?: routeInput.text.toString()
+            check(NetworkCompat.isUrlAllowed(mpvUrl, currentSourceId)) {
+                "libmpv 已拒绝未获逐源授权的 HTTP 地址"
+            }
+            fallback.play(mpvUrl,
                 routeInfo?.userAgent.orEmpty(), routeInfo?.referer.orEmpty(), routeInfo?.authorization.orEmpty())
             subtitleTempFile?.takeIf { it.isFile }?.let { fallback.replaceExternalSubtitle(it.absolutePath, subtitleDelayMs) }
             val timeout = Runnable {
@@ -970,7 +974,6 @@ class MainActivity : Activity() {
 
     private fun stopPlayback(message: String) {
         activeSessionId?.let { diagnostics.log(it, "SESSION_STOP", message) }
-        stopMpvFallback()
         stopProgressRecorder()
         invalidateSession()
         releasePlayerOnly()
@@ -1008,11 +1011,15 @@ class MainActivity : Activity() {
     private fun releasePlayerOnly() {
         cancelFirstFrameTimeout()
         stopMpvFallback()
-        player?.let {
-            it.clearVideoSurface()
-            it.release()
-        }
+        val exo = player
         player = null
+        if (exo != null) {
+            runCatching { exo.clearVideoSurface() }
+            runCatching { exo.release() }
+        }
+        if (::videoContainer.isInitialized) videoContainer.removeAllViews()
+        textureView = null
+        subtitleView = null
     }
 
     private fun attachVideoOutput(exo: ExoPlayer?) {
@@ -1393,7 +1400,7 @@ class MainActivity : Activity() {
                         val channels = if (isDirectMediaUrl(sourceUrl)) {
                             listOf(ParsedChannel(enabled.name, enabled.name, listOf(ParsedRoute(sourceUrl))))
                         } else {
-                            val playlistText = SourceHttp.get(sourceUrl)
+                            val playlistText = SourceHttp.get(sourceUrl, sourceId = enabled.id)
                             Regex("""# JIEGEX-UPDATED:\s*(.+)""").find(playlistText)?.groupValues?.getOrNull(1)?.trim()?.let { stamp ->
                                 handler.post { sourceUpdatedLabel.text = "最新更新：$stamp" }
                             }
@@ -1419,7 +1426,7 @@ class MainActivity : Activity() {
         private fun rankLiveRoutes(channel: ParsedChannel): ParsedChannel {
             if (channel.routes.size < 2) return channel
             val ranked = channel.routes.map { route ->
-                if (!NetworkCompat.isUrlAllowed(route.url)) return@map route.copy(latencyMs = null)
+                if (!NetworkCompat.isUrlAllowed(route.url, currentSourceId)) return@map route.copy(latencyMs = null)
                 val started = System.nanoTime()
                 val latency = runCatching {
                     val connection = java.net.URL(route.url).openConnection() as java.net.HttpURLConnection
@@ -2079,6 +2086,11 @@ class MainActivity : Activity() {
         }
         box.addView(name)
         box.addView(url)
+        val allowLanHttp = CheckBox(this).apply {
+            text = "我确认此源属于可信家庭局域网，允许 HTTP 访问 RFC1918 私网与 .local 主机"
+            isChecked = false
+        }
+        box.addView(allowLanHttp)
         val username = if (kind == "WEBDAV") EditText(this).apply {
             hint = "用户名（可留空）"
             setSingleLine(true)
@@ -2103,10 +2115,11 @@ class MainActivity : Activity() {
                             name.text.toString(),
                             url.text.toString().trim(),
                             username?.text?.toString().orEmpty(),
-                            password?.text?.toString().orEmpty()
+                            password?.text?.toString().orEmpty(),
+                            allowLanHttp.isChecked
                         )
                     } else {
-                        sourceManager.add(name.text.toString(), kind, url.text.toString().trim())
+                        sourceManager.add(name.text.toString(), kind, url.text.toString().trim(), allowLanHttp.isChecked)
                     }
                 }.onSuccess {
                     Toast.makeText(this, if (kind == "WEBDAV") "网盘挂载已加密保存" else "已添加订阅源", Toast.LENGTH_SHORT).show()
@@ -2130,7 +2143,7 @@ class MainActivity : Activity() {
         }.getOrDefault("")
         updateStatus("正在读取网盘目录…")
         io.execute {
-            val result = runCatching { WebDavClient.list(folderUrl, username, password) }
+            val result = runCatching { WebDavClient.list(folderUrl, username, password, source.id) }
             runOnUiThread {
                 result.onSuccess { entries ->
                     sourceManager.updateRefreshResult(source.id, "成功", entries.size)
@@ -2809,7 +2822,8 @@ class MainActivity : Activity() {
 
     override fun onPause() {
         // Android 5.0–6.0: release the decoder as soon as the Activity is paused.
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N && (activeSessionId != null || player != null)) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N &&
+            (activeSessionId != null || player != null || mpvFallbackView != null)) {
             stopPlayback("旧版 Android 进入暂停态，播放器已安全释放")
         }
         super.onPause()
