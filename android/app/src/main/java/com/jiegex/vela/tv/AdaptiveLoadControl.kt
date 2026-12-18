@@ -34,8 +34,10 @@ class AdaptiveLoadControl private constructor(
         val memoryInfo = ActivityManager.MemoryInfo()
         activityManager.getMemoryInfo(memoryInfo)
         val availableMb = memoryInfo.availMem / (1024L * 1024L)
-        // Hardware pressure changes UI rendering only. Never shorten the playback buffer window.
-        val dynamicBufferWindowMs = if (performanceTier == "high") {
+        // Memory headroom may expand high-tier buffering, but never shrinks the shared baseline.
+        val highHeadroom = performanceTier == "high" && !activityManager.isLowRamDevice &&
+            !memoryInfo.lowMemory && availableMb >= 512L
+        val dynamicBufferWindowMs = if (highHeadroom) {
             if (live) 15_000L else 60_000L
         } else {
             if (live) 12_000L else 45_000L
