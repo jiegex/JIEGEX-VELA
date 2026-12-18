@@ -12,6 +12,8 @@ from PIL import Image, ImageFilter
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE_DIR = ROOT / "pic"
 OUTPUT_DIR = ROOT / "assets" / "brand"
+PUBLIC_OUTPUT_DIR = ROOT / "public" / "brand"
+ANDROID_OUTPUT_DIR = ROOT / "android" / "app" / "src" / "main" / "res" / "drawable-nodpi"
 WATERMARK_ALPHA = 0.75
 BACKGROUND = np.array([255.0, 255.0, 255.0], dtype=np.float32)
 BACKGROUND_NOISE_CUTOFF = 0.025
@@ -70,6 +72,37 @@ def extract_logo(source: Path) -> Image.Image:
     return canvas
 
 
+def make_night_logo(logo: Image.Image) -> Image.Image:
+    """Keep the champagne-gold smile and recolor only the JIE wordmark for dark UI."""
+    rgba = np.asarray(logo.convert("RGBA"), dtype=np.uint8).copy()
+    rgb = rgba[..., :3]
+    alpha = rgba[..., 3]
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    gold = (alpha > 0) & (r > 110) & (g > 55) & (r > g + 12) & (g > b + 15)
+    silver = (alpha > 0) & ~gold
+    rgb[silver] = np.array([248, 250, 252], dtype=np.uint8)
+    alpha[silver] = np.round(alpha[silver].astype(np.float32) * 0.92).astype(np.uint8)
+    return Image.fromarray(rgba, mode="RGBA")
+
+
+def validate_night_asset(path: Path) -> None:
+    with Image.open(path) as image:
+        if image.mode != "RGBA":
+            raise ValueError(f"{path} must use RGBA")
+        rgba = np.asarray(image, dtype=np.uint8)
+        alpha = rgba[..., 3]
+        if not np.any(alpha == 0):
+            raise ValueError(f"{path} has no fully transparent pixels")
+        visible = rgba[..., :3][alpha > 160]
+        silver = np.all(visible >= 240, axis=1)
+        r, g, b = visible[:, 0], visible[:, 1], visible[:, 2]
+        gold = (r > 110) & (g > 55) & (r > g + 12) & (g > b + 15)
+        if int(silver.sum()) < 500:
+            raise ValueError(f"{path} is missing the silver-white JIE wordmark")
+        if int(gold.sum()) < 500:
+            raise ValueError(f"{path} is missing the champagne-gold smile")
+
+
 def make_watermark(logo: Image.Image) -> Image.Image:
     source_alpha = logo.getchannel("A")
     halo = source_alpha.filter(ImageFilter.GaussianBlur(radius=max(1, round(max(logo.size) * 0.006))))
@@ -117,19 +150,37 @@ def validate_asset(path: Path, expected_size: tuple[int, int], watermark: bool =
 
 def main() -> None:
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    PUBLIC_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    ANDROID_OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     for name in ("JGX", "NJG"):
         source = SOURCE_DIR / f"{name}.jpg"
         if not source.is_file():
             raise SystemExit(f"Missing approved source asset: {source}")
         logo = extract_logo(source)
         original_path = OUTPUT_DIR / f"{name}-transparent.png"
+        night_path = OUTPUT_DIR / f"{name}-night.png"
         watermark_path = OUTPUT_DIR / f"{name}-home-watermark.png"
         logo.save(original_path, optimize=True)
+        night = make_night_logo(logo)
+        night.save(night_path, optimize=True)
         watermark = make_watermark(logo)
         watermark.save(watermark_path, optimize=True)
+        public_original_path = PUBLIC_OUTPUT_DIR / original_path.name
+        public_night_path = PUBLIC_OUTPUT_DIR / night_path.name
+        public_watermark_path = PUBLIC_OUTPUT_DIR / watermark_path.name
+        logo.save(public_original_path, optimize=True)
+        night.save(public_night_path, optimize=True)
+        watermark.save(public_watermark_path, optimize=True)
+        android_logo_path = ANDROID_OUTPUT_DIR / "jiegex_logo.png"
+        night.save(android_logo_path, optimize=True)
         validate_asset(original_path, logo.size)
+        validate_night_asset(night_path)
         validate_asset(watermark_path, logo.size, watermark=True)
-        print(f"{name}: RGBA transparent logo and 75% white watermark; size={logo.size}; fit=contain")
+        validate_asset(public_original_path, logo.size)
+        validate_night_asset(public_night_path)
+        validate_night_asset(android_logo_path)
+        validate_asset(public_watermark_path, logo.size, watermark=True)
+        print(f"{name}: generated source and public RGBA assets; silver-white/gold night logo; fit=contain")
 
 
 if __name__ == "__main__":

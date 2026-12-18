@@ -7,7 +7,19 @@ const sportsUrl = "https://raw.githubusercontent.com/jiegex/jieiptv/main/VELA-SP
 
 test("velatv aliases proxy the matching public M3U with CORS", async (t) => {
   const originalFetch = globalThis.fetch;
-  t.after(() => { globalThis.fetch = originalFetch; });
+  const originalCaches = globalThis.caches;
+  const edgeCache = new Map();
+  globalThis.caches = {
+    default: {
+      match: async (request) => edgeCache.get(request.url)?.clone(),
+      put: async (request, response) => { edgeCache.set(request.url, response.clone()); },
+    },
+  };
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  });
 
   for (const [path, expectedUrl] of [
     ["/live.m3u", liveUrl],
@@ -156,4 +168,23 @@ test("Google OAuth device-code route applies the configured Cloudflare limiter",
   assert.equal(calls, 1);
   assert.equal(response.status, 429);
   assert.match(response.headers.get("cache-control"), /no-store/);
+});
+
+test("vela KTV aliases serve the independent built static catalog with JSON and CORS", async () => {
+  const assets = {
+    fetch: async (request) => {
+      assert.equal(new URL(request.url).pathname, "/sources/ktv.json");
+      return new Response('{"schemaVersion":1,"catalog":"VELA-KTV","songs":[]}', { status: 200 });
+    },
+  };
+  for (const path of ["/ktv.json", "/sources/ktv.json"]) {
+    const response = await worker.fetch(
+      new Request("https://vela.jiegex.workers.dev" + path),
+      { ASSETS: assets },
+    );
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get("content-type"), /application\/json/i);
+    assert.equal(response.headers.get("access-control-allow-origin"), "*");
+    assert.deepEqual(await response.json(), { schemaVersion: 1, catalog: "VELA-KTV", songs: [] });
+  }
 });

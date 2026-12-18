@@ -1,0 +1,64 @@
+{
+  "schemaVersion": 1,
+  "catalog": "VELA-KTV",
+  "updatedAt": "2026-12-18T00:00:00Z",
+  "status": "empty",
+  "policy": {
+    "rightsRequired": true,
+    "onlyAuthorizedSources": true,
+    "note": "This catalog contains no tracks yet. Add only audio, accompaniment, cover and lyric assets that are owned, licensed or otherwise authorized for distribution."
+  },
+  "categories": [
+    {
+      "id": "mandarin",
+      "name": "华语",
+      "language": "zh"
+    },
+    {
+      "id": "cantonese",
+      "name": "粤语",
+      "language": "yue"
+    },
+    {
+      "id": "english",
+      "name": "英语",
+      "language": "en"
+    },
+    {
+      "id": "japanese",
+      "name": "日语",
+      "language": "ja"
+    },
+    {
+      "id": "korean",
+      "name": "韩语",
+      "language": "ko"
+    },
+    {
+      "id": "classic",
+      "name": "经典",
+      "language": "multi"
+    },
+    {
+      "id": "duet",
+      "name": "对唱",
+      "language": "multi"
+    },
+    {
+      "id": "children",
+      "name": "儿童",
+      "language": "multi"
+    },
+    {
+      "id": "folk",
+      "name": "民歌",
+      "language": "multi"
+    },
+    {
+      "id": "other",
+      "name": "其他",
+      "language": "multi"
+    }
+  ],
+  "songs": []
+}

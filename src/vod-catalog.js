@@ -130,7 +130,7 @@ export function mountVodCatalog(category, root) {
   if(root.dataset.category===category && root.dataset.ready==='1')return;
   root.dataset.category=category;root.dataset.ready='1';
   const config=CATALOGS[category]||CATALOGS['电影'];
-  root.innerHTML='<div class="catalog-toolbar"><p class="eyebrow">DAILY DISCOVERY</p><div><button id="vod-refresh">↻ 刷新榜单</button><button id="vod-settings">⚙ 榜单设置</button><button id="cms-add">＋ 添加 CMS 源</button></div></div><div class="vod-featured" id="vod-featured"><div class="vod-featured-copy"><span>VELA · 精选推荐</span><b>将焦点移至海报，查看影片详情</b></div></div><p class="catalog-status" id="vod-status">正在读取每日公开榜单…</p><div class="vod-grid" id="vod-grid"></div><section class="cms-search"><h3>多源并行搜索</h3><div><input id="cms-keyword" placeholder="输入影片名称"><button id="cms-search">并行搜索</button></div><div class="vod-grid" id="cms-results"></div></section>';
+  root.innerHTML='<div class="catalog-toolbar"><div><button id="vod-refresh">↻ 刷新榜单</button><button id="vod-settings">⚙ 榜单设置</button><button id="cms-add">＋ 添加 CMS 源</button></div></div><div class="vod-featured" id="vod-featured"><div class="vod-featured-copy"><span>VELA · 精选推荐</span><b>将焦点移至海报，查看影片详情</b></div></div><p class="catalog-status" id="vod-status">正在读取每日公开榜单…</p><div class="vod-grid" id="vod-grid"></div><section class="cms-search"><h3>多源并行搜索</h3><div><input id="cms-keyword" placeholder="输入影片名称"><button id="cms-search">并行搜索</button></div><div class="vod-grid" id="cms-results"></div></section>';
   const status=root.querySelector('#vod-status'), grid=root.querySelector('#vod-grid');
   async function load() {
     const token=readKey();

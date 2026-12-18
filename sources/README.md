@@ -11,3 +11,11 @@
 - A source configuration being reachable does not guarantee that its individual API endpoints, titles or streams can play; client-side playback checks remain mandatory.
 
 The generated JSON is committed to the repository so it can be served as a static asset. Cloudflare must expose the repository's built/static asset directory at `/sources/vod.json`; this repository currently has no Worker routing configuration, so the public `workers.dev` URL cannot be confirmed from source code alone.
+
+## KTV catalogue
+
+- `sources/ktv.json` is the independent VELA KTV catalog contract.
+- `public/sources/ktv.json` is the matching static asset included in the Vite build.
+- The VELA Worker exposes it at `/ktv.json` and `/sources/ktv.json` with JSON and CORS headers.
+- The initial catalog is intentionally empty; no unlicensed or fabricated tracks are included. Add only content with documented distribution rights.
+- Song records may independently reference original audio, accompaniment, timed lyrics, cover art, language, artist, category, duration and rights/provenance metadata.
