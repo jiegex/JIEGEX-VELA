@@ -192,16 +192,20 @@ class MpvFallbackView(
 
     fun release() {
         if (destroyed) return
+        // Mark terminal before touching native state so a concurrent Surface callback is a no-op.
         destroyed = true
         holder.removeCallback(this)
+        val detach = hasSurface
+        hasSurface = false
+        pendingUrl = null
         if (initialized) {
+            runCatching { MPVLib.command(arrayOf("stop")) }
             runCatching { MPVLib.removeObserver(observer) }
             runCatching { MPVLib.removeLogObserver(logObserver) }
-            if (hasSurface) runCatching { MPVLib.detachSurface() }
+            if (detach) runCatching { MPVLib.detachSurface() }
             runCatching { MPVLib.destroy() }
         }
         initialized = false
-        hasSurface = false
     }
 
     companion object { private const val TAG = "VELA-MPV" }
