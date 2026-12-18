@@ -108,6 +108,7 @@ class MainActivity : Activity() {
     private var controlsHideTask: Runnable? = null
     private var shellHeader: View? = null
     private var shellDock: View? = null
+    private var dockHideTask: Runnable? = null
     private var homeScreen: LinearLayout? = null
     private var rootContent: LinearLayout? = null
 
@@ -474,8 +475,9 @@ class MainActivity : Activity() {
         dockItem("家庭云盘") { showSourceManager() }
         dockItem("KTV") { Toast.makeText(this, "KTV 曲库与点歌模块尚在接入", Toast.LENGTH_LONG).show() }
         shellDock = dock
-        shell.addView(dock, LinearLayout.LayoutParams.MATCH_PARENT, dp(72).apply { })
+        shell.addView(dock, LinearLayout.LayoutParams.MATCH_PARENT, dp(72))
         setContentView(shell)
+        resetDockHideTimer()
         shell.post { styleRemoteControls(shell) }
         groupList.requestFocus()
     }
@@ -1027,6 +1029,8 @@ class MainActivity : Activity() {
         playbackControls?.visibility = View.GONE
         shellHeader?.visibility = View.VISIBLE
         shellDock?.visibility = View.VISIBLE
+        shellDock?.alpha = 1f
+        resetDockHideTimer()
         rootContent?.setPadding(dp(24), dp(20), dp(24), dp(20))
         homeScreen?.setPadding(dp(16), dp(12), 0, dp(12))
         homeScreen?.let { screen ->
@@ -1672,6 +1676,30 @@ class MainActivity : Activity() {
         groupsView.requestFocus()
         resetDrawerHideTimer()
         styleRemoteControls(dialog.window?.decorView)
+    }
+
+    private fun revealDock() {
+        val dock = shellDock ?: return
+        if (activeSessionId != null) return
+        dock.animate().cancel()
+        dock.visibility = View.VISIBLE
+        dock.alpha = 1f
+        resetDockHideTimer()
+    }
+
+    private fun resetDockHideTimer() {
+        dockHideTask?.let(handler::removeCallbacks)
+        dockHideTask = null
+        val dock = shellDock ?: return
+        if (activeSessionId != null || liveDrawerDialog?.isShowing == true) return
+        val task = Runnable {
+            dock.animate().cancel()
+            dock.animate().alpha(0f).setDuration(180L).withEndAction {
+                if (activeSessionId == null && shellDock === dock) dock.visibility = View.GONE
+            }.start()
+        }
+        dockHideTask = task
+        handler.postDelayed(task, 3_500L)
     }
 
     private fun resetDrawerHideTimer() {
@@ -2820,6 +2848,7 @@ class MainActivity : Activity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (activeSessionId == null) revealDock()
         if (activeSessionId != null) {
             when (keyCode) {
                 KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_MENU, KeyEvent.KEYCODE_SETTINGS -> {
