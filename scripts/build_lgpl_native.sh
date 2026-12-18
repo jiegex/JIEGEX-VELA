@@ -81,7 +81,7 @@ build_abi() {
   libdir="$(find "$UPSTREAM/app/src/main" -type d -path "*/$abi" -print -quit)"
   test -n "$libdir"
   mkdir -p "$DEST/$abi"
-  find "$libdir" -maxdepth 1 -type f -name '*.so' -exec cp -v '{}' "$DEST/$abi/" \\;
+  find "$libdir" -maxdepth 1 -type f -name '*.so' -exec cp -v '{}' "$DEST/$abi/" \;
   test -s "$DEST/$abi/libmpv.so"
   test -s "$DEST/$abi/libplayer.so"
   verify_abi "$arch" "$abi"
