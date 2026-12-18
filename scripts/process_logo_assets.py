@@ -1,67 +1,116 @@
 #!/usr/bin/env python3
-"""Extract the confirmed JIE + gold-smile artwork from the original JPG assets.
+"""Create transparent JIE + gold-smile assets from the two approved JPG masters.
 
-The source JPGs remain untouched. Exports include a clean original-colour RGBA
-brand mark and a 75%-opacity frosted-white watermark for dark TV interfaces.
+The originals in pic/ are read-only. The extracted mark keeps its native aspect
+ratio; consumers must render it with object-fit:contain / ImageView FIT_CENTER.
 """
 from pathlib import Path
-from PIL import Image, ImageFilter
+
 import numpy as np
+from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / "assets" / "brand"
-OUT.mkdir(parents=True, exist_ok=True)
-OPACITY = 0.75
-WHITE_BACKGROUND_THRESHOLD = 242
-EDGE_SOFTNESS = 18
+SOURCE_DIR = ROOT / "pic"
+OUTPUT_DIR = ROOT / "assets" / "brand"
+WATERMARK_ALPHA = 0.75
+BACKGROUND = np.array([255.0, 255.0, 255.0], dtype=np.float32)
+BACKGROUND_NOISE_CUTOFF = 0.025
+GOLD_FALLBACK = np.array([226.0, 163.0, 38.0], dtype=np.float32)
 
 
-def extract_artwork(source: Path) -> Image.Image:
+def estimate_gold(rgb: np.ndarray) -> np.ndarray:
+    """Estimate the original gold smile colour while ignoring white JPEG noise."""
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    mask = (r > 120) & (g > 65) & (g < 215) & (b < 145) & (r > g + 18) & (g > b + 25)
+    samples = rgb[mask]
+    if samples.size == 0:
+        return GOLD_FALLBACK
+    return np.median(samples, axis=0).astype(np.float32)
+
+
+def matte_alpha(rgb: np.ndarray, foreground: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Solve pixel coverage against a known white matte and a foreground colour."""
+    direction = foreground - BACKGROUND
+    denominator = float(np.dot(direction, direction))
+    projection = np.sum((rgb - BACKGROUND) * direction, axis=2) / max(denominator, 1.0)
+    alpha = np.clip(projection, 0.0, 1.0)
+    reconstructed = BACKGROUND + alpha[..., None] * direction
+    error = np.linalg.norm(rgb - reconstructed, axis=2)
+    return alpha, error
+
+
+def extract_logo(source: Path) -> Image.Image:
     rgb = np.asarray(Image.open(source).convert("RGB"), dtype=np.float32)
-    # The confirmed JGX/NJG originals use a near-white field. Derive alpha from
-    # distance to white, retaining black lettering and the gold smile.
-    distance = np.sqrt(np.square(255.0 - rgb).sum(axis=2))
-    alpha = np.clip(distance / (EDGE_SOFTNESS * 1.732), 0.0, 1.0)
-    near_white = np.all(rgb >= WHITE_BACKGROUND_THRESHOLD, axis=2)
-    alpha[near_white] *= np.clip((255.0 - rgb[near_white].mean(axis=1)) / 13.0, 0.0, 1.0)
-    alpha[alpha < 0.035] = 0.0
+    gold = estimate_gold(rgb)
+    black_alpha, black_error = matte_alpha(rgb, np.array([0.0, 0.0, 0.0], dtype=np.float32))
+    gold_alpha, gold_error = matte_alpha(rgb, gold)
 
-    # Remove the white matte from antialiased edge pixels (un-premultiply against
-    # the known white background) to avoid a pale fringe on dark backgrounds.
-    a = np.maximum(alpha[..., None], 1e-5)
-    foreground = np.clip((rgb - 255.0 * (1.0 - a)) / a, 0, 255)
-    rgba = np.dstack((foreground, alpha * 255)).round().astype(np.uint8)
-    image = Image.fromarray(rgba, "RGBA")
+    # Each pixel belongs to the foreground colour model with the lower residual.
+    use_gold = gold_error < black_error
+    alpha = np.where(use_gold, gold_alpha, black_alpha)
+    alpha[alpha < BACKGROUND_NOISE_CUTOFF] = 0.0
+
+    # Unmatte antialiased edges so no white halo remains on dark backgrounds.
+    safe_alpha = np.maximum(alpha[..., None], 1e-6)
+    foreground = (rgb - BACKGROUND * (1.0 - safe_alpha)) / safe_alpha
+    foreground = np.clip(foreground, 0.0, 255.0)
+    rgba = np.dstack((foreground, alpha * 255.0)).round().astype(np.uint8)
+
+    image = Image.fromarray(rgba, mode="RGBA")
     bbox = image.getchannel("A").getbbox()
-    if not bbox:
-        raise ValueError(f"No visible logo artwork found in {source}")
+    if bbox is None:
+        raise ValueError(f"No JIE logo foreground detected in {source}")
     image = image.crop(bbox)
-    pad = max(8, round(max(image.size) * 0.025))
-    canvas = Image.new("RGBA", (image.width + 2 * pad, image.height + 2 * pad), (0, 0, 0, 0))
-    canvas.alpha_composite(image, (pad, pad))
+
+    # Add transparent breathing room without changing the logo's aspect ratio.
+    pad_x = max(4, round(image.width * 0.025))
+    pad_y = max(4, round(image.height * 0.025))
+    canvas = Image.new("RGBA", (image.width + 2 * pad_x, image.height + 2 * pad_y), (0, 0, 0, 0))
+    canvas.alpha_composite(image, (pad_x, pad_y))
     return canvas
 
 
-def frosted_white_watermark(artwork: Image.Image) -> Image.Image:
-    alpha = artwork.getchannel("A")
-    # Soft, restrained halo gives the white mark a frosted-glass presence
-    # without blurring its recognizable JIE lettering or smile silhouette.
-    halo = alpha.filter(ImageFilter.GaussianBlur(radius=max(2, round(max(artwork.size) * 0.012))))
-    halo = halo.point(lambda value: round(value * 0.12))
-    canvas = Image.new("RGBA", artwork.size, (255, 255, 255, 0))
-    canvas.putalpha(halo)
-    white = Image.new("RGBA", artwork.size, (255, 255, 255, 0))
-    white.putalpha(alpha.point(lambda value: round(value * OPACITY)))
-    canvas.alpha_composite(white)
-    return canvas
+def make_watermark(logo: Image.Image) -> Image.Image:
+    source_alpha = logo.getchannel("A")
+    halo = source_alpha.filter(ImageFilter.GaussianBlur(radius=max(1, round(max(logo.size) * 0.006))))
+    halo = halo.point(lambda value: round(value * 0.06))
+    result = Image.new("RGBA", logo.size, (255, 255, 255, 0))
+    result.putalpha(halo)
+    mark = Image.new("RGBA", logo.size, (255, 255, 255, 0))
+    mark.putalpha(source_alpha.point(lambda value: round(value * WATERMARK_ALPHA)))
+    result.alpha_composite(mark)
+    return result
 
 
-for name in ("JGX", "NJG"):
-    source = ROOT / "pic" / f"{name}.jpg"
-    if not source.is_file():
-        raise SystemExit(f"Missing source asset: {source}")
-    artwork = extract_artwork(source)
-    artwork.save(OUT / f"{name}-transparent.png", optimize=True)
-    watermark = frosted_white_watermark(artwork)
-    watermark.save(OUT / f"{name}-home-watermark.png", optimize=True)
-    print(f"{name}: transparent original-colour mark + 75% frosted-white watermark ({artwork.width}x{artwork.height})")
+def validate_asset(path: Path, expected_size: tuple[int, int]) -> None:
+    with Image.open(path) as image:
+        if image.mode != "RGBA":
+            raise ValueError(f"{path} must use RGBA, got {image.mode}")
+        if image.size != expected_size:
+            raise ValueError(f"{path} changed aspect canvas unexpectedly: {image.size}")
+        alpha = np.asarray(image.getchannel("A"))
+        if not np.any(alpha == 0):
+            raise ValueError(f"{path} has no fully transparent background pixels")
+        if alpha.max() < 190:
+            raise ValueError(f"{path} has no opaque original-colour mark")
+
+
+def main() -> None:
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    for name in ("JGX", "NJG"):
+        source = SOURCE_DIR / f"{name}.jpg"
+        if not source.is_file():
+            raise SystemExit(f"Missing approved source asset: {source}")
+        logo = extract_logo(source)
+        original_path = OUTPUT_DIR / f"{name}-transparent.png"
+        watermark_path = OUTPUT_DIR / f"{name}-home-watermark.png"
+        logo.save(original_path, optimize=True)
+        watermark = make_watermark(logo)
+        watermark.save(watermark_path, optimize=True)
+        validate_asset(original_path, logo.size)
+        validate_asset(watermark_path, logo.size)
+        print(f"{name}: RGBA transparent logo and 75% white watermark; size={logo.size}; fit=contain")
+
+
+if __name__ == "__main__":
+    main()
