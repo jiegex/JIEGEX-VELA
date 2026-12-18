@@ -198,7 +198,7 @@ footer{display:none}
  .search input{font-size:16px}
  .hero{height:min(75vh,1400px);min-height:900px;max-height:1400px;padding:0 8vw 8vh}
  .hero-copy{max-width:1000px}
- h1{font-size:clamp(88px,5.5vw,160px);line-height:1.16}
+ .hero-copy h1{font-size:clamp(88px,5.5vw,160px);line-height:1.16}
  .hero-note{font-size:clamp(18px,1.2vw,28px);margin:28px 0 36px}
  .discover{padding:18px 28px;font-size:16px}
  .hero-art{width:52%;right:2%;height:88%}
