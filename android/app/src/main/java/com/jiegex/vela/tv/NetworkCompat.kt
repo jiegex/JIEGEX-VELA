@@ -87,7 +87,7 @@ object NetworkCompat {
     }
 
     fun isUrlAllowed(url: String, sourceId: String? = null): Boolean = runCatching {
-        val parsed = okhttp3.HttpUrl.Companion.toHttpUrlOrNull(url) ?: return false
+        val parsed = HttpUrl.parse(url) ?: return false
         parsed.isHttps || (parsed.isHttp && isRfc1918OrLocalHost(parsed.host) &&
             SourceManager(checkNotNull(applicationContext) { "NetworkCompat 尚未初始化" }).allowsLanHttp(sourceId))
     }.getOrDefault(false)
