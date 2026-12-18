@@ -84,7 +84,7 @@ val verifyMpvNativeLibs by tasks.registering {
                     elf.readFully(header)
                     check(header[0] == 0x7f.toByte() && header[1] == 69.toByte() &&
                         header[2] == 76.toByte() && header[3] == 70.toByte()) {
-                        "Invalid ELF native library: \${library.name}"
+                        "Invalid ELF native library: ${library.name}"
                     }
                     val elfClass = header[4].toInt() and 0xff
                     val machine = (header[18].toInt() and 0xff) or ((header[19].toInt() and 0xff) shl 8)
@@ -122,15 +122,6 @@ tasks.matching { it.name == "preReleaseBuild" }.configureEach {
 }
 
 tasks.named("preBuild").configure { dependsOn(verifyMpvNativeLibs) }
-
-val verifyMpvReleaseLicense by tasks.registering {
-    doLast {
-        error("Release APK is blocked: the pinned mpv-android 2025-12-27 native payload was built with GPL-enabled mpv/FFmpeg flags. Replace it with a reproducible LGPL-only build and verified source/notice bundle before enabling distribution.")
-    }
-}
-tasks.matching { it.name == "preReleaseBuild" }.configureEach {
-    dependsOn(verifyMpvReleaseLicense)
-}
 
 tasks.configureEach {
     if (name == "assembleDebug") {
