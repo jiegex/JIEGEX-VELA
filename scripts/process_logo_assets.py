@@ -70,6 +70,37 @@ def extract_logo(source: Path) -> Image.Image:
     return canvas
 
 
+def make_night_logo(logo: Image.Image) -> Image.Image:
+    """Keep the champagne-gold smile and recolor only the JIE wordmark for dark UI."""
+    rgba = np.asarray(logo.convert("RGBA"), dtype=np.uint8).copy()
+    rgb = rgba[..., :3]
+    alpha = rgba[..., 3]
+    r, g, b = rgb[..., 0], rgb[..., 1], rgb[..., 2]
+    gold = (alpha > 0) & (r > 110) & (g > 55) & (r > g + 12) & (g > b + 15)
+    silver = (alpha > 0) & ~gold
+    rgb[silver] = np.array([248, 250, 252], dtype=np.uint8)
+    alpha[silver] = np.round(alpha[silver].astype(np.float32) * 0.92).astype(np.uint8)
+    return Image.fromarray(rgba, mode="RGBA")
+
+
+def validate_night_asset(path: Path) -> None:
+    with Image.open(path) as image:
+        if image.mode != "RGBA":
+            raise ValueError(f"{path} must use RGBA")
+        rgba = np.asarray(image, dtype=np.uint8)
+        alpha = rgba[..., 3]
+        if not np.any(alpha == 0):
+            raise ValueError(f"{path} has no fully transparent pixels")
+        visible = rgba[..., :3][alpha > 160]
+        silver = np.all(visible >= 240, axis=1)
+        r, g, b = visible[:, 0], visible[:, 1], visible[:, 2]
+        gold = (r > 110) & (g > 55) & (r > g + 12) & (g > b + 15)
+        if int(silver.sum()) < 500:
+            raise ValueError(f"{path} is missing the silver-white JIE wordmark")
+        if int(gold.sum()) < 500:
+            raise ValueError(f"{path} is missing the champagne-gold smile")
+
+
 def make_watermark(logo: Image.Image) -> Image.Image:
     source_alpha = logo.getchannel("A")
     halo = source_alpha.filter(ImageFilter.GaussianBlur(radius=max(1, round(max(logo.size) * 0.006))))
@@ -123,13 +154,17 @@ def main() -> None:
             raise SystemExit(f"Missing approved source asset: {source}")
         logo = extract_logo(source)
         original_path = OUTPUT_DIR / f"{name}-transparent.png"
+        night_path = OUTPUT_DIR / f"{name}-night.png"
         watermark_path = OUTPUT_DIR / f"{name}-home-watermark.png"
         logo.save(original_path, optimize=True)
+        night = make_night_logo(logo)
+        night.save(night_path, optimize=True)
         watermark = make_watermark(logo)
         watermark.save(watermark_path, optimize=True)
         validate_asset(original_path, logo.size)
+        validate_night_asset(night_path)
         validate_asset(watermark_path, logo.size, watermark=True)
-        print(f"{name}: RGBA transparent logo and 75% white watermark; size={logo.size}; fit=contain")
+        print(f"{name}: original RGBA, silver-white/gold night logo and 75% white watermark; size={logo.size}; fit=contain")
 
 
 if __name__ == "__main__":
