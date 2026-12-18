@@ -60,7 +60,11 @@ expected = {
 with open(sys.argv[1], encoding="utf-8") as stream:
     actual = json.load(stream)
 if actual != expected:
-    raise SystemExit("Native cache source lock does not match the pinned source revisions and NDK.")
+    print("Cached source lock mismatch; expected pinned inputs:")
+    print(json.dumps(expected, sort_keys=True, indent=2))
+    print("Cached source lock:")
+    print(json.dumps(actual, sort_keys=True, indent=2))
+    raise SystemExit("Refusing to use a stale native cache; the cache key must be rotated and both ABIs rebuilt.")
 PY
 }
 

@@ -9,8 +9,8 @@ const CATALOGS = {
 };
 const TMDB = 'https://api.themoviedb.org/3';
 const IMAGE = 'https://image.tmdb.org/t/p/w500';
-const DEFAULT_VOD_MANIFEST_URL = 'https://vela.jiegex.workers.dev/vod.json'
-const getVodManifestUrl = () => { try { return localStorage.getItem('vela-vod-manifest-override') || DEFAULT_VOD_MANIFEST_URL } catch { return DEFAULT_VOD_MANIFEST_URL } };
+const DEFAULT_VOD_MANIFEST_URL = 'https://vela.jiegex.workers.dev/vod.json';
+const getVodManifestUrl = () => { try { return localStorage.getItem('vela-vod-manifest-override') || DEFAULT_VOD_MANIFEST_URL; } catch { return DEFAULT_VOD_MANIFEST_URL; } };
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const readKey = () => { try { return localStorage.getItem('vela-tmdb-token') || ''; } catch { return ''; } };
 const readCustom = () => { try { const v=JSON.parse(localStorage.getItem('vela-cms-sources')||'[]'); return Array.isArray(v)?v.filter(x=>x&&typeof x.api==='string'):[]; } catch { return []; } };
@@ -130,7 +130,7 @@ export function mountVodCatalog(category, root) {
   if(root.dataset.category===category && root.dataset.ready==='1')return;
   root.dataset.category=category;root.dataset.ready='1';
   const config=CATALOGS[category]||CATALOGS['电影'];
-  root.innerHTML='<div class="catalog-toolbar"><p class="eyebrow">DAILY DISCOVERY</p><div><button id="vod-refresh">↻ 刷新榜单</button><button id="vod-settings">⚙ 榜单设置</button><button id="cms-add">＋ 添加 CMS 源</button></div></div><p class="catalog-status" id="vod-status">正在读取每日公开榜单…</p><div class="vod-grid" id="vod-grid"></div><section class="cms-search"><h3>多源并行搜索</h3><div><input id="cms-keyword" placeholder="输入影片名称"><button id="cms-search">并行搜索</button></div><div class="vod-grid" id="cms-results"></div></section>';
+  root.innerHTML='<div class="catalog-toolbar"><p class="eyebrow">DAILY DISCOVERY</p><div><button id="vod-refresh">↻ 刷新榜单</button><button id="vod-settings">⚙ 榜单设置</button><button id="cms-add">＋ 添加 CMS 源</button></div></div><div class="vod-featured" id="vod-featured"><div class="vod-featured-copy"><span>VELA · 精选推荐</span><b>将焦点移至海报，查看影片详情</b></div></div><p class="catalog-status" id="vod-status">正在读取每日公开榜单…</p><div class="vod-grid" id="vod-grid"></div><section class="cms-search"><h3>多源并行搜索</h3><div><input id="cms-keyword" placeholder="输入影片名称"><button id="cms-search">并行搜索</button></div><div class="vod-grid" id="cms-results"></div></section>';
   const status=root.querySelector('#vod-status'), grid=root.querySelector('#vod-grid');
   async function load() {
     const token=readKey();
@@ -226,6 +226,16 @@ export function mountVodCatalog(category, root) {
     const failed=settled.filter(x=>x.status==='rejected').length;
     status.textContent='搜索完成：'+items.length+' 条结果，'+failed+' 个源失败；已过滤未通过样本播放验证的内置站点。点击影片后将并行测速直连线路。';
   });
+  function updateFeatured(card) {
+    if(!card)return;
+    const featured=root.querySelector('#vod-featured');
+    const title=card.querySelector('b')?.textContent||'VELA 精选';
+    const poster=card.querySelector('.vod-poster img')?.src||'';
+    featured.innerHTML=(poster?'<img class="vod-featured-image" src="'+esc(poster)+'" alt="">':'')+
+      '<div class="vod-featured-copy"><span>VELA · '+esc(category)+'</span><b>'+esc(title)+'</b><small>▶ 选择立即观看</small></div>';
+  }
+  root.addEventListener('focusin',event=>updateFeatured(event.target.closest('.vod-card')));
+  root.addEventListener('pointerover',event=>updateFeatured(event.target.closest('.vod-card')));
   root.addEventListener('click',event=>{
     const card=event.target.closest('.vod-card[data-kind="public"]');if(!card)return;
     const title=card.querySelector('b')?.textContent||'';
