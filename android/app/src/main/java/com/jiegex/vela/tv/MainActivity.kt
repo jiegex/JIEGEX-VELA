@@ -1423,10 +1423,10 @@ class MainActivity : Activity() {
             }
         }
 
-        private fun rankLiveRoutes(channel: ParsedChannel): ParsedChannel {
+        private fun rankLiveRoutes(channel: ParsedChannel, sourceId: String?): ParsedChannel {
             if (channel.routes.size < 2) return channel
             val ranked = channel.routes.map { route ->
-                if (!NetworkCompat.isUrlAllowed(route.url, currentSourceId)) return@map route.copy(latencyMs = null)
+                if (!NetworkCompat.isUrlAllowed(route.url, sourceId)) return@map route.copy(latencyMs = null)
                 val started = System.nanoTime()
                 val latency = runCatching {
                     val connection = java.net.URL(route.url).openConnection() as java.net.HttpURLConnection
@@ -1460,7 +1460,7 @@ class MainActivity : Activity() {
             val probePool = java.util.concurrent.Executors.newFixedThreadPool(8)
             try {
             val rankedEntries = entries.map { rawEntry ->
-                probePool.submit<LiveChannelEntry> { rawEntry.copy(channel = rankLiveRoutes(rawEntry.channel)) }
+                probePool.submit<LiveChannelEntry> { rawEntry.copy(channel = rankLiveRoutes(rawEntry.channel, rawEntry.sourceId)) }
             }
             rankedEntries.forEach { future ->
                 val entry = runCatching { future.get(3, java.util.concurrent.TimeUnit.SECONDS) }.getOrElse { entries[rankedEntries.indexOf(future)] }
