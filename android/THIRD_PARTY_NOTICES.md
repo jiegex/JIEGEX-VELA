@@ -1,27 +1,34 @@
-# Android TV third-party native playback notices
+# Android TV third-party playback notices
 
-## libmpv fallback runtime
+## Media3
 
-The Android fallback runtime is extracted at build time from the upstream **mpv-android 2025-12-27** `app-api29-universal-release.apk` asset:
+Android playback uses AndroidX Media3 artifacts under their published Apache License 2.0 terms.
+
+## libmpv fallback runtime — distribution BLOCKED pending license verification
+
+The current fallback extracts native libraries from the upstream mpv-android 2025-12-27 `app-api29-universal-release.apk` asset:
 
 - Upstream project: https://github.com/mpv-android/mpv-android
 - Release/tag: https://github.com/mpv-android/mpv-android/releases/tag/2025-12-27
-- Build source: https://github.com/mpv-android/mpv-android/tree/2025-12-27
-- Upstream app wrapper license: MIT (see upstream `LICENSE`)
-- The selected API-29 flavor has `minSdkVersion 21`; it is selected specifically to preserve Android 5.0 support.
-- The build extracts native shared libraries only for `arm64-v8a` and `armeabi-v7a`, then checks the ELF class and machine type before packaging.
+- Exact asset size: 70,121,244 bytes
+- SHA-256: `3603923ac687e5685b6c0b59d1a77c0f853739522cee02c52ff1d81835c756c7`
 
-The upstream release bundles libmpv and its native dependencies. Their individual licenses and corresponding source obligations are governed by the upstream project's third-party license notices and source tree. Do not remove the license and source references when redistributing a build containing the fallback runtime.
+The upstream Android wrapper is MIT-licensed, but that does **not** establish the license of the bundled native libmpv and transitive native dependencies. mpv documents that its default build is GPL-2.0-or-later and that an LGPL-2.1-or-later build requires excluding GPL-only files with `-Dgpl=false`; the linked FFmpeg build and other dependencies must also be checked. The exact pinned upstream source scripts were inspected at tag `2025-12-27`: `buildscripts/scripts/mpv.sh` does not pass `-Dgpl=false` (mpv's Meson default is `gpl=true`), and `buildscripts/scripts/ffmpeg.sh` passes `--enable-{gpl,version3}`. This is direct evidence that the selected prebuilt native payload is not an LGPL-only build.
 
-The fallback is configured for software video decoding with bounded demuxer buffers (12 MiB forward / 4 MiB back) and two decoder threads. Media3 remains the default playback engine.
+Therefore this fallback is a confirmed P0 distribution/compliance blocker. Gradle now refuses `assembleRelease` while this GPL-enabled native payload remains selected. Debug builds remain available for engineering tests only. Do not release or distribute the combined VELA APK until the exact native payload's licenses, build flags, source correspondence, notices, and applicable relinking/source obligations are verified. A separate process or wrapper is not asserted to solve the licensing boundary.
 
-## NewPipe Extractor
+Official references:
+- https://github.com/mpv-player/mpv/blob/master/Copyright
+- https://github.com/mpv-player/mpv/blob/master/LICENSE.GPL
+- https://github.com/mpv-player/mpv/blob/master/LICENSE.LGPL
 
-The YouTube search, browse and stream-extraction module uses:
+## YouTube
 
-- Project: https://github.com/TeamNewPipe/NewPipeExtractor
-- Version: `v0.27.1`
-- License: GNU General Public License v3.0 or later (GPL-3.0-or-later)
-- The extractor does not require Google Mobile Services. Its Java NIO APIs are enabled through core-library desugaring for the API 21 minimum.
+The GPL-licensed NewPipe Extractor dependency and its stream-extraction implementation have been removed from the Android application. YouTube search and popular-video browsing now use the official YouTube Data API v3 adapter; playback is delegated to the official YouTube IFrame Player API and does not extract direct media URLs.
 
-When distributing the application, preserve the NewPipe Extractor license and comply with the GPL source and corresponding-license obligations for the combined application.
+Configure a restricted `YOUTUBE_API_KEY` Gradle property or environment variable to enable public Data API requests. User-account/private-data functionality is not enabled until an official Google OAuth 2.0 client configuration and consent flow are supplied and reviewed. Do not place an OAuth client secret in the Android application.
+
+Official references:
+- https://developers.google.com/youtube/v3
+- https://developers.google.com/youtube/iframe_api
+- https://developers.google.com/identity/protocols/oauth2
