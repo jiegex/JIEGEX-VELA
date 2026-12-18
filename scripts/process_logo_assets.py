@@ -171,15 +171,16 @@ def main() -> None:
         logo.save(public_original_path, optimize=True)
         night.save(public_night_path, optimize=True)
         watermark.save(public_watermark_path, optimize=True)
-        android_logo_path = ANDROID_OUTPUT_DIR / "jiegex_logo.png"
-        night.save(android_logo_path, optimize=True)
         validate_asset(original_path, logo.size)
         validate_night_asset(night_path)
         validate_asset(watermark_path, logo.size, watermark=True)
         validate_asset(public_original_path, logo.size)
         validate_night_asset(public_night_path)
-        validate_night_asset(android_logo_path)
         validate_asset(public_watermark_path, logo.size, watermark=True)
+        if name == "JGX":
+            android_logo_path = ANDROID_OUTPUT_DIR / "jiegex_logo.png"
+            night.save(android_logo_path, optimize=True)
+            validate_night_asset(android_logo_path)
         print(f"{name}: generated source and public RGBA assets; silver-white/gold night logo; fit=contain")
 
 
