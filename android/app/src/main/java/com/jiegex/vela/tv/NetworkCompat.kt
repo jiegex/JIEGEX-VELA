@@ -65,21 +65,22 @@ object NetworkCompat {
             .build()
     }
 
-    private fun isAllowedCleartextHost(host: String): Boolean =
-        host.equals("192.168.50.220", ignoreCase = true) ||
+    private fun isAllowedCleartextHost(host: String, port: Int): Boolean =
+        (host.equals("192.168.50.220", ignoreCase = true) && port == 5244) ||
             host.equals("127.0.0.1", ignoreCase = true) ||
             host.equals("localhost", ignoreCase = true)
 
     private fun enforceHttpPolicy(url: HttpUrl) {
-        if (!url.isHttps && !isAllowedCleartextHost(url.host)) {
-            throw IOException("已阻止非 NAS/loopback 的明文 HTTP 地址")
+        if (!url.isHttps && !isAllowedCleartextHost(url.host, url.port)) {
+            throw IOException("已阻止非 X220 NAS:5244/loopback 的明文 HTTP 地址")
         }
     }
 
     fun isUrlAllowed(url: String): Boolean = runCatching {
         val uri = Uri.parse(url)
+        val port = if (uri.port >= 0) uri.port else 80
         uri.scheme.equals("https", ignoreCase = true) ||
-            (uri.scheme.equals("http", ignoreCase = true) && uri.host?.let(::isAllowedCleartextHost) == true)
+            (uri.scheme.equals("http", ignoreCase = true) && uri.host?.let { isAllowedCleartextHost(it, port) } == true)
     }.getOrDefault(false)
 
     fun sourceCacheFile(key: String): java.io.File? {
