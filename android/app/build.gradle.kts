@@ -57,56 +57,13 @@ android.applicationVariants.all {
 
 // Use the upstream 2025-12-27 API-29 flavor: minSdk 21, with both required ARM ABIs.
 val prepareMpvNativeLibs by tasks.registering {
-    val nativeDir = layout.buildDirectory.dir("generated/mpv/jniLibs")
-    val archive = layout.buildDirectory.file("mpv-native/app-api29-universal-release.apk")
+    val nativeDir = layout.projectDirectory.dir("src/main/jniLibs")
     outputs.dir(nativeDir)
-    inputs.property("mpvReleaseTag", "2025-12-27")
     doLast {
-        val requiredAbis = listOf("arm64-v8a", "armeabi-v7a")
-        fun complete(): Boolean = requiredAbis.all { abi ->
-            val dir = File(nativeDir.get().asFile, abi)
-            File(dir, "libmpv.so").isFile && File(dir, "libplayer.so").isFile
-        }
-        if (!complete()) {
-            nativeDir.get().asFile.deleteRecursively()
-            val apk = archive.get().asFile
-            apk.parentFile.mkdirs()
-            if (!apk.isFile || apk.length() < 10_000_000L) {
-                val connection = URL("https://github.com/mpv-android/mpv-android/releases/download/2025-12-27/app-api29-universal-release.apk").openConnection()
-                connection.connectTimeout = 30_000
-                connection.readTimeout = 120_000
-                connection.setRequestProperty("User-Agent", "JIEGEX-VELA-Build")
-                connection.getInputStream().use { input -> apk.outputStream().use { output -> input.copyTo(output) } }
-            }
-            // Pin the exact upstream release asset before extracting native code.
-            check(apk.length() == 70_121_244L) { "Unexpected mpv-android release APK size" }
-            val digest = MessageDigest.getInstance("SHA-256")
-            apk.inputStream().use { input ->
-                val buffer = ByteArray(64 * 1024)
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count < 0) break
-                    digest.update(buffer, 0, count)
-                }
-            }
-            val actualSha256 = digest.digest().joinToString("") { "%02x".format(it) }
-            check(actualSha256 == "3603923ac687e5685b6c0b59d1a77c0f853739522cee02c52ff1d81835c756c7") {
-                "mpv-android release APK SHA-256 mismatch"
-            }
-            ZipFile(apk).use { zip ->
-                val entries = zip.entries()
-                while (entries.hasMoreElements()) {
-                    val entry = entries.nextElement()
-                    if (entry.isDirectory || !entry.name.startsWith("lib/")) continue
-                    val parts = entry.name.split("/")
-                    if (parts.size != 3 || parts[1] !in requiredAbis || !parts[2].endsWith(".so")) continue
-                    val target = File(File(nativeDir.get().asFile, parts[1]), parts[2])
-                    target.parentFile.mkdirs()
-                    zip.getInputStream(entry).use { input -> target.outputStream().use { output -> input.copyTo(output) } }
-                }
-            }
-            check(complete()) {
-                "libmpv native extraction failed: expected libmpv.so and libplayer.so for arm64-v8a and armeabi-v7a"
+        listOf("arm64-v8a", "armeabi-v7a").forEach { abi ->
+            val dir = File(nativeDir.asFile, abi)
+            check(File(dir, "libmpv.so").isFile && File(dir, "libplayer.so").isFile) {
+                "Missing reproducible LGPL-only libmpv JNI payload for $abi. Run scripts/build_lgpl_native.sh first."
             }
         }
     }
@@ -116,7 +73,7 @@ val verifyMpvNativeLibs by tasks.registering {
     doLast {
         val expected = mapOf("arm64-v8a" to Pair(2, 183), "armeabi-v7a" to Pair(1, 40))
         expected.forEach { (abi, signature) ->
-            val dir = File(layout.buildDirectory.dir("generated/mpv/jniLibs").get().asFile, abi)
+            val dir = File(layout.projectDirectory.dir("src/main/jniLibs").asFile, abi)
             val libraries = dir.listFiles()?.filter { it.isFile && it.name.endsWith(".so") }.orEmpty()
             check(libraries.any { it.name == "libmpv.so" } && libraries.any { it.name == "libplayer.so" }) {
                 "Missing libmpv JNI libraries for $abi"
@@ -125,21 +82,45 @@ val verifyMpvNativeLibs by tasks.registering {
                 RandomAccessFile(library, "r").use { elf ->
                     val header = ByteArray(20)
                     elf.readFully(header)
-                    check(header[0] == 0x7f.toByte() && header[1] == 'E'.code.toByte() &&
-                        header[2] == 'L'.code.toByte() && header[3] == 'F'.code.toByte()) {
-                        "Invalid ELF native library: ${library.name}"
+                    check(header[0] == 0x7f.toByte() && header[1] == 69.toByte() &&
+                        header[2] == 76.toByte() && header[3] == 70.toByte()) {
+                        "Invalid ELF native library: \${library.name}"
                     }
                     val elfClass = header[4].toInt() and 0xff
                     val machine = (header[18].toInt() and 0xff) or ((header[19].toInt() and 0xff) shl 8)
                     check(elfClass == signature.first && machine == signature.second) {
-                        "Wrong ELF ABI for ${library.name} in $abi (class=$elfClass, machine=$machine)"
+                        "Wrong ELF ABI for \${library.name} in $abi (class=$elfClass, machine=$machine)"
                     }
                 }
             }
         }
     }
 }
-android.sourceSets["main"].jniLibs.srcDir(layout.buildDirectory.dir("generated/mpv/jniLibs"))
+android.sourceSets["main"].jniLibs.srcDir("src/main/jniLibs")
+
+val verifyMpvReleaseLicense by tasks.registering {
+    doLast {
+        val noticeDir = file("src/main/native-license")
+        val notice = File(noticeDir, "THIRD_PARTY_NOTICES.md")
+        val metadata = File(noticeDir, "native-build-metadata.json")
+        val sbom = File(noticeDir, "SBOM.spdx.json")
+        val binarySbom = File(noticeDir, "native-binaries.spdx.json")
+        val sourceBundle = File(noticeDir, "native-source-bundle.tar.gz")
+        check(notice.isFile && metadata.isFile && sbom.isFile && binarySbom.isFile && sourceBundle.isFile) {
+            "Release blocked: missing LGPL native source/notice/SBOM bundle. Run scripts/build_lgpl_native.sh."
+        }
+        val manifest = metadata.readText()
+        check(manifest.contains("\"licenseProfile\": \"LGPL-only\"") &&
+            manifest.contains("\"mpvGpl\": false") && manifest.contains("\"ffmpegGpl\": false") &&
+            manifest.contains("\"ffmpegNonfree\": false") && manifest.contains("\"ffmpegMediaCodec\": true")) {
+            "Release blocked: native build metadata does not prove the LGPL-only MediaCodec profile."
+        }
+    }
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach {
+    dependsOn(verifyMpvReleaseLicense)
+}
+
 tasks.named("preBuild").configure { dependsOn(verifyMpvNativeLibs) }
 
 val verifyMpvReleaseLicense by tasks.registering {
