@@ -2537,7 +2537,7 @@ class MainActivity : Activity() {
                 }
                 connection.getInputStream().use { input ->
                     BitmapFactory.decodeStream(input, null, BitmapFactory.Options().apply {
-                        inSampleSize = 4
+                        inSampleSize = deviceProfile.backgroundDecodeSampleSize
                         inPreferredConfig = android.graphics.Bitmap.Config.RGB_565
                     })
                 }
