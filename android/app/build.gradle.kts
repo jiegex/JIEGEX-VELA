@@ -45,8 +45,9 @@ android {
 // Stable names for ABI-specific distributable APKs; keep a universal fallback.
 android.applicationVariants.all {
     outputs.all {
+        val output = this as com.android.build.gradle.internal.api.BaseVariantOutputImpl
         val abi = filters.find { it.filterType == com.android.build.OutputFile.ABI }?.identifier
-        outputFileName = when (abi) {
+        output.outputFileName = when (abi) {
             "armeabi-v7a" -> "VELA-android-armeabi-v7a.apk"
             "arm64-v8a" -> "VELA-android-arm64-v8a.apk"
             else -> "VELA-android-universal.apk"
