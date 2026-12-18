@@ -157,3 +157,22 @@ test("Google OAuth device-code route applies the configured Cloudflare limiter",
   assert.equal(response.status, 429);
   assert.match(response.headers.get("cache-control"), /no-store/);
 });
+
+test("vela KTV aliases serve the independent built static catalog with JSON and CORS", async () => {
+  const assets = {
+    fetch: async (request) => {
+      assert.equal(new URL(request.url).pathname, "/sources/ktv.json");
+      return new Response('{"schemaVersion":1,"catalog":"VELA-KTV","songs":[]}', { status: 200 });
+    },
+  };
+  for (const path of ["/ktv.json", "/sources/ktv.json"]) {
+    const response = await worker.fetch(
+      new Request("https://vela.jiegex.workers.dev" + path),
+      { ASSETS: assets },
+    );
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get("content-type"), /application\\/json/i);
+    assert.equal(response.headers.get("access-control-allow-origin"), "*");
+    assert.deepEqual(await response.json(), { schemaVersion: 1, catalog: "VELA-KTV", songs: [] });
+  }
+});
