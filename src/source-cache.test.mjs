@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clearSourceCache, fetchTextCached } from './source-cache.js';
+import { clearSourceCache, fetchTextCached, writeSourceCache } from './source-cache.js';
 
 const validM3u = text => text.trimStart().startsWith('#EXTM3U')
   && /^#EXTINF:/m.test(text)
@@ -55,6 +55,20 @@ test('invalid response is rejected when no known-good cache exists', async () =>
       validate: validM3u,
     }),
     /源内容格式无效/,
+  );
+  await clearSourceCache(url);
+});
+
+test('invalid pre-existing cache is rejected instead of returned as stale fallback', async () => {
+  const url = 'https://cache.test/corrupt-cache.m3u';
+  await clearSourceCache(url);
+  await writeSourceCache(url, '<html>previously cached error</html>');
+  await assert.rejects(
+    fetchTextCached(url, {
+      fetchImpl: async () => { throw new Error('network down'); },
+      validate: validM3u,
+    }),
+    /network down/,
   );
   await clearSourceCache(url);
 });
