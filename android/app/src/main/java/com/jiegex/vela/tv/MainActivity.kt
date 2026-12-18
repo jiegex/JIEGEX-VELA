@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.BitmapFactory
 import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.view.Gravity
@@ -16,6 +17,9 @@ import android.view.KeyEvent
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.webkit.WebChromeClient
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
@@ -31,7 +35,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultDataSource
-import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.analytics.AnalyticsListener
@@ -41,22 +45,26 @@ import androidx.media3.ui.SubtitleView
 import org.json.JSONObject
 import java.util.UUID
 import java.util.concurrent.Executors
+import java.util.concurrent.Future
 
 /**
  * Minimal TV-first playback harness. It deliberately avoids decorative home UI until
  * native playback, first-frame recovery, session isolation and remote Back are proven.
  */
 class MainActivity : Activity() {
+    private lateinit var deviceProfile: DeviceProfile
     private data class LiveChannelEntry(val sourceId: String, val channel: ParsedChannel)
 
     private val handler = Handler(Looper.getMainLooper())
-    private val focusCoordinator = FocusCoordinator()
     private val sourceManager by lazy { SourceManager(this) }
     private val watchHistory by lazy { WatchHistory(this) }
     private val episodeSkipStore by lazy { EpisodeSkipStore(this) }
     private val danmakuStore by lazy { DanmakuStore(this) }
     private val diagnostics by lazy { Diagnostics(this) }
     private val io = Executors.newSingleThreadExecutor()
+    private val oauthExecutor = Executors.newSingleThreadExecutor()
+    private var oauthFuture: Future<*>? = null
+    private var oauthDialog: AlertDialog? = null
     private var sessionStartedAtMs = 0L
     private var progressTask: Runnable? = null
     private var currentPlaybackTitle = ""
@@ -86,10 +94,11 @@ class MainActivity : Activity() {
     private var routeIndex = 0
     private var routes: List<String> = emptyList()
     private var routeMetadata: List<ParsedRoute> = emptyList()
-    private var httpDataSourceFactory: DefaultHttpDataSource.Factory? = null
+    private var httpDataSourceFactory: OkHttpDataSource.Factory? = null
     private var firstFrameRendered = false
     private var firstFrameTimeout: Runnable? = null
     private var qrTransferServer: QrSourceTransferServer? = null
+    private var youtubePlayerWebView: WebView? = null
     private var qrTransferDialog: AlertDialog? = null
     private var sourceManagerDialog: AlertDialog? = null
     private var liveDrawerDialog: AlertDialog? = null
@@ -127,6 +136,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        deviceProfile = DeviceProfiler.profile(this)
         val settings = getSharedPreferences("vela_settings", MODE_PRIVATE)
         NetworkCompat.install(this, settings.getBoolean("legacy_tls", true))
         useTextureView = settings.getBoolean("texture_view", false)
@@ -289,15 +299,23 @@ class MainActivity : Activity() {
         val homeHero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(16), dp(20), dp(16))
-            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.argb(210, 25, 57, 91), Color.argb(175, 13, 29, 54))).apply {
-                cornerRadius = dp(18).toFloat()
-                setStroke(dp(1), Color.argb(115, 105, 180, 225))
+            background = if (deviceProfile.renderTier == DeviceProfile.RenderTier.ENTRY) {
+                GradientDrawable().apply {
+                    setColor(Color.argb(226, 16, 39, 65))
+                    cornerRadius = dp(18).toFloat()
+                    setStroke(dp(1), Color.argb(115, 105, 180, 225))
+                }
+            } else {
+                GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(Color.argb(210, 25, 57, 91), Color.argb(175, 13, 29, 54))).apply {
+                    cornerRadius = dp(18).toFloat()
+                    setStroke(dp(1), Color.argb(115, 105, 180, 225))
+                }
             }
             addView(label("JIEGEX-VELA  ·  为大屏而生", 20, Color.WHITE).apply {
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
             })
-            addView(label("直播 · 电影 · 剧集 · YouTube     多源聚合 / 自动切线", 12, Color.rgb(177, 207, 231)).apply {
+            addView(label("直播 · 电影 · 剧集 · YouTube     多源聚合 / 自动切线 · UI ${deviceProfile.renderTier}", 12, Color.rgb(177, 207, 231)).apply {
                 setPadding(0, dp(7), 0, 0)
             })
         }
@@ -333,13 +351,20 @@ class MainActivity : Activity() {
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(7, 19, 37), Color.rgb(15, 40, 66)))
         }
-        val jieBrand = ImageView(this).apply {
-            setImageResource(R.drawable.jiegex_logo)
-            contentDescription = "JIE 金色笑脸"
-            scaleType = ImageView.ScaleType.FIT_CENTER
-            setPadding(dp(8), dp(8), dp(8), dp(4))
+        val jieBrand = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(12), dp(10), dp(8), dp(2))
         }
-        groupColumn.addView(jieBrand, LinearLayout.LayoutParams(dp(166), dp(104)))
+        jieBrand.addView(label("JIE", 25, Color.WHITE).apply {
+            typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+            letterSpacing = 0.04f
+        })
+        jieBrand.addView(label("⌣", 34, Color.rgb(226, 163, 38)).apply {
+            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
+            setPadding(dp(4), 0, 0, 0)
+        })
+        groupColumn.addView(jieBrand)
         sourceUpdatedLabel = label("最新更新：等待首次拉取", 10, Color.rgb(132, 190, 226)).apply {
             setPadding(dp(12), 0, dp(8), dp(12))
             maxLines = 1
@@ -431,6 +456,12 @@ class MainActivity : Activity() {
             routeInput.requestFocus()
             return
         }
+        val blockedHttp = parsed.firstOrNull { !NetworkCompat.isUrlAllowed(it, currentSourceId) }
+        if (blockedHttp != null) {
+            updateStatus("安全策略已阻止未获逐源授权的公网或私网明文 HTTP 地址")
+            routeInput.requestFocus()
+            return
+        }
         liveBrowserPanel?.visibility = View.GONE
         videoContainer.visibility = View.VISIBLE
         enterFullscreenPlayback()
@@ -458,8 +489,7 @@ class MainActivity : Activity() {
             initialRoute?.referer?.takeIf { it.isNotBlank() }?.let { put("Referer", it) }
             initialRoute?.authorization?.takeIf { it.isNotBlank() }?.let { put("Authorization", it) }
         }
-        val httpFactory = DefaultHttpDataSource.Factory()
-            .setAllowCrossProtocolRedirects(true)
+        val httpFactory = OkHttpDataSource.Factory(NetworkCompat.httpClient(currentSourceId))
             .setDefaultRequestProperties(requestHeaders)
         httpDataSourceFactory = httpFactory
         val dataSourceFactory = DefaultDataSource.Factory(this, httpFactory)
@@ -482,12 +512,8 @@ class MainActivity : Activity() {
             totalMb >= 4096L && availableMb >= 512L && cpuCores >= 4 && has64BitAbi -> "high"
             else -> "balanced"
         }
-        val targetBufferBytes = when (performanceTier) {
-            "entry" -> 8 * 1024 * 1024
-            "mainstream" -> 12 * 1024 * 1024
-            "balanced" -> 16 * 1024 * 1024
-            else -> 32 * 1024 * 1024
-        }
+        // UI hardware tier never reduces playback buffers: 16 MiB is the shared dynamic starting target.
+        val targetBufferBytes = 16 * 1024 * 1024
         val isLivePlayback = livePlaybackSession
         val loadControl = AdaptiveLoadControl(this, isLivePlayback, targetBufferBytes, performanceTier)
         diagnostics.log(activeSessionId!!, "SMART_BUFFER",
@@ -662,7 +688,11 @@ class MainActivity : Activity() {
         try {
             fallback.initialize()
             val routeInfo = routeMetadata.getOrNull(routeIndex)
-            fallback.play(routes.getOrNull(routeIndex) ?: routeInput.text.toString(),
+            val mpvUrl = routes.getOrNull(routeIndex) ?: routeInput.text.toString()
+            check(NetworkCompat.isUrlAllowed(mpvUrl, currentSourceId)) {
+                "libmpv 已拒绝未获逐源授权的 HTTP 地址"
+            }
+            fallback.play(mpvUrl,
                 routeInfo?.userAgent.orEmpty(), routeInfo?.referer.orEmpty(), routeInfo?.authorization.orEmpty())
             subtitleTempFile?.takeIf { it.isFile }?.let { fallback.replaceExternalSubtitle(it.absolutePath, subtitleDelayMs) }
             val timeout = Runnable {
@@ -823,6 +853,10 @@ class MainActivity : Activity() {
                 val dir = java.io.File(cacheDir, "subtitles").apply { mkdirs() }
                 val file = java.io.File(dir, "vela-subtitle-${System.currentTimeMillis()}.$ext")
                 file.writeText(shifted, Charsets.UTF_8)
+                // Bound temporary subtitle artifacts during long sessions (retain newest ten).
+                dir.listFiles()?.filter { it.isFile && it != file }
+                    ?.sortedByDescending { it.lastModified() }
+                    ?.drop(9)?.forEach { runCatching { it.delete() } }
                 file
             }
             runOnUiThread {
@@ -940,7 +974,6 @@ class MainActivity : Activity() {
 
     private fun stopPlayback(message: String) {
         activeSessionId?.let { diagnostics.log(it, "SESSION_STOP", message) }
-        stopMpvFallback()
         stopProgressRecorder()
         invalidateSession()
         releasePlayerOnly()
@@ -978,11 +1011,15 @@ class MainActivity : Activity() {
     private fun releasePlayerOnly() {
         cancelFirstFrameTimeout()
         stopMpvFallback()
-        player?.let {
-            it.clearVideoSurface()
-            it.release()
-        }
+        val exo = player
         player = null
+        if (exo != null) {
+            runCatching { exo.clearVideoSurface() }
+            runCatching { exo.release() }
+        }
+        if (::videoContainer.isInitialized) videoContainer.removeAllViews()
+        textureView = null
+        subtitleView = null
     }
 
     private fun attachVideoOutput(exo: ExoPlayer?) {
@@ -1363,14 +1400,10 @@ class MainActivity : Activity() {
                         val channels = if (isDirectMediaUrl(sourceUrl)) {
                             listOf(ParsedChannel(enabled.name, enabled.name, listOf(ParsedRoute(sourceUrl))))
                         } else {
-                            val playlistText = SourceHttp.get(sourceUrl)
-                            Regex("""# JIEGEX-UPDATED:\s*(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})""")
-                                .find(playlistText)?.let { match ->
-                                    val stamp = "${match.groupValues[1]} ${match.groupValues[2]}"
-                                    getSharedPreferences("vela_settings", MODE_PRIVATE).edit()
-                                        .putString("live_last_refresh", stamp).apply()
-                                    handler.post { if (::sourceUpdatedLabel.isInitialized) sourceUpdatedLabel.text = "最新更新：$stamp" }
-                                }
+                            val playlistText = SourceHttp.get(sourceUrl, sourceId = enabled.id)
+                            Regex("""# JIEGEX-UPDATED:\s*(.+)""").find(playlistText)?.groupValues?.getOrNull(1)?.trim()?.let { stamp ->
+                                handler.post { sourceUpdatedLabel.text = "最新更新：$stamp" }
+                            }
                             LiveSourceParser.parse(playlistText).map { channel ->
                                 channel.copy(group = channel.group.removePrefix("${enabled.name} · ").trim())
                             }.also { if (it.isEmpty()) error("未识别到频道") }
@@ -1390,15 +1423,16 @@ class MainActivity : Activity() {
             }
         }
 
-        private fun rankLiveRoutes(channel: ParsedChannel): ParsedChannel {
+        private fun rankLiveRoutes(channel: ParsedChannel, sourceId: String?): ParsedChannel {
             if (channel.routes.size < 2) return channel
             val ranked = channel.routes.map { route ->
+                if (!NetworkCompat.isUrlAllowed(route.url, sourceId)) return@map route.copy(latencyMs = null)
                 val started = System.nanoTime()
                 val latency = runCatching {
                     val connection = java.net.URL(route.url).openConnection() as java.net.HttpURLConnection
                     connection.connectTimeout = 1400
                     connection.readTimeout = 1400
-                    connection.instanceFollowRedirects = true
+                    connection.instanceFollowRedirects = false
                     connection.requestMethod = "GET"
                     connection.setRequestProperty("Range", "bytes=0-0")
                     route.userAgent?.takeIf { it.isNotBlank() }?.let { connection.setRequestProperty("User-Agent", it) }
@@ -1426,7 +1460,7 @@ class MainActivity : Activity() {
             val probePool = java.util.concurrent.Executors.newFixedThreadPool(8)
             try {
             val rankedEntries = entries.map { rawEntry ->
-                probePool.submit<LiveChannelEntry> { rawEntry.copy(channel = rankLiveRoutes(rawEntry.channel)) }
+                probePool.submit<LiveChannelEntry> { rawEntry.copy(channel = rankLiveRoutes(rawEntry.channel, rawEntry.sourceId)) }
             }
             rankedEntries.forEach { future ->
                 val entry = runCatching { future.get(3, java.util.concurrent.TimeUnit.SECONDS) }.getOrElse { entries[rankedEntries.indexOf(future)] }
@@ -1478,12 +1512,9 @@ class MainActivity : Activity() {
                 }
                 updateStatus(if (failures.isEmpty()) summary else "$summary；失败 ${failures.size} 个源")
                 if (final) {
-                    val savedStamp = getSharedPreferences("vela_settings", MODE_PRIVATE)
-                        .getString("live_last_refresh", null)
-                    val refreshedAt = savedStamp?.takeIf {
-                        Regex("""\d{4}-\d{2}-\d{2} \d{2}:\d{2}""").matches(it)
-                    } ?: "源文件未提供"
-                    if (::sourceUpdatedLabel.isInitialized) sourceUpdatedLabel.text = "最新更新：$refreshedAt"
+                    val refreshedAt = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm", java.util.Locale.getDefault()).format(java.util.Date())
+                    sourceUpdatedLabel.text = "最新更新：$refreshedAt"
+                    getSharedPreferences("vela_settings", MODE_PRIVATE).edit().putString("live_last_refresh", refreshedAt).apply()
                     Toast.makeText(this, summary, Toast.LENGTH_LONG).show()
                     if (failures.isNotEmpty()) Toast.makeText(this, failures.joinToString("\n"), Toast.LENGTH_LONG).show()
                 }
@@ -1663,6 +1694,11 @@ class MainActivity : Activity() {
         header.addView(label("YouTube · 大屏视频中心", 22, Color.WHITE),
             LinearLayout.LayoutParams(0, dp(48), 1f))
         header.addView(Button(this).apply {
+            text = if (runCatching { GoogleOAuthTokenStore.loadRefreshToken(this@MainActivity) }.getOrNull() != null) "Google 已授权" else "Google 授权"
+            isAllCaps = false
+            setOnClickListener { startGoogleTvOAuth() }
+        }, LinearLayout.LayoutParams(dp(132), dp(42)))
+        header.addView(Button(this).apply {
             text = "关闭"
             isAllCaps = false
             setOnClickListener { dialog.dismiss() }
@@ -1713,13 +1749,17 @@ class MainActivity : Activity() {
             "综合热门" to "trending",
             "热门游戏" to "trending_gaming",
             "热门音乐" to "trending_music",
-            "正在直播" to "live"
+            "正在直播" to "live",
+            "我的播放列表" to "my_playlists"
         ).forEach { (title, kiosk) ->
             categoryRow.addView(Button(this).apply {
                 text = title
                 isAllCaps = false
                 textSize = 12f
-                setOnClickListener { loadYouTubeCards(dialog, resultGrid, kioskId = kiosk) }
+                setOnClickListener {
+                    if (kiosk == "my_playlists") loadYouTubeCards(dialog, resultGrid, myPlaylists = true)
+                    else loadYouTubeCards(dialog, resultGrid, kioskId = kiosk)
+                }
             }, LinearLayout.LayoutParams(0, dp(44), 1f).apply {
                 marginEnd = dp(6)
             })
@@ -1747,11 +1787,66 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun startGoogleTvOAuth() {
+        oauthFuture?.cancel(true)
+        oauthFuture = oauthExecutor.submit {
+            try {
+                val authorization = GoogleTvOAuthClient.requestDeviceAuthorization()
+                runOnUiThread {
+                    val message = "请使用手机或电脑打开：\n${authorization.verificationUrl}\n\n输入此代码（区分大小写）：\n\n${authorization.userCode}\n\n授权有效期约 ${authorization.expiresInSeconds / 60} 分钟。保持电视此窗口开启，授权完成后会自动连接。"
+                    oauthDialog = AlertDialog.Builder(this)
+                        .setTitle("Google 官方设备授权")
+                        .setMessage(message)
+                        .setNegativeButton("取消", null)
+                        .create()
+                    oauthDialog?.setOnDismissListener { oauthFuture?.cancel(true) }
+                    oauthDialog?.let { styleDialog(it); it.show() }
+                }
+
+                val deadline = System.currentTimeMillis() + authorization.expiresInSeconds * 1000L
+                var interval = authorization.intervalSeconds.coerceAtLeast(5L)
+                while (!Thread.currentThread().isInterrupted && System.currentTimeMillis() < deadline) {
+                    Thread.sleep(interval * 1000L)
+                    try {
+                        val token = GoogleTvOAuthClient.pollDeviceAuthorization(authorization.deviceCode)
+                        if (token != null) {
+                            token.refreshToken?.let { GoogleOAuthTokenStore.saveRefreshToken(this, it) }
+                            runOnUiThread {
+                                oauthDialog?.dismiss()
+                                oauthDialog = null
+                                Toast.makeText(this, "Google 官方账号授权成功", Toast.LENGTH_LONG).show()
+                            }
+                            return@submit
+                        }
+                    } catch (_: GoogleOAuthSlowDownException) {
+                        interval += 5L
+                    }
+                }
+                if (!Thread.currentThread().isInterrupted) {
+                    runOnUiThread {
+                        oauthDialog?.dismiss()
+                        oauthDialog = null
+                        Toast.makeText(this, "Google 授权已超时，请重新尝试", Toast.LENGTH_LONG).show()
+                    }
+                }
+            } catch (_: InterruptedException) {
+                Thread.currentThread().interrupt()
+            } catch (failure: Exception) {
+                runOnUiThread {
+                    oauthDialog?.dismiss()
+                    oauthDialog = null
+                    Toast.makeText(this, "Google 授权失败：${failure.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
     private fun loadYouTubeCards(
         dialog: Dialog,
         resultGrid: GridLayout,
         query: String? = null,
-        kioskId: String? = null
+        kioskId: String? = null,
+        myPlaylists: Boolean = false
     ) {
         resultGrid.removeAllViews()
         resultGrid.addView(label("正在加载 YouTube 内容…", 15, Color.rgb(158, 194, 222)),
@@ -1762,8 +1857,11 @@ class MainActivity : Activity() {
             })
         io.execute {
             val result = runCatching {
-                if (!query.isNullOrBlank()) OfficialYouTubeProvider.search(query)
-                else OfficialYouTubeProvider.browse(kioskId ?: "trending")
+                when {
+                    myPlaylists -> OfficialYouTubeProvider.myPlaylists(this)
+                    !query.isNullOrBlank() -> OfficialYouTubeProvider.search(query)
+                    else -> OfficialYouTubeProvider.browse(kioskId ?: "trending")
+                }
             }
             runOnUiThread {
                 if (!dialog.isShowing) return@runOnUiThread
@@ -1814,47 +1912,51 @@ class MainActivity : Activity() {
 
     private fun playYouTubeUrl(title: String, url: String) {
         val videoId = OfficialYouTubeProvider.videoId(url)
-        if (videoId.isNullOrBlank()) {
-            Toast.makeText(this, "无法识别 YouTube 视频地址", Toast.LENGTH_LONG).show()
+        if (videoId == null) {
+            Toast.makeText(this, "无效的 YouTube 视频地址", Toast.LENGTH_LONG).show()
             return
         }
-        val web = WebView(this).apply {
+        currentPlaybackTitle = title
+        updateStatus("正在打开 YouTube 官方 IFrame 播放器")
+        val player = WebView(this).apply {
+            setBackgroundColor(Color.BLACK)
             settings.javaScriptEnabled = true
             settings.domStorageEnabled = true
             settings.mediaPlaybackRequiresUserGesture = false
-            webChromeClient = WebChromeClient()
             webViewClient = WebViewClient()
-            setBackgroundColor(Color.BLACK)
+            webChromeClient = WebChromeClient()
         }
-        youtubePlayerWebView?.stopLoading()
-        youtubePlayerWebView?.destroy()
-        youtubePlayerWebView = web
+        youtubePlayerWebView = player
         val html = """
-            <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
-            <style>html,body,#player{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style></head>
-            <body><div id="player"></div><script>
-            var tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';
+            <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+            <style>html,body,#player{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style>
+            </head><body><div id="player"></div><script>
+            var tag=document.createElement('script');tag.src="https://www.youtube.com/iframe_api";
             document.head.appendChild(tag);
-            function onYouTubeIframeAPIReady(){new YT.Player('player',{
-              width:'100%',height:'100%',videoId:'${videoId}',
-              playerVars:{autoplay:1,playsinline:1,rel:0},
-              events:{onError:function(){document.title='VELA_YOUTUBE_ERROR';}}
+            var player;
+            function onYouTubeIframeAPIReady(){player=new YT.Player('player',{
+              width:'100%',height:'100%',videoId:'$videoId',
+              playerVars:{autoplay:1,controls:1,playsinline:1,rel:0,origin:'https://www.youtube.com'}
             });}
             </script></body></html>
         """.trimIndent()
-        web.loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "UTF-8", null)
-        val dialog = Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen).apply {
-            setContentView(web)
-            setOnDismissListener {
-                web.stopLoading()
-                web.loadUrl("about:blank")
-                web.destroy()
-                if (youtubePlayerWebView === web) youtubePlayerWebView = null
-            }
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(title)
+            .setView(player)
+            .setNegativeButton("关闭", null)
+            .create()
+        dialog.setOnDismissListener {
+            player.stopLoading()
+            player.loadUrl("about:blank")
+            player.destroy()
+            if (youtubePlayerWebView === player) youtubePlayerWebView = null
+        }
+        dialog.setOnShowListener {
+            dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, dp(520))
         }
         dialog.show()
-        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
-        currentPlaybackTitle = title
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, dp(520))
+        player.loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "UTF-8", null)
     }
 
     private fun startQrSourceTransfer() {
@@ -1984,6 +2086,11 @@ class MainActivity : Activity() {
         }
         box.addView(name)
         box.addView(url)
+        val allowLanHttp = CheckBox(this).apply {
+            text = "我确认此源属于可信家庭局域网，允许 HTTP 访问 RFC1918 私网与 .local 主机"
+            isChecked = false
+        }
+        box.addView(allowLanHttp)
         val username = if (kind == "WEBDAV") EditText(this).apply {
             hint = "用户名（可留空）"
             setSingleLine(true)
@@ -2008,10 +2115,11 @@ class MainActivity : Activity() {
                             name.text.toString(),
                             url.text.toString().trim(),
                             username?.text?.toString().orEmpty(),
-                            password?.text?.toString().orEmpty()
+                            password?.text?.toString().orEmpty(),
+                            allowLanHttp.isChecked
                         )
                     } else {
-                        sourceManager.add(name.text.toString(), kind, url.text.toString().trim())
+                        sourceManager.add(name.text.toString(), kind, url.text.toString().trim(), allowLanHttp.isChecked)
                     }
                 }.onSuccess {
                     Toast.makeText(this, if (kind == "WEBDAV") "网盘挂载已加密保存" else "已添加订阅源", Toast.LENGTH_SHORT).show()
@@ -2035,7 +2143,7 @@ class MainActivity : Activity() {
         }.getOrDefault("")
         updateStatus("正在读取网盘目录…")
         io.execute {
-            val result = runCatching { WebDavClient.list(folderUrl, username, password) }
+            val result = runCatching { WebDavClient.list(folderUrl, username, password, source.id) }
             runOnUiThread {
                 result.onSuccess { entries ->
                     sourceManager.updateRefreshResult(source.id, "成功", entries.size)
@@ -2163,7 +2271,7 @@ class MainActivity : Activity() {
                                 AlertDialog.Builder(this).setTitle(entry.name)
                                     .setItems(arrayOf("立即播放", "下载离线")) { _, action ->
                                         if (action == 0) playWebDavFile(source, entry, username, password)
-                                        else downloadWebDavFile(entry, username, password)
+                                        else downloadWebDavFile(source, entry, username, password)
                                     }.setNegativeButton("取消", null).show().also { styleDialog(it) }
                             } else Toast.makeText(this, "暂不支持此文件格式", Toast.LENGTH_SHORT).show()
                         }
@@ -2193,25 +2301,28 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun downloadWebDavFile(entry: WebDavEntry, username: String, password: String) {
-        runCatching {
-            val request = android.app.DownloadManager.Request(android.net.Uri.parse(entry.url))
-                .setTitle(entry.name)
-                .setDescription("JIEGEX-VELA 网盘离线下载")
-                .setNotificationVisibility(android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
-                .setAllowedOverMetered(true)
-                .setAllowedOverRoaming(false)
-            if (username.isNotBlank() || password.isNotBlank()) {
-                request.addRequestHeader("Authorization", WebDavClient.basicAuthHeader(username, password))
+    private fun downloadWebDavFile(source: VelaSource, entry: WebDavEntry, username: String, password: String) {
+        if (!NetworkCompat.isUrlAllowed(entry.url, source.id)) {
+            Toast.makeText(this, "安全策略已阻止未获逐源授权的 HTTP 下载", Toast.LENGTH_LONG).show()
+            return
+        }
+        val safeName = entry.name.map { if (it.isLetterOrDigit() || it in " ._-()") it else '_' }
+            .joinToString("").take(120).ifBlank { "vela-download" }
+        val destination = java.io.File(
+            getExternalFilesDir(android.os.Environment.DIRECTORY_MOVIES) ?: filesDir,
+            safeName
+        )
+        io.execute {
+            val result = runCatching {
+                WebDavClient.download(entry.url, username, password, source.id, destination)
             }
-            val safeName = entry.name.map { if (it.isLetterOrDigit() || it in " ._-()") it else '_' }.joinToString("").take(120)
-            request.setDestinationInExternalFilesDir(this, android.os.Environment.DIRECTORY_MOVIES, safeName)
-            val manager = getSystemService(DOWNLOAD_SERVICE) as android.app.DownloadManager
-            manager.enqueue(request)
-        }.onSuccess {
-            Toast.makeText(this, "已加入离线下载队列", Toast.LENGTH_SHORT).show()
-        }.onFailure {
-            Toast.makeText(this, "下载任务创建失败：${it.message}", Toast.LENGTH_LONG).show()
+            runOnUiThread {
+                result.onSuccess {
+                    Toast.makeText(this, "下载完成：${destination.name}", Toast.LENGTH_LONG).show()
+                }.onFailure { failure ->
+                    Toast.makeText(this, "下载失败：${failure.message}", Toast.LENGTH_LONG).show()
+                }
+            }
         }
     }
 
@@ -2246,7 +2357,7 @@ class MainActivity : Activity() {
         io.execute {
             val result = runCatching {
                 val url = source.config.getString("url")
-                if (source.kind == "M3U") M3UParser.parse(SourceHttp.get(url)) else emptyList()
+                if (source.kind == "M3U") M3UParser.parse(SourceHttp.get(url, sourceId = source.id)) else emptyList()
             }
             runOnUiThread {
                 if (source.kind == "M3U") {
@@ -2289,7 +2400,7 @@ class MainActivity : Activity() {
     private fun showVodManifest(source: VelaSource) {
         io.execute {
             val result = runCatching {
-                VodManifestParser.parse(SourceHttp.get(source.config.getString("url")))
+                VodManifestParser.parse(SourceHttp.get(source.config.getString("url"), sourceId = source.id))
             }
             runOnUiThread {
                 result.onSuccess { providers ->
@@ -2363,7 +2474,7 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this).setTitle("${source.name} · CMS JSON")
             .setItems(arrayOf("浏览影片分类", "搜索影片")) { _, which ->
                 if (which == 0) io.execute {
-                    val result = runCatching { CmsApiClient.categories(baseUrl) }
+                    val result = runCatching { CmsApiClient.categories(baseUrl, source.id) }
                     runOnUiThread {
                         result.onSuccess { categories ->
                             AlertDialog.Builder(this).setTitle("选择影片分类")
@@ -2504,18 +2615,18 @@ class MainActivity : Activity() {
     }
 
     private fun loadCmsPoster(url: String, target: ImageView) {
-        if (!(url.startsWith("https://") || url.startsWith("http://"))) return
+        if (!NetworkCompat.isUrlAllowed(url)) return
         target.tag = url
         io.execute {
             val bitmap = runCatching {
-                val connection = java.net.URL(url).openConnection().apply {
-                    connectTimeout = 5_000
-                    readTimeout = 7_000
-                    setRequestProperty("User-Agent", "JIEGEX-VELA/0.1")
-                }
-                connection.getInputStream().use { input ->
+                val connection = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                connection.instanceFollowRedirects = false
+                connection.connectTimeout = 5_000
+                connection.readTimeout = 7_000
+                connection.setRequestProperty("User-Agent", "JIEGEX-VELA/0.1")
+                if (connection.responseCode !in 200..299) null else connection.inputStream.use { input ->
                     BitmapFactory.decodeStream(input, null, BitmapFactory.Options().apply {
-                        inSampleSize = 4
+                        inSampleSize = deviceProfile.backgroundDecodeSampleSize
                         inPreferredConfig = android.graphics.Bitmap.Config.RGB_565
                     })
                 }
@@ -2638,15 +2749,15 @@ class MainActivity : Activity() {
             val outcome = runCatching {
                 val sourceUrl = source.config.getString("url")
                 if (source.kind == "M3U") {
-                    val count = if (isDirectMediaUrl(sourceUrl)) 1 else LiveSourceParser.parse(SourceHttp.get(sourceUrl)).size
+                    val count = if (isDirectMediaUrl(sourceUrl)) 1 else LiveSourceParser.parse(SourceHttp.get(sourceUrl, sourceId = source.id)).size
                     sourceManager.updateRefreshResult(source.id, "成功", count)
                     if (isDirectMediaUrl(sourceUrl)) "识别为单条直链：1 个频道" else "解析成功：$count 个频道"
                 } else if (source.kind == "VOD_MANIFEST") {
-                    val count = VodManifestParser.parse(SourceHttp.get(sourceUrl)).size
+                    val count = VodManifestParser.parse(SourceHttp.get(sourceUrl, sourceId = source.id)).size
                     sourceManager.updateRefreshResult(source.id, "成功", count)
                     "JSON目录读取成功：$count 个已验证可播接口"
                 } else {
-                    val body = SourceHttp.get(sourceUrl)
+                    val body = SourceHttp.get(sourceUrl, sourceId = source.id)
                     val count = CmsJsonParser.categories(body).size
                     sourceManager.updateRefreshResult(source.id, "成功", count)
                     "解析成功：$count 个分类"
@@ -2712,15 +2823,37 @@ class MainActivity : Activity() {
         return super.onKeyDown(keyCode, event)
     }
 
+    override fun onPause() {
+        // Android 5.0–6.0: release the decoder as soon as the Activity is paused.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N &&
+            (activeSessionId != null || player != null || mpvFallbackView != null)) {
+            stopPlayback("旧版 Android 进入暂停态，播放器已安全释放")
+        }
+        super.onPause()
+    }
+
     override fun onStop() {
-        stopPlayback("应用进入后台，播放器已释放")
+        // Android 7.0+ follows the Media3 lifecycle guidance and releases at onStop.
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
+            stopPlayback("应用进入后台，播放器已释放")
+        }
         super.onStop()
     }
 
     override fun onDestroy() {
         stopPlayback("播放器已释放")
         handler.removeCallbacksAndMessages(null)
+        oauthFuture?.cancel(true)
+        oauthDialog?.dismiss()
+        oauthDialog = null
+        oauthExecutor.shutdownNow()
         io.shutdownNow()
+        // Subtitle timeline adjustments create app-private cache files; remove them with the Activity.
+        runCatching { java.io.File(cacheDir, "subtitles").deleteRecursively() }
+        youtubePlayerWebView?.let { webView ->
+            runCatching { webView.stopLoading(); webView.loadUrl("about:blank"); webView.destroy() }
+        }
+        youtubePlayerWebView = null
         super.onDestroy()
     }
 
@@ -2762,7 +2895,7 @@ class MainActivity : Activity() {
         if (playbackControls?.visibility != View.VISIBLE) return
         val task = Runnable { hidePlaybackControls() }
         controlsHideTask = task
-        handler.postDelayed(task, 5_000L)
+        handler.postDelayed(task, 2_500L)
     }
 
     private fun hidePlaybackControls() {
@@ -2783,7 +2916,6 @@ class MainActivity : Activity() {
             root.isFocusable = true
             root.isFocusableInTouchMode = true
             root.setOnFocusChangeListener { view, focused ->
-                if (focused) focusCoordinator.remember(view)
                 view.background = GradientDrawable(
                     if (focused) GradientDrawable.Orientation.TOP_BOTTOM else GradientDrawable.Orientation.LEFT_RIGHT,
                     if (focused) intArrayOf(Color.rgb(30, 136, 229), Color.rgb(13, 71, 161))
