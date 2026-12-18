@@ -41,6 +41,8 @@ jobs:
             echo "No logo asset changes."
           else
             git commit -m "assets(brand): add transparent original-color logo exports"
+            git fetch origin docs/vela-visual-system-v1
+            git rebase origin/docs/vela-visual-system-v1
             git push origin HEAD:docs/vela-visual-system-v1
           fi
       - name: Upload logo preview files
