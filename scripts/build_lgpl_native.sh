@@ -21,7 +21,7 @@ fi
 rm -rf "$NOTICE"
 mkdir -p "$WORK" "$DEST" "$NOTICE"
 : > "$NOTICE/native-elf-isolation-report.txt"
-printf "VELA native ELF isolation report\\nSource SHA: %s\\nNDK: 29.0.14206865\\n" "$MPV_ANDROID_COMMIT" >> "$NOTICE/native-elf-isolation-report.txt"
+printf "VELA native ELF isolation report\nSource SHA: %s\nNDK: 29.0.14206865\n" "$MPV_ANDROID_COMMIT" >> "$NOTICE/native-elf-isolation-report.txt"
 
 if [[ "${VELA_NATIVE_CACHE_HIT:-false}" == "true" ]]; then
   echo "Exact native cache restored; validating pinned source checkout and artifacts."
@@ -67,7 +67,7 @@ verify_abi() {
     grep -q "Machine:.*$expected_machine" <<< "$header"
     elf_class="$(grep -m1 'Class:' <<< "$header" | awk '{print $2}')"
     machine="$(grep -m1 'Machine:' <<< "$header" | sed 's/^[[:space:]]*//')"
-    printf "%s | %s | ELF%s | %s\\n" "$abi" "$(basename "$lib")" "$elf_class" "$machine" >> "$NOTICE/native-elf-isolation-report.txt"
+    printf "%s | %s | ELF%s | %s\n" "$abi" "$(basename "$lib")" "$elf_class" "$machine" >> "$NOTICE/native-elf-isolation-report.txt"
     count=$((count + 1))
   done
   test "$count" -ge 2
@@ -105,7 +105,7 @@ replace("buildscripts/scripts/ffmpeg.sh",
         "--disable-static --enable-shared --disable-gpl --enable-version3")
 replace("buildscripts/scripts/mpv.sh",
         "--default-library shared \\",
-        "--default-library shared \\\n\t-Dgpl=false \\")
+        "--default-library shared \\n\t-Dgpl=false \\")
 
 pins = {
     "git clone https://github.com/videolan/dav1d":
