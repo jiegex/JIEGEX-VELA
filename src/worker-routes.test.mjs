@@ -7,7 +7,19 @@ const sportsUrl = "https://raw.githubusercontent.com/jiegex/jieiptv/main/VELA-SP
 
 test("velatv aliases proxy the matching public M3U with CORS", async (t) => {
   const originalFetch = globalThis.fetch;
-  t.after(() => { globalThis.fetch = originalFetch; });
+  const originalCaches = globalThis.caches;
+  const edgeCache = new Map();
+  globalThis.caches = {
+    default: {
+      match: async (request) => edgeCache.get(request.url)?.clone(),
+      put: async (request, response) => { edgeCache.set(request.url, response.clone()); },
+    },
+  };
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  });
 
   for (const [path, expectedUrl] of [
     ["/live.m3u", liveUrl],
