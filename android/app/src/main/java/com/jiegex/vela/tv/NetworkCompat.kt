@@ -2,7 +2,6 @@ package com.jiegex.vela.tv
 
 import android.content.Context
 import android.os.Build
-import android.net.Uri
 import okhttp3.ConnectionSpec
 import okhttp3.OkHttpClient
 import okhttp3.TlsVersion
@@ -38,7 +37,8 @@ object NetworkCompat {
         if (!enabled) {
             if (Build.VERSION.SDK_INT < 26) platformSocketFactory?.let(HttpsURLConnection::setDefaultSSLSocketFactory)
             client = OkHttpClient.Builder()
-                .addNetworkInterceptor { chain -> enforceHttpPolicy(chain.request().url); chain.proceed(chain.request()) }
+                .followRedirects(false)
+                .followSslRedirects(false)
                 .build()
             return
         }
@@ -61,28 +61,36 @@ object NetworkCompat {
             ))
             .connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
             .readTimeout(18, java.util.concurrent.TimeUnit.SECONDS)
-            .addNetworkInterceptor { chain -> enforceHttpPolicy(chain.request().url); chain.proceed(chain.request()) }
+            .followRedirects(false)
+            .followSslRedirects(false)
             .build()
     }
 
-    private fun isAllowedCleartextHost(host: String, port: Int): Boolean =
-        (host.equals("192.168.50.220", ignoreCase = true) && port == 5244) ||
-            host.equals("127.0.0.1", ignoreCase = true) ||
-            host.equals("localhost", ignoreCase = true)
+    private fun isRfc1918OrLocalHost(hostValue: String): Boolean {
+        val host = hostValue.trim().trimEnd('.').lowercase(java.util.Locale.ROOT)
+        if (host == "localhost" || host.endsWith(".local")) return true
+        val octets = host.split(".")
+        if (octets.size != 4) return false
+        val ip = octets.map { part ->
+            if (part.isEmpty() || part.length > 3 || (part.length > 1 && part.startsWith("0"))) return false
+            part.toIntOrNull()?.takeIf { it in 0..255 } ?: return false
+        }
+        return ip[0] == 10 || (ip[0] == 172 && ip[1] in 16..31) || (ip[0] == 192 && ip[1] == 168)
+    }
 
-    private fun enforceHttpPolicy(url: HttpUrl) {
-        if (!url.isHttps && !isAllowedCleartextHost(url.host, url.port)) {
-            throw IOException("已阻止非 X220 NAS:5244/loopback 的明文 HTTP 地址")
+    private fun enforceHttpPolicy(url: HttpUrl, sourceId: String?) {
+        if (url.isHttps) return
+        if (!url.isHttp || !isRfc1918OrLocalHost(url.host) ||
+            !SourceManager(checkNotNull(applicationContext) { "NetworkCompat 尚未初始化" }).allowsLanHttp(sourceId)) {
+            throw IOException("已阻止明文 HTTP：仅允许已明确授权源访问 RFC1918 私网或 .local 主机")
         }
     }
 
-    fun isUrlAllowed(url: String): Boolean = runCatching {
-        val uri = Uri.parse(url)
-        val port = if (uri.port >= 0) uri.port else 80
-        uri.scheme.equals("https", ignoreCase = true) ||
-            (uri.scheme.equals("http", ignoreCase = true) && uri.host?.let { isAllowedCleartextHost(it, port) } == true)
+    fun isUrlAllowed(url: String, sourceId: String? = null): Boolean = runCatching {
+        val parsed = okhttp3.HttpUrl.Companion.toHttpUrlOrNull(url) ?: return false
+        parsed.isHttps || (parsed.isHttp && isRfc1918OrLocalHost(parsed.host) &&
+            SourceManager(checkNotNull(applicationContext) { "NetworkCompat 尚未初始化" }).allowsLanHttp(sourceId))
     }.getOrDefault(false)
-
     fun sourceCacheFile(key: String): java.io.File? {
         val context = applicationContext ?: return null
         val digest = java.security.MessageDigest.getInstance("SHA-256")
@@ -93,6 +101,14 @@ object NetworkCompat {
         return java.io.File(directory, digest + ".txt")
     }
 
-    fun httpClient(): OkHttpClient =
+    fun httpClient(sourceId: String? = null): OkHttpClient =
         checkNotNull(client) { "NetworkCompat.install() 尚未初始化" }
+            .newBuilder()
+            .followRedirects(false)
+            .followSslRedirects(false)
+            .addNetworkInterceptor { chain ->
+                enforceHttpPolicy(chain.request().url, sourceId)
+                chain.proceed(chain.request())
+            }
+            .build()
 }
