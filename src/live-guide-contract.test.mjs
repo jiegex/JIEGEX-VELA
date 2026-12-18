@@ -23,10 +23,12 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.match(android, /if \(liveDrawerDialog\?\.isShowing == true\) \{\s*liveDrawerDialog\?\.dismiss\(\)/);
 });
 
-test("the approved transparent JIE master and white watermark replace the temporary V badge", () => {
-  assert.match(web, /src="\/brand\/JGX-transparent\.png"/);
-  assert.match(web, /src="\/brand\/JGX-home-watermark\.png"/);
-  assert.doesNotMatch(web, /<span class="brand-mark">V<\/span>/);
+test("the approved JIE night logo is retained while live playback stays watermark-free", () => {
+  assert.match(web, /src="\/brand\/JGX-night\.png"/);
+  assert.doesNotMatch(web, /class="live-watermark"/);
+  assert.doesNotMatch(web, /DAILY DISCOVERY/);
+  assert.doesNotMatch(web, /THE WORLD OF ENTERTAINMENT|JIE ENTERTAINMENT/);
+  assert.doesNotMatch(android, /jiegex-watermark|R\.drawable\.jiegex_watermark/);
   assert.match(android, /R\.drawable\.jiegex_logo/);
-  assert.match(android, /R\.drawable\.jiegex_watermark/);
+  assert.doesNotMatch(web, /<span class="brand-mark">V<\/span>/);
 });
