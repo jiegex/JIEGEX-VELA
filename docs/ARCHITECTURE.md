@@ -1,67 +1,72 @@
 # JIEGEX-VELA Architecture
 
-## Product direction
+## Product and runtime truth
 
-JIEGEX-VELA is a television-first media application with a Windows desktop client and a native Android TV client. The two clients share product concepts, visual tokens and platform-neutral TypeScript data contracts, but they do not share a WebView-based playback surface.
-
-## Platform clients
-
-### Windows
-
-- Tauri is the preferred desktop shell.
-- Vite remains the desktop UI and rapid-preview layer.
-- mpv is the primary native playback engine, integrated behind a native adapter.
-- An external-player handoff may be offered as a fallback.
-- Video-surface composition and overlay stacking must be validated on real Windows systems.
+JIEGEX-VELA is a TV-first multi-platform media product. This document describes the code that exists in this repository, not a proposed future framework.
 
 ### Android TV
 
-- Kotlin with Jetpack Compose for TV is the native UI direction.
-- AndroidX Media3 is the primary playback engine.
-- libmpv is an optional compatibility engine for formats or streams Media3 cannot handle.
-- Android Intent handoff to an installed external player is an optional fallback.
-- D-pad focus, Back handling, Surface lifecycle and decoder release must be tested on real TV devices.
+- Native host/UI: Kotlin Android Activity with programmatically composed Android Views (LinearLayout, FrameLayout, ListView, Dialog, SurfaceView and TextureView). The current implementation is not Jetpack Compose.
+- Default playback: AndroidX Media3 / ExoPlayer, including HLS and DASH modules.
+- Compatibility playback: libmpv JNI runtime packaged for arm64-v8a and armeabi-v7a. The exact upstream binary, build options, licenses and corresponding-source obligations must be tracked.
+- Networking: OkHttp, Android platform trust store, legacy TLS compatibility with normal certificate-chain and hostname verification.
+- Source and persistence: Kotlin SourceManager with SharedPreferences JSON persistence; WebDAV credentials are encrypted using Android Keystore.
+- QR source transfer: short-lived local HTTP pairing server, explicit confirmation on TV, bounded input validation.
 
-## Shared core boundaries
+### Windows desktop
 
-- `packages/vela-contract`: platform-neutral media, route, queue and player contracts.
-- `packages/playback-core`: session lifecycle, engine selection, route fallback and diagnostics.
-- `packages/source-engine`: source registry, source adapters, content matching and stream resolution.
-- `packages/storage`: history, favorites, source configuration and playback settings.
+- Host: Electron main process.
+- Renderer: Vite-built browser UI using JavaScript/TypeScript and web platform APIs.
+- Security: contextIsolation, sandbox, nodeIntegration disabled; external navigation is restricted to HTTP(S).
+- Playback: current repository demonstrates browser-side playback dependencies; a Windows native mpv adapter is not present in the current Electron main/preload implementation and must not be claimed as delivered until implemented and tested.
 
-The shared TypeScript contracts define behavior and data shape. They are not imported directly as Kotlin interfaces; Android implements equivalent native contracts and adapters.
+### Preview web
 
-## Playback lifecycle
+- Build: Vite static output, hosted through Cloudflare Workers static assets.
+- Playback: browser-native capabilities and hls.js where supported.
+- Preview is a functional UI and web-playback test target, not a substitute for Android native decoder, Windows native integration, DRM or remote-control tests.
 
-1. Create a new monotonically increasing session ID for every new play, route switch or engine switch.
-2. Resolve the selected route and its permitted request headers.
-3. Serialize engine transitions: show transition mask, suspend remote focus actions, release the old engine, attach the new surface, then prepare the new engine.
-4. Accept callbacks only when their session ID matches the active session.
-5. Treat first-frame notification plus a non-zero video size as the minimum rendering signal. Continue observing for immediate fatal decoder errors or stalled output.
-6. Release player, surface and listeners deterministically when leaving playback.
+## Shared TypeScript contracts
 
-A successful HTTP response alone is not proof that a media route is playable. Health checks must use protocol-aware probing where possible and actual playback telemetry where available.
+- packages/vela-contract: platform-neutral media, route, queue and player data contracts.
+- packages/playback-core: playback session identity and state semantics.
+- packages/source-engine: source adapter registry and stream route resolution.
+- shared-contracts: JSON Schemas and cross-platform wire contracts.
+- Android Kotlin implements equivalent native models/adapters; TypeScript interfaces are not imported as Android runtime contracts.
 
-## Source engine boundary
+## Playback lifecycle invariants
 
-A source adapter discovers content and resolves playable routes. A player engine consumes a resolved route and renders it. These responsibilities must not be mixed.
+1. Every new playback, route switch and engine switch receives a new session/generation identity.
+2. Every asynchronous callback validates the identity before mutating UI or playback state.
+3. Engine transitions are serialized: pause/stop old engine, detach old surface, release decoder, attach new surface, then prepare.
+4. Media3 video success requires onRenderedFirstFrame. STATE_READY, isPlaying or HTTP success is insufficient.
+5. libmpv VIDEO_RECONFIG plus PLAYBACK_RESTART is reported as video-output readiness, not as Media3's exact first-frame callback.
+6. release is idempotent and detaches listeners, surfaces, callbacks, animators, worker tasks and native decoder resources.
+7. Network and parsing work stays off the main thread; callbacks return to the UI thread only after session/dialog validity checks.
 
-Planned adapters: M3U, Xtream, CMS JSON, UZ JavaScript compatibility and permitted web-page resolvers. UZ JavaScript execution requires an isolated runtime and a compatibility layer; browser APIs, Node modules and arbitrary native dependencies are not assumed to work. Web sniffing is a fallback and cannot guarantee extraction from every site.
+## Source management boundary
 
-Only sources and streams the user is authorized to access may be used. Do not bypass DRM, authentication, paywalls or access controls.
+Android SourceManager owns Android source configuration and preserves user-defined sources when installing built-in endpoints. TypeScript source-engine provides platform-neutral adapter contracts and route resolution. Source discovery and metadata parsing are separate from playback rendering.
 
-## Content and queue model
+Sources may carry supported User-Agent, Referer and authorization metadata. Secrets must never be logged. Only user-authorized sources may be used; no DRM, paywall or authentication bypass is permitted.
 
-Movies, series, variety, anime, sports, live channels and short drama share a normalized content model. A playback queue is flat; episodes are adjacent queue items rather than recursively nested next-source objects. Short drama reserves portrait media metadata and adaptive next-item preloading without forcing portrait behavior on other content.
+## Security and compliance boundary
 
-## UI direction
+- No credentials or API tokens in source control, static catalogues, logs or screenshots.
+- WebDAV credentials use Android Keystore-backed encryption.
+- Electron renderer remains unprivileged.
+- Global cleartext networking is a risk and must be narrowed to explicitly allowed user-source cases.
+- Current Android dependency NewPipe Extractor is GPL-3.0-or-later; current mpv native bundle also requires per-library license and source-obligation verification. This is an unresolved release blocker for a closed-source core. See docs/05-第三方服务与许可证红线.md.
+- YouTube must migrate to the approved Google OAuth 2.0 + YouTube Data API + official embedded player boundary; unofficial extraction is not equivalent to official authorization.
 
-The interface uses the JIEGEX-VELA deep-space blue visual system. TV navigation is D-pad-first, with clear focus indication and restrained transitions. Windows supports mouse and keyboard. The live TV groups currently supplied by the separate `jiegex/jieiptv` repository remain a read-only input; this project must not modify that repository.
+## UI and product baseline
 
-## Verification gates
+- Home hierarchy: Hero 75%, Dock 15%, auxiliary content 10%.
+- Six Dock items in fixed order: 电视直播、影视点播、体育赛事、YouTube、家庭云盘、KTV.
+- Mouse dead zone: 15px.
+- Dock idle hide: 3.5s; pointer-leave hide: 1.2s; playback controls hide: 2.5s.
+- See docs/01 through docs/06 for normative module, interaction, visual, playback, compliance and release requirements.
 
-No platform is considered supported solely because the UI builds. Each release needs:
-- Type and unit checks for shared contracts and playback state.
-- Windows packaging and mpv integration checks.
-- Android APK build, TV launcher/remote navigation and Media3 playback checks.
-- Real-device tests for first frame, route switching, audio/video release, buffering and surface recreation.
+## Verification
+
+A green build proves compilation and automated checks only. Supported status additionally requires device validation on Android TV, Windows desktop and preview web, with separate results recorded for each platform.
