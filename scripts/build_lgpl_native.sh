@@ -32,48 +32,8 @@ if [[ "${VELA_NATIVE_CACHE_HIT:-false}" == "true" ]]; then
 else
   git clone https://github.com/mpv-android/mpv-android.git "$UPSTREAM"
   git -C "$UPSTREAM" checkout "$MPV_ANDROID_COMMIT"
+fi
 
-python3 - "$UPSTREAM" <<'PY'
-from pathlib import Path
-import sys
-root = Path(sys.argv[1])
-
-def replace(path, old, new):
-    file = root / path
-    text = file.read_text()
-    if old not in text:
-        raise SystemExit(f"Pinned upstream patch anchor missing: {path}: {old}")
-    file.write_text(text.replace(old, new, 1))
-
-replace("buildscripts/scripts/ffmpeg.sh",
-        "--disable-static --enable-shared --enable-{gpl,version3}",
-        "--disable-static --enable-shared --disable-gpl --enable-version3")
-replace("buildscripts/scripts/mpv.sh",
-        "--default-library shared \\",
-        "--default-library shared \\\n\t-Dgpl=false \\")
-
-pins = {
-    "git clone https://github.com/videolan/dav1d":
-        "git clone https://github.com/videolan/dav1d && git -C dav1d checkout 42b2b24fb8819f1ed3643aa9cf2a62f03868e3aa",
-    "git clone https://github.com/FFmpeg/FFmpeg ffmpeg":
-        "git clone https://github.com/FFmpeg/FFmpeg ffmpeg && git -C ffmpeg checkout 140fd653aed8cad774f991ba083e2d01e86420c7",
-    "git clone --recurse-submodules https://gitlab.freedesktop.org/freetype/freetype.git freetype2 -b VER-${v_freetype//./-}":
-        "git clone --recurse-submodules https://gitlab.freedesktop.org/freetype/freetype.git freetype2 -b VER-${v_freetype//./-} && git -C freetype2 checkout 526ec5c47b9ebccc4754c85ac0c0cdf7c85a5e9b && git -C freetype2 submodule update --init --recursive",
-    "git clone https://github.com/libass/libass":
-        "git clone https://github.com/libass/libass && git -C libass checkout bbb3c7f1570a4a021e52683f3fbdf74fe492ae84",
-    "git clone --recursive https://github.com/haasn/libplacebo":
-        "git clone --recursive https://github.com/haasn/libplacebo && git -C libplacebo checkout 1fd3c7bde7b943fe8985c893310b5269a09b46c5 && git -C libplacebo submodule update --init --recursive",
-    "git clone https://github.com/mpv-player/mpv":
-        "git clone https://github.com/mpv-player/mpv && git -C mpv checkout e48ac7ce08462f5e33af6ef9deeac6fa87eef01e",
-}
-download = root / "buildscripts/include/download-deps.sh"
-body = download.read_text()
-for old, new in pins.items():
-    if old not in body:
-        raise SystemExit(f"Dependency pin anchor missing: {old}")
-    body = body.replace(old, new, 1)
-download.write_text(body)
-PY
 
 cd "$UPSTREAM/buildscripts"
 export IN_CI=1
@@ -129,6 +89,47 @@ build_abi() {
 }
 
 if [[ "${VELA_NATIVE_CACHE_HIT:-false}" != "true" ]]; then
+python3 - "$UPSTREAM" <<'PY'
+from pathlib import Path
+import sys
+root = Path(sys.argv[1])
+
+def replace(path, old, new):
+    file = root / path
+    text = file.read_text()
+    if old not in text:
+        raise SystemExit(f"Pinned upstream patch anchor missing: {path}: {old}")
+    file.write_text(text.replace(old, new, 1))
+
+replace("buildscripts/scripts/ffmpeg.sh",
+        "--disable-static --enable-shared --enable-{gpl,version3}",
+        "--disable-static --enable-shared --disable-gpl --enable-version3")
+replace("buildscripts/scripts/mpv.sh",
+        "--default-library shared \\",
+        "--default-library shared \\\n\t-Dgpl=false \\")
+
+pins = {
+    "git clone https://github.com/videolan/dav1d":
+        "git clone https://github.com/videolan/dav1d && git -C dav1d checkout 42b2b24fb8819f1ed3643aa9cf2a62f03868e3aa",
+    "git clone https://github.com/FFmpeg/FFmpeg ffmpeg":
+        "git clone https://github.com/FFmpeg/FFmpeg ffmpeg && git -C ffmpeg checkout 140fd653aed8cad774f991ba083e2d01e86420c7",
+    "git clone --recurse-submodules https://gitlab.freedesktop.org/freetype/freetype.git freetype2 -b VER-${v_freetype//./-}":
+        "git clone --recurse-submodules https://gitlab.freedesktop.org/freetype/freetype.git freetype2 -b VER-${v_freetype//./-} && git -C freetype2 checkout 526ec5c47b9ebccc4754c85ac0c0cdf7c85a5e9b && git -C freetype2 submodule update --init --recursive",
+    "git clone https://github.com/libass/libass":
+        "git clone https://github.com/libass/libass && git -C libass checkout bbb3c7f1570a4a021e52683f3fbdf74fe492ae84",
+    "git clone --recursive https://github.com/haasn/libplacebo":
+        "git clone --recursive https://github.com/haasn/libplacebo && git -C libplacebo checkout 1fd3c7bde7b943fe8985c893310b5269a09b46c5 && git -C libplacebo submodule update --init --recursive",
+    "git clone https://github.com/mpv-player/mpv":
+        "git clone https://github.com/mpv-player/mpv && git -C mpv checkout e48ac7ce08462f5e33af6ef9deeac6fa87eef01e",
+}
+download = root / "buildscripts/include/download-deps.sh"
+body = download.read_text()
+for old, new in pins.items():
+    if old not in body:
+        raise SystemExit(f"Dependency pin anchor missing: {old}")
+    body = body.replace(old, new, 1)
+download.write_text(body)
+PY
   cd "$UPSTREAM/buildscripts"
   export IN_CI=1
   export DONT_BUILD_RELEASE=1
