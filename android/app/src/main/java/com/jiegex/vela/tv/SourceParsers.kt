@@ -184,11 +184,11 @@ object SourceHttp {
     private const val GITHUB_SPORTS_URL = "https://raw.githubusercontent.com/jiegex/jieiptv/main/VELA-SPORTS.m3u"
     private const val JSDELIVR_URL = "https://cdn.jsdelivr.net/gh/jiegex/jieiptv@main/JIEGEX-IPTV.m3u"
 
-    fun get(url: String, timeoutMs: Int = 5000, allowCacheFirst: Boolean = true): String {
+    fun get(url: String, timeoutMs: Int = 5000, allowCacheFirst: Boolean = true, sourceId: String? = null): String {
         if (allowCacheFirst) {
             val cached = readCache(url)
             if (!cached.isNullOrBlank()) {
-                Thread({ runCatching { get(url, timeoutMs, allowCacheFirst = false) } }, "VELA-source-refresh")
+                Thread({ runCatching { get(url, timeoutMs, allowCacheFirst = false, sourceId = sourceId) } }, "VELA-source-refresh")
                     .apply { isDaemon = true; start() }
                 return cached
             }
@@ -222,7 +222,7 @@ object SourceHttp {
                     .header("User-Agent", "JIEGEX-VELA/0.1")
                     .header("Accept", "*/*")
                     .build()
-                val client = NetworkCompat.httpClient().newBuilder()
+                val client = NetworkCompat.httpClient(sourceId).newBuilder()
                     .connectTimeout(timeoutMs.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
                     .readTimeout(timeoutMs.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
                     .callTimeout(timeoutMs.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
