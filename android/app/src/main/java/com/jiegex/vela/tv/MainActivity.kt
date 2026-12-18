@@ -36,6 +36,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.ResolvingDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.analytics.AnalyticsListener
@@ -44,6 +45,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.SubtitleView
 import org.json.JSONObject
 import java.util.UUID
+import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 
@@ -456,6 +458,12 @@ class MainActivity : Activity() {
             routeInput.requestFocus()
             return
         }
+        val blockedHttp = parsed.firstOrNull { !NetworkCompat.isUrlAllowed(it) }
+        if (blockedHttp != null) {
+            updateStatus("安全策略已阻止非 X220 NAS/本机的明文 HTTP 地址")
+            routeInput.requestFocus()
+            return
+        }
         liveBrowserPanel?.visibility = View.GONE
         videoContainer.visibility = View.VISIBLE
         enterFullscreenPlayback()
@@ -484,10 +492,19 @@ class MainActivity : Activity() {
             initialRoute?.authorization?.takeIf { it.isNotBlank() }?.let { put("Authorization", it) }
         }
         val httpFactory = DefaultHttpDataSource.Factory()
-            .setAllowCrossProtocolRedirects(true)
+            .setAllowCrossProtocolRedirects(false)
             .setDefaultRequestProperties(requestHeaders)
         httpDataSourceFactory = httpFactory
-        val dataSourceFactory = DefaultDataSource.Factory(this, httpFactory)
+        val upstreamDataSourceFactory = DefaultDataSource.Factory(this, httpFactory)
+        val dataSourceFactory = ResolvingDataSource.Factory(
+            upstreamDataSourceFactory,
+            ResolvingDataSource.Resolver { dataSpec ->
+                if (!NetworkCompat.isUrlAllowed(dataSpec.uri.toString())) {
+                    throw IOException("安全策略已阻止非 X220 NAS/本机的明文 HTTP 地址")
+                }
+                dataSpec
+            }
+        )
         val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
         // Smart buffering: 16 MiB is the starting target, not a fixed memory ceiling.
         // Live streams prioritize low latency; on-demand playback gets a deeper time buffer.
@@ -1418,12 +1435,13 @@ class MainActivity : Activity() {
         private fun rankLiveRoutes(channel: ParsedChannel): ParsedChannel {
             if (channel.routes.size < 2) return channel
             val ranked = channel.routes.map { route ->
+                if (!NetworkCompat.isUrlAllowed(route.url)) return@map route.copy(latencyMs = null)
                 val started = System.nanoTime()
                 val latency = runCatching {
                     val connection = java.net.URL(route.url).openConnection() as java.net.HttpURLConnection
                     connection.connectTimeout = 1400
                     connection.readTimeout = 1400
-                    connection.instanceFollowRedirects = true
+                    connection.instanceFollowRedirects = false
                     connection.requestMethod = "GET"
                     connection.setRequestProperty("Range", "bytes=0-0")
                     route.userAgent?.takeIf { it.isNotBlank() }?.let { connection.setRequestProperty("User-Agent", it) }
@@ -2597,16 +2615,16 @@ class MainActivity : Activity() {
     }
 
     private fun loadCmsPoster(url: String, target: ImageView) {
-        if (!(url.startsWith("https://") || url.startsWith("http://"))) return
+        if (!NetworkCompat.isUrlAllowed(url)) return
         target.tag = url
         io.execute {
             val bitmap = runCatching {
-                val connection = java.net.URL(url).openConnection().apply {
-                    connectTimeout = 5_000
-                    readTimeout = 7_000
-                    setRequestProperty("User-Agent", "JIEGEX-VELA/0.1")
-                }
-                connection.getInputStream().use { input ->
+                val connection = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+                connection.instanceFollowRedirects = false
+                connection.connectTimeout = 5_000
+                connection.readTimeout = 7_000
+                connection.setRequestProperty("User-Agent", "JIEGEX-VELA/0.1")
+                if (connection.responseCode !in 200..299) null else connection.inputStream.use { input ->
                     BitmapFactory.decodeStream(input, null, BitmapFactory.Options().apply {
                         inSampleSize = deviceProfile.backgroundDecodeSampleSize
                         inPreferredConfig = android.graphics.Bitmap.Config.RGB_565
