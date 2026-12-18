@@ -82,17 +82,33 @@ def make_watermark(logo: Image.Image) -> Image.Image:
     return result
 
 
-def validate_asset(path: Path, expected_size: tuple[int, int]) -> None:
+def validate_asset(path: Path, expected_size: tuple[int, int], watermark: bool = False) -> None:
     with Image.open(path) as image:
         if image.mode != "RGBA":
             raise ValueError(f"{path} must use RGBA, got {image.mode}")
         if image.size != expected_size:
             raise ValueError(f"{path} changed aspect canvas unexpectedly: {image.size}")
-        alpha = np.asarray(image.getchannel("A"))
+        rgba = np.asarray(image, dtype=np.uint8)
+        alpha = rgba[..., 3]
+        visible = rgba[..., :3][alpha > 160]
         if not np.any(alpha == 0):
             raise ValueError(f"{path} has no fully transparent background pixels")
-        if alpha.max() < 190:
-            raise ValueError(f"{path} has no opaque original-colour mark")
+        if visible.size == 0:
+            raise ValueError(f"{path} contains no visible logo pixels")
+        if watermark:
+            white = np.all(visible >= 245, axis=1)
+            if int(white.sum()) < 500:
+                raise ValueError(f"{path} is not a white brand watermark")
+            if int(alpha.max()) not in range(188, 193):
+                raise ValueError(f"{path} watermark alpha is not approximately 75%")
+        else:
+            black = np.all(visible <= 55, axis=1)
+            r, g, b = visible[:, 0], visible[:, 1], visible[:, 2]
+            gold = (r > 120) & (g > 65) & (g < 220) & (b < 150) & (r > g + 18) & (g > b + 25)
+            if int(black.sum()) < 500:
+                raise ValueError(f"{path} is missing the original black JIE wordmark")
+            if int(gold.sum()) < 500:
+                raise ValueError(f"{path} is missing the original gold smile")
 
 
 def main() -> None:
@@ -108,7 +124,7 @@ def main() -> None:
         watermark = make_watermark(logo)
         watermark.save(watermark_path, optimize=True)
         validate_asset(original_path, logo.size)
-        validate_asset(watermark_path, logo.size)
+        validate_asset(watermark_path, logo.size, watermark=True)
         print(f"{name}: RGBA transparent logo and 75% white watermark; size={logo.size}; fit=contain")
 
 
