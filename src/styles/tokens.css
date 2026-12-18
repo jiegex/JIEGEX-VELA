@@ -1,0 +1,42 @@
+:root {
+  color-scheme: dark;
+
+  --vela-space-950: #070D1C;
+  --vela-space-900: #0B132B;
+  --vela-space-800: #111B36;
+  --vela-space-700: #1C2541;
+  --vela-blue-500: #1E88E5;
+  --vela-blue-400: #42A5F5;
+  --vela-gold-400: #E7BC69;
+
+  --vela-text-primary: #F4F7FF;
+  --vela-text-secondary: #AAB6CC;
+  --vela-text-muted: #71809B;
+  --vela-surface: rgb(19 31 58 / 78%);
+  --vela-surface-strong: rgb(13 23 45 / 94%);
+  --vela-border: rgb(129 161 211 / 18%);
+  --vela-focus: #64B5F6;
+  --vela-live: #FF4D67;
+
+  --vela-radius-sm: 8px;
+  --vela-radius-md: 14px;
+  --vela-radius-lg: 22px;
+  --vela-radius-pill: 999px;
+
+  --vela-space-unit: 4px;
+  --vela-motion-fast: 140ms;
+  --vela-motion-normal: 220ms;
+
+  font-family: Inter, "Segoe UI", "Microsoft YaHei", sans-serif;
+  background: var(--vela-space-950);
+  color: var(--vela-text-primary);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+:focus-visible {
+  outline: 2px solid var(--vela-focus);
+  outline-offset: 3px;
+}

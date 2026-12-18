@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jiegex.github.io/JIEGEX-VELA/schemas/playback-session-event.schema.json",
+  "title": "VelaPlaybackSessionEvent",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "eventId",
+    "sessionId",
+    "deviceId",
+    "occurredAtMs",
+    "type",
+    "status"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "eventId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sessionId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "deviceId": {
+      "type": "string",
+      "minLength": 1
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "type": {
+      "enum": [
+        "SESSION_CREATED",
+        "SOURCE_RESOLVING",
+        "PREPARING",
+        "BUFFERING",
+        "FIRST_FRAME_RENDERED",
+        "PLAYING",
+        "PAUSED",
+        "SEEKED",
+        "ROUTE_SWITCH_STARTED",
+        "ROUTE_SWITCHED",
+        "ERROR",
+        "ENDED",
+        "RELEASED"
+      ]
+    },
+    "status": {
+      "enum": [
+        "IDLE",
+        "RESOLVING",
+        "PREPARING",
+        "BUFFERING",
+        "PLAYING",
+        "PAUSED",
+        "ENDED",
+        "ERROR",
+        "RELEASING"
+      ]
+    },
+    "contentId": {
+      "type": "string"
+    },
+    "episodeId": {
+      "type": "string"
+    },
+    "routeId": {
+      "type": "string"
+    },
+    "engineId": {
+      "enum": [
+        "MEDIA3",
+        "LIBMPV",
+        "MPV",
+        "HLS_PREVIEW",
+        "EXTERNAL"
+      ]
+    },
+    "positionMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "durationMs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "videoWidth": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "videoHeight": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "errorCode": {
+      "type": "string"
+    },
+    "errorMessage": {
+      "type": "string"
+    },
+    "occurredAtMs": {
+      "type": "integer",
+      "minimum": 1000000000000,
+      "description": "UTC Unix epoch milliseconds. UTC Unix epoch milliseconds; minimum rejects second-based timestamps."
+    }
+  }
+}

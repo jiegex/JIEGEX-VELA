@@ -1,0 +1,44 @@
+name: VELA Windows portable build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [feat/native-dual-platform-foundation, feat/qr-source-transfer, feat/smart-buffer-first-frame]
+  pull_request:
+    branches: [main]
+
+concurrency:
+  group: vela-windows-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  windows-portable:
+    name: Windows x64 portable single-file build
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install dependencies
+        run: npm install
+      - name: Run shared contract tests
+        run: npm test
+      - name: Build compressed Windows portable package
+        run: npm run build:windows
+      - name: Verify single portable artifact
+        shell: pwsh
+        run: |
+          $artifacts = @(Get-ChildItem release -Filter *.exe -File -ErrorAction SilentlyContinue)
+          if ($artifacts.Count -ne 1) {
+            throw "Expected exactly one Windows portable executable; found $($artifacts.Count)."
+          }
+          if ($artifacts[0].Name -notmatch 'portable') {
+            throw "Expected a portable executable, found $($artifacts[0].Name)."
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: vela-windows-x64-portable
+          path: release/*.exe
+          if-no-files-found: error

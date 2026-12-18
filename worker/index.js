@@ -3,8 +3,8 @@ const SPORTS = "https://raw.githubusercontent.com/jiegex/jieiptv/main/VELA-SPORT
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, HEAD, OPTIONS",
-  "Access-Control-Allow-Headers": "*",
+  "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
   "Access-Control-Max-Age": "86400",
 };
 
@@ -25,12 +25,102 @@ function textError(message, status, contentType = "text/plain; charset=utf-8") {
   return new Response(message, { status, headers: { ...CORS, "Content-Type": contentType } });
 }
 
+function oauthError(message, status) {
+  return new Response(JSON.stringify({ error: message }), {
+    status,
+    headers: {
+      ...CORS,
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store, private",
+      "Pragma": "no-cache",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
+}
+
+function oauthJson(response) {
+  const headers = new Headers(CORS);
+  headers.set("Content-Type", "application/json; charset=utf-8");
+  headers.set("Cache-Control", "no-store, private");
+  headers.set("Pragma", "no-cache");
+  headers.set("X-Content-Type-Options", "nosniff");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+async function handleGoogleOAuth(request, env, pathname) {
+  if (request.method !== "POST") return oauthError("Method Not Allowed", 405);
+  if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
+    return oauthError("Content-Type must be application/json", 415);
+  }
+  if (!env.GOOGLE_OAUTH_CLIENT_ID || !env.GOOGLE_OAUTH_CLIENT_SECRET) {
+    return oauthError("Google TV OAuth credentials are not configured on this Worker", 503);
+  }
+
+  const limiter = pathname === "/oauth/google/device/code" ? env.OAUTH_DEVICE_LIMITER : env.OAUTH_TOKEN_LIMITER;
+  if (limiter) {
+    const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+    const { success } = await limiter.limit({ key: clientIp });
+    if (!success) return oauthError("Google OAuth request rate limit exceeded", 429);
+  }
+
+  let body;
+  try {
+    const raw = await request.text();
+    if (raw.length > 8192) return oauthError("Request too large", 413);
+    body = JSON.parse(raw);
+  } catch {
+    return oauthError("Invalid JSON request", 400);
+  }
+
+  const form = new URLSearchParams({ client_id: env.GOOGLE_OAUTH_CLIENT_ID });
+  let endpoint;
+  if (pathname === "/oauth/google/device/code") {
+    const requested = Array.isArray(body.scopes) ? body.scopes : ["https://www.googleapis.com/auth/youtube.readonly"];
+    const allowed = new Set(["https://www.googleapis.com/auth/youtube.readonly"]);
+    if (!requested.length || requested.some((scope) => !allowed.has(scope))) {
+      return oauthError("Requested OAuth scope is not allowed", 400);
+    }
+    form.set("scope", requested.join(" "));
+    endpoint = "https://oauth2.googleapis.com/device/code";
+  } else if (pathname === "/oauth/google/token") {
+    const grantType = body.grant_type;
+    if (grantType === "urn:ietf:params:oauth:grant-type:device_code" && typeof body.device_code === "string" && body.device_code.length > 0) {
+      form.set("device_code", body.device_code.slice(0, 2048));
+      form.set("grant_type", grantType);
+    } else if (grantType === "refresh_token" && typeof body.refresh_token === "string" && body.refresh_token.length > 0) {
+      form.set("refresh_token", body.refresh_token.slice(0, 4096));
+      form.set("grant_type", grantType);
+    } else {
+      return oauthError("Unsupported OAuth grant request", 400);
+    }
+    form.set("client_secret", env.GOOGLE_OAUTH_CLIENT_SECRET);
+    endpoint = "https://oauth2.googleapis.com/token";
+  } else {
+    return oauthError("Not Found", 404);
+  }
+
+  try {
+    const upstream = await fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      body: form,
+      redirect: "error",
+    });
+    return oauthJson(upstream);
+  } catch {
+    return oauthError("Google OAuth service unavailable", 502);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const host = url.hostname.toLowerCase();
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+    if (host === "vela.jiegex.workers.dev" && url.pathname.startsWith("/oauth/google/")) {
+      return handleGoogleOAuth(request, env, url.pathname);
+    }
     if (request.method !== "GET" && request.method !== "HEAD") {
       return textError("Method Not Allowed", 405);
     }

@@ -4,3 +4,7 @@ dist
 .env
 .env.*
 !.env.example
+
+# Downloaded and extracted libmpv binaries are build inputs, not source files.
+android/app/src/main/jniLibs/
+android/app/build/

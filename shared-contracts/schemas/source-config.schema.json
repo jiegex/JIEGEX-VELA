@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://jiegex.github.io/JIEGEX-VELA/schemas/source-config.schema.json",
+  "title": "VelaSourceConfig",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "name",
+    "kind",
+    "enabled",
+    "config",
+    "createdAtMs",
+    "updatedAtMs",
+    "isDeleted"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "1.0.0"
+    },
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "M3U",
+        "XTREAM",
+        "CMS_JSON",
+        "UZ_JS",
+        "WEB"
+      ]
+    },
+    "enabled": {
+      "type": "boolean"
+    },
+    "config": {
+      "type": "object",
+      "description": "Non-secret adapter settings. Credential material must not be stored in plaintext here.",
+      "additionalProperties": {
+        "type": [
+          "string",
+          "number",
+          "boolean"
+        ]
+      }
+    },
+    "credentialRef": {
+      "type": "string",
+      "description": "Opaque reference to credentials stored in the platform secure store; never a password or token."
+    },
+    "createdAtMs": {
+      "type": "integer",
+      "minimum": 1000000000000,
+      "description": "UTC Unix epoch milliseconds. UTC Unix epoch milliseconds; minimum rejects second-based timestamps."
+    },
+    "updatedAtMs": {
+      "type": "integer",
+      "minimum": 1000000000000,
+      "description": "UTC Unix epoch milliseconds. UTC Unix epoch milliseconds; minimum rejects second-based timestamps."
+    },
+    "isDeleted": {
+      "type": "boolean"
+    }
+  }
+}
