@@ -15,10 +15,23 @@ LIBASS_COMMIT=bbb3c7f1570a4a021e52683f3fbdf74fe492ae84
 LIBPLACEBO_COMMIT=1fd3c7bde7b943fe8985c893310b5269a09b46c5
 FREETYPE_COMMIT=526ec5c47b9ebccc4754c85ac0c0cdf7c85a5e9b
 
-rm -rf "$WORK" "$DEST" "$NOTICE"
+if [[ "${VELA_NATIVE_CACHE_HIT:-false}" != "true" ]]; then
+  rm -rf "$WORK" "$DEST"
+fi
+rm -rf "$NOTICE"
 mkdir -p "$WORK" "$DEST" "$NOTICE"
-git clone https://github.com/mpv-android/mpv-android.git "$UPSTREAM"
-git -C "$UPSTREAM" checkout "$MPV_ANDROID_COMMIT"
+
+if [[ "${VELA_NATIVE_CACHE_HIT:-false}" == "true" ]]; then
+  echo "Exact native cache restored; validating pinned source checkout and artifacts."
+  test -d "$UPSTREAM/.git"
+  test "$(git -C "$UPSTREAM" rev-parse HEAD)" = "$MPV_ANDROID_COMMIT"
+  test -s "$DEST/armeabi-v7a/libmpv.so"
+  test -s "$DEST/armeabi-v7a/libplayer.so"
+  test -s "$DEST/arm64-v8a/libmpv.so"
+  test -s "$DEST/arm64-v8a/libplayer.so"
+else
+  git clone https://github.com/mpv-android/mpv-android.git "$UPSTREAM"
+  git -C "$UPSTREAM" checkout "$MPV_ANDROID_COMMIT"
 
 python3 - "$UPSTREAM" <<'PY'
 from pathlib import Path
@@ -74,16 +87,8 @@ python3 "$ROOT/scripts/patch_mpv_ffmpeg8.py" \
   "$UPSTREAM/buildscripts/deps/mpv" "$UPSTREAM/buildscripts/deps/ffmpeg" \
   "$MPV_COMMIT" "$FFMPEG_COMMIT"
 
-build_abi() {
+verify_abi() {
   local arch="$1" abi="$2"
-  ./buildall.sh --clean --arch "$arch" mpv-android
-  local libdir
-  libdir="$(find "$UPSTREAM/app/src/main" -type d -path "*/$abi" -print -quit)"
-  test -n "$libdir"
-  mkdir -p "$DEST/$abi"
-  find "$libdir" -maxdepth 1 -type f -name '*.so' -exec cp -v '{}' "$DEST/$abi/" \;
-  test -s "$DEST/$abi/libmpv.so"
-  test -s "$DEST/$abi/libplayer.so"
   local suffix=""
   [[ "$arch" == "arm64" ]] && suffix="-arm64"
   local ffmpeg_build="$UPSTREAM/buildscripts/deps/ffmpeg/_build$suffix"
@@ -95,12 +100,53 @@ build_abi() {
   grep -Eq '^#define CONFIG_JNI 1$' "$ffmpeg_build/config.h"
   meson configure "$mpv_build" | grep -E 'gpl[[:space:]]+false'
   local readelf="$UPSTREAM/buildscripts/sdk/android-ndk-r29/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+  test -x "$readelf"
+  local expected_machine="ARM"
+  [[ "$arch" == "arm64" ]] && expected_machine="AArch64"
+  local count=0
   for lib in "$DEST/$abi"/*.so; do
-    "$readelf" -h "$lib" >/dev/null
+    test -s "$lib"
+    local header
+    header="$("$readelf" -h "$lib")"
+    grep -q "Machine:.*$expected_machine" <<< "$header"
+    count=$((count + 1))
   done
+  test "$count" -ge 2
+  echo "Verified $abi: $count shared libraries; FFmpeg GPL=0/nonfree=0; mpv gpl=false."
 }
-build_abi armv7l armeabi-v7a
-build_abi arm64 arm64-v8a
+
+build_abi() {
+  local arch="$1" abi="$2"
+  ./buildall.sh --clean --arch "$arch" mpv-android
+  local libdir
+  libdir="$(find "$UPSTREAM/app/src/main" -type d -path "*/$abi" -print -quit)"
+  test -n "$libdir"
+  mkdir -p "$DEST/$abi"
+  find "$libdir" -maxdepth 1 -type f -name '*.so' -exec cp -v '{}' "$DEST/$abi/" \\;
+  test -s "$DEST/$abi/libmpv.so"
+  test -s "$DEST/$abi/libplayer.so"
+  verify_abi "$arch" "$abi"
+}
+
+if [[ "${VELA_NATIVE_CACHE_HIT:-false}" != "true" ]]; then
+  cd "$UPSTREAM/buildscripts"
+  export IN_CI=1
+  export DONT_BUILD_RELEASE=1
+  export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+  test -n "$ANDROID_HOME"
+  ./download.sh
+
+  # Apply the compatibility patch only after download.sh has populated pinned sources.
+  python3 "$ROOT/scripts/patch_mpv_ffmpeg8.py" \
+    "$UPSTREAM/buildscripts/deps/mpv" "$UPSTREAM/buildscripts/deps/ffmpeg" \
+    "$MPV_COMMIT" "$FFMPEG_COMMIT"
+
+  build_abi armv7l armeabi-v7a
+  build_abi arm64 arm64-v8a
+else
+  verify_abi armv7l armeabi-v7a
+  verify_abi arm64 arm64-v8a
+fi
 
 cat > "$NOTICE/THIRD_PARTY_NOTICES.md" <<'EOF'
 # VELA LGPL-only native media notices
@@ -137,7 +183,11 @@ cat > "$NOTICE/native-build-metadata.json" <<EOF
 }
 EOF
 
-curl -sSfL https://raw.githubusercontent.com/anchore/syft/v1.20.0/install.sh | sh -s -- -b "$WORK/bin" v1.20.0
+if [[ ! -x "$WORK/bin/syft" ]]; then
+  mkdir -p "$WORK/bin"
+  curl --connect-timeout 20 --max-time 180 --retry 5 --retry-all-errors --retry-delay 2 \
+    -sSfL https://raw.githubusercontent.com/anchore/syft/v1.20.0/install.sh | sh -s -- -b "$WORK/bin" v1.20.0
+fi
 "$WORK/bin/syft" dir:"$UPSTREAM" -o spdx-json="$NOTICE/SBOM.spdx.json"
 "$WORK/bin/syft" dir:"$DEST" -o spdx-json="$NOTICE/native-binaries.spdx.json"
 tar -czf "$NOTICE/native-source-bundle.tar.gz" \
