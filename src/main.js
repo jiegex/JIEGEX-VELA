@@ -7,8 +7,6 @@ import { fetchTextCached, readSourceCache } from './source-cache.js'
 
 const LIVE_URL = 'https://velatv.jiegex.workers.dev/live.m3u'
 const SPORTS_URL = 'https://velatv.jiegex.workers.dev/sports.m3u'
-const DEFAULT_VOD_MANIFEST_URL = 'https://vela.jiegex.workers.dev/vod.json'
-function getVodManifestUrl(){try{return localStorage.getItem('vela-vod-manifest-override')||DEFAULT_VOD_MANIFEST_URL}catch{return DEFAULT_VOD_MANIFEST_URL}}
 const groups = [
   ['📺 央视频道','📺 央视频道'],['📡 卫视频道','📡 卫视频道'],['🌏 港澳频道','🌏 港澳频道'],
   ['🏅 体育频道','🏅 体育频道'],['⚽ 赛事直播','⚽ 赛事直播']
@@ -98,7 +96,7 @@ function openSourceManager(){
  const {custom,overrides}=readLiveSourceSettings()
  const list=['出厂直播总源：'+(overrides.live||LIVE_URL),'出厂体育赛事源：'+(overrides.sports||SPORTS_URL),
   ...custom.map(x=>(x.kind==='sports'?'自定义体育':'自定义直播')+'：'+(x.name||x.url)+' · '+x.url)]
- const action=prompt('VELA 源管理\n'+list.join('\n')+'\n\n1 添加直播 M3U\n2 添加体育 M3U\n3 覆盖直播总源\n4 覆盖体育赛事源\n5 恢复直播/体育出厂地址\n6 打开影视源管理\n7 覆盖 VOD 目录地址\n8 恢复 VOD 出厂地址\n输入操作编号：')
+ const action=prompt('VELA 源管理\n'+list.join('\n')+'\n\n1 添加直播 M3U\n2 添加体育 M3U\n3 覆盖直播总源\n4 覆盖体育赛事源\n5 恢复两个出厂地址\n6 打开影视源管理\n输入操作编号：')
  if(action==='1'||action==='2'){
   const name=prompt('源名称','我的'+(action==='2'?'体育源':'直播源'));if(name===null)return
   const url=prompt('输入 M3U 地址（HTTP/HTTPS）');if(url===null)return
@@ -117,12 +115,6 @@ function openSourceManager(){
   if(confirm('恢复出厂直播与体育地址？自定义源会保留。')){localStorage.removeItem('vela-live-overrides');loadedFeedMode=null;loadLive(true,currentPage==='体育赛事')}
  }else if(action==='6'){
   page('电影');document.querySelector('#catalog-content')?.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>document.querySelector('#cms-add')?.focus(),250)
- }else if(action==='7'){
-  const current=getVodManifestUrl(),url=prompt('输入新的 VOD JSON 目录地址；留空取消',current);if(url===null)return
-  try{const parsed=new URL(url.trim());if(!['http:','https:'].includes(parsed.protocol))throw new Error('只接受 HTTP(S)');localStorage.setItem('vela-vod-manifest-override',parsed.href);alert('VOD 目录地址已覆盖；下次读取时将使用新地址。')}
-  catch(error){alert('地址无效：'+error.message)}
- }else if(action==='8'){
-  if(confirm('恢复 VOD JSON 出厂地址？自定义 CMS 源会保留。')){localStorage.removeItem('vela-vod-manifest-override');alert('已恢复 VOD 出厂地址。')}
  }
 }
 $('#source-settings').addEventListener('click',openSourceManager)
@@ -158,17 +150,27 @@ function mergeLiveFeeds(feeds){
  }
  return [...merged.values()]
 }
+function formatLiveUpdateLabel(feeds){
+ const stamps=feeds.map(feed=>{
+  const raw=(feed.text.match(/^# JIEGEX-UPDATED:\s*(.+)$/m)||[])[1]||''
+  const match=raw.match(/(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/)
+  return match?match[1]+' '+match[2]:null
+ }).filter(Boolean).sort()
+ const latest=stamps.at(-1)||'源文件未提供'
+ const cached=feeds.some(feed=>feed.fromCache)
+ return '最新更新：'+latest+(cached?'（本地缓存）':'')
+}
 async function loadLive(force=false,sportsOnly=false){
  const mode=sportsOnly?'sports':'all'
  if(loadedFeedMode===mode&&channels.length&&!force){render();return}
  const urls=getLiveSourceUrls(sportsOnly)
  const cached=await Promise.all(urls.map(url=>readSourceCache(url)))
- const cachedFeeds=cached.map((text,index)=>text?{url:urls[index],text}:null).filter(Boolean)
+ const cachedFeeds=cached.map((text,index)=>text?{url:urls[index],text,fromCache:true}:null).filter(Boolean)
  if(cachedFeeds.length){
   channels=mergeLiveFeeds(cachedFeeds.map(feed=>parseM3U(feed.text)))
   loadedFeedMode=mode
   selectedGroup=sportsOnly?'全部体育':groups[0][0]
-  $('#live-updated').textContent='已显示本地缓存 · 后台检查云端更新'
+  $('#live-updated').textContent=formatLiveUpdateLabel(cachedFeeds)
   render()
  }else if(!channels.length){
   $('#channel-grid').innerHTML='<p>正在读取直播列表…</p>'
@@ -182,8 +184,7 @@ async function loadLive(force=false,sportsOnly=false){
   if(!channels.length)throw new Error('直播源没有解析到可用频道')
   loadedFeedMode=mode
   selectedGroup=sportsOnly?'全部体育':groups[0][0]
-  const stamp=(feeds.map(feed=>(feed.text.match(/^# JIEGEX-UPDATED:\s*(.+)$/m)||[])[1]).find(Boolean)||'源文件未提供')
-  $('#live-updated').textContent=feeds.some(feed=>feed.fromCache)?'网络暂不可用 · 已使用本地缓存':'最新更新：'+stamp
+  $('#live-updated').textContent=formatLiveUpdateLabel(feeds)
   render()
  }else if(!channels.length){
   const error=results.find(result=>result.error)?.error||new Error('所有内置直播源暂不可用')
