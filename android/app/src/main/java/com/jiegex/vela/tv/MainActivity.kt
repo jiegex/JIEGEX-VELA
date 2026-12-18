@@ -333,9 +333,8 @@ class MainActivity : Activity() {
             setPadding(dp(26), dp(8), dp(26), dp(8))
             setOnClickListener { showLiveDrawer() }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(52)).apply { topMargin = dp(24) })
-        screen.addView(homeHero, LinearLayout.LayoutParams.MATCH_PARENT, 0).also {
-            (it as LinearLayout.LayoutParams).weight = 1f
-        }
+        screen.addView(homeHero, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         val liveBrowser = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         groupList = ListView(this).apply {
             id = View.generateViewId()
