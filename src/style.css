@@ -82,7 +82,7 @@ main{min-height:100vh}
 .live-cinema{position:fixed;inset:0;z-index:60;width:100vw;height:100vh;margin:0;padding:0;background:transparent;pointer-events:none}
 .live-watermark{position:absolute;top:28px;left:34px;width:150px;height:100px;object-fit:contain;opacity:1;filter:drop-shadow(0 2px 12px #0008);pointer-events:none}
 .live-hotzone{position:absolute;inset:0 auto 0 0;width:12vw;min-width:80px;border:0;background:transparent;pointer-events:auto}
-.live-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#aab9c8;font-size:18px;text-shadow:0 2px 12px #000;pointer-events:none}
+.live-empty{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#aab9c8;font-size:18px;text-shadow:0 2px 12px #000;pointer-events:none}.live-empty{display:flex;flex-direction:column;align-items:center;gap:18px;white-space:nowrap}.choose-channel{pointer-events:auto;border:1px solid #39baff;border-radius:8px;background:#168bd0;color:#fff;padding:12px 24px;font-size:15px;font-weight:600;box-shadow:0 8px 28px #0006}.choose-channel:hover,.choose-channel:focus-visible{background:#35baff}
 .live-guide{position:absolute;inset:0 auto 0 0;width:min(880px,76vw);height:100%;padding:28px 24px 24px 32px;background:rgba(7,20,34,.72);border-right:1px solid #ffffff2a;backdrop-filter:blur(26px);-webkit-backdrop-filter:blur(26px);box-shadow:18px 0 80px #0008;pointer-events:auto;overflow:hidden}
 .live-guide-head{height:68px;display:flex;align-items:center;gap:16px;border-bottom:1px solid #ffffff24;margin-bottom:18px}
 .live-guide-head img{width:52px;height:52px;object-fit:contain}.live-guide-head div{display:flex;flex-direction:column;gap:5px;flex:1}.live-guide-head b{font-size:20px}.live-guide-head span{font-size:11px;color:#a7b8c8}
