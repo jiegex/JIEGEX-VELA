@@ -47,7 +47,7 @@ function oauthJson(response) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
-onst LIVE = "https://raw.githubusercontent.com/jiegex/jieiptv/main/JIEGEX-IPTV.m3u";
+const LIVE = "https://raw.githubusercontent.com/jiegex/jieiptv/main/JIEGEX-IPTV.m3u";
 const SPORTS = "https://raw.githubusercontent.com/jiegex/jieiptv/main/VELA-SPORTS.m3u";
 
 const CORS = {
