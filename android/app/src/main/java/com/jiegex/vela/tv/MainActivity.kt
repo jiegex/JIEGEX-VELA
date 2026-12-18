@@ -963,8 +963,6 @@ class MainActivity : Activity() {
             items += "设为片尾开始点"; actions += { setCurrentOutroMarker() }
         }
         items += "字幕 / 音轨设置"; actions += { showTrackPicker() }
-        items += "极客播放参数"; actions += { showGeekPanelInfo() }
-        items += if (geekPanelVisible) "折叠极客面板" else "展开极客面板"; actions += { toggleGeekPanel() }
         items += if (danmakuEnabled) "关闭弹幕" else "开启弹幕"; actions += { toggleDanmaku() }
         items += "弹幕透明度 +"; actions += { setDanmakuAlpha(danmakuAlpha + 0.1f) }
         items += "弹幕透明度 −"; actions += { setDanmakuAlpha(danmakuAlpha - 0.1f) }
@@ -2880,7 +2878,7 @@ class MainActivity : Activity() {
             }
         }
         if (keyCode == KeyEvent.KEYCODE_MENU || keyCode == KeyEvent.KEYCODE_SETTINGS) {
-            toggleGeekPanel()
+            if (activeSessionId != null) showPlaybackMenu() else showSourceManager()
             return true
         }
         if (keyCode == KeyEvent.KEYCODE_BACK) {
