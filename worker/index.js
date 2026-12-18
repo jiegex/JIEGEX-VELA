@@ -25,6 +25,56 @@ function textError(message, status, contentType = "text/plain; charset=utf-8") {
   return new Response(message, { status, headers: { ...CORS, "Content-Type": contentType } });
 }
 
+function oauthError(message, status) {
+  const response = textError(message, status, "application/json; charset=utf-8");
+  response.headers.set("Cache-Control", "no-store, private");
+  response.headers.set("Pragma", "no-cache");
+  return response;
+}
+
+function oauthJson(response) {
+  const headers = new Headers(CORS);
+  headers.set("Content-Type", "application/json; charset=utf-8");
+  headers.set("Cache-Control", "no-store, private");
+  headers.set("Pragma", "no-cache");
+  headers.set("X-Content-Type-Options", "nosniff");
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+onst LIVE = "https://raw.githubusercontent.com/jiegex/jieiptv/main/JIEGEX-IPTV.m3u";
+const SPORTS = "https://raw.githubusercontent.com/jiegex/jieiptv/main/VELA-SPORTS.m3u";
+
+const CORS = {
+  "Access-Control-Allow-Origin": "*",
+  "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
+  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Max-Age": "86400",
+};
+
+function withHeaders(response, contentType) {
+  const headers = new Headers(response.headers);
+  for (const [key, value] of Object.entries(CORS)) headers.set(key, value);
+  headers.set("Content-Type", contentType);
+  headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("Cache-Control", "public, max-age=300");
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
+function textError(message, status, contentType = "text/plain; charset=utf-8") {
+  return new Response(message, { status, headers: { ...CORS, "Content-Type": contentType } });
+}
+
+function oauthError(message, status) {
+  const response = textError(message, status, "application/json; charset=utf-8");
+  response.headers.set("Cache-Control", "no-store, private");
+  response.headers.set("Pragma", "no-cache");
+  return response;
+}
+
 function oauthJson(response) {
   const headers = new Headers(CORS);
   headers.set("Content-Type", "application/json; charset=utf-8");
