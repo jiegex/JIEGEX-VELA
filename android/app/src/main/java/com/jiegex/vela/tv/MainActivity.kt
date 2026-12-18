@@ -295,25 +295,14 @@ class MainActivity : Activity() {
         attachVideoOutput(null)
         val screen = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(16), dp(12), 0, dp(12))
-            setBackgroundColor(Color.argb(64, 28, 37, 65))
+            setPadding(0, 0, 0, 0)
+            setBackgroundColor(Color.rgb(7, 19, 33))
         }
         val homeHero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(dp(20), dp(16), dp(20), dp(16))
-            background = if (deviceProfile.renderTier == DeviceProfile.RenderTier.ENTRY) {
-                GradientDrawable().apply {
-                    setColor(Color.argb(226, 16, 39, 65))
-                    cornerRadius = dp(18).toFloat()
-                    setStroke(dp(1), Color.argb(115, 105, 180, 225))
-                }
-            } else {
-                GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                    intArrayOf(Color.argb(210, 25, 57, 91), Color.argb(175, 13, 29, 54))).apply {
-                    cornerRadius = dp(18).toFloat()
-                    setStroke(dp(1), Color.argb(115, 105, 180, 225))
-                }
-            }
+            setPadding(dp(64), dp(58), dp(48), dp(42))
+            background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                intArrayOf(Color.rgb(7, 19, 33), Color.rgb(12, 38, 63), Color.rgb(7, 19, 33)))
             addView(label("JIEGEX-VELA  ·  为大屏而生", 20, Color.WHITE).apply {
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
             })
@@ -395,9 +384,7 @@ class MainActivity : Activity() {
         videoContainer.visibility = View.GONE
         screen.addView(videoContainer, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         homeScreen = screen
-        screen.addView(label("遥控器：方向键切换焦点 · 返回键停止 / 退出", 12, Color.GRAY).apply {
-            setPadding(0, dp(8), 0, 0)
-        })
+        
 
         // Diagnostics and raw URL inputs stay available, but never occupy the launch screen.
         geekPanel = panel
@@ -1031,8 +1018,8 @@ class MainActivity : Activity() {
         shellDock?.visibility = View.VISIBLE
         shellDock?.alpha = 1f
         resetDockHideTimer()
-        rootContent?.setPadding(dp(24), dp(20), dp(24), dp(20))
-        homeScreen?.setPadding(dp(16), dp(12), 0, dp(12))
+        rootContent?.setPadding(0, 0, 0, 0)
+        homeScreen?.setPadding(0, 0, 0, 0)
         homeScreen?.let { screen ->
             for (index in 0 until screen.childCount) {
                 val child = screen.getChildAt(index)
