@@ -136,6 +136,6 @@ curl -sSfL https://raw.githubusercontent.com/anchore/syft/v1.20.0/install.sh | s
 "$WORK/bin/syft" dir:"$UPSTREAM" -o spdx-json="$NOTICE/SBOM.spdx.json"
 "$WORK/bin/syft" dir:"$DEST" -o spdx-json="$NOTICE/native-binaries.spdx.json"
 tar -czf "$NOTICE/native-source-bundle.tar.gz" \
-  --exclude="*/.git" --exclude="*/_build*" --exclude="*/build" \\
+  --exclude="*/.git" --exclude="*/_build*" --exclude="*/build" \
   --exclude="*/sdk" --exclude="*/prefix" -C "$UPSTREAM" .
 echo "LGPL-only dual-ABI native build completed."
