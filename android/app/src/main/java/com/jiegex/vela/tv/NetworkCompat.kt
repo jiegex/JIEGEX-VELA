@@ -2,10 +2,13 @@ package com.jiegex.vela.tv
 
 import android.content.Context
 import android.os.Build
+import android.net.Uri
 import okhttp3.ConnectionSpec
 import okhttp3.OkHttpClient
 import okhttp3.TlsVersion
+import okhttp3.HttpUrl
 import java.security.KeyStore
+import java.io.IOException
 import java.security.SecureRandom
 import javax.net.ssl.HttpsURLConnection
 import javax.net.ssl.SSLContext
@@ -34,7 +37,9 @@ object NetworkCompat {
         legacyTlsEnabled = enabled
         if (!enabled) {
             if (Build.VERSION.SDK_INT < 26) platformSocketFactory?.let(HttpsURLConnection::setDefaultSSLSocketFactory)
-            client = OkHttpClient.Builder().build()
+            client = OkHttpClient.Builder()
+                .addNetworkInterceptor { chain -> enforceHttpPolicy(chain.request().url); chain.proceed(chain.request()) }
+                .build()
             return
         }
 
@@ -56,8 +61,26 @@ object NetworkCompat {
             ))
             .connectTimeout(12, java.util.concurrent.TimeUnit.SECONDS)
             .readTimeout(18, java.util.concurrent.TimeUnit.SECONDS)
+            .addNetworkInterceptor { chain -> enforceHttpPolicy(chain.request().url); chain.proceed(chain.request()) }
             .build()
     }
+
+    private fun isAllowedCleartextHost(host: String): Boolean =
+        host.equals("192.168.50.220", ignoreCase = true) ||
+            host.equals("127.0.0.1", ignoreCase = true) ||
+            host.equals("localhost", ignoreCase = true)
+
+    private fun enforceHttpPolicy(url: HttpUrl) {
+        if (!url.isHttps && !isAllowedCleartextHost(url.host)) {
+            throw IOException("已阻止非 NAS/loopback 的明文 HTTP 地址")
+        }
+    }
+
+    fun isUrlAllowed(url: String): Boolean = runCatching {
+        val uri = Uri.parse(url)
+        uri.scheme.equals("https", ignoreCase = true) ||
+            (uri.scheme.equals("http", ignoreCase = true) && uri.host?.let(::isAllowedCleartextHost) == true)
+    }.getOrDefault(false)
 
     fun sourceCacheFile(key: String): java.io.File? {
         val context = applicationContext ?: return null
