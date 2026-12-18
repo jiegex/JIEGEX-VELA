@@ -140,3 +140,20 @@ test("Google OAuth proxy is not exposed on the live-playlist hostname", async ()
   }), { ASSETS: { fetch: async () => new Response("fallback") } });
   assert.equal(response.status, 405);
 });
+
+test("Google OAuth device-code route applies the configured Cloudflare limiter", async () => {
+  let calls = 0;
+  const response = await worker.fetch(new Request("https://vela.jiegex.workers.dev/oauth/google/device/code", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", "CF-Connecting-IP": "192.0.2.10" },
+    body: JSON.stringify({ scopes: ["https://www.googleapis.com/auth/youtube.readonly"] }),
+  }), {
+    ASSETS: { fetch: async () => new Response() },
+    GOOGLE_OAUTH_CLIENT_ID: "id",
+    GOOGLE_OAUTH_CLIENT_SECRET: "secret",
+    OAUTH_DEVICE_LIMITER: { limit: async ({ key }) => { calls++; assert.equal(key, "192.0.2.10"); return { success: false }; } },
+  });
+  assert.equal(calls, 1);
+  assert.equal(response.status, 429);
+  assert.match(response.headers.get("cache-control"), /no-store/);
+});
