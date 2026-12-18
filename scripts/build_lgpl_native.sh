@@ -24,7 +24,7 @@ mkdir -p "$WORK" "$DEST" "$NOTICE"
 printf "VELA native ELF isolation report\nSource SHA: %s\nNDK: 29.0.14206865\n" "$MPV_ANDROID_COMMIT" >> "$NOTICE/native-elf-isolation-report.txt"
 
 write_source_lock() {
-  python3 - "$WORK/.vela-native-source-lock.json" "$MPV_ANDROID_COMMIT" "$MPV_COMMIT" "$FFMPEG_COMMIT" "$DAV1D_COMMIT" "$LIBASS_COMMIT" "$LIBPLACEBO_COMMIT" "$FREETYPE_COMMIT" <<'PY'
+  python3 - "$WORK/vela-native-source-lock.json" "$MPV_ANDROID_COMMIT" "$MPV_COMMIT" "$FFMPEG_COMMIT" "$DAV1D_COMMIT" "$LIBASS_COMMIT" "$LIBPLACEBO_COMMIT" "$FREETYPE_COMMIT" <<'PY'
 import json, sys
 lock = {
     "schema": 1,
@@ -44,7 +44,7 @@ PY
 }
 
 verify_source_lock() {
-  python3 - "$WORK/.vela-native-source-lock.json" <<'PY'
+  python3 - "$WORK/vela-native-source-lock.json" <<'PY'
 import json, sys
 expected = {
     "schema": 1,
@@ -73,7 +73,7 @@ verify_git_pin() {
 
 if [[ "${VELA_NATIVE_CACHE_HIT:-false}" == "true" ]]; then
   echo "Exact native cache restored; validating source lock and artifacts."
-  test -s "$WORK/.vela-native-source-lock.json"
+  test -s "$WORK/vela-native-source-lock.json"
   verify_source_lock
   test -s "$DEST/armeabi-v7a/libmpv.so"
   test -s "$DEST/armeabi-v7a/libplayer.so"
