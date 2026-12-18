@@ -35,18 +35,6 @@ else
 fi
 
 
-cd "$UPSTREAM/buildscripts"
-export IN_CI=1
-export DONT_BUILD_RELEASE=1
-export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-test -n "$ANDROID_HOME"
-./download.sh
-
-# Apply the compatibility patch only after download.sh has populated pinned sources.
-python3 "$ROOT/scripts/patch_mpv_ffmpeg8.py" \
-  "$UPSTREAM/buildscripts/deps/mpv" "$UPSTREAM/buildscripts/deps/ffmpeg" \
-  "$MPV_COMMIT" "$FFMPEG_COMMIT"
-
 verify_abi() {
   local arch="$1" abi="$2"
   local suffix=""
