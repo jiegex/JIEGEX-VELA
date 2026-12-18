@@ -26,10 +26,16 @@ function textError(message, status, contentType = "text/plain; charset=utf-8") {
 }
 
 function oauthError(message, status) {
-  const response = textError(message, status, "application/json; charset=utf-8");
-  response.headers.set("Cache-Control", "no-store, private");
-  response.headers.set("Pragma", "no-cache");
-  return response;
+  return new Response(JSON.stringify({ error: message }), {
+    status,
+    headers: {
+      ...CORS,
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "no-store, private",
+      "Pragma": "no-cache",
+      "X-Content-Type-Options": "nosniff",
+    },
+  });
 }
 
 function oauthJson(response) {
