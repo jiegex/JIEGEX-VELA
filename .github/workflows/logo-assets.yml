@@ -3,7 +3,7 @@ name: VELA approved logo transparency exports
 on:
   workflow_dispatch:
   push:
-    branches: [docs/vela-visual-system-v1]
+    branches: [feat/vela-v1-final-visual-ktv]
     paths:
       - 'pic/JGX.jpg'
       - 'pic/NJG.jpg'
@@ -14,7 +14,7 @@ permissions:
   contents: write
 
 concurrency:
-  group: vela-logo-assets-\${{ github.ref }}
+  group: vela-logo-assets-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
@@ -23,16 +23,16 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: docs/vela-visual-system-v1
+          ref: feat/vela-v1-final-visual-ktv
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
       - name: Install image processing dependency
         run: python -m pip install --disable-pip-version-check Pillow numpy
-      - name: Generate original-color transparent and watermark PNGs
+      - name: Generate transparent, night and watermark assets
         run: python scripts/process_logo_assets.py
-      - name: Commit generated assets to the visual-system branch
+      - name: Commit generated assets to the visual branch
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -40,10 +40,10 @@ jobs:
           if git diff --cached --quiet; then
             echo "No logo asset changes."
           else
-            git commit -m "assets(brand): add transparent original-color logo exports"
-            git fetch origin docs/vela-visual-system-v1
-            git rebase origin/docs/vela-visual-system-v1
-            git push origin HEAD:docs/vela-visual-system-v1
+            git commit -m "assets(brand): add silver-white and champagne-gold night logos"
+            git fetch origin feat/vela-v1-final-visual-ktv
+            git rebase origin/feat/vela-v1-final-visual-ktv
+            git push origin HEAD:feat/vela-v1-final-visual-ktv
           fi
       - name: Upload logo preview files
         uses: actions/upload-artifact@v4
