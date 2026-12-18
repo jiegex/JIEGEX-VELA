@@ -79,8 +79,8 @@ object NetworkCompat {
     }
 
     private fun enforceHttpPolicy(url: HttpUrl, sourceId: String?) {
-        if (url.isHttps) return
-        if (!url.isHttp || !isRfc1918OrLocalHost(url.host) ||
+        if (url.scheme == "http"s) return
+        if (url.scheme != "http" || !isRfc1918OrLocalHost(url.host) ||
             !SourceManager(checkNotNull(applicationContext) { "NetworkCompat 尚未初始化" }).allowsLanHttp(sourceId)) {
             throw IOException("已阻止明文 HTTP：仅允许已明确授权源访问 RFC1918 私网或 .local 主机")
         }
