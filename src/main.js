@@ -94,7 +94,7 @@ function page(p){
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)))
 document.querySelectorAll('[data-home-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.homePage)))
 let dockTimer=null
-function showDock(){const dock=$('#floating-dock');if(!dock)return;dock.classList.remove('dock-hidden');$('#dock-glow').classList.remove('visible');clearTimeout(dockTimer);dockTimer=setTimeout(()=>{dock.classList.add('dock-hidden');$('#dock-glow').classList.add('visible')},3500)}
+function showDock(){const dock=$('#floating-dock');if(!dock)return;dock.classList.remove('dock-hidden');$('#dock-glow').classList.remove('visible');clearTimeout(dockTimer);dockTimer=setTimeout(()=>{if(dock.contains(document.activeElement))return;dock.classList.add('dock-hidden');$('#dock-glow').classList.add('visible')},3500)}
 ['pointermove','keydown','focusin','touchstart'].forEach(type=>document.addEventListener(type,showDock,{passive:true}))
 ['pointermove','keydown','focusin','touchstart'].forEach(type=>document.addEventListener(type,showBrand,{passive:true}))
 setTimeout(()=>document.documentElement.classList.add('brand-idle'),3500)
@@ -179,6 +179,9 @@ function mergeLiveFeeds(feeds){
  }
  return [...merged.values()]
 }
+function isValidM3u(text){
+ return typeof text==='string' && text.trimStart().startsWith('#EXTM3U') && /^#EXTINF:/m.test(text) && /(?:https?|rtmp|rtsp|udp):\\/\\//i.test(text)
+}
 function formatLiveUpdateLabel(feeds){
  const stamps=feeds.map(feed=>{
   const raw=(feed.text.match(/^# JIEGEX-UPDATED:\s*(.+)$/m)||[])[1]||''
@@ -194,7 +197,7 @@ async function loadLive(force=false,sportsOnly=false){
  if(loadedFeedMode===mode&&channels.length&&!force){render();return}
  const urls=getLiveSourceUrls(sportsOnly)
  const cached=await Promise.all(urls.map(url=>readSourceCache(url)))
- const cachedFeeds=cached.map((text,index)=>text?{url:urls[index],text,fromCache:true}:null).filter(Boolean)
+ const cachedFeeds=cached.map((text,index)=>isValidM3u(text)?{url:urls[index],text,fromCache:true}:null).filter(Boolean)
  if(cachedFeeds.length){
   channels=mergeLiveFeeds(cachedFeeds.map(feed=>parseM3U(feed.text)))
   loadedFeedMode=mode
@@ -205,7 +208,7 @@ async function loadLive(force=false,sportsOnly=false){
   $('#channel-grid').innerHTML='<p>正在读取直播列表…</p>'
  }
  const results=await Promise.all(urls.map(async url=>{
-  try{return {url,...await fetchTextCached(url)}}catch(error){return {url,error}}
+  try{return {url,...await fetchTextCached(url,{validate:isValidM3u,invalidMessage:'直播源格式无效或没有有效频道'})}}catch(error){return {url,error}}
  }))
  const feeds=results.filter(result=>typeof result.text==='string'&&result.text.trim())
  if(feeds.length){
