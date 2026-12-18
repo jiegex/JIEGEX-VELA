@@ -356,14 +356,12 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(12), dp(10), dp(8), dp(2))
         }
-        jieBrand.addView(label("JIE", 25, Color.WHITE).apply {
-            typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
-            letterSpacing = 0.04f
-        })
-        jieBrand.addView(label("⌣", 34, Color.rgb(226, 163, 38)).apply {
-            typeface = android.graphics.Typeface.create("sans-serif", android.graphics.Typeface.NORMAL)
-            setPadding(dp(4), 0, 0, 0)
-        })
+        jieBrand.addView(ImageView(this).apply {
+            setImageResource(R.drawable.jiegex_logo)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            adjustViewBounds = true
+            contentDescription = "JIE 金色笑脸品牌标志"
+        }, LinearLayout.LayoutParams(dp(104), dp(58)))
         groupColumn.addView(jieBrand)
         sourceUpdatedLabel = label("最新更新：等待首次拉取", 10, Color.rgb(132, 190, 226)).apply {
             setPadding(dp(12), 0, dp(8), dp(12))
@@ -406,8 +404,14 @@ class MainActivity : Activity() {
             setPadding(dp(22), dp(8), dp(22), dp(8))
             setBackgroundColor(Color.argb(90, 8, 17, 39))
         }
-        header.addView(label("JIEGEX-VELA", 19, Color.WHITE).apply {
+        header.addView(ImageView(this).apply {
+            setImageResource(R.drawable.jiegex_logo)
+            scaleType = ImageView.ScaleType.FIT_CENTER
+            contentDescription = "JIEGEX 品牌标志"
+        }, LinearLayout.LayoutParams(dp(92), dp(52)).apply { marginEnd = dp(18) })
+        header.addView(label("VELA", 19, Color.WHITE).apply {
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
+            letterSpacing = 0.18f
             setPadding(0, 0, dp(18), 0)
         })
         fun capsule(title: String, action: () -> Unit) {
@@ -1543,11 +1547,11 @@ class MainActivity : Activity() {
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(18).toFloat()
-                setColor(Color.argb(226, 11, 19, 43))
-                setStroke(dp(1), Color.argb(180, 71, 155, 220))
+                setColor(Color.argb(178, 7, 20, 34))
+                setStroke(dp(1), Color.argb(90, 210, 230, 248))
             }
         }
-        panel.addView(label("LIVE CHANNELS · 悬浮选台", 16, Color.WHITE).apply {
+        panel.addView(label("电视直播", 18, Color.WHITE).apply {
             setPadding(dp(6), dp(4), 0, dp(10))
         })
         val columns = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -1620,7 +1624,7 @@ class MainActivity : Activity() {
         dialog.show()
         dialog.window?.apply {
             setBackgroundDrawableResource(android.R.color.transparent)
-            setDimAmount(0.18f)
+            setDimAmount(0.10f)
             setLayout(dp(620), ViewGroup.LayoutParams.MATCH_PARENT)
             setGravity(Gravity.START or Gravity.CENTER_VERTICAL)
             decorView.alpha = 1f
@@ -1644,7 +1648,7 @@ class MainActivity : Activity() {
         }
         val task = Runnable { hideLiveDrawerAnimated() }
         drawerHideTask = task
-        handler.postDelayed(task, 5_000L)
+        handler.postDelayed(task, 3_500L)
     }
 
     private fun hideLiveDrawerAnimated() {
@@ -2813,6 +2817,10 @@ class MainActivity : Activity() {
             return true
         }
         if (keyCode == KeyEvent.KEYCODE_BACK) {
+            if (liveDrawerDialog?.isShowing == true) {
+                liveDrawerDialog?.dismiss()
+                return true
+            }
             if (activeSessionId != null || player != null) {
                 stopPlayback("播放已停止 · 再按返回键退出")
                 return true
@@ -2871,6 +2879,20 @@ class MainActivity : Activity() {
         }
         videoContainer.setBackgroundColor(Color.TRANSPARENT)
         videoContainer.bringToFront()
+        if (videoContainer.findViewWithTag<View>("jiegex-watermark") == null) {
+            val watermark = ImageView(this).apply {
+                tag = "jiegex-watermark"
+                setImageResource(R.drawable.jiegex_watermark)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                contentDescription = "JIE 品牌水印"
+                isFocusable = false
+                isClickable = false
+            }
+            videoContainer.addView(watermark, FrameLayout.LayoutParams(dp(126), dp(82), Gravity.TOP or Gravity.START).apply {
+                leftMargin = dp(26)
+                topMargin = dp(18)
+            })
+        }
         videoContainer.layoutParams = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT)
         window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_FULLSCREEN or
