@@ -94,7 +94,7 @@ class MainActivity : Activity() {
     private var routeIndex = 0
     private var routes: List<String> = emptyList()
     private var routeMetadata: List<ParsedRoute> = emptyList()
-    private var httpDataSourceFactory: DefaultHttpDataSource.Factory? = null
+    private var httpDataSourceFactory: OkHttpDataSource.Factory? = null
     private var firstFrameRendered = false
     private var firstFrameTimeout: Runnable? = null
     private var qrTransferServer: QrSourceTransferServer? = null
@@ -491,7 +491,7 @@ class MainActivity : Activity() {
         }
         val httpFactory = OkHttpDataSource.Factory(NetworkCompat.httpClient())
             .setDefaultRequestProperties(requestHeaders)
-        httpDataSourceFactory = null
+        httpDataSourceFactory = httpFactory
         val dataSourceFactory = DefaultDataSource.Factory(this, httpFactory)
         val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
         // Smart buffering: 16 MiB is the starting target, not a fixed memory ceiling.
