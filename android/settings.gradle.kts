@@ -1,10 +1,10 @@
 pluginManagement {
     repositories {
-        // Public mirrors improve CI reliability and mainland-China dependency reachability.
-        maven(url = "https://maven.aliyun.com/repository/gradle-plugin")
-        maven(url = "https://maven.aliyun.com/repository/google")
-        maven(url = "https://maven.aliyun.com/repository/central")
+        // Prefer Google and Aliyun mirrors; retain canonical repositories as fallbacks.
         google()
+        maven(url = "https://maven.aliyun.com/repository/google")
+        maven(url = "https://maven.aliyun.com/repository/gradle-plugin")
+        maven(url = "https://maven.aliyun.com/repository/central")
         mavenCentral()
         gradlePluginPortal()
     }
@@ -12,9 +12,9 @@ pluginManagement {
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
+        google()
         maven(url = "https://maven.aliyun.com/repository/google")
         maven(url = "https://maven.aliyun.com/repository/central")
-        google()
         mavenCentral()
         maven(url = "https://jitpack.io")
     }
