@@ -13,9 +13,9 @@ The current fallback extracts native libraries from the upstream mpv-android 202
 - Exact asset size: 70,121,244 bytes
 - SHA-256: `3603923ac687e5685b6c0b59d1a77c0f853739522cee02c52ff1d81835c756c7`
 
-The upstream Android wrapper is MIT-licensed, but that does **not** establish the license of the bundled native libmpv and transitive native dependencies. mpv documents that its default build is GPL-2.0-or-later and that an LGPL-2.1-or-later build requires excluding GPL-only files with `-Dgpl=false`; the linked FFmpeg build and other dependencies must also be checked. The prebuilt APK used here does not currently provide sufficient verified build-configuration evidence in this repository to prove an LGPL-only native payload.
+The upstream Android wrapper is MIT-licensed, but that does **not** establish the license of the bundled native libmpv and transitive native dependencies. mpv documents that its default build is GPL-2.0-or-later and that an LGPL-2.1-or-later build requires excluding GPL-only files with `-Dgpl=false`; the linked FFmpeg build and other dependencies must also be checked. The exact pinned upstream source scripts were inspected at tag `2025-12-27`: `buildscripts/scripts/mpv.sh` does not pass `-Dgpl=false` (mpv's Meson default is `gpl=true`), and `buildscripts/scripts/ffmpeg.sh` passes `--enable-{gpl,version3}`. This is direct evidence that the selected prebuilt native payload is not an LGPL-only build.
 
-Therefore this fallback remains a P0 distribution/compliance blocker. Do not release or distribute the combined VELA APK until the exact native payload's licenses, build flags, source correspondence, notices, and applicable relinking/source obligations are verified. A separate process or wrapper is not asserted to solve the licensing boundary.
+Therefore this fallback is a confirmed P0 distribution/compliance blocker. Gradle now refuses `assembleRelease` while this GPL-enabled native payload remains selected. Debug builds remain available for engineering tests only. Do not release or distribute the combined VELA APK until the exact native payload's licenses, build flags, source correspondence, notices, and applicable relinking/source obligations are verified. A separate process or wrapper is not asserted to solve the licensing boundary.
 
 Official references:
 - https://github.com/mpv-player/mpv/blob/master/Copyright
