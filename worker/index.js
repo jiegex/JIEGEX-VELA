@@ -136,22 +136,51 @@ export default {
         : null;
 
       if (upstream) {
-        try {
-          const response = await fetch(upstream, {
-            method: request.method,
-            headers: {
-              "User-Agent": "JIEGEX-VELA-Worker/1.0",
-              "Accept": "audio/x-mpegurl, application/vnd.apple.mpegurl, text/plain, */*",
-            },
-            cf: { cacheTtl: 300, cacheEverything: true },
-          });
-          if (!response.ok) {
-            return withHeaders(new Response("Upstream playlist unavailable", { status: response.status }), "text/plain; charset=utf-8");
+        const cache = caches.default;
+        const cacheKey = new Request(new URL(url.pathname, url.origin).toString(), { method: "GET" });
+        const cached = await cache.match(cacheKey);
+        const candidates = [
+          upstream,
+          upstream.replace("https://raw.githubusercontent.com/jiegex/jieiptv/main/", "https://cdn.jsdelivr.net/gh/jiegex/jieiptv@main/"),
+        ];
+        for (const candidate of [...new Set(candidates)]) {
+          try {
+            const response = await fetch(candidate, {
+              method: "GET",
+              headers: {
+                "User-Agent": "JIEGEX-VELA-Worker/1.0",
+                "Accept": "audio/x-mpegurl, application/vnd.apple.mpegurl, text/plain, */*",
+              },
+              signal: AbortSignal.timeout(8000),
+            });
+            if (!response.ok) continue;
+            const body = await response.text();
+            if (!body.trim().startsWith("#EXTM3U")) continue;
+            const headers = new Headers({
+              ...CORS,
+              "Content-Type": "audio/x-mpegurl; charset=utf-8",
+              "Cache-Control": "public, max-age=300, s-maxage=86400, stale-if-error=604800",
+              "X-Content-Type-Options": "nosniff",
+              "X-VELA-Source": candidate.includes("cdn.jsdelivr.net") ? "github-mirror" : "github-primary",
+            });
+            const cachedResponse = new Response(body, { status: 200, headers });
+            await cache.put(cacheKey, cachedResponse.clone());
+            return request.method === "HEAD"
+              ? new Response(null, { status: 200, headers })
+              : cachedResponse;
+          } catch {
+            // Try the next mirror, then fall back to the last known-good edge copy.
           }
-          return withHeaders(response, "audio/x-mpegurl; charset=utf-8");
-        } catch {
-          return textError("Upstream playlist unavailable", 502);
         }
+        if (cached) {
+          const headers = new Headers(cached.headers);
+          headers.set("X-VELA-Source", "edge-stale-fallback");
+          headers.set("X-VELA-Stale", "1");
+          return request.method === "HEAD"
+            ? new Response(null, { status: cached.status, headers })
+            : new Response(cached.body, { status: cached.status, headers });
+        }
+        return textError("Playlist upstreams unavailable and no cached valid version exists", 502);
       }
     }
 
