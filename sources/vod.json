@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-18T10:15:18+00:00",
+  "updatedAt": "2026-12-18T10:20:28+00:00",
   "policy": {
     "defaultMode": "smart",
     "cookieRequiredSources": "excluded",
@@ -28,7 +28,7 @@
       "configUrl": "http://fty.xxooo.cf/tv",
       "status": "unavailable",
       "httpStatus": null,
-      "responseMs": 418,
+      "responseMs": 242,
       "contentType": "",
       "candidateSites": 0,
       "testedSites": 0,
@@ -88,7 +88,7 @@
       "configUrl": "https://9280.kstore.vip/newwex.json",
       "status": "online",
       "httpStatus": 200,
-      "responseMs": 343,
+      "responseMs": 869,
       "contentType": "application/json",
       "candidateSites": 0,
       "testedSites": 0,
