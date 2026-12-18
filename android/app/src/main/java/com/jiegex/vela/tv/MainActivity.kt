@@ -836,6 +836,10 @@ class MainActivity : Activity() {
                 val dir = java.io.File(cacheDir, "subtitles").apply { mkdirs() }
                 val file = java.io.File(dir, "vela-subtitle-${System.currentTimeMillis()}.$ext")
                 file.writeText(shifted, Charsets.UTF_8)
+                // Bound temporary subtitle artifacts during long sessions (retain newest ten).
+                dir.listFiles()?.filter { it.isFile && it != file }
+                    ?.sortedByDescending { it.lastModified() }
+                    ?.drop(9)?.forEach { runCatching { it.delete() } }
                 file
             }
             runOnUiThread {
@@ -2744,6 +2748,10 @@ class MainActivity : Activity() {
         io.shutdownNow()
         // Subtitle timeline adjustments create app-private cache files; remove them with the Activity.
         runCatching { java.io.File(cacheDir, "subtitles").deleteRecursively() }
+        youtubePlayerWebView?.let { webView ->
+            runCatching { webView.stopLoading(); webView.loadUrl("about:blank"); webView.destroy() }
+        }
+        youtubePlayerWebView = null
         super.onDestroy()
     }
 
