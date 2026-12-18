@@ -98,6 +98,12 @@ async function handleGoogleOAuth(request, env, pathname) {
   if (!env.GOOGLE_OAUTH_CLIENT_ID || !env.GOOGLE_OAUTH_CLIENT_SECRET) {
     return oauthError("Google TV OAuth credentials are not configured on this Worker", 503);
   }
+  const limiter = pathname === "/oauth/google/device/code" ? env.OAUTH_DEVICE_LIMITER : env.OAUTH_TOKEN_LIMITER;
+  if (limiter) {
+    const clientIp = request.headers.get("CF-Connecting-IP") || "unknown";
+    const { success } = await limiter.limit({ key: clientIp });
+    if (!success) return oauthError("Google OAuth request rate limit exceeded", 429);
+  }
 
   let body;
   try {
