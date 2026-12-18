@@ -3,6 +3,8 @@ import java.util.zip.ZipFile
 import java.io.RandomAccessFile
 import java.security.MessageDigest
 
+val youtubeApiKey = providers.gradleProperty("YOUTUBE_API_KEY").orNull ?: System.getenv("YOUTUBE_API_KEY") ?: ""
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.android")
@@ -12,12 +14,15 @@ android {
     namespace = "com.jiegex.vela.tv"
     compileSdk = 35
 
+    buildFeatures { buildConfig = true }
+
     defaultConfig {
         applicationId = "com.jiegex.vela.tv"
         minSdk = 21
         targetSdk = 35
         versionCode = 1
         versionName = "0.1.0"
+        buildConfigField("String", "YOUTUBE_API_KEY", "\"${youtubeApiKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
     }
 
     // Release outputs are split by ABI so 32-bit boxes never receive arm64 native libraries.
@@ -171,8 +176,4 @@ dependencies {
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // Pure-Java QR encoder; no Google Play Services dependency (Android 5.0+).
     implementation("com.google.zxing:core:3.5.3")
-    // NewPipe Extractor v0.27.1 is Java 17 based and does not depend on Google Play Services.
-    implementation("com.github.teamnewpipe:NewPipeExtractor:v0.27.1")
-    // NewPipe uses java.nio APIs; NIO desugaring keeps API 21 devices supported.
-    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs_nio:2.1.5")
 }
