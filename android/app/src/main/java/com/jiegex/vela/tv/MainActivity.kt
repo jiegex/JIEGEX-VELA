@@ -1762,8 +1762,8 @@ class MainActivity : Activity() {
             })
         io.execute {
             val result = runCatching {
-                if (!query.isNullOrBlank()) YouTubeExtractorClient.search(query)
-                else YouTubeExtractorClient.browse(kioskId ?: "trending")
+                if (!query.isNullOrBlank()) OfficialYouTubeProvider.search(query)
+                else OfficialYouTubeProvider.browse(kioskId ?: "trending")
             }
             runOnUiThread {
                 if (!dialog.isShowing) return@runOnUiThread
@@ -1813,25 +1813,48 @@ class MainActivity : Activity() {
     }
 
     private fun playYouTubeUrl(title: String, url: String) {
-        updateStatus("正在解析 YouTube 视频流…")
-        io.execute {
-            val result = runCatching { YouTubeExtractorClient.resolvePlayableUrl(url) }
-            runOnUiThread {
-                result.onSuccess { playable ->
-                    currentPlaybackTitle = title
-                    currentPlaybackYear = 0
-                    currentEpisodeIndex = 0
-                    currentEpisodeUrls = emptyList()
-                    currentSourceId = null
-                    userAgentInput.setText("")
-                    refererInput.setText("https://www.youtube.com/")
-                    routeInput.setText(playable)
-                    livePlaybackSession = false
-                    liveGuard.isChecked = false
-                    beginPlayback(title)
-                }.onFailure { Toast.makeText(this, "YouTube 解析失败：${it.message}", Toast.LENGTH_LONG).show() }
+        val videoId = OfficialYouTubeProvider.videoId(url)
+        if (videoId.isNullOrBlank()) {
+            Toast.makeText(this, "无法识别 YouTube 视频地址", Toast.LENGTH_LONG).show()
+            return
+        }
+        val web = WebView(this).apply {
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false
+            webChromeClient = WebChromeClient()
+            webViewClient = WebViewClient()
+            setBackgroundColor(Color.BLACK)
+        }
+        youtubePlayerWebView?.stopLoading()
+        youtubePlayerWebView?.destroy()
+        youtubePlayerWebView = web
+        val html = """
+            <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+            <style>html,body,#player{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style></head>
+            <body><div id="player"></div><script>
+            var tag=document.createElement('script');tag.src='https://www.youtube.com/iframe_api';
+            document.head.appendChild(tag);
+            function onYouTubeIframeAPIReady(){new YT.Player('player',{
+              width:'100%',height:'100%',videoId:'${videoId}',
+              playerVars:{autoplay:1,playsinline:1,rel:0},
+              events:{onError:function(){document.title='VELA_YOUTUBE_ERROR';}}
+            });}
+            </script></body></html>
+        """.trimIndent()
+        web.loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "UTF-8", null)
+        val dialog = Dialog(this, android.R.style.Theme_Black_NoTitleBar_Fullscreen).apply {
+            setContentView(web)
+            setOnDismissListener {
+                web.stopLoading()
+                web.loadUrl("about:blank")
+                web.destroy()
+                if (youtubePlayerWebView === web) youtubePlayerWebView = null
             }
         }
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+        currentPlaybackTitle = title
     }
 
     private fun startQrSourceTransfer() {
@@ -1918,7 +1941,7 @@ class MainActivity : Activity() {
                 AlertDialog.Builder(this).setTitle("收到手机直链试播请求")
                     .setMessage("$detail\n\n确认后直接交给播放器测试，不会保存为订阅源。")
                     .setPositiveButton("确认试播") { _, _ ->
-                        if (YouTubeExtractorClient.isYouTubeUrl(payload.url)) {
+                        if (OfficialYouTubeProvider.isYouTubeUrl(payload.url)) {
                             playYouTubeUrl(payload.name, payload.url)
                         } else {
                             routeInput.setText(payload.url)
