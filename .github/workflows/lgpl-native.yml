@@ -7,6 +7,7 @@ on:
     paths:
       - 'android/app/**'
       - 'scripts/build_lgpl_native.sh'
+      - 'scripts/patch_mpv_ffmpeg8.py'
       - '.github/workflows/lgpl-native.yml'
   push:
     branches: [feat/smart-buffer-first-frame]
