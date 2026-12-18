@@ -1,86 +1,79 @@
 # JIEGEX · VELA
 
-JIEGEX-VELA 是面向 Android 手机/电视盒子、Windows 桌面和浏览器大屏的个人媒体客户端。项目仍在持续迭代；下文区分已实现能力与需要用户自行配置的服务。
+A TV-first personal entertainment client for Android TV, browser-based big screens and Windows browsers.
 
-## 官方内置 Cloudflare 订阅地址
+## Current foundation
 
-首次安装默认内置以下正式短地址，无需手动输入；客户端保留源管理、自定义添加和地址覆盖能力。
+- Live M3U playback with duplicate-channel merging and HTTPS-first route ordering.
+- Unified football/basketball group, persistent browser favorites and high-contrast keyboard focus.
+- Browser HLS.js playback with device-aware low-latency buffering based on browser memory and CPU hints.
+- Android TV native player under `android/`: Media3 hardware decoding, SurfaceView default rendering, TextureView option and libmpv software fallback.
+- CMS VOD poster wall using poster/rating metadata when supplied by the configured CMS source.
+- Native YouTube search/browse page using NewPipe Extractor.
+- Generic WebDAV/OpenList mounts with Android Keystore-encrypted credentials, directory browsing, authenticated playback and offline download queue.
+- Daily generated VOD source metadata catalogue under `sources/vod.json`, copied to `public/sources/vod.json` for static hosting.
 
-| 用途 | 正式地址 | 数据类型 |
-| --- | --- | --- |
-| 直播总源 | https://velatv.jiegex.workers.dev/live.m3u | M3U |
-| 体育赛事源 | https://velatv.jiegex.workers.dev/sports.m3u | M3U |
-| 影视源目录 | https://vela.jiegex.workers.dev/vod.json | JSON 源目录 |
+## Live playlist
 
-直播总源与体育源均可独立加载；体育频道也可并入综合直播列表。vod.json 是点播服务商元数据目录，不是影片内容本身；五大分类海报墙使用每日生成的 daily-catalog.json。目录中的服务商接口仍需实际可用性验证，不能仅凭收录就保证可播放。
+The Web client reads:
 
-## 八大内容专区
+```
+https://raw.githubusercontent.com/jiegex/jieiptv/main/JIEGEX-IPTV.m3u
+```
 
-1. **电视直播**：聚合 M3U 频道、合并重复频道并支持备用线路。
-2. **体育赛事**：独立体育入口，覆盖常规体育频道和足球/篮球赛事。
-3. **电影**
-4. **电视剧**
-5. **综艺**
-6. **动漫**
-7. **短剧**
-8. **YouTube**：搜索与浏览入口。
+The playlist remains maintained independently in `jiegex/jieiptv`. A listed channel is not a guarantee that its stream is currently online or playable from every ISP/region.
 
-**我的网盘**是独立的个人媒体接入工具，不计入上述八大内容专区。
+## Android compatibility
 
-## 五大四字直播分类
+- `minSdk 21` (Android 5.0+).
+- Native ABI filters: `arm64-v8a` and `armeabi-v7a`.
+- Java 17 / Gradle 8.9 build.
+- Runtime capability tiering uses `ActivityManager` low-RAM state, available/total memory, CPU core count, Android API level and supported ABI. It does not use model-name allow/deny lists.
 
-直播侧栏固定为以下五类，顺序一致：
+## Playback policy
 
-- 📺 **央视频道**
-- 📡 **卫视频道**
-- 🌏 **港澳频道**
-- 🏅 **体育频道**
-- ⚽ **赛事直播**
+- Default mode is adaptive smart buffering; 16 MiB is a balanced starting target, not a fixed memory ceiling.
+- Live playback uses shorter buffer windows; VOD uses deeper preloading. Loading is reduced again when available system memory falls.
+- Media3 playback success is determined by `Player.Listener.onRenderedFirstFrame()`, not `STATE_READY` or audio start.
+- If Media3 produces no video frame within four seconds, the client advances through alternate routes and then tries libmpv software decoding.
+- MPV uses `hwdec=no`, adaptive demux cache and `framedrop=vo`. MPV readiness is reported separately as video-output readiness because its Android bridge does not expose Media3's exact first-frame callback.
+- SurfaceView remains the default for hardware overlay compatibility; TextureView is available as a fallback option.
 
-## JIE 品牌标识与更新时间
+The byte target is only one part of memory use. Decoder surfaces, frame queues, codec buffers and the Android system also consume memory; actual playback behavior must be measured on hardware.
 
-- 定稿品牌源文件：public/brand/jiegex-logo.svg（JIE 字标 + 金色笑脸）。
-- Web 直播侧栏直接使用该 SVG；Android 侧栏使用按同一标识绘制的 VectorDrawable，启动器提供 Android 自适应图标及 Android 5.0+ 回退图标。
-- Windows Electron 窗口和安装快捷方式使用由同一品牌 SVG 衍生的多分辨率 ICO。
-- 直播更新时间读取播放列表头部的 # JIEGEX-UPDATED: YYYY-MM-DD HH:mm 元数据；客户端在没有该字段时显示“源文件未提供”或保留上次有效值，不伪造源更新时间。
+## VOD source catalogue
 
-## X220 + OpenList 家庭媒体中心
+Run locally:
 
-可将 Lenovo ThinkPad X220 作为家庭常开媒体/NAS 主机，在其 Windows 系统上运行 OpenList，并在 OpenList 中配置你自己的网盘或存储挂载（例如百度网盘、Google Drive、OneDrive）。
+```sh
+python3 scripts/build_vod_sources.py
+```
 
-1. 在家庭局域网内访问 X220 上的 OpenList 管理地址，完成存储挂载和目录权限设置。
-2. 在 VELA 的“我的网盘”中，按实际部署选择 OpenList API 或 WebDAV 接入；Android 原生端支持 WebDAV 源，浏览器/Windows 客户端提供 OpenList API 与 WebDAV 接入入口。
-3. 使用实际的局域网主机地址、端口、挂载路径和账号凭据；不要把 Token、密码或公网可访问的管理地址写入公开仓库。
-4. OpenList 中的云盘挂载由 OpenList 服务端负责，VELA 负责访问已授权的媒体目录；这不代表客户端会自动登录或挂载第三方云盘账户。
+The daily workflow reads the user-specified upstream configurations, keeps only standard declarative HTTP(S) CMS/API entries, excludes explicit cookie/login requirements and executable CSP/JAR plugin entries, and preserves last-known-good metadata when an upstream temporarily fails. It never executes remote scripts or JARs.
 
-## 播放与兼容性
+A reachable source configuration is not proof that its individual API endpoints or media streams work. The generated catalogue is metadata, not a guarantee of direct playback. Cloudflare must expose the built static asset at `/sources/vod.json`; this repository does not yet contain the Worker routing configuration needed to verify the public `workers.dev` path.
 
-- Android minSdk 21（Android 5.0+），ABI 包含 arm64-v8a 与 armeabi-v7a。
-- Android 使用 Media3 硬件解码，并提供 libmpv 软件解码回退；SurfaceView 为默认渲染方式，TextureView 可选。
-- Web/Windows 使用 HLS.js（浏览器支持时）及设备能力感知的缓冲策略。
-- 缓存用于网络暂时不可用时展示最近成功读取的数据；缓存不代表上游直播线路仍在线。
-- 实际播放仍受源站、地区网络、CORS、设备编解码器和版权限制影响。
+## Build and validation
 
-## 构建与验证
+Web:
 
-Web / Windows：
-
-~~~sh
+```sh
 npm install
 npm test
-npm run build:web
-npm run build:windows
-~~~
+npm run build
+```
 
-Android TV：
+Android TV:
 
-~~~sh
+```sh
 gradle -p android :app:assembleDebug
-~~~
+```
 
-GitHub Actions 对共享契约、Web 构建、Android Debug APK（含双 ABI 检查）及 Windows x64 包进行验证。CI 通过不等于所有电视型号均已完成实机验收；遥控器焦点、首帧恢复、长时间播放和老设备兼容性仍需实机测试。
+GitHub Actions runs shared-contract tests, the Web production build and Android debug APK assembly. A successful CI build does not replace physical testing. N1 and F8 playback, decoder compatibility, real first-frame behavior, remote-control navigation and long-duration stability still require device validation.
 
-## 仓库关系
+## Current limitations
 
-- jiegex/JIEGEX-VELA：跨平台客户端、Worker 路由、VOD 目录及 OpenList/WebDAV 接入。
-- jiegex/jieiptv：直播与体育 M3U 播放列表维护仓库。
+- The native Android app is still being iterated; the full finished TV home experience is not yet feature-complete.
+- Global public movie rankings require a stable metadata provider/API credential. The current VOD catalogue only indexes supported source metadata.
+- Android can mount a standard WebDAV endpoint. To access Baidu Netdisk, Google Drive and OneDrive together, those accounts still need to be mounted in OpenList on the X220/NAS first; the Windows OpenList server setup is not part of this Android client change.
+- The permanent `jiegex/jieiptv/logos/` library still needs its own PR because that repository enforces PR-only changes.
