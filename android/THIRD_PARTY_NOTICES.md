@@ -10,6 +10,7 @@ The Android fallback runtime is extracted at build time from the upstream **mpv-
 - Upstream app wrapper license: MIT (see upstream `LICENSE`)
 - The selected API-29 flavor has `minSdkVersion 21`; it is selected specifically to preserve Android 5.0 support.
 - The build extracts native shared libraries only for `arm64-v8a` and `armeabi-v7a`, then checks the ELF class and machine type before packaging.
+- The exact upstream asset `app-api29-universal-release.apk` is pinned to 70,121,244 bytes and SHA-256 `3603923ac687e5685b6c0b59d1a77c0f853739522cee02c52ff1d81835c756c7` (GitHub release asset digest).
 
 The upstream release bundles libmpv and its native dependencies. Their individual licenses and corresponding source obligations are governed by the upstream project's third-party license notices and source tree. Do not remove the license and source references when redistributing a build containing the fallback runtime.
 
