@@ -1572,7 +1572,11 @@ class MainActivity : Activity() {
     }
 
     private fun showLiveDrawer() {
-        if (loadedLiveChannels.isEmpty() || isFinishing) return
+        if (isFinishing) return
+        if (loadedLiveChannels.isEmpty()) {
+            Toast.makeText(this, "正在读取真实频道列表，请稍后重试", Toast.LENGTH_SHORT).show()
+            return
+        }
         liveDrawerDialog?.dismiss()
         hidePlaybackControls()
         val panel = LinearLayout(this).apply {
@@ -1606,7 +1610,7 @@ class MainActivity : Activity() {
         channelsView.id = View.generateViewId()
         groupsView.nextFocusRightId = channelsView.id
         channelsView.nextFocusLeftId = groupsView.id
-        columns.addView(groupsView, LinearLayout.LayoutParams(dp(204), LinearLayout.LayoutParams.MATCH_PARENT))
+        columns.addView(groupsView, LinearLayout.LayoutParams(dp(124), LinearLayout.LayoutParams.MATCH_PARENT))
         columns.addView(channelsView, LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.MATCH_PARENT, 1f))
         panel.addView(columns, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT))
