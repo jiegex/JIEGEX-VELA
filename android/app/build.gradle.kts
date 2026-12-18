@@ -32,18 +32,18 @@ android {
 
 // Use the upstream 2025-12-27 API-29 flavor: minSdk 21, with both required ARM ABIs.
 val prepareMpvNativeLibs by tasks.registering {
-    val nativeDir = file("src/main/jniLibs")
+    val nativeDir = layout.buildDirectory.dir("generated/mpv/jniLibs")
     val archive = layout.buildDirectory.file("mpv-native/app-api29-universal-release.apk")
     outputs.dir(nativeDir)
     inputs.property("mpvReleaseTag", "2025-12-27")
     doLast {
         val requiredAbis = listOf("arm64-v8a", "armeabi-v7a")
         fun complete(): Boolean = requiredAbis.all { abi ->
-            val dir = File(nativeDir, abi)
+            val dir = File(nativeDir.get().asFile, abi)
             File(dir, "libmpv.so").isFile && File(dir, "libplayer.so").isFile
         }
         if (!complete()) {
-            nativeDir.deleteRecursively()
+            nativeDir.get().asFile.deleteRecursively()
             val apk = archive.get().asFile
             apk.parentFile.mkdirs()
             if (!apk.isFile || apk.length() < 10_000_000L) {
@@ -60,7 +60,7 @@ val prepareMpvNativeLibs by tasks.registering {
                     if (entry.isDirectory || !entry.name.startsWith("lib/")) continue
                     val parts = entry.name.split("/")
                     if (parts.size != 3 || parts[1] !in requiredAbis || !parts[2].endsWith(".so")) continue
-                    val target = File(File(nativeDir, parts[1]), parts[2])
+                    val target = File(File(nativeDir.get().asFile, parts[1]), parts[2])
                     target.parentFile.mkdirs()
                     zip.getInputStream(entry).use { input -> target.outputStream().use { output -> input.copyTo(output) } }
                 }
@@ -76,7 +76,7 @@ val verifyMpvNativeLibs by tasks.registering {
     doLast {
         val expected = mapOf("arm64-v8a" to Pair(2, 183), "armeabi-v7a" to Pair(1, 40))
         expected.forEach { (abi, signature) ->
-            val dir = File(file("src/main/jniLibs"), abi)
+            val dir = File(layout.buildDirectory.dir("generated/mpv/jniLibs").get().asFile, abi)
             val libraries = dir.listFiles()?.filter { it.isFile && it.name.endsWith(".so") }.orEmpty()
             check(libraries.any { it.name == "libmpv.so" } && libraries.any { it.name == "libplayer.so" }) {
                 "Missing libmpv JNI libraries for $abi"
@@ -99,6 +99,7 @@ val verifyMpvNativeLibs by tasks.registering {
         }
     }
 }
+android.sourceSets["main"].jniLibs.srcDir(layout.buildDirectory.dir("generated/mpv/jniLibs"))
 tasks.named("preBuild").configure { dependsOn(verifyMpvNativeLibs) }
 
 tasks.configureEach {
