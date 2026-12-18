@@ -61,11 +61,17 @@ export async function fetchTextCached(url, options = {}) {
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const text = await response.text();
     if (!text.trim()) throw new Error('源返回空内容');
+    if (typeof options.validate === 'function' && !options.validate(text)) {
+      throw new Error(options.invalidMessage || '源内容格式无效');
+    }
     await writeSourceCache(url, text);
     return { text, fromCache: false };
   } catch (error) {
     const cached = await readSourceCache(url);
-    if (cached !== null) return { text: cached, fromCache: true, error };
+    if (cached !== null && (typeof options.validate !== 'function' || options.validate(cached))) {
+      return { text: cached, fromCache: true, error };
+    }
+    if (cached !== null) await clearSourceCache(url);
     throw error;
   }
 }

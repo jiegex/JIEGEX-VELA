@@ -1692,6 +1692,10 @@ class MainActivity : Activity() {
         val dock = shellDock ?: return
         if (activeSessionId != null || liveDrawerDialog?.isShowing == true) return
         val task = Runnable {
+            if (dock.hasFocus()) {
+                resetDockHideTimer()
+                return@Runnable
+            }
             dock.animate().cancel()
             dock.animate().alpha(0f).setDuration(180L).withEndAction {
                 if (activeSessionId == null && shellDock === dock) {

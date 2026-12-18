@@ -4,7 +4,7 @@ const SPORTS = "https://raw.githubusercontent.com/jiegex/jieiptv/main/VELA-SPORT
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, Range",
   "Access-Control-Max-Age": "86400",
 };
 
@@ -136,9 +136,15 @@ export default {
         : null;
 
       if (upstream) {
-        const cache = caches.default;
+        let cache = null;
+        let cached = null;
         const cacheKey = new Request(new URL(url.pathname, url.origin).toString(), { method: "GET" });
-        const cached = await cache.match(cacheKey);
+        try {
+          cache = caches.default;
+          cached = await cache.match(cacheKey);
+        } catch {
+          // Edge cache is best-effort; an unavailable cache must not block upstream delivery.
+        }
         const candidates = [
           upstream,
           upstream.replace("https://raw.githubusercontent.com/jiegex/jieiptv/main/", "https://cdn.jsdelivr.net/gh/jiegex/jieiptv@main/"),
@@ -164,7 +170,11 @@ export default {
               "X-VELA-Source": candidate.includes("cdn.jsdelivr.net") ? "github-mirror" : "github-primary",
             });
             const cachedResponse = new Response(body, { status: 200, headers });
-            await cache.put(cacheKey, cachedResponse.clone());
+            try {
+              await cache?.put(cacheKey, cachedResponse.clone());
+            } catch {
+              // A cache write failure must not turn a valid upstream response into an error.
+            }
             return request.method === "HEAD"
               ? new Response(null, { status: 200, headers })
               : cachedResponse;
@@ -174,6 +184,7 @@ export default {
         }
         if (cached) {
           const headers = new Headers(cached.headers);
+          for (const [key, value] of Object.entries(CORS)) headers.set(key, value);
           headers.set("X-VELA-Source", "edge-stale-fallback");
           headers.set("X-VELA-Stale", "1");
           return request.method === "HEAD"

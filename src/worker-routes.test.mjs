@@ -188,3 +188,111 @@ test("vela KTV aliases serve the independent built static catalog with JSON and 
     assert.deepEqual(await response.json(), { schemaVersion: 1, catalog: "VELA-KTV", songs: [] });
   }
 });
+
+test("legacy stale cache responses are repaired with CORS headers", async (t) => {
+  const originalFetch = globalThis.fetch;
+  const originalCaches = globalThis.caches;
+  const cacheKey = "https://velatv.jiegex.workers.dev/live.m3u";
+  const edgeCache = new Map([[cacheKey, new Response("#EXTM3U\\n#EXTINF:-1,Legacy\\nhttps://stream.test/live.m3u8\\n", {
+    status: 200,
+    headers: { "Content-Type": "audio/x-mpegurl" },
+  })]]);
+  globalThis.caches = {
+    default: {
+      match: async (request) => edgeCache.get(request.url)?.clone(),
+      put: async (request, response) => { edgeCache.set(request.url, response.clone()); },
+    },
+  };
+  globalThis.fetch = async () => new Response("upstream unavailable", { status: 503 });
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  });
+
+  const response = await worker.fetch(new Request(cacheKey), { ASSETS: { fetch: async () => new Response() } });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("access-control-allow-origin"), "*");
+  assert.equal(response.headers.get("X-VELA-Source"), "edge-stale-fallback");
+  assert.equal(response.headers.get("X-VELA-Stale"), "1");
+  assert.match(await response.text(), /^#EXTM3U/);
+});
+
+test("edge cache read failure does not block a healthy primary playlist", async (t) => {
+  const originalFetch = globalThis.fetch;
+  const originalCaches = globalThis.caches;
+  globalThis.caches = {
+    default: {
+      match: async () => { throw new Error("cache read unavailable"); },
+      put: async () => {},
+    },
+  };
+  globalThis.fetch = async (url) => {
+    assert.equal(url, liveUrl);
+    return new Response("#EXTM3U\\n#EXTINF:-1,Primary\\nhttps://stream.test/primary.m3u8\\n", { status: 200 });
+  };
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  });
+
+  const response = await worker.fetch(new Request("https://velatv.jiegex.workers.dev/live.m3u"), { ASSETS: { fetch: async () => new Response() } });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("access-control-allow-origin"), "*");
+  assert.equal(response.headers.get("X-VELA-Source"), "github-primary");
+});
+
+test("edge cache write failure does not discard a healthy upstream response", async (t) => {
+  const originalFetch = globalThis.fetch;
+  const originalCaches = globalThis.caches;
+  globalThis.caches = {
+    default: {
+      match: async () => null,
+      put: async () => { throw new Error("cache write unavailable"); },
+    },
+  };
+  globalThis.fetch = async (url) => {
+    assert.equal(url, liveUrl);
+    return new Response("#EXTM3U\\n#EXTINF:-1,Primary\\nhttps://stream.test/primary.m3u8\\n", { status: 200 });
+  };
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  });
+
+  const response = await worker.fetch(new Request("https://velatv.jiegex.workers.dev/live.m3u"), { ASSETS: { fetch: async () => new Response() } });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("access-control-allow-origin"), "*");
+  assert.match(await response.text(), /^#EXTM3U/);
+});
+
+test("primary playlist failure falls through to the jsDelivr mirror", async (t) => {
+  const originalFetch = globalThis.fetch;
+  const originalCaches = globalThis.caches;
+  const edgeCache = new Map();
+  globalThis.caches = {
+    default: {
+      match: async (request) => edgeCache.get(request.url)?.clone(),
+      put: async (request, response) => { edgeCache.set(request.url, response.clone()); },
+    },
+  };
+  const mirrorUrl = "https://cdn.jsdelivr.net/gh/jiegex/jieiptv@main/JIEGEX-IPTV.m3u";
+  globalThis.fetch = async (url) => {
+    if (url === liveUrl) return new Response("primary unavailable", { status: 503 });
+    assert.equal(url, mirrorUrl);
+    return new Response("#EXTM3U\\n#EXTINF:-1,Mirror\\nhttps://stream.test/mirror.m3u8\\n", { status: 200 });
+  };
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  });
+
+  const response = await worker.fetch(new Request("https://velatv.jiegex.workers.dev/live.m3u"), { ASSETS: { fetch: async () => new Response() } });
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("access-control-allow-origin"), "*");
+  assert.equal(response.headers.get("X-VELA-Source"), "github-mirror");
+  assert.match(await response.text(), /^#EXTM3U/);
+});
