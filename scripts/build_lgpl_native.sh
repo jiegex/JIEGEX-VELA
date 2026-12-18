@@ -103,9 +103,20 @@ def replace(path, old, new):
 replace("buildscripts/scripts/ffmpeg.sh",
         "--disable-static --enable-shared --enable-{gpl,version3}",
         "--disable-static --enable-shared --disable-gpl --enable-version3")
-replace("buildscripts/scripts/mpv.sh",
-        "--default-library shared \\",
-        "--default-library shared \\n\t-Dgpl=false \\")
+mpv_script_path = root / "buildscripts/scripts/mpv.sh"
+mpv_script = mpv_script_path.read_text()
+old_mpv_anchor = "--default-library shared " + chr(92)
+if old_mpv_anchor not in mpv_script:
+    raise SystemExit("Pinned mpv Meson setup anchor missing")
+new_mpv_line = "--default-library shared " + chr(92) + "\n\t-Dgpl=false " + chr(92)
+mpv_script = mpv_script.replace(old_mpv_anchor, new_mpv_line, 1)
+mpv_lines = mpv_script.splitlines()
+gpl_line = next((i for i, line in enumerate(mpv_lines) if "-Dgpl=false" in line), -1)
+if gpl_line < 1 or not mpv_lines[gpl_line - 1].endswith(chr(92)):
+    raise SystemExit("Invalid Meson continuation around -Dgpl=false")
+if chr(92) + "n\t-Dgpl=false" in mpv_script:
+    raise SystemExit("Literal backslash-n found in generated mpv.sh")
+mpv_script_path.write_text(mpv_script)
 
 pins = {
     "git clone https://github.com/videolan/dav1d":
