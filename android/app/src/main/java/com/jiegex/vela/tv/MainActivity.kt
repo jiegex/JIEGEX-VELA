@@ -17,6 +17,9 @@ import android.view.KeyEvent
 import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import android.webkit.WebChromeClient
 import android.widget.ArrayAdapter
 import android.widget.Button
 import android.widget.CheckBox
@@ -91,6 +94,7 @@ class MainActivity : Activity() {
     private var firstFrameRendered = false
     private var firstFrameTimeout: Runnable? = null
     private var qrTransferServer: QrSourceTransferServer? = null
+    private var youtubePlayerWebView: WebView? = null
     private var qrTransferDialog: AlertDialog? = null
     private var sourceManagerDialog: AlertDialog? = null
     private var liveDrawerDialog: AlertDialog? = null
@@ -1764,8 +1768,8 @@ class MainActivity : Activity() {
             })
         io.execute {
             val result = runCatching {
-                if (!query.isNullOrBlank()) YouTubeExtractorClient.search(query)
-                else YouTubeExtractorClient.browse(kioskId ?: "trending")
+                if (!query.isNullOrBlank()) OfficialYouTubeProvider.search(query)
+                else OfficialYouTubeProvider.browse(kioskId ?: "trending")
             }
             runOnUiThread {
                 if (!dialog.isShowing) return@runOnUiThread
@@ -1815,25 +1819,52 @@ class MainActivity : Activity() {
     }
 
     private fun playYouTubeUrl(title: String, url: String) {
-        updateStatus("正在解析 YouTube 视频流…")
-        io.execute {
-            val result = runCatching { YouTubeExtractorClient.resolvePlayableUrl(url) }
-            runOnUiThread {
-                result.onSuccess { playable ->
-                    currentPlaybackTitle = title
-                    currentPlaybackYear = 0
-                    currentEpisodeIndex = 0
-                    currentEpisodeUrls = emptyList()
-                    currentSourceId = null
-                    userAgentInput.setText("")
-                    refererInput.setText("https://www.youtube.com/")
-                    routeInput.setText(playable)
-                    livePlaybackSession = false
-                    liveGuard.isChecked = false
-                    beginPlayback(title)
-                }.onFailure { Toast.makeText(this, "YouTube 解析失败：${it.message}", Toast.LENGTH_LONG).show() }
-            }
+        val videoId = OfficialYouTubeProvider.videoId(url)
+        if (videoId == null) {
+            Toast.makeText(this, "无效的 YouTube 视频地址", Toast.LENGTH_LONG).show()
+            return
         }
+        currentPlaybackTitle = title
+        updateStatus("正在打开 YouTube 官方 IFrame 播放器")
+        val player = WebView(this).apply {
+            setBackgroundColor(Color.BLACK)
+            settings.javaScriptEnabled = true
+            settings.domStorageEnabled = true
+            settings.mediaPlaybackRequiresUserGesture = false
+            webViewClient = WebViewClient()
+            webChromeClient = WebChromeClient()
+        }
+        youtubePlayerWebView = player
+        val html = """
+            <!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1">
+            <style>html,body,#player{margin:0;width:100%;height:100%;background:#000;overflow:hidden}</style>
+            </head><body><div id="player"></div><script>
+            var tag=document.createElement('script');tag.src="https://www.youtube.com/iframe_api";
+            document.head.appendChild(tag);
+            var player;
+            function onYouTubeIframeAPIReady(){player=new YT.Player('player',{
+              width:'100%',height:'100%',videoId:'$videoId',
+              playerVars:{autoplay:1,controls:1,playsinline:1,rel:0,origin:'https://www.youtube.com'}
+            });}
+            </script></body></html>
+        """.trimIndent()
+        val dialog = AlertDialog.Builder(this)
+            .setTitle(title)
+            .setView(player)
+            .setNegativeButton("关闭", null)
+            .create()
+        dialog.setOnDismissListener {
+            player.stopLoading()
+            player.loadUrl("about:blank")
+            player.destroy()
+            if (youtubePlayerWebView === player) youtubePlayerWebView = null
+        }
+        dialog.setOnShowListener {
+            dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, dp(520))
+        }
+        dialog.show()
+        dialog.window?.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, dp(520))
+        player.loadDataWithBaseURL("https://www.youtube.com", html, "text/html", "UTF-8", null)
     }
 
     private fun startQrSourceTransfer() {
@@ -1920,7 +1951,7 @@ class MainActivity : Activity() {
                 AlertDialog.Builder(this).setTitle("收到手机直链试播请求")
                     .setMessage("$detail\n\n确认后直接交给播放器测试，不会保存为订阅源。")
                     .setPositiveButton("确认试播") { _, _ ->
-                        if (YouTubeExtractorClient.isYouTubeUrl(payload.url)) {
+                        if (OfficialYouTubeProvider.isYouTubeUrl(payload.url)) {
                             playYouTubeUrl(payload.name, payload.url)
                         } else {
                             routeInput.setText(payload.url)
