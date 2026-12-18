@@ -51,7 +51,7 @@ python3 scripts/build_vod_sources.py
 
 The daily workflow reads the user-specified upstream configurations, keeps only standard declarative HTTP(S) CMS/API entries, excludes explicit cookie/login requirements and executable CSP/JAR plugin entries, and preserves last-known-good metadata when an upstream temporarily fails. It never executes remote scripts or JARs.
 
-A reachable source configuration is not proof that its individual API endpoints or media streams work. The generated catalogue is metadata, not a guarantee of direct playback. Cloudflare must expose the built static asset at `/sources/vod.json`; this repository does not yet contain the Worker routing configuration needed to verify the public `workers.dev` path.
+A reachable source configuration is not proof that its individual API endpoints or media streams work. The generated catalogue is metadata, not a guarantee of direct playback. The Worker route in `worker/index.js` maps `/vod.json` and `/sources/vod.json` on `vela.jiegex.workers.dev` to the built `/sources/vod.json` static asset through the `ASSETS` binding. This confirms the routing implementation in the repository; it does not by itself prove that the asset is present in a particular deployed build or that the public endpoint is currently serving it.
 
 ## Build and validation
 
