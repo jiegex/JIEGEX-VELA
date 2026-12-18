@@ -1,6 +1,7 @@
 package com.jiegex.vela.tv
 
 import android.net.Uri
+import android.content.Context
 import com.jiegex.vela.tv.BuildConfig
 import okhttp3.HttpUrl
 import okhttp3.Request
@@ -14,6 +15,7 @@ interface IYouTubeProvider {
     fun browse(category: String = "trending", limit: Int = 30): List<YouTubeSearchResult>
     fun isYouTubeUrl(url: String): Boolean
     fun videoId(url: String): String?
+    fun myPlaylists(context: Context, limit: Int = 30): List<YouTubeSearchResult>
 }
 
 /**
@@ -70,6 +72,32 @@ object OfficialYouTubeProvider : IYouTubeProvider {
                 val snippet = item.optJSONObject("snippet") ?: return@mapNotNull null
                 val title = snippet.optString("title").takeIf { it.isNotBlank() } ?: return@mapNotNull null
                 YouTubeSearchResult(title, "https://www.youtube.com/watch?v=$id", snippet.optString("channelTitle"))
+            }
+        }
+    }
+
+    override fun myPlaylists(context: Context, limit: Int): List<YouTubeSearchResult> {
+        val refreshToken = GoogleOAuthTokenStore.loadRefreshToken(context)
+            ?: throw IllegalStateException("请先完成 Google 官方账号授权")
+        val token = GoogleTvOAuthClient.refreshAccessToken(refreshToken)
+        token.refreshToken?.let { GoogleOAuthTokenStore.saveRefreshToken(context, it) }
+        val url = HttpUrl.Builder().scheme("https").host("www.googleapis.com")
+            .addPathSegments("youtube/v3/playlists")
+            .addQueryParameter("part", "snippet")
+            .addQueryParameter("mine", "true")
+            .addQueryParameter("maxResults", limit.coerceIn(1, 50).toString())
+            .build()
+        val request = Request.Builder().url(url).header("Authorization", "Bearer ${token.accessToken}").get().build()
+        NetworkCompat.httpClient().newCall(request).execute().use { response ->
+            val body = response.body?.string().orEmpty()
+            if (!response.isSuccessful) throw IOException("读取 YouTube 播放列表失败 (HTTP " + response.code + ")")
+            val items = JSONObject(body).optJSONArray("items") ?: return emptyList()
+            return (0 until items.length()).mapNotNull { index ->
+                val item = items.optJSONObject(index) ?: return@mapNotNull null
+                val id = item.optString("id").takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                val title = item.optJSONObject("snippet")?.optString("title")?.takeIf { it.isNotBlank() }
+                    ?: return@mapNotNull null
+                YouTubeSearchResult(title, "https://www.youtube.com/playlist?list=$id")
             }
         }
     }
