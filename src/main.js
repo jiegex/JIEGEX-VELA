@@ -180,7 +180,7 @@ function mergeLiveFeeds(feeds){
  return [...merged.values()]
 }
 function isValidM3u(text){
- return typeof text==='string' && text.trimStart().startsWith('#EXTM3U') && /^#EXTINF:/m.test(text) && /(?:https?|rtmp|rtsp|udp):\/\/i.test(text)
+ return typeof text==='string' && text.trimStart().startsWith('#EXTM3U') && parseM3U(text).length>0
 }
 function formatLiveUpdateLabel(feeds){
  const stamps=feeds.map(feed=>{
