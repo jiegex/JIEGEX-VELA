@@ -61,6 +61,9 @@ export async function fetchTextCached(url, options = {}) {
     if (!response.ok) throw new Error('HTTP ' + response.status);
     const text = await response.text();
     if (!text.trim()) throw new Error('源返回空内容');
+    if (typeof options.validate === 'function' && !options.validate(text)) {
+      throw new Error(options.invalidMessage || '源内容格式无效');
+    }
     await writeSourceCache(url, text);
     return { text, fromCache: false };
   } catch (error) {
