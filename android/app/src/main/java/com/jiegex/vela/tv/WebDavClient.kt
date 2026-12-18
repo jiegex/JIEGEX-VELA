@@ -32,7 +32,7 @@ object WebDavClient {
   </d:prop>
 </d:propfind>""".trimIndent().toRequestBody("application/xml; charset=utf-8".toMediaType())
 
-    fun list(baseUrl: String, username: String, password: String): List<WebDavEntry> {
+    fun list(baseUrl: String, username: String, password: String, sourceId: String? = null): List<WebDavEntry> {
         val normalized = baseUrl.trim().trimEnd('/') + "/"
         val requestBuilder = Request.Builder()
             .url(normalized)
@@ -43,13 +43,28 @@ object WebDavClient {
             requestBuilder.header("Authorization", basicAuth(username, password))
         }
         val request = requestBuilder.method("PROPFIND", propfindBody).build()
-        NetworkCompat.httpClient().newCall(request).execute().use { response ->
+        NetworkCompat.httpClient(sourceId).newCall(request).execute().use { response ->
             if (response.code != 207 && !response.isSuccessful) {
                 throw java.io.IOException("WebDAV HTTP ${response.code}: ${response.message}")
             }
             val xml = response.body?.string().orEmpty()
             if (xml.isBlank()) throw java.io.IOException("WebDAV 返回空目录")
             return parseMultiStatus(normalized, xml)
+        }
+    }
+
+    fun download(url: String, username: String, password: String, sourceId: String, destination: java.io.File) {
+        val builder = Request.Builder().url(url).get()
+        if (username.isNotBlank() || password.isNotBlank()) {
+            builder.header("Authorization", basicAuth(username, password))
+        }
+        NetworkCompat.httpClient(sourceId).newCall(builder.build()).execute().use { response ->
+            if (!response.isSuccessful) throw java.io.IOException("WebDAV 下载失败 HTTP ${response.code}")
+            val body = response.body ?: throw java.io.IOException("WebDAV 下载响应为空")
+            destination.parentFile?.let { if (!it.exists() && !it.mkdirs()) throw java.io.IOException("无法创建下载目录") }
+            body.byteStream().use { input ->
+                destination.outputStream().buffered().use { output -> input.copyTo(output) }
+            }
         }
     }
 
