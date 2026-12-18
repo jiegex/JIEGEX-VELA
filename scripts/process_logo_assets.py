@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Create transparent original-colour VELA logos and subtle home watermarks."""
 # Reproducible output; source JPGs are never modified.
+# Preview composition is a separate review-only export.
 from pathlib import Path
 from PIL import Image, ImageFilter
 import numpy as np
