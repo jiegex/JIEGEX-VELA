@@ -466,7 +466,7 @@ class MainActivity : Activity() {
         setContentView(shell)
         resetDockHideTimer()
         shell.post { styleRemoteControls(shell) }
-        groupList.requestFocus()
+        dock.getChildAt(0)?.requestFocus()
     }
 
     private fun beginPlayback(connectingTitle: String? = null) {
