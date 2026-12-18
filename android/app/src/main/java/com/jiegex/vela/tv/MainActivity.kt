@@ -35,8 +35,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.datasource.DefaultDataSource
-import androidx.media3.datasource.DefaultHttpDataSource
-import androidx.media3.datasource.ResolvingDataSource
+import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.DefaultLoadControl
 import androidx.media3.exoplayer.analytics.AnalyticsListener
@@ -45,7 +44,6 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.SubtitleView
 import org.json.JSONObject
 import java.util.UUID
-import java.io.IOException
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
 
@@ -491,20 +489,10 @@ class MainActivity : Activity() {
             initialRoute?.referer?.takeIf { it.isNotBlank() }?.let { put("Referer", it) }
             initialRoute?.authorization?.takeIf { it.isNotBlank() }?.let { put("Authorization", it) }
         }
-        val httpFactory = DefaultHttpDataSource.Factory()
-            .setAllowCrossProtocolRedirects(false)
+        val httpFactory = OkHttpDataSource.Factory(NetworkCompat.httpClient())
             .setDefaultRequestProperties(requestHeaders)
-        httpDataSourceFactory = httpFactory
-        val upstreamDataSourceFactory = DefaultDataSource.Factory(this, httpFactory)
-        val dataSourceFactory = ResolvingDataSource.Factory(
-            upstreamDataSourceFactory,
-            ResolvingDataSource.Resolver { dataSpec ->
-                if (!NetworkCompat.isUrlAllowed(dataSpec.uri.toString())) {
-                    throw IOException("安全策略已阻止非 X220 NAS/本机的明文 HTTP 地址")
-                }
-                dataSpec
-            }
-        )
+        httpDataSourceFactory = null
+        val dataSourceFactory = DefaultDataSource.Factory(this, httpFactory)
         val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
         // Smart buffering: 16 MiB is the starting target, not a fixed memory ceiling.
         // Live streams prioritize low latency; on-demand playback gets a deeper time buffer.
