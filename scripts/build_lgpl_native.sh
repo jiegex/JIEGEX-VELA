@@ -69,23 +69,10 @@ export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
 test -n "$ANDROID_HOME"
 ./download.sh
 
-# mpv 0.40.0 predates FFmpeg 8's removal of deprecated FF_PROFILE_* aliases.
-# Keep the pinned FFmpeg n8.0 build and use the supported AV_PROFILE_* API.
-python3 - "$UPSTREAM/buildscripts/deps/mpv/demux/demux_mkv.c" <<'PY'
-from pathlib import Path
-import sys
-p = Path(sys.argv[1])
-s = p.read_text()
-for old, new in (
-    ("FF_PROFILE_ARIB_PROFILE_A", "AV_PROFILE_ARIB_PROFILE_A"),
-    ("FF_PROFILE_ARIB_PROFILE_C", "AV_PROFILE_ARIB_PROFILE_C"),
-    ("FF_PROFILE_UNKNOWN", "AV_PROFILE_UNKNOWN"),
-):
-    if old not in s:
-        raise SystemExit(f"Expected FFmpeg compatibility token missing in {p}: {old}")
-    s = s.replace(old, new)
-p.write_text(s)
-PY
+# Apply the compatibility patch only after download.sh has populated pinned sources.
+python3 "$ROOT/scripts/patch_mpv_ffmpeg8.py" \
+  "$UPSTREAM/buildscripts/deps/mpv" "$UPSTREAM/buildscripts/deps/ffmpeg" \
+  "$MPV_COMMIT" "$FFMPEG_COMMIT"
 
 build_abi() {
   local arch="$1" abi="$2"
