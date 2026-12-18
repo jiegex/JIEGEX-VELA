@@ -86,7 +86,7 @@ document.querySelectorAll('[data-home-page]').forEach(b=>b.addEventListener('cli
 let dockTimer=null
 function showDock(){const dock=$('#floating-dock');if(!dock)return;dock.classList.remove('dock-hidden');$('#dock-glow').classList.remove('visible');clearTimeout(dockTimer);dockTimer=setTimeout(()=>{dock.classList.add('dock-hidden');$('#dock-glow').classList.add('visible')},3500)}
 ['pointermove','keydown','focusin','touchstart'].forEach(type=>document.addEventListener(type,showDock,{passive:true}))
-$('#home-search').addEventListener('click',()=>$('#search').focus())
+$('#home-search').addEventListener('click',()=>{const search=$('.topbar .search');search.style.display='flex';$('#search').focus()})
 $('#home-settings').addEventListener('click',()=>$('#source-settings').click())
 $('#live-hotzone').addEventListener('click',openLiveGuide)
 function openLiveGuide(){const panel=$('#live-guide');if(!panel)return;panel.hidden=false;panel.classList.add('guide-visible');clearTimeout(window.velaGuideTimer);window.velaGuideTimer=setTimeout(closeLiveGuide,3500)}
