@@ -3,7 +3,7 @@ name: VELA approved logo transparency exports
 on:
   workflow_dispatch:
   push:
-    branches: [feat/vela-v1-final-visual-ktv]
+    branches: [fix/android-jgx-night-logo]
     paths:
       - 'pic/JGX.jpg'
       - 'pic/NJG.jpg'
@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: feat/vela-v1-final-visual-ktv
+          ref: fix/android-jgx-night-logo
           fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
@@ -41,9 +41,9 @@ jobs:
             echo "No logo asset changes."
           else
             git commit -m "assets(brand): add silver-white and champagne-gold night logos"
-            git fetch origin feat/vela-v1-final-visual-ktv
-            git rebase origin/feat/vela-v1-final-visual-ktv
-            git push origin HEAD:feat/vela-v1-final-visual-ktv
+            git fetch origin fix/android-jgx-night-logo
+            git rebase origin/fix/android-jgx-night-logo
+            git push origin HEAD:fix/android-jgx-night-logo
           fi
       - name: Upload logo preview files
         uses: actions/upload-artifact@v4
