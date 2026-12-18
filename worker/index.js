@@ -4,7 +4,7 @@ const SPORTS = "https://raw.githubusercontent.com/jiegex/jieiptv/main/VELA-SPORT
 const CORS = {
   "Access-Control-Allow-Origin": "*",
   "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
-  "Access-Control-Allow-Headers": "Content-Type",
+  "Access-Control-Allow-Headers": "Content-Type, Range",
   "Access-Control-Max-Age": "86400",
 };
 
