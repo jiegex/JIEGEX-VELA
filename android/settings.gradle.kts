@@ -1,22 +1,22 @@
 pluginManagement {
     repositories {
-        // Prefer authoritative repositories in CI; keep mirrors as fallbacks.
+        // Prefer Google and Aliyun mirrors; retain canonical repositories as fallbacks.
         google()
+        maven(url = "https://maven.aliyun.com/repository/google")
+        maven(url = "https://maven.aliyun.com/repository/gradle-plugin")
+        maven(url = "https://maven.aliyun.com/repository/central")
         mavenCentral()
         gradlePluginPortal()
-        maven(url = "https://maven.aliyun.com/repository/gradle-plugin")
-        maven(url = "https://maven.aliyun.com/repository/google")
-        maven(url = "https://maven.aliyun.com/repository/central")
     }
 }
 dependencyResolutionManagement {
     repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
-        mavenCentral()
-        maven(url = "https://jitpack.io")
         maven(url = "https://maven.aliyun.com/repository/google")
         maven(url = "https://maven.aliyun.com/repository/central")
+        mavenCentral()
+        maven(url = "https://jitpack.io")
     }
 }
 rootProject.name = "VELA-TV"
