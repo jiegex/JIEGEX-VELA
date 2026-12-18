@@ -40,6 +40,9 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y autoconf automake build-essential cmake git libtool meson ninja-build nasm yasm pkg-config python3 python3-pip unzip zip wget curl
       - name: Build pinned LGPL-only mpv and FFmpeg for both ARM ABIs
         run: bash scripts/build_lgpl_native.sh
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: 8.9
       - name: Build release APKs against the generated LGPL-only libraries
         run: gradle -p android :app:assembleRelease
       - name: Upload LGPL source notices, SBOM and release APKs
@@ -51,5 +54,6 @@ jobs:
           path: |
             android/app/src/main/jniLibs/**
             android/app/src/main/native-license/**
+            android/app/src/main/native-license/native-source-bundle.tar.gz
             android/app/build/outputs/apk/release/**/*.apk
             android/app/build/outputs/apk/release/**/*.aab
