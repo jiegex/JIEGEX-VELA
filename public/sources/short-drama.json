@@ -1,0 +1,14 @@
+{
+  "schemaVersion": 1,
+  "catalog": "VELA-SHORT-DRAMA",
+  "updatedAt": null,
+  "policy": {
+    "defaultMode": "smart",
+    "cookieRequiredSources": "excluded",
+    "loginRequiredSources": "excluded",
+    "remoteCodeExecution": "disabled",
+    "note": "Independent short-drama source metadata only. Add only public, authorized, cookie-free HTTP(S) APIs. Metadata reachability is not playback verification."
+  },
+  "providers": [],
+  "publicCmsApis": []
+}
