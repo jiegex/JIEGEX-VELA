@@ -149,7 +149,7 @@ export function mountVodCatalog(category, root) {
     const token=readKey();
     status.textContent='正在读取每日公开榜单…';
     try {
-      if(token){
+      if(token && category !== '短剧'){
         const params={language:'zh-CN',...(config.params||{})};
         const payload=await tmdb(config.path,token,params);
         const items=(payload.results||[]).map(x=>({...x,title:x.title||x.name}));
@@ -193,7 +193,7 @@ export function mountVodCatalog(category, root) {
           }
         } catch {}
       }
-      if(!items.length && ['电视剧','综艺','短剧'].includes(category)){
+      if(!items.length && ['电视剧','综艺'].includes(category)){
         try {
           const date=new Date().toISOString().slice(0,10);
           const response=await fetch('https://api.tvmaze.com/schedule?country=US&date='+date);
@@ -206,7 +206,6 @@ export function mountVodCatalog(category, root) {
                 overview:(show.summary||'').replace(/<[^>]*>/g,''),genres:show.genres||[]};
             });
             if(category==='综艺')items=items.filter(x=>(x.genres||[]).some(g=>['Talk Show','Game Show','Variety'].includes(g)));
-            if(category==='短剧')items=items.filter(x=>(x.genres||[]).some(g=>g==='Drama'));
           }
         } catch {}
       }
