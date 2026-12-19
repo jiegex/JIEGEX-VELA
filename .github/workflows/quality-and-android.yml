@@ -107,3 +107,11 @@ jobs:
           ! unzip -Z1 "$ARM64" | grep -q '^lib/armeabi-v7a/'
           unzip -Z1 "$UNIVERSAL" | grep -q '^lib/arm64-v8a/'
           unzip -Z1 "$UNIVERSAL" | grep -q '^lib/armeabi-v7a/'
+
+      - name: Upload Android TV debug APKs for device testing
+        uses: actions/upload-artifact@v4
+        with:
+          name: vela-android-tv-debug-${{ github.sha }}
+          path: android/app/build/outputs/apk/debug/**/*.apk
+          if-no-files-found: error
+          retention-days: 30
