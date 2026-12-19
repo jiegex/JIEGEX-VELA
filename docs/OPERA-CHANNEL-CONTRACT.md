@@ -1,66 +1,55 @@
-# VELA Opera Channel — Desktop & Big-Screen Module Contract
+# VELA Opera Channel — Lightweight Integration Contract
 
-Status: isolated implementation track; not merged into `main`.
+Status: isolated feature branch; not merged into `main`.
 Branch: `feat/opera-channel-desktop`
 
-## Product decision
+## Scope
 
-- Mobile: keep the Short Drama entry and its portrait-first experience.
-- Windows / desktop / Android TV / TV boxes / projection and other large screens: replace the Short Drama entry with **Opera (戏曲)**.
-- Do not remove the short-drama catalogue or playback capability. It remains available to mobile clients.
-- Keep the existing six-slot navigation structure where the platform navigation already supports it; this is a platform-specific label/route substitution, not a global redesign.
+Keep this deliberately small. Reuse the existing VELA theme, design tokens, cards, typography, backgrounds, navigation shell, and playback interface. This is a content/module addition plus platform-specific navigation parameters—not a new visual system or player.
+
+- Mobile: keep **短剧**.
+- Windows / desktop / Android TV / TV boxes / projection / large screens: show **戏曲** in the corresponding navigation slot instead of 短剧.
+- Keep the six-slot navigation structure and all other entries unchanged.
+- Keep the existing short-drama catalogue and mobile capability intact.
+- Do not redesign the homepage or introduce a second navigation framework.
 
 ## First-wave genres
 
-The Opera catalogue must include these genres as first-class categories:
+京剧、豫剧、秦腔、蒲剧、越剧、黄梅戏。
 
-1. 京剧
-2. 豫剧
-3. 秦腔
-4. 蒲剧
-5. 越剧
-6. 黄梅戏
+豫剧 should be easy to discover. All six genres remain first-class categories. Later expansion may include 评剧、晋剧、河北梆子、川剧、粤剧 and other regional forms.
 
-Plan for later expansion (not a launch blocker): 评剧、晋剧、河北梆子、川剧、粤剧 and other regional opera forms.
+## Reuse and playback
 
-河南豫剧 should be easy to discover, but must not suppress or misclassify other regional genres.
+- Reuse existing VELA page/card styles and CSS variables; only adjust text, route keys, category data, and small layout parameters if needed.
+- Reuse the existing player handoff and controls. Do not modify Media3 / libmpv.
+- Preserve each source video's aspect ratio; no stretching or forced crop.
+- No second decoder, live blur renderer, custom animation system, or new heavyweight dependency.
+- Desktop / TV layouts should work with keyboard and remote focus using existing interaction patterns.
 
-## Big-screen experience
+## Data boundaries
 
-- Use landscape layouts and remote-control / keyboard focus navigation.
-- Organize content by genre, classic full-length performances, famous performers, and selected excerpts.
-- Prefer full-length performances and naturally landscape source material.
-- Preserve source aspect ratio; never stretch portrait material to fill a television.
-- Reuse the existing VELA video playback path and playback controls. Do not fork or replace Media3 / libmpv.
-- Reuse existing visual primitives and backgrounds. No separate real-time blur renderer, second video decoder, or expensive background effect is required.
-- Keep the interface restrained and content-led; no decorative animation requirement.
+- Keep opera metadata separate from live M3U, VOD, KTV, and short-drama data.
+- `public/data/opera/genres.json` is the genre/navigation metadata.
+- `public/sources/opera.json` is the source catalogue contract. Empty source arrays mean no source has been approved yet; never insert guessed or unverified stream URLs.
+- Source records must carry provenance and licensing/usage notes, plus verification status. Only publish sources after reachability, playback, stability, and quality checks.
+- Never include personal NAS paths, credentials, tokens, or private cloud-drive configuration.
 
-## Data and source boundaries
+## Integration order
 
-- Keep opera catalogue metadata and source-provider logic isolated from live-TV M3U manifests, VOD catalogue data, and the short-drama catalogue.
-- Proposed catalogue contract: a dedicated opera catalogue endpoint/file (for example `opera.json`) with genre, title, performer, work type, language/region, artwork, duration, source candidates, and attribution/licensing metadata.
-- The exact public path and schema must be aligned with the repository's existing catalogue conventions before implementation; do not publish an unverified endpoint.
-- Add only sources that are legally usable and verified for reachability, playback success, stability, and quality. Record primary/backup candidates and provenance.
-- Do not put personal NAS paths, credentials, tokens, or private cloud-drive configuration into public catalogue files.
+1. Establish isolated data/config folders and reuse the existing theme.
+2. Add the six genre categories and source-catalogue contract.
+3. Wire the platform-specific navigation parameter into the current UI branch when its base is ready; avoid parallel edits to the same navigation files.
+4. Validate catalogue loading, desktop/TV focus navigation, and player handoff.
+5. Open a PR and merge only after affected checks pass.
 
-## Integration and safety
+## Acceptance
 
-- Keep this module on its own feature branch until implementation and checks are complete.
-- Do not change the protected Media3 / libmpv playback core, existing IPTV source files, or unrelated home-page modules as part of this work.
-- Do not merge into `main` merely because the page renders. Require catalogue validation, navigation/focus checks, player handoff tests, and CI checks for the affected paths.
-- Integrate the desktop/big-screen entry only after the current navigation work is reconciled with the mainline. Avoid creating a new dependency on an unmerged UI branch.
-- Mobile short-drama navigation must remain intact.
-- Test only the affected device/navigation/content paths after changes; reuse valid same-commit checks rather than rerunning unrelated suites.
-
-## Acceptance checklist
-
-- [ ] Six first-wave genres are represented as independent categories.
-- [ ] Opera entry appears on Windows and large-screen builds, not mobile builds.
-- [ ] Mobile Short Drama entry remains unchanged.
-- [ ] Remote / keyboard navigation works across genre, title, and playback actions.
-- [ ] Landscape and portrait source videos retain correct aspect ratio.
-- [ ] Playback uses the existing player interface without core-player modifications.
-- [ ] Empty, unavailable, and failed sources have clear states and do not break the page.
-- [ ] Every published source has provenance and passes the agreed playback/stability checks.
-- [ ] No private NAS/cloud credentials or paths are exposed.
-- [ ] Relevant CI checks pass before PR review and merge.
+- [ ] Mobile still shows 短剧.
+- [ ] Windows / desktop / TV / box builds show 戏曲 in the same navigation slot.
+- [ ] Other navigation entries and visual theme are unchanged.
+- [ ] Six genres are present as independent categories.
+- [ ] Empty catalogue displays a clear empty state; no fake content or sources.
+- [ ] Existing player is reused and source aspect ratio is preserved.
+- [ ] No private configuration is published.
+- [ ] Relevant checks pass before merge.
