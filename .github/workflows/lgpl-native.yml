@@ -44,6 +44,31 @@ jobs:
             ${{ runner.temp }}/vela-lgpl-native
             android/app/src/main/jniLibs
           key: vela-native-${{ runner.os }}-ndk29-${{ hashFiles('scripts/build_lgpl_native.sh', 'scripts/patch_mpv_ffmpeg8.py') }}-armeabi-v7a-arm64-v8a
+      - name: Diagnose restored LGPL native cache contents
+        if: steps.native-cache.outputs.cache-hit == 'true'
+        shell: bash
+        run: |
+          set +e
+          inspect_file() {
+            local file="$1"
+            if [ -s "$file" ]; then
+              printf 'PRESENT size=%s path=%s\\n' "$(stat -c '%s' "$file")" "$file"
+            elif [ -e "$file" ]; then
+              printf 'EMPTY path=%s\\n' "$file"
+            else
+              printf 'MISSING path=%s\\n' "$file"
+            fi
+          }
+          inspect_file "$RUNNER_TEMP/vela-lgpl-native/vela-native-source-lock.json"
+          for abi in armeabi-v7a arm64-v8a; do
+            for library in libmpv.so libplayer.so; do
+              inspect_file "android/app/src/main/jniLibs/$abi/$library"
+            done
+          done
+          if [ -f "$RUNNER_TEMP/vela-lgpl-native/vela-native-source-lock.json" ]; then
+            echo '--- cached source lock ---'
+            cat "$RUNNER_TEMP/vela-lgpl-native/vela-native-source-lock.json"
+          fi
       - name: Build or verify pinned LGPL-only mpv and FFmpeg for both ARM ABIs
         env:
           VELA_NATIVE_CACHE_HIT: ${{ steps.native-cache.outputs.cache-hit }}
