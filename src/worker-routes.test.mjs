@@ -75,7 +75,7 @@ test("vela short-drama aliases serve the independent built static catalog with J
       { ASSETS: assets },
     );
     assert.equal(response.status, 200, path);
-    assert.match(response.headers.get("content-type"), /application\\/json/i);
+    assert.match(response.headers.get("content-type"), /application\/json/i);
     assert.equal(response.headers.get("access-control-allow-origin"), "*");
     assert.deepEqual(await response.json(), {
       schemaVersion: 1,
