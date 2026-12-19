@@ -27,7 +27,7 @@ jobs:
         run: npm test
       - name: Build unpacked Windows application
         run: npm run build:windows
-      - name: Create and verify portable ZIP
+      - name: Verify dependencies and launch renderer smoke test
         shell: pwsh
         run: |
           $appDir = Join-Path $PWD "release/win-unpacked"
@@ -35,8 +35,47 @@ jobs:
           if (!(Test-Path $exe)) {
             throw "Expected app executable was not found: $exe"
           }
-          if (!(Test-Path (Join-Path $appDir "resources/app.asar"))) {
-            throw "Expected packaged Electron application resources were not found."
+
+          $requiredFiles = @(
+            "resources/app.asar",
+            "resources.pak",
+            "icudtl.dat",
+            "locales/zh-CN.pak",
+            "ffmpeg.dll"
+          )
+          foreach ($relative in $requiredFiles) {
+            if (!(Test-Path (Join-Path $appDir $relative))) {
+              throw "Missing required Electron runtime dependency: $relative"
+            }
+          }
+
+          $log = Join-Path $PWD "release/vela-startup-smoke.log"
+          $process = Start-Process -FilePath $exe -ArgumentList @(
+            "--remote-debugging-port=9229",
+            "--disable-gpu",
+            "--enable-logging",
+            "--log-file=$log"
+          ) -PassThru
+          try {
+            $deadline = (Get-Date).AddSeconds(20)
+            $page = $null
+            do {
+              Start-Sleep -Seconds 1
+              try {
+                $targets = Invoke-RestMethod -Uri "http://127.0.0.1:9229/json" -TimeoutSec 2
+                $page = $targets | Where-Object { $_.type -eq "page" -and $_.title -match "VELA" } | Select-Object -First 1
+              } catch {}
+            } until ($page -or (Get-Date) -ge $deadline -or $process.HasExited)
+
+            if (!$page) {
+              $details = if (Test-Path $log) { Get-Content $log -Raw } else { "No Electron log was created." }
+              throw "VELA did not expose a loaded renderer page within 20 seconds. $details"
+            }
+            Write-Host "VELA renderer loaded: $($page.title)"
+          } finally {
+            if (!$process.HasExited) {
+              Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+            }
           }
 
           @'
@@ -55,13 +94,23 @@ jobs:
           if (Test-Path $zip) { Remove-Item $zip -Force }
           Compress-Archive -Path (Join-Path $appDir "*") -DestinationPath $zip -CompressionLevel Optimal
 
-          $entries = @(tar -tf $zip)
-          if ($LASTEXITCODE -ne 0) { throw "Unable to inspect the generated ZIP." }
-          if (!($entries | Where-Object { $_ -match 'JIEGEX VELA\.exe$' })) {
-            throw "The ZIP does not contain the VELA executable."
-          }
-          if (!($entries | Where-Object { $_ -match 'resources/app\.asar$' })) {
-            throw "The ZIP does not contain the packaged application resources."
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
+          try {
+            $entries = @($archive.Entries | ForEach-Object { $_.FullName })
+            foreach ($required in @(
+              "JIEGEX VELA.exe",
+              "resources/app.asar",
+              "resources.pak",
+              "icudtl.dat",
+              "locales/zh-CN.pak",
+              "ffmpeg.dll"
+            )) {
+              if ($entries -notcontains $required) {
+                throw "The ZIP is missing required entry: $required"
+              }
+            }
+          } finally {
+            $archive.Dispose()
           }
       - uses: actions/upload-artifact@v4
         with:
