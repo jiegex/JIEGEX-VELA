@@ -89,20 +89,35 @@ else
 fi
 
 
+require_file() {
+  local path="$1" purpose="$2"
+  if [[ ! -s "$path" ]]; then
+    echo "::error::LGPL cache/build verification missing $purpose: $path"
+    return 1
+  fi
+}
+
 verify_abi() {
   local arch="$1" abi="$2"
   local suffix=""
   [[ "$arch" == "arm64" ]] && suffix="-arm64"
   local ffmpeg_build="$UPSTREAM/buildscripts/deps/ffmpeg/_build$suffix"
   local mpv_build="$UPSTREAM/buildscripts/deps/mpv/_build$suffix"
-  test -s "$ffmpeg_build/config.h"
-  grep -Eq '^#define CONFIG_GPL 0$' "$ffmpeg_build/config.h"
-  grep -Eq '^#define CONFIG_NONFREE 0$' "$ffmpeg_build/config.h"
-  grep -Eq '^#define CONFIG_MEDIACODEC 1$' "$ffmpeg_build/config.h"
-  grep -Eq '^#define CONFIG_JNI 1$' "$ffmpeg_build/config.h"
-  meson configure "$mpv_build" | grep -E 'gpl[[:space:]]+false'
+  require_file "$ffmpeg_build/config.h" "$abi FFmpeg config.h"
+  grep -Eq '^#define CONFIG_GPL 0$' "$ffmpeg_build/config.h" || { echo "::error::FFmpeg GPL is not disabled for $abi"; return 1; }
+  grep -Eq '^#define CONFIG_NONFREE 0$' "$ffmpeg_build/config.h" || { echo "::error::FFmpeg nonfree is not disabled for $abi"; return 1; }
+  grep -Eq '^#define CONFIG_MEDIACODEC 1$' "$ffmpeg_build/config.h" || { echo "::error::FFmpeg MediaCodec is not enabled for $abi"; return 1; }
+  grep -Eq '^#define CONFIG_JNI 1$' "$ffmpeg_build/config.h" || { echo "::error::FFmpeg JNI is not enabled for $abi"; return 1; }
+  require_file "$mpv_build/meson-private/coredata.dat" "$abi mpv Meson configuration"
+  local meson_config
+  meson_config="$(meson configure "$mpv_build")"
+  if ! grep -Eq 'gpl[[:space:]]+false' <<< "$meson_config"; then
+    echo "::error::mpv GPL is not disabled for $abi"
+    grep -i 'gpl' <<< "$meson_config" || true
+    return 1
+  fi
   local readelf="$UPSTREAM/buildscripts/sdk/android-ndk-r29/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
-  test -x "$readelf"
+  [[ -x "$readelf" ]] || { echo "::error::NDK llvm-readelf is missing or not executable: $readelf"; return 1; }
   local expected_machine="ARM"
   [[ "$arch" == "arm64" ]] && expected_machine="AArch64"
   local count=0
@@ -119,6 +134,7 @@ verify_abi() {
   test "$count" -ge 2
   echo "Verified $abi: $count shared libraries; FFmpeg GPL=0/nonfree=0; mpv gpl=false."
 }
+
 
 build_abi() {
   local arch="$1" abi="$2"
