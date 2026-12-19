@@ -54,10 +54,13 @@ let brandTimer=null
 function showBrand(){
   const liveMode=currentPage==='电视直播'
   document.documentElement.classList.toggle('live-active',liveMode)
-  document.documentElement.classList.remove('brand-idle')
+  document.documentElement.classList.remove('brand-idle','dock-idle')
   clearTimeout(brandTimer)
   if(liveMode || !$('#player-overlay').hidden){document.documentElement.classList.add('brand-idle');return}
-  brandTimer=setTimeout(()=>document.documentElement.classList.add('brand-idle'),3500)
+  brandTimer=setTimeout(()=>{
+    document.documentElement.classList.add('brand-idle')
+    if(currentPage!=='首页'&&!document.activeElement?.closest('#floating-dock'))document.documentElement.classList.add('dock-idle')
+  },3500)
 }
 const playbackSession = createPlaybackSessionGuard()
 const favorites=new Set()
@@ -79,6 +82,7 @@ function page(p){
  if(p==='影视点播')p='电影';if(p==='家庭云盘')p='我的网盘'
  currentPage=p
  document.documentElement.classList.toggle('secondary-page',p!=='首页')
+ document.documentElement.classList.remove('dock-idle')
  showBrand()
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===p))
  $('#home-view').hidden=p!=='首页';$('#quick-view').hidden=p!=='首页'
