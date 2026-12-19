@@ -19,3 +19,13 @@ The generated JSON is committed to the repository so it can be served as a stati
 - The VELA Worker exposes it at `/ktv.json` and `/sources/ktv.json` with JSON and CORS headers.
 - The initial catalog is intentionally empty; no unlicensed or fabricated tracks are included. Add only content with documented distribution rights.
 - Song records may independently reference original audio, accompaniment, timed lyrics, cover art, language, artist, category, duration and rights/provenance metadata.
+
+## Short-drama catalogue
+
+- `sources/short-drama.json` is an independent source manifest for the VELA short-drama category; `public/sources/short-drama.json` is its static build asset.
+- The VELA Worker exposes it at `/short-drama.json` and `/sources/short-drama.json` with JSON and CORS headers.
+- It is deliberately separate from `sources/vod.json`; short-drama providers and locally added CMS endpoints cannot silently modify the general VOD source list.
+- The initial provider allowlist is empty. Do not populate it with scraped, login-gated, cookie-bound, DRM-bypassing, or unlicensed endpoints. Add only public endpoints with documented permission.
+- A provider must be reachable, return valid catalogue/detail data, and pass a real sample-playback check before it is marked `online` with `samplePlaybackStatus: "sample-verified"`.
+- Record provenance, rights basis, last verification time, response status/latency, playback result, and a rollback copy when onboarding a source. A healthy API response alone is not proof that a stream plays.
+- Existing live, sports, VOD, and KTV manifests remain unchanged by this addition.

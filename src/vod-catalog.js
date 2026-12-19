@@ -10,10 +10,16 @@ const CATALOGS = {
 const TMDB = 'https://api.themoviedb.org/3';
 const IMAGE = 'https://image.tmdb.org/t/p/w500';
 const DEFAULT_VOD_MANIFEST_URL = 'https://vela.jiegex.workers.dev/vod.json';
-const getVodManifestUrl = () => { try { return localStorage.getItem('vela-vod-manifest-override') || DEFAULT_VOD_MANIFEST_URL; } catch { return DEFAULT_VOD_MANIFEST_URL; } };
+const DEFAULT_SHORT_DRAMA_MANIFEST_URL = 'https://vela.jiegex.workers.dev/short-drama.json';
+const getManifestUrl = category => {
+  const isShortDrama = category === '短剧';
+  const fallback = isShortDrama ? DEFAULT_SHORT_DRAMA_MANIFEST_URL : DEFAULT_VOD_MANIFEST_URL;
+  const key = isShortDrama ? 'vela-short-drama-manifest-override' : 'vela-vod-manifest-override';
+  try { return localStorage.getItem(key) || fallback; } catch { return fallback; }
+};
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const readKey = () => { try { return localStorage.getItem('vela-tmdb-token') || ''; } catch { return ''; } };
-const readCustom = () => { try { const v=JSON.parse(localStorage.getItem('vela-cms-sources')||'[]'); return Array.isArray(v)?v.filter(x=>x&&typeof x.api==='string'):[]; } catch { return []; } };
+const readCustom = (category) => { try { const key=category==='短剧'?'vela-short-drama-cms-sources':'vela-cms-sources'; const v=JSON.parse(localStorage.getItem(key)||'[]'); return Array.isArray(v)?v.filter(x=>x&&typeof x.api==='string'):[]; } catch { return []; } };
 async function tmdb(path, token, params={}) {
   const url = new URL(TMDbPath(path));
   Object.entries(params).forEach(([k,v])=>url.searchParams.set(k,v));
@@ -54,10 +60,10 @@ async function searchCms(source, keyword) {
   if(lastError)throw lastError;
   return [];
 }
-async function loadCmsSources() {
-  const custom=readCustom();
+async function loadCmsSources(category) {
+  const custom=readCustom(category);
   try {
-    const {text}=await fetchTextCached(getVodManifestUrl());
+    const {text}=await fetchTextCached(getManifestUrl(category));
     const manifest=JSON.parse(text);
     const discovered=[];
     for(const provider of manifest.providers||[]) {
@@ -143,7 +149,7 @@ export function mountVodCatalog(category, root) {
     const token=readKey();
     status.textContent='正在读取每日公开榜单…';
     try {
-      if(token){
+      if(token && category !== '短剧'){
         const params={language:'zh-CN',...(config.params||{})};
         const payload=await tmdb(config.path,token,params);
         const items=(payload.results||[]).map(x=>({...x,title:x.title||x.name}));
@@ -187,7 +193,7 @@ export function mountVodCatalog(category, root) {
           }
         } catch {}
       }
-      if(!items.length && ['电视剧','综艺','短剧'].includes(category)){
+      if(!items.length && ['电视剧','综艺'].includes(category)){
         try {
           const date=new Date().toISOString().slice(0,10);
           const response=await fetch('https://api.tvmaze.com/schedule?country=US&date='+date);
@@ -200,7 +206,6 @@ export function mountVodCatalog(category, root) {
                 overview:(show.summary||'').replace(/<[^>]*>/g,''),genres:show.genres||[]};
             });
             if(category==='综艺')items=items.filter(x=>(x.genres||[]).some(g=>['Talk Show','Game Show','Variety'].includes(g)));
-            if(category==='短剧')items=items.filter(x=>(x.genres||[]).some(g=>g==='Drama'));
           }
         } catch {}
       }
@@ -218,15 +223,16 @@ export function mountVodCatalog(category, root) {
     if(!api)return;
     try { const url=new URL(api.trim()); if(!['http:','https:'].includes(url.protocol))throw new Error('只允许 HTTP(S)');
       const name=prompt('给这个点播源起个名称',url.hostname)||url.hostname;
-      const list=readCustom();if(!list.some(x=>x.api===url.toString()))list.push({name,api:url.toString()});
-      localStorage.setItem('vela-cms-sources',JSON.stringify(list));status.textContent='已保存 '+name+'；可在下方多源并行搜索。';
+      const list=readCustom(category);if(!list.some(x=>x.api===url.toString()))list.push({name,api:url.toString()});
+      const storageKey=category==='短剧'?'vela-short-drama-cms-sources':'vela-cms-sources';
+      localStorage.setItem(storageKey,JSON.stringify(list));status.textContent='已保存 '+name+'；可在下方多源并行搜索。';
     } catch(error){status.textContent='添加失败：'+error.message;}
   });
   root.querySelector('#cms-search').addEventListener('click',async()=>{
     const keyword=root.querySelector('#cms-keyword').value.trim();if(!keyword)return;
-    const result=root.querySelector('#cms-results');const sources=await loadCmsSources();
+    const result=root.querySelector('#cms-results');const sources=await loadCmsSources(category);
     status.textContent='正在并行搜索 '+sources.length+' 个已验证及自定义 CMS 源…';
-    if(!sources.length){status.textContent='当前 sources/vod.json 暂无通过样本播放验证的站点；可添加你有权使用的标准 CMS JSON 接口。';return;}
+    if(!sources.length){status.textContent='当前 '+(category==='短剧'?'sources/short-drama.json':'sources/vod.json')+' 暂无通过样本播放验证的站点；可添加你有权使用的标准 CMS JSON 接口。';return;}
     const settled=await Promise.allSettled(sources.map(source=>searchCms(source,keyword)));
     const items=settled.flatMap(x=>x.status==='fulfilled'?x.value:[]);
     result.innerHTML=items.map((item,index)=>'<button class="vod-card cms-card" data-index="'+index+'"><span class="vod-poster">'+(item.poster?'<img loading="lazy" src="'+esc(item.poster)+'" alt="">':'<span class="vod-fallback">VELA</span>')+'</span><b>'+esc(item.title)+'</b><small>'+esc(item.year||'')+' · '+esc(item.source)+'</small></button>').join('')||'<p class="catalog-empty">没有找到结果；请检查接口是否支持跨域访问。</p>';

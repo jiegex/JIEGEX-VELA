@@ -195,19 +195,20 @@ export default {
       }
     }
 
-    if (isVelaHost && ["/vod.json", "/sources/vod.json", "/ktv.json", "/sources/ktv.json"].includes(url.pathname)) {
+    if (isVelaHost && ["/vod.json", "/sources/vod.json", "/short-drama.json", "/sources/short-drama.json", "/ktv.json", "/sources/ktv.json"].includes(url.pathname)) {
       const isKtv = url.pathname.endsWith("/ktv.json");
-      const assetPath = isKtv ? "/sources/ktv.json" : "/sources/vod.json";
+      const isShortDrama = url.pathname.endsWith("/short-drama.json");
+      const assetPath = isKtv ? "/sources/ktv.json" : isShortDrama ? "/sources/short-drama.json" : "/sources/vod.json";
       const assetUrl = new URL(assetPath, url);
       try {
         const response = await env.ASSETS.fetch(new Request(assetUrl, {
           method: request.method,
           headers: request.headers,
         }));
-        if (!response.ok) return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", response.status, "application/json; charset=utf-8");
+        if (!response.ok) return textError(isKtv ? "KTV catalog not found in deployed assets" : isShortDrama ? "Short-drama catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", response.status, "application/json; charset=utf-8");
         return withHeaders(response, "application/json; charset=utf-8");
       } catch {
-        return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", 404, "application/json; charset=utf-8");
+        return textError(isKtv ? "KTV catalog not found in deployed assets" : isShortDrama ? "Short-drama catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", 404, "application/json; charset=utf-8");
       }
     }
 

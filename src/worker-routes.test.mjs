@@ -61,6 +61,31 @@ test("vela VOD aliases serve the built static asset with JSON and CORS", async (
   }
 });
 
+
+test("vela short-drama aliases serve the independent built static catalog with JSON and CORS", async () => {
+  const assets = {
+    fetch: async (request) => {
+      assert.equal(new URL(request.url).pathname, "/sources/short-drama.json");
+      return new Response('{"schemaVersion":1,"catalog":"VELA-SHORT-DRAMA","providers":[],"publicCmsApis":[]}', { status: 200 });
+    },
+  };
+  for (const path of ["/short-drama.json", "/sources/short-drama.json"]) {
+    const response = await worker.fetch(
+      new Request("https://vela.jiegex.workers.dev" + path),
+      { ASSETS: assets },
+    );
+    assert.equal(response.status, 200, path);
+    assert.match(response.headers.get("content-type"), /application\/json/i);
+    assert.equal(response.headers.get("access-control-allow-origin"), "*");
+    assert.deepEqual(await response.json(), {
+      schemaVersion: 1,
+      catalog: "VELA-SHORT-DRAMA",
+      providers: [],
+      publicCmsApis: [],
+    });
+  }
+});
+
 test("preflight requests receive permissive CORS headers", async () => {
   const response = await worker.fetch(
     new Request("https://velatv.jiegex.workers.dev/live.m3u", { method: "OPTIONS" }),
