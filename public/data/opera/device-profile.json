@@ -1,0 +1,34 @@
+{
+  "schemaVersion": 1,
+  "navigationSlot": "short-drama-slot",
+  "profiles": {
+    "mobile": {
+      "entryId": "short-drama",
+      "label": "短剧",
+      "enabled": true
+    },
+    "desktop": {
+      "entryId": "opera",
+      "label": "戏曲",
+      "enabled": true
+    },
+    "androidTv": {
+      "entryId": "opera",
+      "label": "戏曲",
+      "enabled": true
+    },
+    "tvBox": {
+      "entryId": "opera",
+      "label": "戏曲",
+      "enabled": true
+    },
+    "projector": {
+      "entryId": "opera",
+      "label": "戏曲",
+      "enabled": true
+    }
+  },
+  "preserveOtherNavigationEntries": true,
+  "reuseExistingTheme": true,
+  "reuseExistingPlayback": true
+}
