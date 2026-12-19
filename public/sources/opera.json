@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "module": "opera",
+  "title": "VELA 戏曲内容源",
+  "status": "catalogue-prepared-no-verified-sources",
+  "updatedAt": null,
+  "items": [],
+  "sourcePolicy": {
+    "requireProvenance": true,
+    "requireUsageRightsReview": true,
+    "requireReachabilityCheck": true,
+    "requirePlaybackVerification": true,
+    "requireStabilityAndQualityCheck": true,
+    "allowUnverifiedSources": false
+  },
+  "note": "当前仅建立目录契约；未经过合法性与实际播放验证的来源不得填入。"
+}
