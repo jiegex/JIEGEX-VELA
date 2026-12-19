@@ -216,28 +216,3 @@ footer{display:none}
 }
 .catalog-note{margin:10px 0 16px;color:#9db4c9;font-size:11px;line-height:1.6}
 @media(min-width:1920px){.catalog-note{font-size:14px}}
-
-
-/* V1.1.1 live/VOD cleanup: keep identity on the home surface, not over content. */
-.ambient-brand{display:none!important}
-.live-active .topbar .brand,.live-active .sports-brand,.live-active .cinema-brand{display:none!important}
-/* Compact two-rail live guide: category rail + one narrow vertical channel list. */
-.live-guide{width:min(30vw,420px);max-width:min(30vw,420px);min-width:300px;padding:18px 14px 16px 18px}
-.live-layout{grid-template-columns:minmax(104px,38%) minmax(0,62%);gap:6px}
-.live-channels{min-width:0;padding:2px 0 14px 0}
-.channel-heading{margin:2px 0 8px}
-.channel-heading h3{font-size:14px}
-.channel-heading span{font-size:10px}
-.channel-grid{display:grid;grid-template-columns:minmax(0,1fr)!important;gap:6px;max-height:calc(100% - 34px);overflow-y:auto;overflow-x:hidden}
-.channel-card{min-height:44px;height:44px;display:block;border-radius:8px;padding:0;overflow:hidden}
-.channel-play{min-height:42px;height:42px;gap:7px;padding:4px 7px}
-.channel-logo{width:27px;height:27px;flex:0 0 27px;border-radius:6px;font-size:9px}
-.channel-card b{font-size:11px;min-width:0}
-.channel-card i{font-size:9px}
-.favorite-toggle{width:22px;height:22px;flex-basis:22px;font-size:13px;border:0}
-#live-view.sports-view .live-guide{width:min(30vw,420px);max-width:min(30vw,420px);min-width:300px}
-#live-view.sports-view .channel-grid{grid-template-columns:minmax(0,1fr)!important;gap:6px}
-#live-view.sports-view .channel-card{aspect-ratio:auto;min-height:44px;height:44px;border-radius:8px}
-#live-view.sports-view .channel-play{height:42px;min-height:42px;padding:4px 7px}
-#live-view.sports-view .channel-logo{width:27px;height:27px}
-@media(max-width:760px){.live-guide{width:min(86vw,390px);max-width:min(86vw,390px);min-width:280px;padding:12px}.live-layout{grid-template-columns:minmax(96px,38%) minmax(0,62%);gap:5px}}
