@@ -1,0 +1,45 @@
+{
+  "schemaVersion": 1,
+  "module": "opera",
+  "title": "戏曲",
+  "description": "VELA 大屏戏曲内容分类",
+  "categories": [
+    {
+      "id": "jingju",
+      "name": "京剧",
+      "region": "全国",
+      "priority": 10
+    },
+    {
+      "id": "yuju",
+      "name": "豫剧",
+      "region": "河南",
+      "priority": 20,
+      "featured": true
+    },
+    {
+      "id": "qinqiang",
+      "name": "秦腔",
+      "region": "陕西及西北地区",
+      "priority": 30
+    },
+    {
+      "id": "puju",
+      "name": "蒲剧",
+      "region": "山西晋南及周边地区",
+      "priority": 40
+    },
+    {
+      "id": "yueju",
+      "name": "越剧",
+      "region": "浙江及江南地区",
+      "priority": 50
+    },
+    {
+      "id": "huangmei",
+      "name": "黄梅戏",
+      "region": "安徽及周边地区",
+      "priority": 60
+    }
+  ]
+}
