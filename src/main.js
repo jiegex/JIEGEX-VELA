@@ -88,12 +88,11 @@ function page(p){
  
  if(p==='电视直播'){loadLive(false,false);openLiveGuide()}
  if(p==='体育赛事')loadLive(false,true)
- showDock()
+
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)))
 document.querySelectorAll('[data-home-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.homePage)))
-function showDock(){const dock=$('#floating-dock');if(!dock)return;dock.classList.remove('dock-hidden')}
-['pointermove','keydown','focusin','touchstart'].forEach(type=>document.addEventListener(type,showDock,{passive:true}))
+
 ['pointermove','keydown','focusin','touchstart'].forEach(type=>document.addEventListener(type,showBrand,{passive:true}))
 setTimeout(()=>document.documentElement.classList.add('brand-idle'),3500)
 $('#home-search').addEventListener('click',()=>{const search=$('.topbar .search');search.style.display='flex';$('#search').focus()})
@@ -104,7 +103,7 @@ function closeLiveGuide(){const panel=$('#live-guide');if(!panel)return;panel.cl
 $('#live-view').addEventListener('pointermove',event=>{if(event.clientX<=window.innerWidth*.12)openLiveGuide()})
 $('#live-view').addEventListener('click',event=>{if(event.target.closest('#live-guide')&&!$('#player-overlay').hidden){clearTimeout(window.velaGuideTimer);window.velaGuideTimer=setTimeout(closeLiveGuide,3500)}})
 $('#choose-channel').addEventListener('click',openLiveGuide)
-showDock()
+
 function readLiveSourceSettings(){
  try{
   const custom=JSON.parse(localStorage.getItem('vela-live-sources')||'[]')
