@@ -249,3 +249,5 @@ footer{display:none}
   .channel-grid{grid-template-columns:1fr!important}
   .secondary-page .floating-dock{width:94vw;max-width:94vw;bottom:10px}
 }
+
+.secondary-page.dock-idle .floating-dock{opacity:0;pointer-events:none;transform:translate(-50%,16px)}
