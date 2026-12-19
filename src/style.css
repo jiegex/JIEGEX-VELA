@@ -1,6 +1,6 @@
 @import './styles/tokens.css';
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@300;400;500;600&display=swap');
-:root{font-family:'DM Sans','Noto Sans SC',sans-serif;color:#f2f4f8;background:#080f1b;font-synthesis:none;text-rendering:optimizeLegibility}
+/* Offline-first system fonts: avoid blocking first paint on a third-party font request. */
+:root{font-family:'Segoe UI','Microsoft YaHei UI','Microsoft YaHei',sans-serif;color:#f2f4f8;background:#080f1b;font-synthesis:none;text-rendering:optimizeLegibility}
 *{box-sizing:border-box}body{margin:0;min-width:320px;background:radial-gradient(ellipse at 78% 8%,#102b49 0,transparent 38%),#080f1b}button,input{font:inherit}button{color:inherit;cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 0 5px #168bd0aa,0 8px 28px #168bd088;transform:scale(1.04);background:linear-gradient(145deg,#168bd0,#124b91);transition:transform .14s ease,background .14s ease,box-shadow .14s ease}[hidden]{display:none!important}
 .shell{max-width:1600px;margin:auto;padding:0 5.5vw}.topbar{min-height:86px;display:flex;align-items:center;border-bottom:1px solid #ffffff16;gap:3vw}
 .brand{display:flex;align-items:center;gap:10px;color:inherit;text-decoration:none;min-width:174px}.brand-mark{width:34px;height:34px;border:1px solid #45baff;border-radius:50%;display:grid;place-items:center;font-size:18px;color:#55c4ff}.brand-name{font-size:19px;letter-spacing:.2em;font-weight:600}.brand-by{font-size:8px;letter-spacing:.16em;color:#72849a;margin:5px 0 0 -3px}

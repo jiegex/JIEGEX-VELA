@@ -1,4 +1,4 @@
-name: VELA Windows portable build
+name: VELA Windows portable ZIP build
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   windows-portable:
-    name: Windows x64 portable single-file build
+    name: Windows x64 unpack-and-run ZIP build
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
@@ -25,20 +25,95 @@ jobs:
         run: npm install
       - name: Run shared contract tests
         run: npm test
-      - name: Build compressed Windows portable package
+      - name: Build unpacked Windows application
         run: npm run build:windows
-      - name: Verify single portable artifact
+      - name: Verify dependencies and launch renderer smoke test
         shell: pwsh
         run: |
-          $artifacts = @(Get-ChildItem release -Filter *.exe -File -ErrorAction SilentlyContinue)
-          if ($artifacts.Count -ne 1) {
-            throw "Expected exactly one Windows portable executable; found $($artifacts.Count)."
+          $appDir = Join-Path $PWD "release/win-unpacked"
+          $exe = Join-Path $appDir "JIEGEX VELA.exe"
+          if (!(Test-Path $exe)) {
+            throw "Expected app executable was not found: $exe"
           }
-          if ($artifacts[0].Name -notmatch 'portable') {
-            throw "Expected a portable executable, found $($artifacts[0].Name)."
+
+          $requiredFiles = @(
+            "resources/app.asar",
+            "resources.pak",
+            "icudtl.dat",
+            "locales/zh-CN.pak",
+            "ffmpeg.dll"
+          )
+          foreach ($relative in $requiredFiles) {
+            if (!(Test-Path (Join-Path $appDir $relative))) {
+              throw "Missing required Electron runtime dependency: $relative"
+            }
+          }
+
+          $log = Join-Path $PWD "release/vela-startup-smoke.log"
+          $process = Start-Process -FilePath $exe -ArgumentList @(
+            "--remote-debugging-port=9229",
+            "--disable-gpu",
+            "--enable-logging",
+            "--log-file=$log"
+          ) -PassThru
+          try {
+            $deadline = (Get-Date).AddSeconds(20)
+            $page = $null
+            do {
+              Start-Sleep -Seconds 1
+              try {
+                $targets = Invoke-RestMethod -Uri "http://127.0.0.1:9229/json" -TimeoutSec 2
+                $page = $targets | Where-Object { $_.type -eq "page" -and $_.title -match "VELA" } | Select-Object -First 1
+              } catch {}
+            } until ($page -or (Get-Date) -ge $deadline -or $process.HasExited)
+
+            if (!$page) {
+              $details = if (Test-Path $log) { Get-Content $log -Raw } else { "No Electron log was created." }
+              throw "VELA did not expose a loaded renderer page within 20 seconds. $details"
+            }
+            Write-Host "VELA renderer loaded: $($page.title)"
+          } finally {
+            if (!$process.HasExited) {
+              Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
+            }
+          }
+
+          @'
+          VELA Windows x64 便携版
+
+          使用方法：
+          1. 将整个 ZIP 压缩包解压到一个独立文件夹。
+          2. 保持解压后的目录结构完整，不要单独移动 EXE 文件。
+          3. 双击“JIEGEX VELA.exe”启动。
+
+          首次启动需要少量时间初始化。请勿删除或移动 resources 等运行依赖目录。
+          用户数据由应用按 Windows 用户配置目录保存；升级时请勿清理该用户数据目录。
+          '@ | Set-Content -Path (Join-Path $appDir "使用说明.txt") -Encoding UTF8
+
+          $zip = Join-Path $PWD "release/JIEGEX-VELA-${{ github.run_number }}-windows-x64.zip"
+          if (Test-Path $zip) { Remove-Item $zip -Force }
+          Compress-Archive -Path (Join-Path $appDir "*") -DestinationPath $zip -CompressionLevel Optimal
+
+          $archive = [System.IO.Compression.ZipFile]::OpenRead($zip)
+          try {
+            $entries = @($archive.Entries | ForEach-Object { $_.FullName })
+            foreach ($required in @(
+              "JIEGEX VELA.exe",
+              "resources/app.asar",
+              "resources.pak",
+              "icudtl.dat",
+              "locales/zh-CN.pak",
+              "ffmpeg.dll"
+            )) {
+              if ($entries -notcontains $required) {
+                throw "The ZIP is missing required entry: $required"
+              }
+            }
+          } finally {
+            $archive.Dispose()
           }
       - uses: actions/upload-artifact@v4
         with:
-          name: vela-windows-x64-portable
-          path: release/*.exe
+          name: vela-windows-x64-unpack-and-run
+          path: release/*-windows-x64.zip
           if-no-files-found: error

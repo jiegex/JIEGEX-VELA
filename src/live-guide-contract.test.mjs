@@ -25,7 +25,7 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
 });
 
 test("the approved JIE night logo is retained while live playback stays watermark-free", () => {
-  assert.match(web, /src="\/brand\/JGX-night\.png"/);
+  assert.match(web, /src="(?:\.\/|\/)brand\/JGX-night\.png"/);
   assert.doesNotMatch(web, /class="live-watermark"/);
   assert.doesNotMatch(web, /DAILY DISCOVERY/);
   assert.doesNotMatch(vod, /DAILY DISCOVERY/);
