@@ -250,4 +250,5 @@ footer{display:none}
   .secondary-page .floating-dock{width:94vw;max-width:94vw;bottom:10px}
 }
 
-.secondary-page.dock-idle .floating-dock{opacity:0;pointer-events:none;transform:translate(-50%,16px)}
+.secondary-page.dock-idle .floating-dock{opacity:.06;transform:translate(-50%,16px)}
+.secondary-page.dock-idle .floating-dock:hover,.secondary-page.dock-idle .floating-dock:focus-within{opacity:.92;transform:translateX(-50%)}
