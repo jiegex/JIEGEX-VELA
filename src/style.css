@@ -245,8 +245,8 @@ footer{display:none}
 .secondary-page .floating-dock button b{font-size:11px}
 @media(max-width:760px){
   .live-guide{top:5vh!important;width:94vw!important;max-width:94vw!important;min-width:0!important;padding:12px!important}
-  .live-layout{grid-template-columns:34% minmax(0,66%)!important;height:calc(100% - 100px)!important}
-  .channel-grid{grid-template-columns:1fr!important}
+  .live-layout{grid-template-columns:28% minmax(0,72%)!important;height:calc(100% - 100px)!important;gap:6px!important}
+  .channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
   .secondary-page .floating-dock{width:94vw;max-width:94vw;bottom:10px}
 }
 
