@@ -208,7 +208,7 @@ export default {
         if (!response.ok) return textError(isKtv ? "KTV catalog not found in deployed assets" : isShortDrama ? "Short-drama catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", response.status, "application/json; charset=utf-8");
         return withHeaders(response, "application/json; charset=utf-8");
       } catch {
-        return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", 404, "application/json; charset=utf-8");
+        return textError(isKtv ? "KTV catalog not found in deployed assets" : isShortDrama ? "Short-drama catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", 404, "application/json; charset=utf-8");
       }
     }
 
