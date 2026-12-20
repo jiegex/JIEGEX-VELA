@@ -11,7 +11,17 @@ for (const profile of matrix.profiles) {
   if (profile.kind === 'browser') {
     assert.ok(profile.viewport?.width > 0 && profile.viewport?.height > 0, profile.id);
   }
-  if (profile.kind === 'ios-toolchain') {\n    assert.equal(profile.runner, 'macos-14', profile.id);\n    assert.equal(profile.requiresXcodeProject, true, profile.id);\n    assert.ok(profile.targets?.includes('iPhone Simulator') && profile.targets?.includes('iPad Simulator'), profile.id);\n  }\n  if (profile.kind === 'android-emulator') {\n    assert.ok(profile.api >= 21 && profile.ramMb > 0 && profile.cores > 0, profile.id);\n    assert.equal(profile.orientation, 'landscape', profile.id);\n    assert.equal(profile.input, 'dpad-keyevents', profile.id);\n  }\n  if (profile.kind === 'android-contract') {
+  if (profile.kind === 'ios-toolchain') {
+    assert.equal(profile.runner, 'macos-14', profile.id);
+    assert.equal(profile.requiresXcodeProject, true, profile.id);
+    assert.ok(profile.targets?.includes('iPhone Simulator') && profile.targets?.includes('iPad Simulator'), profile.id);
+  }
+  if (profile.kind === 'android-emulator') {
+    assert.ok(profile.api >= 21 && profile.ramMb > 0 && profile.cores > 0, profile.id);
+    assert.equal(profile.orientation, 'landscape', profile.id);
+    assert.equal(profile.input, 'dpad-keyevents', profile.id);
+  }
+  if (profile.kind === 'android-contract') {
     assert.ok(profile.api >= 21, profile.id + ' must respect minSdk 21');
     assert.ok(['armeabi-v7a', 'arm64-v8a'].includes(profile.abi), profile.id);
   }
