@@ -46,7 +46,7 @@ jobs:
       - run: npm test
       - run: npm run build:web
       - name: Build portable Windows package
-        run: npm run build:windows
+        run: npx electron-builder --win portable --x64 --publish never
       - name: Verify package output exists
         shell: pwsh
         run: |
