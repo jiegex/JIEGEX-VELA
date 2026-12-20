@@ -36,5 +36,5 @@ This lab is a repeatable pre-device validation layer. It does not replace real-d
 
 - Phicomm N1: Android 7.1.2, API 25, 32-bit ARM class, Bluetooth remote.
 - Kaiboer F8: Android ~5.1, API 22, 32-bit ARM class.
-- Windows: portable ZIP/unzip-and-run target.
+- Windows: portable ZIP/unzip-and-run target.\n- iOS: macOS/Xcode readiness is checked on a macOS runner; an iPhone/iPad Simulator build remains blocked until an iOS project/target and signing configuration exist. No iOS app implementation is implied by this lab.
 - User's current network path may be overseas; do not label it as a mainland-network result.
