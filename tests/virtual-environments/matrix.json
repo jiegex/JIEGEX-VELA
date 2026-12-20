@@ -1,16 +1,119 @@
 {
   "schemaVersion": 1,
   "profiles": [
-    {"id":"web-desktop","kind":"browser","viewport":{"width":1920,"height":1080},"priority":"tier-1"},
-    {"id":"web-tv-1080p","kind":"browser","viewport":{"width":1920,"height":1080},"priority":"tier-1"},
-    {"id":"web-tv-720p","kind":"browser","viewport":{"width":1280,"height":720},"priority":"tier-1"},
-    {"id":"web-mobile-portrait","kind":"browser","viewport":{"width":390,"height":844},"priority":"tier-1"},
-    {"id":"web-mobile-landscape","kind":"browser","viewport":{"width":844,"height":390},"priority":"tier-1"},
-    {"id":"android-legacy-22","kind":"android-contract","api":22,"abi":"armeabi-v7a","deviceAnchor":"Kaiboer F8","priority":"tier-2"},
-    {"id":"android-tv-api25","kind":"android-contract","api":25,"abi":"armeabi-v7a","deviceAnchor":"Phicomm N1","priority":"tier-2"},
-    {"id":"android-modern-arm64","kind":"android-contract","api":34,"abi":"arm64-v8a","deviceAnchor":"Modern Android TV","priority":"tier-2"},
-    {"id":"windows-portable","kind":"desktop-package","os":"windows-latest","arch":"x64","priority":"tier-2"},
-    {"id":"network-degraded","kind":"fault-fixture","scenarios":["high-latency","jitter","packet-loss","dns-intermittent","http-403","http-404","expired-url"],"priority":"tier-3"},
-    {"id":"media-edge-cases","kind":"media-fixture","scenarios":["slow-first-frame","invalid-playlist","audio-only","source-failover","main-source-recovery"],"priority":"tier-3"}
+    {
+      "id": "web-desktop",
+      "kind": "browser",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "priority": "tier-1"
+    },
+    {
+      "id": "web-tv-1080p",
+      "kind": "browser",
+      "viewport": {
+        "width": 1920,
+        "height": 1080
+      },
+      "priority": "tier-1"
+    },
+    {
+      "id": "web-tv-720p",
+      "kind": "browser",
+      "viewport": {
+        "width": 1280,
+        "height": 720
+      },
+      "priority": "tier-1"
+    },
+    {
+      "id": "web-mobile-portrait",
+      "kind": "browser",
+      "viewport": {
+        "width": 390,
+        "height": 844
+      },
+      "priority": "tier-1"
+    },
+    {
+      "id": "web-mobile-landscape",
+      "kind": "browser",
+      "viewport": {
+        "width": 844,
+        "height": 390
+      },
+      "priority": "tier-1"
+    },
+    {
+      "id": "android-legacy-22",
+      "kind": "android-contract",
+      "api": 22,
+      "abi": "armeabi-v7a",
+      "deviceAnchor": "Kaiboer F8",
+      "priority": "tier-2"
+    },
+    {
+      "id": "android-tv-api25",
+      "kind": "android-contract",
+      "api": 25,
+      "abi": "armeabi-v7a",
+      "deviceAnchor": "Phicomm N1",
+      "priority": "tier-2"
+    },
+    {
+      "id": "android-modern-arm64",
+      "kind": "android-contract",
+      "api": 34,
+      "abi": "arm64-v8a",
+      "deviceAnchor": "Modern Android TV",
+      "priority": "tier-2"
+    },
+    {
+      "id": "windows-portable",
+      "kind": "desktop-package",
+      "os": "windows-latest",
+      "arch": "x64",
+      "priority": "tier-2"
+    },
+    {
+      "id": "network-degraded",
+      "kind": "fault-fixture",
+      "scenarios": [
+        "high-latency",
+        "jitter",
+        "packet-loss",
+        "dns-intermittent",
+        "http-403",
+        "http-404",
+        "expired-url"
+      ],
+      "priority": "tier-3"
+    },
+    {
+      "id": "media-edge-cases",
+      "kind": "media-fixture",
+      "scenarios": [
+        "slow-first-frame",
+        "invalid-playlist",
+        "audio-only",
+        "source-failover",
+        "main-source-recovery"
+      ],
+      "priority": "tier-3"
+    },
+    {
+      "id": "android-tv-lowmem-avd",
+      "kind": "android-emulator",
+      "api": 35,
+      "abi": "arm64-v8a",
+      "ramMb": 1536,
+      "cores": 2,
+      "orientation": "landscape",
+      "input": "dpad-keyevents",
+      "deviceAnchor": "low-memory Android TV virtual profile",
+      "priority": "tier-2"
+    }
   ]
 }
