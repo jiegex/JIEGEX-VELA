@@ -12,11 +12,11 @@ This lab is a repeatable pre-device validation layer. It does not replace real-d
 | web-mobile | 390x844 portrait and 844x390 landscape | responsive layout, touch target and overflow checks | physical phone |
 | android-legacy-22 | API 22 / Android 5.1 class / 32-bit ARM | manifest, minSdk, ABI packaging and static compatibility checks | Kaiboer F8 |
 | android-tv-api25 | API 25 / Android 7.1.2 class / 32-bit ARM | manifest, ABI packaging, launch contract | Phicomm N1 |
-| android-modern-arm64 | API 34+ / 64-bit ARM | manifest, ABI packaging, build and media integration checks | current Android TV hardware |
+| android-modern-arm64 | API 34+ / 64-bit ARM | manifest, ABI packaging, build and media integration checks | current Android TV hardware |\n| android-tv-lowmem-avd | API 35 ARM64 TV emulator, 1536 MB RAM / 2 cores, landscape | install, launch, DPAD traversal, focus presence and process memory evidence | Phicomm N1 / Kaiboer F8 physical remotes and actual low-RAM devices |
 | network-degraded | high latency, jitter, packet loss, intermittent DNS | retry/fallback state-machine tests with deterministic fixtures | mainland/overseas network runs |
 | media-edge-cases | slow first frame, 404/403, invalid playlist, expired URL, audio-only | parser, source-selection and playback-session tests | real codecs, DRM/provider rules and hardware decoder |
 
-## Resource scheduling
+## Automated fault and remote-control runs\n\n- `fault-server.mjs` injects HTTP 404, HTTP 504, bounded request timeout, delayed first response and mid-stream connection termination. The Node test suite runs on both Ubuntu and Windows runners.\n- `android-tv-remote-smoke.sh` installs the universal debug APK in a low-memory TV AVD, sends DPAD/center/back key events, checks that the activity remains alive and a focused UI node remains available, and stores `dumpsys meminfo` evidence. This is a navigation smoke test, not a codec or physical-remote playback test.\n\n## Resource scheduling
 
 1. **Tier 1 — cheap, every change:** Node contract/unit tests, Python compile checks, static web build, manifest and ABI metadata checks. Run in parallel.
 2. **Tier 2 — moderate, relevant changes only:** Windows portable package build/smoke; Android Gradle build; route/catalog integration. Do not rebuild native media payloads unless native inputs changed or cache validation fails.
