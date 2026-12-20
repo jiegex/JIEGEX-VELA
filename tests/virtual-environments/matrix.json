@@ -114,6 +114,18 @@
       "input": "dpad-keyevents",
       "deviceAnchor": "low-memory Android TV virtual profile",
       "priority": "tier-2"
+    },
+    {
+      "id": "ios-simulator-readiness",
+      "kind": "ios-toolchain",
+      "platform": "iOS",
+      "runner": "macos-14",
+      "requiresXcodeProject": true,
+      "targets": [
+        "iPhone Simulator",
+        "iPad Simulator"
+      ],
+      "priority": "tier-2"
     }
   ]
 }
