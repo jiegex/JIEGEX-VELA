@@ -57,6 +57,7 @@ jobs:
           if ($artifact.Length -le 0) { throw 'Portable VELA executable is empty.' }
   tier-2-android-avd:
     name: Tier 2 · Android TV low-memory AVD + remote traversal
+    needs: tier-1-contracts
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -103,6 +104,7 @@ jobs:
 
   tier-2-ios-toolchain:
     name: Tier 2 · iOS macOS/Xcode simulator readiness
+    needs: tier-1-contracts
     runs-on: macos-14
     steps:
       - uses: actions/checkout@v4
