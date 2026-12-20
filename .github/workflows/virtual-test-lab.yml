@@ -100,3 +100,28 @@ jobs:
           name: vela-android-avd-evidence
           path: test-results/android/
           if-no-files-found: warn
+
+  tier-2-ios-toolchain:
+    name: Tier 2 · iOS macOS/Xcode simulator readiness
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify Xcode toolchain and iOS project prerequisites
+        shell: bash
+        run: |
+          set -euo pipefail
+          xcodebuild -version
+          mkdir -p test-results/ios
+          if find . -maxdepth 4 \\( -name '*.xcodeproj' -o -name '*.xcworkspace' \\) -print -quit | grep -q .; then
+            echo "iOS project found. A simulator build still requires a declared scheme and signing policy." | tee test-results/ios/readiness.txt
+          else
+            echo "BLOCKED: no .xcodeproj or .xcworkspace exists; iPhone/iPad Simulator build cannot run yet." | tee test-results/ios/readiness.txt
+            echo "::warning::iOS simulator build is blocked until an iOS project/target and signing configuration are added."
+          fi
+      - name: Upload iOS toolchain readiness evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vela-ios-toolchain-readiness
+          path: test-results/ios/
+          if-no-files-found: warn
