@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T08:04:38.354925+00:00",
+  "generatedAt": "2026-12-20T08:22:28.900287+00:00",
   "sourcePolicy": "public-no-key; empty means upstream unavailable",
   "sources": {
     "movies": "Cinemeta public top catalogue",
@@ -879,14 +879,6 @@
         "overview": "The hosts talk about everything car-related. From new cars to how they're fueled, this show has it all."
       },
       {
-        "id": "tt32460481",
-        "title": "Owning Manhattan",
-        "poster": "https://images.metahub.space/poster/small/tt32460481/img",
-        "rating": "7.3",
-        "year": "2024",
-        "overview": "Real estate mogul Ryan Serhant leads one of the biggest firms in New York and pushes his agents to greatness while tackling the most expensive listings."
-      },
-      {
         "id": "tt32374361",
         "title": "Harry Potter: Wizards of Baking",
         "poster": "https://images.metahub.space/poster/small/tt32374361/img",
@@ -959,6 +951,14 @@
         "overview": "A successful entrepreneur is dropped into a remote community with little resources and has 90 days to create a successful company."
       },
       {
+        "id": "tt2100976",
+        "title": "Impractical Jokers",
+        "poster": "https://images.metahub.space/poster/small/tt2100976/img",
+        "rating": "8.5",
+        "year": "2011",
+        "overview": "Q, Sal, Joe and Murr are real-life best friends who love challenging each other to the most outrageous dares and stunts ever caught on hidden camera."
+      },
+      {
         "id": "tt40826306",
         "title": "This Is a Gardening Show",
         "poster": "https://images.metahub.space/poster/small/tt40826306/img",
@@ -999,14 +999,6 @@
         "overview": "A peek inside the unconventional lives of six successful women navigating an exclusive social circle in a city where religion, status and perfection are praised to the highest degree."
       },
       {
-        "id": "tt2100976",
-        "title": "Impractical Jokers",
-        "poster": "https://images.metahub.space/poster/small/tt2100976/img",
-        "rating": "8.5",
-        "year": "2011",
-        "overview": "Q, Sal, Joe and Murr are real-life best friends who love challenging each other to the most outrageous dares and stunts ever caught on hidden camera."
-      },
-      {
         "id": "tt0163507",
         "title": "Whose Line Is It Anyway?",
         "poster": "https://images.metahub.space/poster/small/tt0163507/img",
@@ -1023,6 +1015,14 @@
         "overview": "Let yourself be enchanted by the social scene, linked to tradition and splendor like no other culture in America, by a group of the city's most charismatic gentlemen and their equally charming Southern belles."
       },
       {
+        "id": "tt4305162",
+        "title": "Expedition Unknown",
+        "poster": "https://images.metahub.space/poster/small/tt4305162/img",
+        "rating": "8.2",
+        "year": "2015",
+        "overview": "An archeologist travels around the world looking for unknown and missing artifacts from throughout time."
+      },
+      {
         "id": "tt22640400",
         "title": "The Traitors Australia",
         "poster": "https://images.metahub.space/poster/small/tt22640400/img",
@@ -1037,14 +1037,6 @@
         "rating": "8.3",
         "year": "2022",
         "overview": "Docuseries chronicling the purchase and stewardship of Wrexham AFC, one of professional football's oldest clubs, by two Hollywood actors, Ryan Reynolds and Rob McElhenney."
-      },
-      {
-        "id": "tt33262257",
-        "title": "Dating Naked: UK",
-        "poster": "https://images.metahub.space/poster/small/tt33262257/img",
-        "rating": "6.0",
-        "year": "2024",
-        "overview": "Single men and women bare all on a tropical island in the hopes of finding love without modern world complications getting in the way."
       },
       {
         "id": "tt1800864",
@@ -1101,6 +1093,14 @@
         "rating": "6.3",
         "year": "2010",
         "overview": "The same folks gather at the sales of storage units that have been abandoned by their renters. Having no clue what's inside, there are just enough instances where the buyers hit pay dirt to keep them, as well as the TV audience, a..."
+      },
+      {
+        "id": "tt32460481",
+        "title": "Owning Manhattan",
+        "poster": "https://images.metahub.space/poster/small/tt32460481/img",
+        "rating": "7.3",
+        "year": "2024",
+        "overview": "Real estate mogul Ryan Serhant leads one of the biggest firms in New York and pushes his agents to greatness while tackling the most expensive listings."
       },
       {
         "id": "tt11382554",
@@ -1289,12 +1289,12 @@
         "overview": "Hunter x Hunter is set in a world where Hunters exist to perform all manner of dangerous tasks like capturing criminals and bravely searching for lost treasures in uncharted territories. Twelve-year-old Gon Freecss is determined to become the best Hunter possible in hopes of finding his father, who was a Hunter himself and had long ago abandoned his young son. However, Gon soon realizes the path to achieving his goals is far more challenging than he could have ever imagined.\n\nAlong the way to becoming an official Hunter, Gon befriends the lively doctor-in-training Leorio, vengeful Kurapika, and rebellious ex-assassin Killua. To attain their own goals and desires, together the four of them take the Hunter Exam, notorious for its low success rate and high probability of death. Throughout their journey, Gon and his friends embark on an adventure that puts them through many hardships and struggles. They will meet a plethora of monsters, creatures, and characters—all while learning what being a Hunter truly means.\n\n(Source: MAL Rewrite)"
       },
       {
-        "id": "8147",
-        "title": "Kiseijuu: Sei no Kakuritsu",
-        "poster": "https://media.kitsu.app/anime/poster_images/8147/large.jpg",
-        "rating": "8.2",
-        "year": "2014",
-        "overview": "All of a sudden, they arrived: parasitic aliens that descended upon Earth and quickly infiltrated humanity by burrowing into the brains of vulnerable targets. These insatiable beings acquire full control of their host and are able to morph into a variety of forms in order to feed on unsuspecting prey.\n\nSixteen-year-old high school student Shinichi Izumi falls victim to one of these parasites, but it fails to take over his brain, ending up in his right hand instead. Unable to relocate, the parasite, now named Migi, has no choice but to rely on Shinichi in order to stay alive. Thus, the pair is forced into an uneasy coexistence and must defend themselves from hostile parasites that hope to eradicate this new threat to their species.\n\n(Source: MAL Rewrite)"
+        "id": "50743",
+        "title": "Temppal: Item no Chikara",
+        "poster": "https://media.kitsu.app/anime/50743/poster_image/large-9b11a691c401e28dc5bba22ff268539f.jpeg",
+        "rating": "8.0",
+        "year": "2026",
+        "overview": "Sin Yeong-U (a.k.a. Grid), an unlucky man in life and a low-level player in the popular VR game “Satisfy,” finds a powerful item that earns him a rare legendary class title: “Pagma’s Successor.” He’s now a skilled blacksmith who can forge unique weapons and equip the game’s most powerful gear. Grid resolves to use his new abilities to achieve fame and fortune, but as his very existence begins to stir up trouble in Satisfy, he realizes that life as a legend may be more than he bargained for….\n\n(Source: Tapas, edited)"
       }
     ],
     "短剧": [
@@ -1315,20 +1315,20 @@
         "overview": "Bluey, a playful six-year-old Blue Heeler puppy, turns everyday family life with her parents and little sister Bingo into imaginative games and heartfelt adventures."
       },
       {
-        "id": "tt3718778",
-        "title": "Over the Garden Wall",
-        "poster": "https://images.metahub.space/poster/small/tt3718778/img",
-        "rating": "8.7",
-        "year": "2014",
-        "overview": "Two brothers find themselves lost in a mysterious land and try to find their way home."
-      },
-      {
         "id": "tt33204697",
         "title": "Secret Level",
         "poster": "https://images.metahub.space/poster/small/tt33204697/img",
         "rating": "7.3",
         "year": "2024",
         "overview": "Original stories set within the worlds of iconic video games are featured in this animated anthology series."
+      },
+      {
+        "id": "tt3718778",
+        "title": "Over the Garden Wall",
+        "poster": "https://images.metahub.space/poster/small/tt3718778/img",
+        "rating": "8.7",
+        "year": "2014",
+        "overview": "Two brothers find themselves lost in a mysterious land and try to find their way home."
       },
       {
         "id": "tt0852863",
@@ -1427,14 +1427,6 @@
         "overview": "A little pig named Peppa and her little brother George have journeys everyday with their family and friends."
       },
       {
-        "id": "tt1325113",
-        "title": "Childrens Hospital",
-        "poster": "https://images.metahub.space/poster/small/tt1325113/img",
-        "rating": "7.8",
-        "year": "2008",
-        "overview": "Explores the emotional struggles and sexual politics of a group of doctors charged with healthy libidos. Their dedication to their personal lives is relentless, interrupted only by the occasional need to treat sick children."
-      },
-      {
         "id": "tt0983983",
         "title": "Shaun the Sheep",
         "poster": "https://images.metahub.space/poster/small/tt0983983/img",
@@ -1491,6 +1483,14 @@
         "overview": "Twenty-three years after the original \"Sonic the Hedgehog\" video game, fast, handsome, arrogant hero Sonic continues to fight his archnemesis, Dr. Eggman, aided by Tails, Knuckles, Amy, and new recruit Sticks."
       },
       {
+        "id": "tt1325113",
+        "title": "Childrens Hospital",
+        "poster": "https://images.metahub.space/poster/small/tt1325113/img",
+        "rating": "7.8",
+        "year": "2008",
+        "overview": "Explores the emotional struggles and sexual politics of a group of doctors charged with healthy libidos. Their dedication to their personal lives is relentless, interrupted only by the occasional need to treat sick children."
+      },
+      {
         "id": "tt12291822",
         "title": "Hyperventilation",
         "poster": "https://live.metahub.space/poster/small/tt12291822/img",
@@ -1513,6 +1513,14 @@
         "rating": "7.5",
         "year": "2008",
         "overview": "The daily adventures of penguins living in New York's Central Park Zoo."
+      },
+      {
+        "id": "tt16350094",
+        "title": "Diabolical",
+        "poster": "https://images.metahub.space/poster/small/tt16350094/img",
+        "rating": "6.8",
+        "year": "2022",
+        "overview": "A collection of animated short stories that takes place inside The Boys (2019) universe."
       },
       {
         "id": "tt28682964",
@@ -1689,14 +1697,6 @@
         "rating": "6.3",
         "year": "2015",
         "overview": "After the coronation, the villain kids Mal (Dove Cameron), Evie (Sofia Carson), Jay (Booboo Stewart), and Carlos (Cameron Boyce) use their one shot at being good while their villainous parents roam the Isle Of The Lost."
-      },
-      {
-        "id": "tt6046238",
-        "title": "Molang",
-        "poster": "https://live.metahub.space/poster/small/tt6046238/img",
-        "rating": "8.2",
-        "year": "2015",
-        "overview": "Molang is an affectionate and humorous perspective on the relationship between an eccentric, joyful, and enthusiastic rabbit and a shy, discreet, and emotional little chick. Despite their many differences, these two enjoy a unique friendship. They have great times together ranging from the mundane to the extraordinary. Whether they're flying to the moon or merely watering the vegetable patch, Molang and Piu Piu experience unexpected, even unsettling situations. Tricky incidents and misunderstandings are soon transformed into opportunities for fun moments and humor, which Molang's friends are happy to come and share in."
       }
     ]
   }
