@@ -12,7 +12,7 @@ export function createFaultServer() {
     if (path === '/stream-drop') {
       res.writeHead(200, { 'content-type': 'application/octet-stream', 'transfer-encoding': 'chunked' });
       res.write(Buffer.alloc(1024, 7));
-      setTimeout(() => res.destroy(new Error('injected stream drop')), 40);
+      setTimeout(() => res.destroy(), 40);
       return;
     }
     if (path === '/slow-first-frame') {
