@@ -77,11 +77,17 @@ jobs:
           path: |
             ${{ runner.temp }}/vela-lgpl-native
             android/app/src/main/jniLibs
-          key: vela-native-${{ runner.os }}-ndk29-${{ hashFiles('scripts/build_lgpl_native.sh', 'scripts/patch_mpv_ffmpeg8.py') }}-armeabi-v7a-arm64-v8a
+          key: vela-native-v2-${{ runner.os }}-ndk29-${{ hashFiles('scripts/build_lgpl_native.sh', 'scripts/patch_mpv_ffmpeg8.py') }}-armeabi-v7a-arm64-v8a
       - name: Build or verify pinned LGPL-only native libraries
         env:
           VELA_NATIVE_CACHE_HIT: ${{ steps.native-cache.outputs.cache-hit }}
         run: bash scripts/build_lgpl_native.sh
+      - name: Verify KVM acceleration is available
+        run: |
+          set -euo pipefail
+          test -e /dev/kvm
+          test -r /dev/kvm && test -w /dev/kvm
+          ls -l /dev/kvm
       - name: Build Android universal debug APK
         run: gradle -p android :app:assembleDebug --no-daemon
       - name: Boot low-memory Android TV emulator and traverse with DPAD
@@ -91,7 +97,8 @@ jobs:
           target: google_apis
           arch: arm64-v8a
           profile: tv_1080p
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -memory 1536 -cores 2
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -accel on -memory 2048 -cores 4
+          emulator-boot-timeout: 900
           disable-animations: true
           script: bash tests/virtual-environments/android-tv-remote-smoke.sh
       - name: Upload Android focus and memory evidence
