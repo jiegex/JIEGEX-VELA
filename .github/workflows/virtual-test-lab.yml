@@ -112,7 +112,7 @@ jobs:
           set -euo pipefail
           xcodebuild -version
           mkdir -p test-results/ios
-          if find . -maxdepth 4 \\( -name '*.xcodeproj' -o -name '*.xcworkspace' \\) -print -quit | grep -q .; then
+          if find . -maxdepth 4 \( -name '*.xcodeproj' -o -name '*.xcworkspace' \) -print -quit | grep -q .; then
             echo "iOS project found. A simulator build still requires a declared scheme and signing policy." | tee test-results/ios/readiness.txt
           else
             echo "BLOCKED: no .xcodeproj or .xcworkspace exists; iPhone/iPad Simulator build cannot run yet." | tee test-results/ios/readiness.txt
