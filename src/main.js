@@ -65,7 +65,7 @@ function armPlaybackWatchdogs(video,sessionToken,mode){
  if(typeof video.requestVideoFrameCallback==='function'){
   try{video.requestVideoFrameCallback(()=>markFirstFrame())}catch{}
  }
- video.onplaying=()=>{if(!firstFrameSeen)markFirstFrame();clearTimeout(stallWatchdog);stallWatchdog=null}
+ video.onplaying=()=>{clearTimeout(stallWatchdog);stallWatchdog=null}
  video.onwaiting=()=>{
   if(!firstFrameSeen||!playbackSession.isCurrent(sessionToken))return
   clearTimeout(stallWatchdog)
@@ -274,7 +274,7 @@ function failCurrentRoute(reason){
 function renderRouteBar(){
  const bar=$('#route-bar');if(!bar)return
  bar.innerHTML=currentRoutes.map((route,i)=>'<button class="route-chip '+(i===currentRouteIndex?'active':'')+'" data-route="'+i+'">线路'+(i+1)+(routeLatencies.has(route)?' · '+routeLatencies.get(route)+'ms':'')+(i===0?' · 极速':'')+'</button>').join('')+'<button class="route-mode" id="route-mode">'+(autoRoute?'自动优选最快':'手动指定线路')+'</button>'
- bar.querySelectorAll('[data-route]').forEach(b=>b.addEventListener('click',()=>{autoRoute=false;play(currentRoutes[Number(b.dataset.route)],$('#playing-name').textContent,currentRoutes)}))
+ bar.querySelectorAll('[data-route]').forEach(b=>b.addEventListener('click',()=>{autoRoute=false;play(currentRoutes[Number(b.dataset.route)],$('#playing-name').textContent,currentRoutes,activePlaybackMode)}))
  $('#route-mode').addEventListener('click',()=>{autoRoute=!autoRoute;renderRouteBar()})
 }
 async function probeRoute(url){
