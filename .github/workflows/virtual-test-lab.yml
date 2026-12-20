@@ -1,0 +1,55 @@
+name: VELA virtual test lab
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'tests/virtual-environments/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'src/**'
+      - 'android/**'
+      - 'electron/**'
+      - '.github/workflows/virtual-test-lab.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: vela-virtual-lab-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  tier-1-contracts:
+    name: Tier 1 · matrix + contracts + web build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node tests/virtual-environments/validate-matrix.mjs
+      - run: npm test
+      - run: npm run build:web
+      - name: Verify web entrypoint
+        run: test -s dist/index.html
+  tier-2-windows:
+    name: Tier 2 · Windows portable package smoke
+    runs-on: windows-latest
+    needs: tier-1-contracts
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run build:web
+      - name: Build portable Windows package
+        run: npm run build:windows
+      - name: Verify package output exists
+        shell: pwsh
+        run: |
+          $artifact = Get-ChildItem release -File | Where-Object { $_.Name -match 'portable.*\.exe$' } | Select-Object -First 1
+          if (-not $artifact) { throw 'Portable VELA executable was not produced.' }
+          if ($artifact.Length -le 0) { throw 'Portable VELA executable is empty.' }
