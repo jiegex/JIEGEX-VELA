@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   tier-1-contracts:
-    name: Tier 1 · matrix + contracts + web build
+    name: Tier 1 · matrix + contracts + web build + fault injection
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -28,11 +28,13 @@ jobs:
       - run: npm install --no-package-lock --no-audit --no-fund
       - run: node tests/virtual-environments/validate-matrix.mjs
       - run: npm test
+      - name: Exercise deterministic HTTP fault fixtures
+        run: node --test tests/virtual-environments/*.test.mjs
       - run: npm run build:web
       - name: Verify web entrypoint
         run: test -s dist/index.html
   tier-2-windows:
-    name: Tier 2 · Windows portable package smoke
+    name: Tier 2 · Windows portable package + network fault fixtures
     runs-on: windows-latest
     needs: tier-1-contracts
     steps:
@@ -42,6 +44,8 @@ jobs:
           node-version: 22
       - run: npm install --no-package-lock --no-audit --no-fund
       - run: npm test
+      - name: Exercise Windows HTTP timeout and stream-drop fixtures
+        run: node --test tests/virtual-environments/*.test.mjs
       - run: npm run build:web
       - name: Build portable Windows package
         run: npx electron-builder --win portable --x64 --publish never
