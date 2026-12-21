@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T08:22:28.900287+00:00",
+  "generatedAt": "2026-12-21T09:08:21.088875+00:00",
   "sourcePolicy": "public-no-key; empty means upstream unavailable",
   "sources": {
     "movies": "Cinemeta public top catalogue",
@@ -943,20 +943,20 @@
         "overview": "Ten top UK comedians face off in Jimmy Carr's challenge: make others laugh while keeping a straight face. They'll try everything to crack their opponents, but must never break themselves."
       },
       {
-        "id": "tt8417266",
-        "title": "Undercover Billionaire",
-        "poster": "https://images.metahub.space/poster/small/tt8417266/img",
-        "rating": "7.6",
-        "year": "2019",
-        "overview": "A successful entrepreneur is dropped into a remote community with little resources and has 90 days to create a successful company."
-      },
-      {
         "id": "tt2100976",
         "title": "Impractical Jokers",
         "poster": "https://images.metahub.space/poster/small/tt2100976/img",
         "rating": "8.5",
         "year": "2011",
         "overview": "Q, Sal, Joe and Murr are real-life best friends who love challenging each other to the most outrageous dares and stunts ever caught on hidden camera."
+      },
+      {
+        "id": "tt8417266",
+        "title": "Undercover Billionaire",
+        "poster": "https://images.metahub.space/poster/small/tt8417266/img",
+        "rating": "7.6",
+        "year": "2019",
+        "overview": "A successful entrepreneur is dropped into a remote community with little resources and has 90 days to create a successful company."
       },
       {
         "id": "tt40826306",
@@ -1273,12 +1273,12 @@
         "overview": "Gol D. Roger was known as the \"Pirate King,\" the strongest and most infamous being to have sailed the Grand Line. The capture and death of Roger by the World Government brought a change throughout the world. His last words before his death revealed the existence of the greatest treasure in the world, One Piece. It was this revelation that brought about the Grand Age of Pirates, men who dreamed of finding One Piece—which promises an unlimited amount of riches and fame—and quite possibly the pinnacle of glory and the title of the Pirate King.\nEnter Monkey D. Luffy, a 17-year-old boy who defies your standard definition of a pirate. Rather than the popular persona of a wicked, hardened, toothless pirate ransacking villages for fun, Luffy’s reason for being a pirate is one of pure wonder: the thought of an exciting adventure that leads him to intriguing people and ultimately, the promised treasure. Following in the footsteps of his childhood hero, Luffy and his crew travel across the Grand Line, experiencing crazy adventures, unveiling dark mysteries and battling strong enemies, all in order to reach the most coveted of all fortunes—One Piece.\n[Written by MAL Rewrite]"
       },
       {
-        "id": "11614",
-        "title": "Kimi no Na wa.",
-        "poster": "https://media.kitsu.app/anime/poster_images/11614/large.jpg",
-        "rating": "8.3",
-        "year": "2016",
-        "overview": "From director Makoto Shinkai, the innovative mind behind Voices of a Distant Star and 5 Centimeters Per Second, comes a beautiful masterpiece about time, the thread of fate, and the hearts of two young souls.\n\nThe day the stars fell, two lives changed forever. High schoolers Mitsuha and Taki are complete strangers living separate lives. But one night, they suddenly switch places. Mitsuha wakes up in Taki’s body, and he in hers. This bizarre occurrence continues to happen randomly, and the two must adjust their lives around each other. Yet, somehow, it works. They build a connection and communicate by leaving notes, messages, and more importantly, an imprint.\n\nWhen a dazzling comet lights up the night’s sky, it dawns on them. They want something more from this connection—a chance to meet, an opportunity to truly know each other. Tugging at the string of fate, they try to find a way to each other. But distance isn’t the only thing keeping them apart. Is their bond strong enough to face the cruel irony of time? Or is their meeting nothing more than a wish upon the stars?\n\n(Source: FUNimation Films)"
+        "id": "50743",
+        "title": "Temppal: Item no Chikara",
+        "poster": "https://media.kitsu.app/anime/50743/poster_image/large-9b11a691c401e28dc5bba22ff268539f.jpeg",
+        "rating": "8.0",
+        "year": "2026",
+        "overview": "Sin Yeong-U (a.k.a. Grid), an unlucky man in life and a low-level player in the popular VR game “Satisfy,” finds a powerful item that earns him a rare legendary class title: “Pagma’s Successor.” He’s now a skilled blacksmith who can forge unique weapons and equip the game’s most powerful gear. Grid resolves to use his new abilities to achieve fame and fortune, but as his very existence begins to stir up trouble in Satisfy, he realizes that life as a legend may be more than he bargained for….\n\n(Source: Tapas, edited)"
       },
       {
         "id": "6448",
@@ -1289,12 +1289,12 @@
         "overview": "Hunter x Hunter is set in a world where Hunters exist to perform all manner of dangerous tasks like capturing criminals and bravely searching for lost treasures in uncharted territories. Twelve-year-old Gon Freecss is determined to become the best Hunter possible in hopes of finding his father, who was a Hunter himself and had long ago abandoned his young son. However, Gon soon realizes the path to achieving his goals is far more challenging than he could have ever imagined.\n\nAlong the way to becoming an official Hunter, Gon befriends the lively doctor-in-training Leorio, vengeful Kurapika, and rebellious ex-assassin Killua. To attain their own goals and desires, together the four of them take the Hunter Exam, notorious for its low success rate and high probability of death. Throughout their journey, Gon and his friends embark on an adventure that puts them through many hardships and struggles. They will meet a plethora of monsters, creatures, and characters—all while learning what being a Hunter truly means.\n\n(Source: MAL Rewrite)"
       },
       {
-        "id": "50743",
-        "title": "Temppal: Item no Chikara",
-        "poster": "https://media.kitsu.app/anime/50743/poster_image/large-9b11a691c401e28dc5bba22ff268539f.jpeg",
-        "rating": "8.0",
-        "year": "2026",
-        "overview": "Sin Yeong-U (a.k.a. Grid), an unlucky man in life and a low-level player in the popular VR game “Satisfy,” finds a powerful item that earns him a rare legendary class title: “Pagma’s Successor.” He’s now a skilled blacksmith who can forge unique weapons and equip the game’s most powerful gear. Grid resolves to use his new abilities to achieve fame and fortune, but as his very existence begins to stir up trouble in Satisfy, he realizes that life as a legend may be more than he bargained for….\n\n(Source: Tapas, edited)"
+        "id": "11614",
+        "title": "Kimi no Na wa.",
+        "poster": "https://media.kitsu.app/anime/poster_images/11614/large.jpg",
+        "rating": "8.3",
+        "year": "2016",
+        "overview": "From director Makoto Shinkai, the innovative mind behind Voices of a Distant Star and 5 Centimeters Per Second, comes a beautiful masterpiece about time, the thread of fate, and the hearts of two young souls.\n\nThe day the stars fell, two lives changed forever. High schoolers Mitsuha and Taki are complete strangers living separate lives. But one night, they suddenly switch places. Mitsuha wakes up in Taki’s body, and he in hers. This bizarre occurrence continues to happen randomly, and the two must adjust their lives around each other. Yet, somehow, it works. They build a connection and communicate by leaving notes, messages, and more importantly, an imprint.\n\nWhen a dazzling comet lights up the night’s sky, it dawns on them. They want something more from this connection—a chance to meet, an opportunity to truly know each other. Tugging at the string of fate, they try to find a way to each other. But distance isn’t the only thing keeping them apart. Is their bond strong enough to face the cruel irony of time? Or is their meeting nothing more than a wish upon the stars?\n\n(Source: FUNimation Films)"
       }
     ],
     "短剧": [
@@ -1427,28 +1427,12 @@
         "overview": "A little pig named Peppa and her little brother George have journeys everyday with their family and friends."
       },
       {
-        "id": "tt0983983",
-        "title": "Shaun the Sheep",
-        "poster": "https://images.metahub.space/poster/small/tt0983983/img",
-        "rating": "8.1",
-        "year": "2007",
-        "overview": "Shaun The Sheep is a cheeky and mischievous sheep at Mossy Bottom farm who's the leader of the flock and always plays slapstick jokes, pranks and causes trouble especially on Farmer X and his grumpy guide dog, Bitzer."
-      },
-      {
         "id": "tt10580064",
         "title": "Most Dangerous Game",
         "poster": "https://images.metahub.space/poster/small/tt10580064/img",
         "rating": "6.6",
         "year": "2020",
         "overview": "Desperate to take care of his pregnant wife before a terminal illness can take his life, Dodge Tynes accepts an offer to participate in a deadly game where he soon discovers that he's not the hunter - but the prey."
-      },
-      {
-        "id": "tt0280277",
-        "title": "Mr. Bean: The Animated Series",
-        "poster": "https://images.metahub.space/poster/small/tt0280277/img",
-        "rating": "6.9",
-        "year": "2002",
-        "overview": "A clueless yet clever loner bungles his way through life in London."
       },
       {
         "id": "tt13640670",
@@ -1529,6 +1513,22 @@
         "rating": "8.2",
         "year": "2023",
         "overview": "In a brutal underground world, a vampire medic and a wounded young fighter form a fragile bond—one built on pain, longing, and forbidden desire."
+      },
+      {
+        "id": "tt8199790",
+        "title": "Joe Pera Talks with You",
+        "poster": "https://images.metahub.space/poster/small/tt8199790/img",
+        "rating": "8.9",
+        "year": "2018",
+        "overview": "Joe, beloved choir teacher, discusses topics of interest. First up, iron!"
+      },
+      {
+        "id": "tt0280277",
+        "title": "Mr. Bean: The Animated Series",
+        "poster": "https://images.metahub.space/poster/small/tt0280277/img",
+        "rating": "6.9",
+        "year": "2002",
+        "overview": "A clueless yet clever loner bungles his way through life in London."
       },
       {
         "id": "tt4163486",
