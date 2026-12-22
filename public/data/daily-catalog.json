@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-21T09:08:21.088875+00:00",
+  "generatedAt": "2026-12-22T09:08:28.311312+00:00",
   "sourcePolicy": "public-no-key; empty means upstream unavailable",
   "sources": {
     "movies": "Cinemeta public top catalogue",
@@ -11,12 +11,20 @@
   "categories": {
     "电影": [
       {
-        "id": "tt45368240",
-        "title": "You Can See Everything",
-        "poster": "https://images.metahub.space/poster/small/tt45368240/img",
-        "rating": "7.9",
+        "id": "tt18270542",
+        "title": "Ray Gunn",
+        "poster": "https://images.metahub.space/poster/small/tt18270542/img",
+        "rating": "",
         "year": "2026",
-        "overview": "Thirty-four days before she's sent to prison, notorious Theranos founder Elizabeth Holmes invites a skeptical film crew to document her every move. What begins as an intimate portrait becomes a mind-bending three-year journey."
+        "overview": "The film is a passion project of Bird's that he's being trying to make for nearly 30 years. Originally created alongside Matthew Robbins, it's reportedly the story of the last human private detective, Raymund Gunn, in a future wor..."
+      },
+      {
+        "id": "tt1160419",
+        "title": "Dune",
+        "poster": "https://images.metahub.space/poster/small/tt1160419/img",
+        "rating": "8.0",
+        "year": "2021",
+        "overview": "Paul Atreides arrives on Arrakis after his father accepts the stewardship of the dangerous planet. However, chaos ensues after a betrayal as forces clash to control melange, a precious resource."
       },
       {
         "id": "tt38973703",
@@ -27,12 +35,100 @@
         "overview": ""
       },
       {
+        "id": "tt15239678",
+        "title": "Dune: Part Two",
+        "poster": "https://images.metahub.space/poster/small/tt15239678/img",
+        "rating": "8.4",
+        "year": "2024",
+        "overview": "Paul Atreides unites with the Fremen while on a warpath of revenge against the conspirators who destroyed his family. Facing a choice between the love of his life and the fate of the universe, he endeavors to prevent a terrible fu..."
+      },
+      {
+        "id": "tt45368240",
+        "title": "You Can See Everything",
+        "poster": "https://images.metahub.space/poster/small/tt45368240/img",
+        "rating": "7.9",
+        "year": "2026",
+        "overview": "Thirty-four days before she's sent to prison, notorious Theranos founder Elizabeth Holmes invites a skeptical film crew to document her every move. What begins as an intimate portrait becomes a mind-bending three-year journey."
+      },
+      {
+        "id": "tt11995650",
+        "title": "I Play Rocky",
+        "poster": "https://images.metahub.space/poster/small/tt11995650/img",
+        "rating": "",
+        "year": "2026",
+        "overview": "A failing actor writes the ultimate underdog story and must fight for his chance to play the role of a lifetime - Rocky Balboa."
+      },
+      {
         "id": "tt33764258",
         "title": "The Odyssey",
         "poster": "https://images.metahub.space/poster/small/tt33764258/img",
         "rating": "8.4",
         "year": "2026",
         "overview": "After the Trojan War, Odysseus faces a dangerous voyage back to Ithaca, meeting creatures like the Cyclops Polyphemus, Sirens, and Calypso along the way."
+      },
+      {
+        "id": "tt4154796",
+        "title": "Avengers: Endgame",
+        "poster": "https://images.metahub.space/poster/small/tt4154796/img",
+        "rating": "8.4",
+        "year": "2019",
+        "overview": "After the devastating events of Avengers: Infinity War (2018), the universe is in ruins. With the help of remaining allies, the Avengers assemble once more in order to reverse Thanos' actions and restore balance to the universe."
+      },
+      {
+        "id": "tt0099785",
+        "title": "Home Alone",
+        "poster": "https://images.metahub.space/poster/small/tt0099785/img",
+        "rating": "7.8",
+        "year": "1990",
+        "overview": "An eight-year-old troublemaker, mistakenly left home alone, must defend his home against a pair of burglars on Christmas Eve."
+      },
+      {
+        "id": "tt22084616",
+        "title": "Spider-Man: Brand New Day",
+        "poster": "https://images.metahub.space/poster/small/tt22084616/img",
+        "rating": "8.0",
+        "year": "2026",
+        "overview": "A forgotten Peter Parker lives alone as a full-time Spider-Man until mounting pressure triggers a dangerous change and a powerful new enemy emerges."
+      },
+      {
+        "id": "tt0314331",
+        "title": "Love Actually",
+        "poster": "https://images.metahub.space/poster/small/tt0314331/img",
+        "rating": "7.5",
+        "year": "2003",
+        "overview": "Follows the lives of eight very different couples in dealing with their love lives in various loosely interrelated tales all set during a frantic month before Christmas in London, England."
+      },
+      {
+        "id": "tt0097958",
+        "title": "National Lampoon's Christmas Vacation",
+        "poster": "https://images.metahub.space/poster/small/tt0097958/img",
+        "rating": "7.5",
+        "year": "1989",
+        "overview": "The Griswold family's plans for a big family Christmas predictably turn into a big disaster."
+      },
+      {
+        "id": "tt34385689",
+        "title": "Paper Tiger",
+        "poster": "https://images.metahub.space/poster/small/tt34385689/img",
+        "rating": "6.9",
+        "year": "2026",
+        "overview": "Two brothers pursue the American Dream but get entangled in a dangerous Russian mafia scheme that terrorizes their family, testing their bond as betrayal becomes possible."
+      },
+      {
+        "id": "tt38884617",
+        "title": "'Tis So Sweet",
+        "poster": "https://images.metahub.space/poster/small/tt38884617/img",
+        "rating": "",
+        "year": "2026",
+        "overview": "A Chicago bakery owner's life takes an extraordinary turn when a mysterious revelation leads her on a journey of redemption, forcing her to confront her past and embrace new possibilities."
+      },
+      {
+        "id": "tt0319343",
+        "title": "Elf",
+        "poster": "https://images.metahub.space/poster/small/tt0319343/img",
+        "rating": "7.1",
+        "year": "2003",
+        "overview": "A man raised by Santa's elves travels from the North Pole to New York City to meet his biological father, who doesn't know he exists and is in desperate need of some Christmas spirit."
       },
       {
         "id": "tt34890576",
@@ -51,276 +147,12 @@
         "overview": "The adventures of Prue McKeel as she sets off to the forests outside Portland to find her kidnapped brother."
       },
       {
-        "id": "tt0099785",
-        "title": "Home Alone",
-        "poster": "https://images.metahub.space/poster/small/tt0099785/img",
-        "rating": "7.8",
-        "year": "1990",
-        "overview": "An eight-year-old troublemaker, mistakenly left home alone, must defend his home against a pair of burglars on Christmas Eve."
-      },
-      {
-        "id": "tt1160419",
-        "title": "Dune",
-        "poster": "https://images.metahub.space/poster/small/tt1160419/img",
-        "rating": "8.0",
-        "year": "2021",
-        "overview": "Paul Atreides arrives on Arrakis after his father accepts the stewardship of the dangerous planet. However, chaos ensues after a betrayal as forces clash to control melange, a precious resource."
-      },
-      {
-        "id": "tt35866986",
-        "title": "How to Rob a Bank",
-        "poster": "https://images.metahub.space/poster/small/tt35866986/img",
-        "rating": "",
-        "year": "2026",
-        "overview": "Bank robbers are posting their heists on social media, causing police to chase them."
-      },
-      {
-        "id": "tt0314331",
-        "title": "Love Actually",
-        "poster": "https://images.metahub.space/poster/small/tt0314331/img",
-        "rating": "7.5",
-        "year": "2003",
-        "overview": "Follows the lives of eight very different couples in dealing with their love lives in various loosely interrelated tales all set during a frantic month before Christmas in London, England."
-      },
-      {
-        "id": "tt22084616",
-        "title": "Spider-Man: Brand New Day",
-        "poster": "https://images.metahub.space/poster/small/tt22084616/img",
-        "rating": "8.0",
-        "year": "2026",
-        "overview": "A forgotten Peter Parker lives alone as a full-time Spider-Man until mounting pressure triggers a dangerous change and a powerful new enemy emerges."
-      },
-      {
-        "id": "tt15239678",
-        "title": "Dune: Part Two",
-        "poster": "https://images.metahub.space/poster/small/tt15239678/img",
+        "id": "tt4154756",
+        "title": "Avengers: Infinity War",
+        "poster": "https://images.metahub.space/poster/small/tt4154756/img",
         "rating": "8.4",
-        "year": "2024",
-        "overview": "Paul Atreides unites with the Fremen while on a warpath of revenge against the conspirators who destroyed his family. Facing a choice between the love of his life and the fate of the universe, he endeavors to prevent a terrible fu..."
-      },
-      {
-        "id": "tt21285562",
-        "title": "The Dog Stars",
-        "poster": "https://images.metahub.space/poster/small/tt21285562/img",
-        "rating": "6.2",
-        "year": "2026",
-        "overview": "In a post-apocalyptic world, a virus wipes out humanity. Survivors face roaming scavengers called Reapers. Protagonist Hig, a pilot, survived the flu but lost his wife."
-      },
-      {
-        "id": "tt0097958",
-        "title": "National Lampoon's Christmas Vacation",
-        "poster": "https://images.metahub.space/poster/small/tt0097958/img",
-        "rating": "7.5",
-        "year": "1989",
-        "overview": "The Griswold family's plans for a big family Christmas predictably turn into a big disaster."
-      },
-      {
-        "id": "tt6611324",
-        "title": "The Bodyguard",
-        "poster": "https://images.metahub.space/poster/small/tt6611324/img",
-        "rating": "",
-        "year": "2026",
-        "overview": "A skilled bodyguard is assigned to protect a reclusive movie star from a stalker and must pose as his girlfriend to keep the threat hidden. On his family ranch, the assignment blurs lines as proximity complicates the job."
-      },
-      {
-        "id": "tt37287335",
-        "title": "Obsession",
-        "poster": "https://images.metahub.space/poster/small/tt37287335/img",
-        "rating": "7.8",
-        "year": "2026",
-        "overview": "After breaking the mysterious \"One Wish Willow\" to win his crush's heart, a hopeless romantic finds himself getting exactly what he asked for but soon discovers that some desires come at a dark, sinister price."
-      },
-      {
-        "id": "tt0319343",
-        "title": "Elf",
-        "poster": "https://images.metahub.space/poster/small/tt0319343/img",
-        "rating": "7.1",
-        "year": "2003",
-        "overview": "A man raised by Santa's elves travels from the North Pole to New York City to meet his biological father, who doesn't know he exists and is in desperate need of some Christmas spirit."
-      },
-      {
-        "id": "tt12042730",
-        "title": "Project Hail Mary",
-        "poster": "https://images.metahub.space/poster/small/tt12042730/img",
-        "rating": "8.2",
-        "year": "2026",
-        "overview": "A science teacher wakes up alone on a spaceship. As his memory returns, he uncovers a mission to stop a mysterious substance killing Earth's sun, and realizes that an unexpected friendship may be the key."
-      },
-      {
-        "id": "tt0457939",
-        "title": "The Holiday",
-        "poster": "https://images.metahub.space/poster/small/tt0457939/img",
-        "rating": "7.0",
-        "year": "2006",
-        "overview": "Amanda lives in LA and is a movie trailer editor. Iris lives in Surrey and is a journalist. The two decide to swap houses for two weeks at Christmas - both trying to forget their troubled love lives, until love finds them anyway."
-      },
-      {
-        "id": "tt35538033",
-        "title": "Resident Evil",
-        "poster": "https://images.metahub.space/poster/small/tt35538033/img",
-        "rating": "",
-        "year": "2026",
-        "overview": "Follows a hapless courier tasked with delivering a package to a remote hospital. He soon finds himself caught in the middle of an outbreak and must fight through hordes of mutated creatures to survive."
-      },
-      {
-        "id": "tt36413910",
-        "title": "The Mosquito Bowl",
-        "poster": "https://images.metahub.space/poster/small/tt36413910/img",
-        "rating": "",
-        "year": "2026",
-        "overview": "After Pearl Harbor, four star college footballers join the Marines. Before facing Okinawa's invasion, they participate in a historic game with legendary players - for many, their final match."
-      },
-      {
-        "id": "tt37969426",
-        "title": "The Muppet Show",
-        "poster": "https://images.metahub.space/poster/small/tt37969426/img",
-        "rating": "8.0",
-        "year": "2026",
-        "overview": "Kermit and friends return in a modern take on their classic variety show format, mixing nostalgic charm with new comedy bits while staying true to the Muppets' timeless spirit."
-      },
-      {
-        "id": "tt11995650",
-        "title": "I Play Rocky",
-        "poster": "https://images.metahub.space/poster/small/tt11995650/img",
-        "rating": "",
-        "year": "2026",
-        "overview": "A failing actor writes the ultimate underdog story and must fight for his chance to play the role of a lifetime - Rocky Balboa."
-      },
-      {
-        "id": "tt0095016",
-        "title": "Die Hard",
-        "poster": "https://images.metahub.space/poster/small/tt0095016/img",
-        "rating": "8.2",
-        "year": "1988",
-        "overview": "A New York City cop tries to save his wife and several others taken hostage by terrorists during a Christmas party in a Los Angeles skyscraper."
-      },
-      {
-        "id": "tt14173636",
-        "title": "The Invite",
-        "poster": "https://images.metahub.space/poster/small/tt14173636/img",
-        "rating": "7.5",
-        "year": "2026",
-        "overview": "Joe and Angela's marriage is on thin ice. When they invite their enigmatic upstairs neighbors for a dinner party, the night spirals into unexpected places."
-      },
-      {
-        "id": "tt7526136",
-        "title": "Heart of the Beast",
-        "poster": "https://images.metahub.space/poster/small/tt7526136/img",
-        "rating": "7.1",
-        "year": "2026",
-        "overview": "After a harrowing plane crash, Special Forces veteran James Belmont and his combat dog, Odin, find themselves stranded deep in the Alaskan wilderness. Together, they are forced into a brutal fight for survival against the elements."
-      },
-      {
-        "id": "tt0170016",
-        "title": "How the Grinch Stole Christmas",
-        "poster": "https://images.metahub.space/poster/small/tt0170016/img",
-        "rating": "6.4",
-        "year": "2000",
-        "overview": "On the outskirts of Whoville lives a green, revenge-seeking Grinch who plans to ruin Christmas for all of the citizens of the town."
-      },
-      {
-        "id": "tt35511966",
-        "title": "La bola negra",
-        "poster": "https://images.metahub.space/poster/small/tt35511966/img",
-        "rating": "7.0",
-        "year": "2026",
-        "overview": "Explores what it means to be gay throughout different eras, focusing on \"three existences\" that are connected through themes of sexuality, desire, pain, and inheritance."
-      },
-      {
-        "id": "tt0104431",
-        "title": "Home Alone 2: Lost in New York",
-        "poster": "https://images.metahub.space/poster/small/tt0104431/img",
-        "rating": "6.9",
-        "year": "1992",
-        "overview": "Kevin is separated from his family again when he accidentally boards a flight to New York City during a Christmas trip to Miami. However he crosses paths with the same burglars, who now plan to rob a toy store on Christmas Eve."
-      },
-      {
-        "id": "tt12003946",
-        "title": "Violent Night",
-        "poster": "https://images.metahub.space/poster/small/tt12003946/img",
-        "rating": "6.7",
-        "year": "2022",
-        "overview": "When an elite team of mercenaries breaks into a family compound on Christmas Eve, a disgruntled Santa Claus must take them out to save both the hostages and his Holiday."
-      },
-      {
-        "id": "tt1392170",
-        "title": "The Hunger Games",
-        "poster": "https://images.metahub.space/poster/small/tt1392170/img",
-        "rating": "7.2",
-        "year": "2012",
-        "overview": "Katniss Everdeen voluntarily takes her younger sister's place in the Hunger Games: a televised competition in which two teenagers from each of the twelve Districts of Panem are chosen at random to fight to the death."
-      },
-      {
-        "id": "tt10098420",
-        "title": "Drummer Boy",
-        "poster": "https://images.metahub.space/poster/small/tt10098420/img",
-        "rating": "",
-        "year": "2026",
-        "overview": "Two brothers they find themselves on opposite sides of the American Revolutionary War."
-      },
-      {
-        "id": "tt2709692",
-        "title": "The Grinch",
-        "poster": "https://images.metahub.space/poster/small/tt2709692/img",
-        "rating": "6.4",
         "year": "2018",
-        "overview": "A grumpy Grinch plots to ruin Christmas for the village of Whoville."
-      },
-      {
-        "id": "tt14948432",
-        "title": "Red One",
-        "poster": "https://images.metahub.space/poster/small/tt14948432/img",
-        "rating": "6.2",
-        "year": "2024",
-        "overview": "After Santa Claus is kidnapped, the North Pole's Head of Security must team up with a notorious hacker in a globe-trotting, action-packed mission to save Christmas."
-      },
-      {
-        "id": "tt32357218",
-        "title": "Shelter",
-        "poster": "https://images.metahub.space/poster/small/tt32357218/img",
-        "rating": "6.1",
-        "year": "2026",
-        "overview": "A reclusive former government assassin finds his forced isolation shattered when a stranded supply girl triggers a lethal tracking system, forcing him to defend her against his old handler's relentless execution squads."
-      },
-      {
-        "id": "tt27165187",
-        "title": "The End of Oak Street",
-        "poster": "https://images.metahub.space/poster/small/tt27165187/img",
-        "rating": "6.5",
-        "year": "2026",
-        "overview": "The Platt family bands together to navigate their new surroundings after a cosmic event transports their suburban neighborhood to someplace unknown."
-      },
-      {
-        "id": "tt9213874",
-        "title": "Breeder",
-        "poster": "https://images.metahub.space/poster/small/tt9213874/img",
-        "rating": "",
-        "year": "2026",
-        "overview": "An eccentric poodle breeder lures a broke college student to her remote ranch with a promise of research funding. But, as he soon learns, there's a catch."
-      },
-      {
-        "id": "tt29611136",
-        "title": "Wicker",
-        "poster": "https://images.metahub.space/poster/small/tt29611136/img",
-        "rating": "7.4",
-        "year": "2026",
-        "overview": "An ostracized fisherwoman commissions the local basketmaker to weave her a husband, but when her wicker creation proves unexpectedly extraordinary, his presence ignites jealousy and upheaval that threatens their quiet village."
-      },
-      {
-        "id": "tt38515310",
-        "title": "A Dog's Perfect Christmas",
-        "poster": "https://images.metahub.space/poster/small/tt38515310/img",
-        "rating": "",
-        "year": "2026",
-        "overview": "A sage basset hound narrates how his family faces turmoil when Mrs. Goss falls into an induced coma, and a new Corgi pup helps unite the scattered household during their mother's absence."
-      },
-      {
-        "id": "tt28535715",
-        "title": "Whalefall",
-        "poster": "https://images.metahub.space/poster/small/tt28535715/img",
-        "rating": "",
-        "year": "2026",
-        "overview": "Follows a scuba diver who, while looking for his father's remains, is swallowed by an 80-foot, 60-ton sperm whale and has just one hour to get out before his oxygen runs out."
+        "overview": "The Avengers and their allies must be willing to sacrifice all in an attempt to defeat the powerful Thanos before his blitz of devastation and ruin puts an end to the universe."
       },
       {
         "id": "tt10676052",
@@ -331,68 +163,164 @@
         "overview": "Forced to balance their roles as heroes with the strength of their family bond, the Fantastic Four must defend Earth from a ravenous space god called Galactus and his enigmatic herald, the Silver Surfer."
       },
       {
-        "id": "tt14371256",
-        "title": "Klara and the Sun",
-        "poster": "https://images.metahub.space/poster/small/tt14371256/img",
-        "rating": "6.4",
-        "year": "2026",
-        "overview": "A robot girl designed to prevent loneliness tries to save a heartbroken family of humans."
-      },
-      {
-        "id": "tt34206385",
-        "title": "Primetime",
-        "poster": "https://images.metahub.space/poster/small/tt34206385/img",
-        "rating": "7.0",
-        "year": "2026",
-        "overview": "In 2006, To Catch a Predator host Chris Hansen sets out to make television history."
-      },
-      {
-        "id": "tt10545296",
-        "title": "The Hunger Games: The Ballad of Songbirds & Snakes",
-        "poster": "https://images.metahub.space/poster/small/tt10545296/img",
-        "rating": "6.6",
-        "year": "2023",
-        "overview": "Coriolanus Snow mentors and develops feelings for the female District 12 tribute during the 10th Hunger Games."
-      },
-      {
-        "id": "tt0414387",
-        "title": "Pride & Prejudice",
-        "poster": "https://images.metahub.space/poster/small/tt0414387/img",
-        "rating": "7.8",
-        "year": "2005",
-        "overview": "When Elizabeth Bennet meets the handsome Mr. Darcy, she believes he is the last man she could ever marry, but as their lives become intertwined, she finds herself captivated by the man she has sworn to hate forever."
-      },
-      {
-        "id": "tt39126701",
-        "title": "Holiday Ever After: A Disney World Wish Come True",
-        "poster": "https://images.metahub.space/poster/small/tt39126701/img",
+        "id": "tt36482679",
+        "title": "The Only Living Pickpocket in New York",
+        "poster": "https://images.metahub.space/poster/small/tt36482679/img",
         "rating": "",
         "year": "2026",
-        "overview": "A woman's perfect Disney World Christmas turns chaotic when she finds her awful blind date staying next door. As their families' paths keep crossing, holiday magic sparks unexpected feelings."
+        "overview": "When a theft goes awry, a veteran pickpocket is sent on a mission through New York to reclaim it."
       },
       {
-        "id": "tt15047880",
-        "title": "Disclosure Day",
-        "poster": "https://images.metahub.space/poster/small/tt15047880/img",
+        "id": "tt0095016",
+        "title": "Die Hard",
+        "poster": "https://images.metahub.space/poster/small/tt0095016/img",
+        "rating": "8.2",
+        "year": "1988",
+        "overview": "A New York City cop tries to save his wife and several others taken hostage by terrorists during a Christmas party in a Los Angeles skyscraper."
+      },
+      {
+        "id": "tt37969426",
+        "title": "The Muppet Show",
+        "poster": "https://images.metahub.space/poster/small/tt37969426/img",
+        "rating": "8.0",
+        "year": "2026",
+        "overview": "Kermit and friends return in a modern take on their classic variety show format, mixing nostalgic charm with new comedy bits while staying true to the Muppets' timeless spirit."
+      },
+      {
+        "id": "tt0170016",
+        "title": "How the Grinch Stole Christmas",
+        "poster": "https://images.metahub.space/poster/small/tt0170016/img",
         "rating": "6.4",
-        "year": "2026",
-        "overview": "If you found out we weren't alone, if someone showed you, proved it to you, would that frighten you?"
+        "year": "2000",
+        "overview": "On the outskirts of Whoville lives a green, revenge-seeking Grinch who plans to ruin Christmas for all of the citizens of the town."
       },
       {
-        "id": "tt1462764",
-        "title": "Indiana Jones and the Dial of Destiny",
-        "poster": "https://images.metahub.space/poster/small/tt1462764/img",
-        "rating": "6.5",
-        "year": "2023",
-        "overview": "Archaeologist Indiana Jones races against time to retrieve a legendary artifact that can change the course of history."
+        "id": "tt0457939",
+        "title": "The Holiday",
+        "poster": "https://images.metahub.space/poster/small/tt0457939/img",
+        "rating": "7.0",
+        "year": "2006",
+        "overview": "Amanda lives in LA and is a movie trailer editor. Iris lives in Surrey and is a journalist. The two decide to swap houses for two weeks at Christmas - both trying to forget their troubled love lives, until love finds them anyway."
       },
       {
-        "id": "tt13609648",
-        "title": "Sense and Sensibility",
-        "poster": "https://images.metahub.space/poster/small/tt13609648/img",
-        "rating": "7.2",
+        "id": "tt37287335",
+        "title": "Obsession",
+        "poster": "https://images.metahub.space/poster/small/tt37287335/img",
+        "rating": "7.8",
         "year": "2026",
-        "overview": "From Focus Features and Working Title comes an irresistible new take on Jane Austen's iconic Sense and Sensibility: a charming, witty, and deeply relatable story of love and sisterhood starring Daisy Edgar-Jones and Esmé Creed-Miles."
+        "overview": "After breaking the mysterious \"One Wish Willow\" to win his crush's heart, a hopeless romantic finds himself getting exactly what he asked for but soon discovers that some desires come at a dark, sinister price."
+      },
+      {
+        "id": "tt12042730",
+        "title": "Project Hail Mary",
+        "poster": "https://images.metahub.space/poster/small/tt12042730/img",
+        "rating": "8.2",
+        "year": "2026",
+        "overview": "A science teacher wakes up alone on a spaceship. As his memory returns, he uncovers a mission to stop a mysterious substance killing Earth's sun, and realizes that an unexpected friendship may be the key."
+      },
+      {
+        "id": "tt6611324",
+        "title": "The Bodyguard",
+        "poster": "https://images.metahub.space/poster/small/tt6611324/img",
+        "rating": "",
+        "year": "2026",
+        "overview": "A skilled bodyguard is assigned to protect a reclusive movie star from a stalker and must pose as his girlfriend to keep the threat hidden. On his family ranch, the assignment blurs lines as proximity complicates the job."
+      },
+      {
+        "id": "tt35538033",
+        "title": "Resident Evil",
+        "poster": "https://images.metahub.space/poster/small/tt35538033/img",
+        "rating": "",
+        "year": "2026",
+        "overview": "Follows a hapless courier tasked with delivering a package to a remote hospital. He soon finds himself caught in the middle of an outbreak and must fight through hordes of mutated creatures to survive."
+      },
+      {
+        "id": "tt20969586",
+        "title": "Thunderbolts*",
+        "poster": "https://images.metahub.space/poster/small/tt20969586/img",
+        "rating": "7.1",
+        "year": "2025",
+        "overview": "After finding themselves ensnared in a death trap, an unconventional team of antiheroes must go on a dangerous mission that will force them to confront the darkest corners of their pasts."
+      },
+      {
+        "id": "tt0104431",
+        "title": "Home Alone 2: Lost in New York",
+        "poster": "https://images.metahub.space/poster/small/tt0104431/img",
+        "rating": "6.9",
+        "year": "1992",
+        "overview": "Kevin is separated from his family again when he accidentally boards a flight to New York City during a Christmas trip to Miami. However he crosses paths with the same burglars, who now plan to rob a toy store on Christmas Eve."
+      },
+      {
+        "id": "tt21285562",
+        "title": "The Dog Stars",
+        "poster": "https://images.metahub.space/poster/small/tt21285562/img",
+        "rating": "6.2",
+        "year": "2026",
+        "overview": "In a post-apocalyptic world, a virus wipes out humanity. Survivors face roaming scavengers called Reapers. Protagonist Hig, a pilot, survived the flu but lost his wife."
+      },
+      {
+        "id": "tt0038650",
+        "title": "It's a Wonderful Life",
+        "poster": "https://images.metahub.space/poster/small/tt0038650/img",
+        "rating": "8.6",
+        "year": "1947",
+        "overview": "An angel is sent from Heaven to help a desperately frustrated businessman see the value of his own life."
+      },
+      {
+        "id": "tt14173636",
+        "title": "The Invite",
+        "poster": "https://images.metahub.space/poster/small/tt14173636/img",
+        "rating": "7.5",
+        "year": "2026",
+        "overview": "Joe and Angela's marriage is on thin ice. When they invite their enigmatic upstairs neighbors for a dinner party, the night spirals into unexpected places."
+      },
+      {
+        "id": "tt2709692",
+        "title": "The Grinch",
+        "poster": "https://images.metahub.space/poster/small/tt2709692/img",
+        "rating": "6.4",
+        "year": "2018",
+        "overview": "A grumpy Grinch plots to ruin Christmas for the village of Whoville."
+      },
+      {
+        "id": "tt0848228",
+        "title": "The Avengers",
+        "poster": "https://images.metahub.space/poster/small/tt0848228/img",
+        "rating": "8.0",
+        "year": "2012",
+        "overview": "Earth's mightiest heroes must come together and learn to fight as a team if they are going to stop the mischievous Loki and his alien army from enslaving humanity."
+      },
+      {
+        "id": "tt0338348",
+        "title": "The Polar Express",
+        "poster": "https://images.metahub.space/poster/small/tt0338348/img",
+        "rating": "6.6",
+        "year": "2004",
+        "overview": "On Christmas Eve, a young boy embarks on a magical adventure to the North Pole on the Polar Express, while learning about friendship, bravery, and the spirit of Christmas."
+      },
+      {
+        "id": "tt7526136",
+        "title": "Heart of the Beast",
+        "poster": "https://images.metahub.space/poster/small/tt7526136/img",
+        "rating": "7.1",
+        "year": "2026",
+        "overview": "After a harrowing plane crash, Special Forces veteran James Belmont and his combat dog, Odin, find themselves stranded deep in the Alaskan wilderness. Together, they are forced into a brutal fight for survival against the elements."
+      },
+      {
+        "id": "tt0096061",
+        "title": "Scrooged",
+        "poster": "https://images.metahub.space/poster/small/tt0096061/img",
+        "rating": "6.9",
+        "year": "1988",
+        "overview": "A selfish, cynical television executive is haunted by three spirits bearing lessons on Christmas Eve."
+      },
+      {
+        "id": "tt4729430",
+        "title": "Klaus",
+        "poster": "https://images.metahub.space/poster/small/tt4729430/img",
+        "rating": "8.2",
+        "year": "2019",
+        "overview": "A simple act of kindness always sparks another, even in a frozen, faraway place. When Smeerensburg's new postman, Jesper, befriends toymaker Klaus, their gifts melt an age-old feud and deliver a sleigh full of holiday traditions."
       },
       {
         "id": "tt0111070",
@@ -403,22 +331,94 @@
         "overview": "When a man inadvertently makes Santa fall off his roof on Christmas Eve, he finds himself magically recruited to take his place."
       },
       {
-        "id": "tt0038650",
-        "title": "It's a Wonderful Life",
-        "poster": "https://images.metahub.space/poster/small/tt0038650/img",
-        "rating": "8.6",
-        "year": "1947",
-        "overview": "An angel is sent from Heaven to help a desperately frustrated businessman see the value of his own life."
+        "id": "tt30144839",
+        "title": "One Battle After Another",
+        "poster": "https://images.metahub.space/poster/small/tt30144839/img",
+        "rating": "7.6",
+        "year": "2025",
+        "overview": "When their enemy resurfaces after 16 years, a group of ex-revolutionaries reunite to rescue the daughter of one of their own."
+      },
+      {
+        "id": "tt35866986",
+        "title": "How to Rob a Bank",
+        "poster": "https://images.metahub.space/poster/small/tt35866986/img",
+        "rating": "",
+        "year": "2026",
+        "overview": "Bank robbers are posting their heists on social media, causing police to chase them."
+      },
+      {
+        "id": "tt35511966",
+        "title": "La bola negra",
+        "poster": "https://images.metahub.space/poster/small/tt35511966/img",
+        "rating": "7.0",
+        "year": "2026",
+        "overview": "Explores what it means to be gay throughout different eras, focusing on \"three existences\" that are connected through themes of sexuality, desire, pain, and inheritance."
+      },
+      {
+        "id": "tt38515310",
+        "title": "A Dog's Perfect Christmas",
+        "poster": "https://images.metahub.space/poster/small/tt38515310/img",
+        "rating": "",
+        "year": "2026",
+        "overview": "A sage basset hound narrates how his family faces turmoil when Mrs. Goss falls into an induced coma, and a new Corgi pup helps unite the scattered household during their mother's absence."
+      },
+      {
+        "id": "tt36413910",
+        "title": "The Mosquito Bowl",
+        "poster": "https://images.metahub.space/poster/small/tt36413910/img",
+        "rating": "",
+        "year": "2026",
+        "overview": "After Pearl Harbor, four star college footballers join the Marines. Before facing Okinawa's invasion, they participate in a historic game with legendary players - for many, their final match."
+      },
+      {
+        "id": "tt12003946",
+        "title": "Violent Night",
+        "poster": "https://images.metahub.space/poster/small/tt12003946/img",
+        "rating": "6.7",
+        "year": "2022",
+        "overview": "When an elite team of mercenaries breaks into a family compound on Christmas Eve, a disgruntled Santa Claus must take them out to save both the hostages and his Holiday."
+      },
+      {
+        "id": "tt14948432",
+        "title": "Red One",
+        "poster": "https://images.metahub.space/poster/small/tt14948432/img",
+        "rating": "6.2",
+        "year": "2024",
+        "overview": "After Santa Claus is kidnapped, the North Pole's Head of Security must team up with a notorious hacker in a globe-trotting, action-packed mission to save Christmas."
+      },
+      {
+        "id": "tt0087182",
+        "title": "Dune",
+        "poster": "https://images.metahub.space/poster/small/tt0087182/img",
+        "rating": "6.2",
+        "year": "1984",
+        "overview": "A Duke's son leads desert warriors against the galactic emperor and his father's evil nemesis to free their desert world from the emperor's rule."
+      },
+      {
+        "id": "tt0120737",
+        "title": "The Lord of the Rings: The Fellowship of the Ring",
+        "poster": "https://images.metahub.space/poster/small/tt0120737/img",
+        "rating": "8.9",
+        "year": "2001",
+        "overview": "A meek Hobbit from the Shire and eight companions set out on a journey to destroy the powerful One Ring and save Middle-earth from the Dark Lord Sauron."
+      },
+      {
+        "id": "tt34374553",
+        "title": "Victorian Psycho",
+        "poster": "https://images.metahub.space/poster/small/tt34374553/img",
+        "rating": "6.1",
+        "year": "2026",
+        "overview": "In 1858, an eccentric young governess, Winifred Notty, arrives at the remote gothic manor Ensor House. As Winifred assimilates, staff begin to inexplicably disappear, and the owners wonder if something is amiss about this new gove..."
       }
     ],
     "电视剧": [
       {
-        "id": "tt36475261",
-        "title": "Pride and Prejudice",
-        "poster": "https://images.metahub.space/poster/small/tt36475261/img",
-        "rating": "",
-        "year": "2026",
-        "overview": "Elizabeth Bennet and wealthy landowner Fitzwilliam Darcy navigate pride and prejudice as obstacles in their complex relationship before finding love and marriage."
+        "id": "tt33043892",
+        "title": "Dexter: Resurrection",
+        "poster": "https://images.metahub.space/poster/small/tt33043892/img",
+        "rating": "9.0",
+        "year": "2025",
+        "overview": "Dexter Morgan awakens from a coma and sets out for New York City, determined to find Harrison and make things right. But when Miami Metro's Angel Batista arrives with questions, Dexter realizes his past is catching up to him fast."
       },
       {
         "id": "tt31614143",
@@ -429,12 +429,12 @@
         "overview": "A wealthy couple's seemingly idyllic life crumbles when disaster strikes on Christmas 1996. The series examines their relationship, parenting, and the carefully constructed image of perfection they maintained before everything cha..."
       },
       {
-        "id": "tt33043892",
-        "title": "Dexter: Resurrection",
-        "poster": "https://images.metahub.space/poster/small/tt33043892/img",
-        "rating": "9.0",
-        "year": "2025",
-        "overview": "Dexter Morgan awakens from a coma and sets out for New York City, determined to find Harrison and make things right. But when Miami Metro's Angel Batista arrives with questions, Dexter realizes his past is catching up to him fast."
+        "id": "tt7441658",
+        "title": "Black Clover",
+        "poster": "https://images.metahub.space/poster/small/tt7441658/img",
+        "rating": "8.2",
+        "year": "2017",
+        "overview": "Asta and Yuno were abandoned together at the same church and have been inseparable since. As children, they promised that they would compete against each other to see who would become the next Emperor Magus."
       },
       {
         "id": "tt26598805",
@@ -445,12 +445,12 @@
         "overview": "Ex-soldier Jonah Lynn leaves Philadelphia for a quiet life. When serial killer Jurek Walter threatens his new home and family, Jonah must protect them, even as he sends his FBI agent daughter Saga to track the killer's last victim."
       },
       {
-        "id": "tt31038430",
-        "title": "The Hunting Wives",
-        "poster": "https://images.metahub.space/poster/small/tt31038430/img",
-        "rating": "6.8",
-        "year": "2025",
-        "overview": "Sophie O'Neil moves to deep East Texas and succumbs to socialite Margo's charms. Her life is soon consumed by obsession, seduction, and murder."
+        "id": "tt11691774",
+        "title": "Only Murders in the Building",
+        "poster": "https://images.metahub.space/poster/small/tt11691774/img",
+        "rating": "8.0",
+        "year": "2021",
+        "overview": "Charles, Oliver and Mabel, three eccentric neighbors, find purpose and chaos in solving murders that hit close to home through their true-crime podcast, turning their New York apartment building into a playground of mystery and mi..."
       },
       {
         "id": "tt9813792",
@@ -461,6 +461,22 @@
         "overview": "A town with a hidden secret experiences strange occurrences that intensify at night. Mysterious forces disrupt everyday routines as residents try to preserve stability and community while attempting to comprehend their surroundings."
       },
       {
+        "id": "tt36475261",
+        "title": "Pride and Prejudice",
+        "poster": "https://images.metahub.space/poster/small/tt36475261/img",
+        "rating": "",
+        "year": "2026",
+        "overview": "Elizabeth Bennet and wealthy landowner Fitzwilliam Darcy navigate pride and prejudice as obstacles in their complex relationship before finding love and marriage."
+      },
+      {
+        "id": "tt16358384",
+        "title": "Tulsa King",
+        "poster": "https://images.metahub.space/poster/small/tt16358384/img",
+        "rating": "7.9",
+        "year": "2022",
+        "overview": "After being released from prison after 25 years, New York Mafia capo Dwight \"The General\" Manfredi is exiled to Tulsa, Oklahoma."
+      },
+      {
         "id": "tt8014982",
         "title": "The Body",
         "poster": "https://images.metahub.space/poster/small/tt8014982/img",
@@ -469,20 +485,20 @@
         "overview": "A group of misbehaving Catholic school girls experience prophetic visions after a dance-team initiation goes wrong, triggering mass hysteria throughout their town."
       },
       {
-        "id": "tt11691774",
-        "title": "Only Murders in the Building",
-        "poster": "https://images.metahub.space/poster/small/tt11691774/img",
-        "rating": "8.0",
-        "year": "2021",
-        "overview": "Charles, Oliver and Mabel, three eccentric neighbors, find purpose and chaos in solving murders that hit close to home through their true-crime podcast, turning their New York apartment building into a playground of mystery and mi..."
+        "id": "tt31038430",
+        "title": "The Hunting Wives",
+        "poster": "https://images.metahub.space/poster/small/tt31038430/img",
+        "rating": "6.8",
+        "year": "2025",
+        "overview": "Sophie O'Neil moves to deep East Texas and succumbs to socialite Margo's charms. Her life is soon consumed by obsession, seduction, and murder."
       },
       {
-        "id": "tt12324366",
-        "title": "Percy Jackson and the Olympians",
-        "poster": "https://images.metahub.space/poster/small/tt12324366/img",
-        "rating": "7.0",
-        "year": "2023",
-        "overview": "Demigod Percy Jackson leads a quest across America to prevent a war among the Olympian gods."
+        "id": "tt4406178",
+        "title": "The Gilded Age",
+        "poster": "https://images.metahub.space/poster/small/tt4406178/img",
+        "rating": "8.1",
+        "year": "2022",
+        "overview": "The conflicts surrounding the new money Russell family and their old money neighbors, the van Rhijn family, in 1880s New York City high society."
       },
       {
         "id": "tt31510819",
@@ -493,20 +509,12 @@
         "overview": "Power is up for grabs as two warring crime families clash in a battle that threatens to topple empires. In the crossfire stands Harry Da Souza, a street-smart 'fixer' who knows too well where loyalties lie when opposing forces col..."
       },
       {
-        "id": "tt7441658",
-        "title": "Black Clover",
-        "poster": "https://images.metahub.space/poster/small/tt7441658/img",
-        "rating": "8.2",
+        "id": "tt4276618",
+        "title": "C.B. Strike",
+        "poster": "https://images.metahub.space/poster/small/tt4276618/img",
+        "rating": "7.9",
         "year": "2017",
-        "overview": "Asta and Yuno were abandoned together at the same church and have been inseparable since. As children, they promised that they would compete against each other to see who would become the next Emperor Magus."
-      },
-      {
-        "id": "tt18224594",
-        "title": "Blade Runner 2099",
-        "poster": "https://images.metahub.space/poster/small/tt18224594/img",
-        "rating": "",
-        "year": "2026",
-        "overview": "Takes place fifty years after the events of \"Blade Runner 2049\"."
+        "overview": "Private investigator and war veteran Cormoran Strike and his assistant Robin Ellacott use their unique skills to investigate complex cases that the London police are unable to solve."
       },
       {
         "id": "tt7631058",
@@ -525,36 +533,12 @@
         "overview": "A detective turned restaurant inspector in Key West is pulled into a world of greed and corruption after a tourist finds a severed arm while fishing. And yes, there's a monkey."
       },
       {
-        "id": "tt16358384",
-        "title": "Tulsa King",
-        "poster": "https://images.metahub.space/poster/small/tt16358384/img",
-        "rating": "7.9",
-        "year": "2022",
-        "overview": "After being released from prison after 25 years, New York Mafia capo Dwight \"The General\" Manfredi is exiled to Tulsa, Oklahoma."
-      },
-      {
-        "id": "tt4406178",
-        "title": "The Gilded Age",
-        "poster": "https://images.metahub.space/poster/small/tt4406178/img",
-        "rating": "8.1",
-        "year": "2022",
-        "overview": "The conflicts surrounding the new money Russell family and their old money neighbors, the van Rhijn family, in 1880s New York City high society."
-      },
-      {
         "id": "tt11041332",
         "title": "Yellowjackets",
         "poster": "https://images.metahub.space/poster/small/tt11041332/img",
         "rating": "7.7",
         "year": "2021",
         "overview": "A wildly talented girls' high school soccer team become the unlucky survivors of a plane crash deep in the Canadian wilderness."
-      },
-      {
-        "id": "tt4276618",
-        "title": "C.B. Strike",
-        "poster": "https://images.metahub.space/poster/small/tt4276618/img",
-        "rating": "7.9",
-        "year": "2017",
-        "overview": "Private investigator and war veteran Cormoran Strike and his assistant Robin Ellacott use their unique skills to investigate complex cases that the London police are unable to solve."
       },
       {
         "id": "tt0944947",
@@ -565,20 +549,12 @@
         "overview": "Nine noble families vie for control of Westeros and the Iron Throne, while an ancient threat beyond The Wall begins to stir."
       },
       {
-        "id": "tt5875444",
-        "title": "Slow Horses",
-        "poster": "https://images.metahub.space/poster/small/tt5875444/img",
-        "rating": "8.4",
-        "year": "2022",
-        "overview": "A dysfunctional team of MI5 agents navigate the espionage world's smoke and mirrors to defend the UK from sinister forces."
-      },
-      {
-        "id": "tt27497448",
-        "title": "A Knight of the Seven Kingdoms",
-        "poster": "https://images.metahub.space/poster/small/tt27497448/img",
-        "rating": "8.6",
+        "id": "tt18224594",
+        "title": "Blade Runner 2099",
+        "poster": "https://images.metahub.space/poster/small/tt18224594/img",
+        "rating": "",
         "year": "2026",
-        "overview": "A century before the events of \"Game of Thrones,\" Ser Duncan the Tall, and his squire, Egg, wander through Westeros while the Targaryen dynasty rule the Iron Throne. Great destinies and enemies await the incomparable friends."
+        "overview": "Takes place fifty years after the events of \"Blade Runner 2049\"."
       },
       {
         "id": "tt1196946",
@@ -589,36 +565,12 @@
         "overview": "Famous \"psychic\" Patrick Jane outs himself as a fake, and using his heightened observational skills and impeccable knowledge of the human psyche, he works with the police so he can find \"Red John\", the madman who killed his family."
       },
       {
-        "id": "tt21097264",
-        "title": "East of Eden",
-        "poster": "https://images.metahub.space/poster/small/tt21097264/img",
-        "rating": "8.1",
-        "year": "2026",
-        "overview": "In the farmlands of the Salinas Valley in California, successive generations of two families, the Trasks and the Hamiltons, are destined to reenact the fateful story of Cain and Abel."
-      },
-      {
-        "id": "tt27995113",
-        "title": "Black Doves",
-        "poster": "https://images.metahub.space/poster/small/tt27995113/img",
-        "rating": "7.2",
-        "year": "2024",
-        "overview": "After her lover is murdered by members of London's underworld, a spy - who is publicly the wife of the British Defence Secretary - is protected by an old friend from their agency."
-      },
-      {
-        "id": "tt23112594",
-        "title": "VisionQuest",
-        "poster": "https://images.metahub.space/poster/small/tt23112594/img",
-        "rating": "7.8",
-        "year": "2026",
-        "overview": "Vision is faced with many challenges while trying to regain his memory and humanity."
-      },
-      {
-        "id": "tt0903747",
-        "title": "Breaking Bad",
-        "poster": "https://images.metahub.space/poster/small/tt0903747/img",
-        "rating": "9.5",
-        "year": "2008",
-        "overview": "A chemistry teacher diagnosed with inoperable lung cancer turns to manufacturing and selling methamphetamine with a former student to secure his family's future."
+        "id": "tt12324366",
+        "title": "Percy Jackson and the Olympians",
+        "poster": "https://images.metahub.space/poster/small/tt12324366/img",
+        "rating": "7.0",
+        "year": "2023",
+        "overview": "Demigod Percy Jackson leads a quest across America to prevent a war among the Olympian gods."
       },
       {
         "id": "tt9140554",
@@ -629,12 +581,28 @@
         "overview": "The mercurial villain Loki resumes his role as the God of Mischief in a new series that takes place after the events of “Avengers: Endgame.”"
       },
       {
-        "id": "tt13111078",
-        "title": "Lioness",
-        "poster": "https://images.metahub.space/poster/small/tt13111078/img",
-        "rating": "7.9",
-        "year": "2023",
-        "overview": "CIA operative Joe McNamara and her team attempt to balance their personal and professional lives as the tip of the spear in the agency's war on terror."
+        "id": "tt5875444",
+        "title": "Slow Horses",
+        "poster": "https://images.metahub.space/poster/small/tt5875444/img",
+        "rating": "8.4",
+        "year": "2022",
+        "overview": "A dysfunctional team of MI5 agents navigate the espionage world's smoke and mirrors to defend the UK from sinister forces."
+      },
+      {
+        "id": "tt21097264",
+        "title": "East of Eden",
+        "poster": "https://images.metahub.space/poster/small/tt21097264/img",
+        "rating": "8.1",
+        "year": "2026",
+        "overview": "In the farmlands of the Salinas Valley in California, successive generations of two families, the Trasks and the Hamiltons, are destined to reenact the fateful story of Cain and Abel."
+      },
+      {
+        "id": "tt0903747",
+        "title": "Breaking Bad",
+        "poster": "https://images.metahub.space/poster/small/tt0903747/img",
+        "rating": "9.5",
+        "year": "2008",
+        "overview": "A chemistry teacher diagnosed with inoperable lung cancer turns to manufacturing and selling methamphetamine with a former student to secure his family's future."
       },
       {
         "id": "tt7587890",
@@ -645,12 +613,20 @@
         "overview": "Starting over isn't easy, especially for John Nolan who, after a life-altering incident, is pursuing his dream of joining the LAPD. As their oldest rookie, he's met with skepticism from those who see him as just a walking midlife ..."
       },
       {
-        "id": "tt21906238",
-        "title": "Rivals",
-        "poster": "https://images.metahub.space/poster/small/tt21906238/img",
-        "rating": "7.9",
-        "year": "2024",
-        "overview": "Follows Rupert Campbell-Black and Tony Baddingham as they have a longstanding rivalry that comes to a head."
+        "id": "tt23112594",
+        "title": "VisionQuest",
+        "poster": "https://images.metahub.space/poster/small/tt23112594/img",
+        "rating": "7.8",
+        "year": "2026",
+        "overview": "Vision is faced with many challenges while trying to regain his memory and humanity."
+      },
+      {
+        "id": "tt27497448",
+        "title": "A Knight of the Seven Kingdoms",
+        "poster": "https://images.metahub.space/poster/small/tt27497448/img",
+        "rating": "8.6",
+        "year": "2026",
+        "overview": "A century before the events of \"Game of Thrones,\" Ser Duncan the Tall, and his squire, Egg, wander through Westeros while the Targaryen dynasty rule the Iron Throne. Great destinies and enemies await the incomparable friends."
       },
       {
         "id": "tt0773262",
@@ -659,6 +635,142 @@
         "rating": "8.6",
         "year": "2006",
         "overview": "He's smart. He's lovable. He's Dexter Morgan, America's favorite serial killer, who spends his days solving crimes and his nights committing them."
+      },
+      {
+        "id": "tt31710249",
+        "title": "Stick",
+        "poster": "https://images.metahub.space/poster/small/tt31710249/img",
+        "rating": "7.2",
+        "year": "2025",
+        "overview": "An over-the-hill ex-golfer, fired from his job, sees hope in coaching a troubled teen prodigy after his wife leaves him, staking his future on the youth's success."
+      },
+      {
+        "id": "tt27995113",
+        "title": "Black Doves",
+        "poster": "https://images.metahub.space/poster/small/tt27995113/img",
+        "rating": "7.2",
+        "year": "2024",
+        "overview": "After her lover is murdered by members of London's underworld, a spy - who is publicly the wife of the British Defence Secretary - is protected by an old friend from their agency."
+      },
+      {
+        "id": "tt13111078",
+        "title": "Lioness",
+        "poster": "https://images.metahub.space/poster/small/tt13111078/img",
+        "rating": "7.9",
+        "year": "2023",
+        "overview": "CIA operative Joe McNamara and her team attempt to balance their personal and professional lives as the tip of the spear in the agency's war on terror."
+      },
+      {
+        "id": "tt6151526",
+        "title": "The Rainmaker",
+        "poster": "https://images.metahub.space/poster/small/tt6151526/img",
+        "rating": "7.1",
+        "year": "2025",
+        "overview": "Based on the 1995 novel by John Grisham, the series follows a young lawyer who finds himself trapped by the dangerous firm that has hired him."
+      },
+      {
+        "id": "tt14688458",
+        "title": "Silo",
+        "poster": "https://images.metahub.space/poster/small/tt14688458/img",
+        "rating": "8.1",
+        "year": "2023",
+        "overview": "Men and women live in a giant silo underground with several regulations which they believe are in place to protect them from the toxic and ruined world on the surface."
+      },
+      {
+        "id": "tt2560140",
+        "title": "Attack on Titan",
+        "poster": "https://images.metahub.space/poster/small/tt2560140/img",
+        "rating": "9.1",
+        "year": "2013",
+        "overview": "In a world where humanity shelters behind towering walls from man-eating Titans, a determined teen joins the elite Survey Corps to fight the giants and uncover the secrets of their origin."
+      },
+      {
+        "id": "tt31938062",
+        "title": "The Pitt",
+        "poster": "https://images.metahub.space/poster/small/tt31938062/img",
+        "rating": "8.9",
+        "year": "2025",
+        "overview": "The daily lives of healthcare professionals in a Pittsburgh hospital as they juggle personal crises, workplace politics, and the emotional toll of treating critically ill patients, revealing the resilience required in their noble ..."
+      },
+      {
+        "id": "tt0141842",
+        "title": "The Sopranos",
+        "poster": "https://images.metahub.space/poster/small/tt0141842/img",
+        "rating": "9.2",
+        "year": "1999",
+        "overview": "New Jersey mob boss Tony Soprano deals with personal and professional issues in his home and business life that affect his mental state, leading him to seek professional psychiatric counseling."
+      },
+      {
+        "id": "tt32378211",
+        "title": "Mistletoe Murders",
+        "poster": "https://images.metahub.space/poster/small/tt32378211/img",
+        "rating": "7.6",
+        "year": "2024",
+        "overview": "Christmas store owner Emily Lane's sleuthing skills are put to the test as she investigates local murders. Despite Detective Sam Wilner's growing affection for her, Emily's enigmatic past raises suspicions about her true motives."
+      },
+      {
+        "id": "tt9288030",
+        "title": "Reacher",
+        "poster": "https://images.metahub.space/poster/small/tt9288030/img",
+        "rating": "8.0",
+        "year": "2022",
+        "overview": "Itinerant former military policeman Jack Reacher solves crimes and metes out his own brand of street justice. Based on the novels by Lee Child."
+      },
+      {
+        "id": "tt21906238",
+        "title": "Rivals",
+        "poster": "https://images.metahub.space/poster/small/tt21906238/img",
+        "rating": "7.9",
+        "year": "2024",
+        "overview": "Follows Rupert Campbell-Black and Tony Baddingham as they have a longstanding rivalry that comes to a head."
+      },
+      {
+        "id": "tt10466872",
+        "title": "Dune: Prophecy",
+        "poster": "https://images.metahub.space/poster/small/tt10466872/img",
+        "rating": "7.3",
+        "year": "2024",
+        "overview": "Two Harkonnen sisters combat forces that threaten the future of humankind and establish the fabled sect that will become known as the Bene Gesserit."
+      },
+      {
+        "id": "tt10986410",
+        "title": "Ted Lasso",
+        "poster": "https://images.metahub.space/poster/small/tt10986410/img",
+        "rating": "8.7",
+        "year": "2020",
+        "overview": "American college football coach Ted Lasso is hired to manage AFC Richmond, a struggling English soccer club, and must win over skeptical players, staff, and fans."
+      },
+      {
+        "id": "tt33332385",
+        "title": "Widow's Bay",
+        "poster": "https://images.metahub.space/poster/small/tt33332385/img",
+        "rating": "8.1",
+        "year": "2026",
+        "overview": "A skeptical mayor leads the superstitious residents of a cursed New England island."
+      },
+      {
+        "id": "tt13210838",
+        "title": "The Gentlemen",
+        "poster": "https://images.metahub.space/poster/small/tt13210838/img",
+        "rating": "8.1",
+        "year": "2024",
+        "overview": "When aristocratic Eddie inherits the family estate, he discovers that it's home to a huge weed empire, and its proprietors aren't going anywhere."
+      },
+      {
+        "id": "tt0460681",
+        "title": "Supernatural",
+        "poster": "https://images.metahub.space/poster/small/tt0460681/img",
+        "rating": "8.4",
+        "year": "2005",
+        "overview": "Two brothers follow their father's footsteps as hunters, fighting evil supernatural beings of many kinds, including monsters, demons, and gods that roam the earth."
+      },
+      {
+        "id": "tt4574334",
+        "title": "Stranger Things",
+        "poster": "https://images.metahub.space/poster/small/tt4574334/img",
+        "rating": "8.6",
+        "year": "2016",
+        "overview": "In 1980s Indiana, a group of young friends witness supernatural forces and secret government exploits. As they search for answers, the children unravel a series of extraordinary mysteries."
       },
       {
         "id": "tt36843594",
@@ -677,78 +789,6 @@
         "overview": "The Chosen is a historical drama based on the life of Jesus and those who knew him. Set against the backdrop of Roman oppression in first-century Israel, the series shares an authentic look at Jesus' revolutionary life and teachings."
       },
       {
-        "id": "tt13210838",
-        "title": "The Gentlemen",
-        "poster": "https://images.metahub.space/poster/small/tt13210838/img",
-        "rating": "8.1",
-        "year": "2024",
-        "overview": "When aristocratic Eddie inherits the family estate, he discovers that it's home to a huge weed empire, and its proprietors aren't going anywhere."
-      },
-      {
-        "id": "tt31710249",
-        "title": "Stick",
-        "poster": "https://images.metahub.space/poster/small/tt31710249/img",
-        "rating": "7.2",
-        "year": "2025",
-        "overview": "An over-the-hill ex-golfer, fired from his job, sees hope in coaching a troubled teen prodigy after his wife leaves him, staking his future on the youth's success."
-      },
-      {
-        "id": "tt31842126",
-        "title": "The Good Daughter",
-        "poster": "https://images.metahub.space/poster/small/tt31842126/img",
-        "rating": "",
-        "year": "2026",
-        "overview": "The Quinn sisters, Samantha and Charlotte, have spent the last twenty-eight years trying to piece together the lives that were fractured by a single night of violence."
-      },
-      {
-        "id": "tt14688458",
-        "title": "Silo",
-        "poster": "https://images.metahub.space/poster/small/tt14688458/img",
-        "rating": "8.1",
-        "year": "2023",
-        "overview": "Men and women live in a giant silo underground with several regulations which they believe are in place to protect them from the toxic and ruined world on the surface."
-      },
-      {
-        "id": "tt10986410",
-        "title": "Ted Lasso",
-        "poster": "https://images.metahub.space/poster/small/tt10986410/img",
-        "rating": "8.7",
-        "year": "2020",
-        "overview": "American college football coach Ted Lasso is hired to manage AFC Richmond, a struggling English soccer club, and must win over skeptical players, staff, and fans."
-      },
-      {
-        "id": "tt11379026",
-        "title": "Ghosts",
-        "poster": "https://images.metahub.space/poster/small/tt11379026/img",
-        "rating": "7.9",
-        "year": "2021",
-        "overview": "A young couple, Sam and Jay, inherit a haunted mansion and, unaware of their invisible housemates, plan to turn it into a B&amp;B. Their lives become much more complicated after a fall causes Sam to see the ghosts. Based on the UK ser..."
-      },
-      {
-        "id": "tt9288030",
-        "title": "Reacher",
-        "poster": "https://images.metahub.space/poster/small/tt9288030/img",
-        "rating": "8.0",
-        "year": "2022",
-        "overview": "Itinerant former military policeman Jack Reacher solves crimes and metes out his own brand of street justice. Based on the novels by Lee Child."
-      },
-      {
-        "id": "tt2560140",
-        "title": "Attack on Titan",
-        "poster": "https://images.metahub.space/poster/small/tt2560140/img",
-        "rating": "9.1",
-        "year": "2013",
-        "overview": "In a world where humanity shelters behind towering walls from man-eating Titans, a determined teen joins the elite Survey Corps to fight the giants and uncover the secrets of their origin."
-      },
-      {
-        "id": "tt0141842",
-        "title": "The Sopranos",
-        "poster": "https://images.metahub.space/poster/small/tt0141842/img",
-        "rating": "9.2",
-        "year": "1999",
-        "overview": "New Jersey mob boss Tony Soprano deals with personal and professional issues in his home and business life that affect his mental state, leading him to seek professional psychiatric counseling."
-      },
-      {
         "id": "tt0386676",
         "title": "The Office",
         "poster": "https://images.metahub.space/poster/small/tt0386676/img",
@@ -757,60 +797,20 @@
         "overview": "A mockumentary on a group of typical office workers, where the workday consists of ego clashes, inappropriate behavior, tedium and romance."
       },
       {
-        "id": "tt32378211",
-        "title": "Mistletoe Murders",
-        "poster": "https://images.metahub.space/poster/small/tt32378211/img",
-        "rating": "7.6",
+        "id": "tt14186672",
+        "title": "Landman",
+        "poster": "https://images.metahub.space/poster/small/tt14186672/img",
+        "rating": "8.2",
         "year": "2024",
-        "overview": "Christmas store owner Emily Lane's sleuthing skills are put to the test as she investigates local murders. Despite Detective Sam Wilner's growing affection for her, Emily's enigmatic past raises suspicions about her true motives."
+        "overview": "A modern-day tale of fortune seeking in the world of West Texas oil rigs."
       },
       {
-        "id": "tt6151526",
-        "title": "The Rainmaker",
-        "poster": "https://images.metahub.space/poster/small/tt6151526/img",
-        "rating": "7.1",
-        "year": "2025",
-        "overview": "Based on the 1995 novel by John Grisham, the series follows a young lawyer who finds himself trapped by the dangerous firm that has hired him."
-      },
-      {
-        "id": "tt33332385",
-        "title": "Widow's Bay",
-        "poster": "https://images.metahub.space/poster/small/tt33332385/img",
+        "id": "tt1520211",
+        "title": "The Walking Dead",
+        "poster": "https://images.metahub.space/poster/small/tt1520211/img",
         "rating": "8.1",
-        "year": "2026",
-        "overview": "A skeptical mayor leads the superstitious residents of a cursed New England island."
-      },
-      {
-        "id": "tt0364845",
-        "title": "NCIS",
-        "poster": "https://images.metahub.space/poster/small/tt0364845/img",
-        "rating": "7.8",
-        "year": "2003",
-        "overview": "Follows the Major Case Response Team (MCRT for short) of the Naval Criminal Investigative Servic (also known as NCIS) as they investigate criminal cases connected to the US Navy and Marines Corps personnel and their families."
-      },
-      {
-        "id": "tt13875494",
-        "title": "Tracker",
-        "poster": "https://images.metahub.space/poster/small/tt13875494/img",
-        "rating": "7.2",
-        "year": "2024",
-        "overview": "Colter Shaw travels the country in his old-school RV, helping police and private citizens solve crimes and locate missing persons--until his latest case changes everything."
-      },
-      {
-        "id": "tt31938062",
-        "title": "The Pitt",
-        "poster": "https://images.metahub.space/poster/small/tt31938062/img",
-        "rating": "8.9",
-        "year": "2025",
-        "overview": "The daily lives of healthcare professionals in a Pittsburgh hospital as they juggle personal crises, workplace politics, and the emotional toll of treating critically ill patients, revealing the resilience required in their noble ..."
-      },
-      {
-        "id": "tt36329495",
-        "title": "Honey",
-        "poster": "https://images.metahub.space/poster/small/tt36329495/img",
-        "rating": "",
-        "year": "2026",
-        "overview": "In 1982, MI6 deep cover agent Marta must evade detection by Friedrich Bauman, the Stasi's new Counter Espionage chief, while operating in hostile territory during the Cold War."
+        "year": "2010",
+        "overview": "Sheriff Deputy Rick Grimes wakes up from a coma to learn the world is in ruins and must lead a group of survivors to stay alive."
       }
     ],
     "综艺": [
@@ -863,14 +863,6 @@
         "overview": "In this competition of intelligence, contestants face off in games of wit and strategy to be crowned winner and go home with the ultimate prize."
       },
       {
-        "id": "tt1877368",
-        "title": "The Great British Baking Show",
-        "poster": "https://images.metahub.space/poster/small/tt1877368/img",
-        "rating": "8.6",
-        "year": "2010",
-        "overview": "Bakers attempt three challenges each week trying to impress the judges enough to go through to the next round and eventually are crowned Britain's best amateur baker."
-      },
-      {
         "id": "tt1628033",
         "title": "Top Gear",
         "poster": "https://images.metahub.space/poster/small/tt1628033/img",
@@ -901,14 +893,6 @@
         "rating": "8.7",
         "year": "2016",
         "overview": "Jeremy, Richard and James embark on an adventure across the globe, driving new and exciting automobiles from manufacturers all over the world."
-      },
-      {
-        "id": "tt2342499",
-        "title": "Below Deck",
-        "poster": "https://images.metahub.space/poster/small/tt2342499/img",
-        "rating": "7.5",
-        "year": "2013",
-        "overview": "A young and single crew lives, loves and works aboard a luxurious yacht, meeting the ever-changing needs of demanding clients while visiting some of the world's most beautiful destinations."
       },
       {
         "id": "tt0437005",
@@ -999,14 +983,6 @@
         "overview": "A peek inside the unconventional lives of six successful women navigating an exclusive social circle in a city where religion, status and perfection are praised to the highest degree."
       },
       {
-        "id": "tt0163507",
-        "title": "Whose Line Is It Anyway?",
-        "poster": "https://images.metahub.space/poster/small/tt0163507/img",
-        "rating": "8.5",
-        "year": "1998",
-        "overview": "Improvisational comedy competition show in which four members of the regular cast as comedians and often with guest appearances with other comedians and celebrities and members of the audience perform various comic games and sketc..."
-      },
-      {
         "id": "tt2815522",
         "title": "Southern Charm",
         "poster": "https://images.metahub.space/poster/small/tt2815522/img",
@@ -1039,6 +1015,14 @@
         "overview": "Docuseries chronicling the purchase and stewardship of Wrexham AFC, one of professional football's oldest clubs, by two Hollywood actors, Ryan Reynolds and Rob McElhenney."
       },
       {
+        "id": "tt2342499",
+        "title": "Below Deck",
+        "poster": "https://images.metahub.space/poster/small/tt2342499/img",
+        "rating": "7.5",
+        "year": "2013",
+        "overview": "A young and single crew lives, loves and works aboard a luxurious yacht, meeting the ever-changing needs of demanding clients while visiting some of the world's most beautiful destinations."
+      },
+      {
         "id": "tt1800864",
         "title": "Gold Rush",
         "poster": "https://images.metahub.space/poster/small/tt1800864/img",
@@ -1047,28 +1031,20 @@
         "overview": "A reality TV show that follows crews mining the gold placer deposits of the Yukon Territory."
       },
       {
+        "id": "tt0163507",
+        "title": "Whose Line Is It Anyway?",
+        "poster": "https://images.metahub.space/poster/small/tt0163507/img",
+        "rating": "8.5",
+        "year": "1998",
+        "overview": "Improvisational comedy competition show in which four members of the regular cast as comedians and often with guest appearances with other comedians and celebrities and members of the audience perform various comic games and sketc..."
+      },
+      {
         "id": "tt32491422",
         "title": "Million Dollar Secret",
         "poster": "https://images.metahub.space/poster/small/tt32491422/img",
         "rating": "7.7",
         "year": "2025",
         "overview": "One player starts with $1 million, while 11 others engage in a countrywide pursuit to track and capture them, hoping to claim the cash prize for themselves."
-      },
-      {
-        "id": "tt4226226",
-        "title": "Holiday Baking Championship",
-        "poster": "https://images.metahub.space/poster/small/tt4226226/img",
-        "rating": "7.5",
-        "year": "2014",
-        "overview": "Eight bakers compete in making delicious and innovative holiday treats for a chance to be named the Holiday Baking Champion and win $50,000."
-      },
-      {
-        "id": "tt0983514",
-        "title": "Ramsay's Kitchen Nightmares USA",
-        "poster": "https://images.metahub.space/poster/small/tt0983514/img",
-        "rating": "7.5",
-        "year": "2007",
-        "overview": "Gordon Ramsay visits struggling restaurants across America and spends one week trying to help them become successful."
       },
       {
         "id": "tt34599590",
@@ -1087,12 +1063,28 @@
         "overview": "The globe-trotting adventures of big wave surfer Garrett McNamara, his family, and fellow surfers."
       },
       {
+        "id": "tt0983514",
+        "title": "Ramsay's Kitchen Nightmares USA",
+        "poster": "https://images.metahub.space/poster/small/tt0983514/img",
+        "rating": "7.5",
+        "year": "2007",
+        "overview": "Gordon Ramsay visits struggling restaurants across America and spends one week trying to help them become successful."
+      },
+      {
         "id": "tt1785123",
         "title": "Storage Wars",
         "poster": "https://images.metahub.space/poster/small/tt1785123/img",
         "rating": "6.3",
         "year": "2010",
         "overview": "The same folks gather at the sales of storage units that have been abandoned by their renters. Having no clue what's inside, there are just enough instances where the buyers hit pay dirt to keep them, as well as the TV audience, a..."
+      },
+      {
+        "id": "tt19037550",
+        "title": "Love on the Spectrum U.S.",
+        "poster": "https://images.metahub.space/poster/small/tt19037550/img",
+        "rating": "8.5",
+        "year": "2022",
+        "overview": "It follows people on the autism spectrum as they navigate the world of dating and relationships."
       },
       {
         "id": "tt32460481",
@@ -1127,12 +1119,20 @@
         "overview": "A team of experts and scientists undertakes exhaustive research at Skinwalker Ranch, an infamous location for paranormal activity and UFO sightings."
       },
       {
-        "id": "tt19037550",
-        "title": "Love on the Spectrum U.S.",
-        "poster": "https://images.metahub.space/poster/small/tt19037550/img",
-        "rating": "8.5",
+        "id": "tt25274446",
+        "title": "Physical: 100",
+        "poster": "https://images.metahub.space/poster/small/tt25274446/img",
+        "rating": "7.7",
+        "year": "2023",
+        "overview": "One hundred contestants in top physical shape compete in a series of grueling challenges to claim the honor - and cash reward - as the last one standing."
+      },
+      {
+        "id": "tt14669850",
+        "title": "Next Level Chef",
+        "poster": "https://images.metahub.space/poster/small/tt14669850/img",
+        "rating": "7.1",
         "year": "2022",
-        "overview": "It follows people on the autism spectrum as they navigate the world of dating and relationships."
+        "overview": "Gordon Ramsay, Nyesha Arrington, and Richard Blais compete together on what is the next evolution in cooking competitions."
       },
       {
         "id": "tt0403778",
@@ -1157,14 +1157,6 @@
         "rating": "6.9",
         "year": "2025",
         "overview": "In Japan's first dating show for rebellious yankiis, 11 singles butt heads, forge bonds and live together for 14 days as they go all out to find the one."
-      },
-      {
-        "id": "tt8641686",
-        "title": "Mortimer & Whitehouse: Gone Fishing",
-        "poster": "https://images.metahub.space/poster/small/tt8641686/img",
-        "rating": "9.0",
-        "year": "2018",
-        "overview": "After life-changing heart surgeries, good friends Bob Mortimer and Paul Whitehouse embark on a relaxing yet epic journey around Britain, eating great food and attempting to catch some of the nation's iconic fish."
       },
       {
         "id": "tt7914040",
@@ -1213,6 +1205,14 @@
         "rating": "6.9",
         "year": "1978",
         "overview": "Card Sharks is an American television game show created by Chester Feldman for Mark Goodson-Bill Todman Productions. Two contestants compete for control of a row of oversized playing cards by answering questions posed by the host and then guessing if the next card is higher or lower in value than the previous one. The concept has been made into a series four separate times since its debut in 1978, and also appeared as part of CBS's Gameshow Marathon. The primary announcer for the first three series was Gene Wood."
+      },
+      {
+        "id": "tt0123357",
+        "title": "The People's Court",
+        "poster": "https://live.metahub.space/poster/small/tt0123357/img",
+        "rating": "6.5",
+        "year": "1981",
+        "overview": "The People's Court is an American arbitration-based reality court show currently presided over by retired Florida State Circuit Court Judge Marilyn Milian. Milian, the show's longest-reigning arbiter, handles small claims disputes in a simulated courtroom set.\n\nThe People's Court has had two contrasting lives. The show's first life was presided over solely by former Los Angeles County Superior Court Judge Joseph Wapner. His tenure lasted from the show's debut on September 14, 1981, until May 21, 1993, when the show was cancelled due to low ratings. This left the show with a total of 2,484 ½-hour episodes and 12 seasons. The show was taped in Los Angeles during its first life. After being cancelled, reruns aired until September 9, 1994."
       }
     ],
     "动漫": [
@@ -1281,20 +1281,20 @@
         "overview": "Sin Yeong-U (a.k.a. Grid), an unlucky man in life and a low-level player in the popular VR game “Satisfy,” finds a powerful item that earns him a rare legendary class title: “Pagma’s Successor.” He’s now a skilled blacksmith who can forge unique weapons and equip the game’s most powerful gear. Grid resolves to use his new abilities to achieve fame and fortune, but as his very existence begins to stir up trouble in Satisfy, he realizes that life as a legend may be more than he bargained for….\n\n(Source: Tapas, edited)"
       },
       {
-        "id": "6448",
-        "title": "Hunter x Hunter (2011)",
-        "poster": "https://media.kitsu.app/anime/poster_images/6448/large.jpg",
-        "rating": "8.4",
-        "year": "2011",
-        "overview": "Hunter x Hunter is set in a world where Hunters exist to perform all manner of dangerous tasks like capturing criminals and bravely searching for lost treasures in uncharted territories. Twelve-year-old Gon Freecss is determined to become the best Hunter possible in hopes of finding his father, who was a Hunter himself and had long ago abandoned his young son. However, Gon soon realizes the path to achieving his goals is far more challenging than he could have ever imagined.\n\nAlong the way to becoming an official Hunter, Gon befriends the lively doctor-in-training Leorio, vengeful Kurapika, and rebellious ex-assassin Killua. To attain their own goals and desires, together the four of them take the Hunter Exam, notorious for its low success rate and high probability of death. Throughout their journey, Gon and his friends embark on an adventure that puts them through many hardships and struggles. They will meet a plethora of monsters, creatures, and characters—all while learning what being a Hunter truly means.\n\n(Source: MAL Rewrite)"
-      },
-      {
         "id": "11614",
         "title": "Kimi no Na wa.",
         "poster": "https://media.kitsu.app/anime/poster_images/11614/large.jpg",
         "rating": "8.3",
         "year": "2016",
         "overview": "From director Makoto Shinkai, the innovative mind behind Voices of a Distant Star and 5 Centimeters Per Second, comes a beautiful masterpiece about time, the thread of fate, and the hearts of two young souls.\n\nThe day the stars fell, two lives changed forever. High schoolers Mitsuha and Taki are complete strangers living separate lives. But one night, they suddenly switch places. Mitsuha wakes up in Taki’s body, and he in hers. This bizarre occurrence continues to happen randomly, and the two must adjust their lives around each other. Yet, somehow, it works. They build a connection and communicate by leaving notes, messages, and more importantly, an imprint.\n\nWhen a dazzling comet lights up the night’s sky, it dawns on them. They want something more from this connection—a chance to meet, an opportunity to truly know each other. Tugging at the string of fate, they try to find a way to each other. But distance isn’t the only thing keeping them apart. Is their bond strong enough to face the cruel irony of time? Or is their meeting nothing more than a wish upon the stars?\n\n(Source: FUNimation Films)"
+      },
+      {
+        "id": "6448",
+        "title": "Hunter x Hunter (2011)",
+        "poster": "https://media.kitsu.app/anime/poster_images/6448/large.jpg",
+        "rating": "8.4",
+        "year": "2011",
+        "overview": "Hunter x Hunter is set in a world where Hunters exist to perform all manner of dangerous tasks like capturing criminals and bravely searching for lost treasures in uncharted territories. Twelve-year-old Gon Freecss is determined to become the best Hunter possible in hopes of finding his father, who was a Hunter himself and had long ago abandoned his young son. However, Gon soon realizes the path to achieving his goals is far more challenging than he could have ever imagined.\n\nAlong the way to becoming an official Hunter, Gon befriends the lively doctor-in-training Leorio, vengeful Kurapika, and rebellious ex-assassin Killua. To attain their own goals and desires, together the four of them take the Hunter Exam, notorious for its low success rate and high probability of death. Throughout their journey, Gon and his friends embark on an adventure that puts them through many hardships and struggles. They will meet a plethora of monsters, creatures, and characters—all while learning what being a Hunter truly means.\n\n(Source: MAL Rewrite)"
       }
     ],
     "短剧": [
@@ -1307,20 +1307,20 @@
         "overview": "A collection of animated short stories that span various genres including science fiction, fantasy, horror and comedy."
       },
       {
-        "id": "tt7678620",
-        "title": "Bluey",
-        "poster": "https://images.metahub.space/poster/small/tt7678620/img",
-        "rating": "9.2",
-        "year": "2018",
-        "overview": "Bluey, a playful six-year-old Blue Heeler puppy, turns everyday family life with her parents and little sister Bingo into imaginative games and heartfelt adventures."
-      },
-      {
         "id": "tt33204697",
         "title": "Secret Level",
         "poster": "https://images.metahub.space/poster/small/tt33204697/img",
         "rating": "7.3",
         "year": "2024",
         "overview": "Original stories set within the worlds of iconic video games are featured in this animated anthology series."
+      },
+      {
+        "id": "tt7678620",
+        "title": "Bluey",
+        "poster": "https://images.metahub.space/poster/small/tt7678620/img",
+        "rating": "9.2",
+        "year": "2018",
+        "overview": "Bluey, a playful six-year-old Blue Heeler puppy, turns everyday family life with her parents and little sister Bingo into imaginative games and heartfelt adventures."
       },
       {
         "id": "tt3718778",
@@ -1363,14 +1363,6 @@
         "overview": "A team of intergalactic warriors fight to protect the Earth, but the combination of three highly trained beings and one quirky young boy leaves the team struggling to overcome the dangerous scenarios that they face."
       },
       {
-        "id": "tt4859164",
-        "title": "The Loud House",
-        "poster": "https://images.metahub.space/poster/small/tt4859164/img",
-        "rating": "6.9",
-        "year": "2015",
-        "overview": "Lincoln Loud is an eleven-year-old boy who lives with ten sisters. With the help of his right-hand man Clyde, Lincoln finds new ways to survive in such a large family every day."
-      },
-      {
         "id": "tt0437745",
         "title": "Robot Chicken",
         "poster": "https://images.metahub.space/poster/small/tt0437745/img",
@@ -1411,6 +1403,14 @@
         "overview": "In Elmore, reality bends and family life gets weird. Gumball pulls Darwin, Anais, and the whole town into adventures - from fighting evil fast food to dealing with an AI crushing on his mom. The show's so wild, it needed a new name."
       },
       {
+        "id": "tt10580064",
+        "title": "Most Dangerous Game",
+        "poster": "https://images.metahub.space/poster/small/tt10580064/img",
+        "rating": "6.6",
+        "year": "2020",
+        "overview": "Desperate to take care of his pregnant wife before a terminal illness can take his life, Dodge Tynes accepts an offer to participate in a deadly game where he soon discovers that he's not the hunter - but the prey."
+      },
+      {
         "id": "tt38264832",
         "title": "Alley Cats",
         "poster": "https://images.metahub.space/poster/small/tt38264832/img",
@@ -1427,12 +1427,12 @@
         "overview": "A little pig named Peppa and her little brother George have journeys everyday with their family and friends."
       },
       {
-        "id": "tt10580064",
-        "title": "Most Dangerous Game",
-        "poster": "https://images.metahub.space/poster/small/tt10580064/img",
-        "rating": "6.6",
-        "year": "2020",
-        "overview": "Desperate to take care of his pregnant wife before a terminal illness can take his life, Dodge Tynes accepts an offer to participate in a deadly game where he soon discovers that he's not the hunter - but the prey."
+        "id": "tt4859164",
+        "title": "The Loud House",
+        "poster": "https://images.metahub.space/poster/small/tt4859164/img",
+        "rating": "6.9",
+        "year": "2015",
+        "overview": "Lincoln Loud is an eleven-year-old boy who lives with ten sisters. With the help of his right-hand man Clyde, Lincoln finds new ways to survive in such a large family every day."
       },
       {
         "id": "tt13640670",
@@ -1459,20 +1459,20 @@
         "overview": "Serialized remake of 'The Princess Bride' told in short chapters featuring celebrities at home during quarantine."
       },
       {
-        "id": "tt3232262",
-        "title": "Sonic Boom",
-        "poster": "https://images.metahub.space/poster/small/tt3232262/img",
-        "rating": "6.9",
-        "year": "2014",
-        "overview": "Twenty-three years after the original \"Sonic the Hedgehog\" video game, fast, handsome, arrogant hero Sonic continues to fight his archnemesis, Dr. Eggman, aided by Tails, Knuckles, Amy, and new recruit Sticks."
-      },
-      {
         "id": "tt1325113",
         "title": "Childrens Hospital",
         "poster": "https://images.metahub.space/poster/small/tt1325113/img",
         "rating": "7.8",
         "year": "2008",
         "overview": "Explores the emotional struggles and sexual politics of a group of doctors charged with healthy libidos. Their dedication to their personal lives is relentless, interrupted only by the occasional need to treat sick children."
+      },
+      {
+        "id": "tt13650480",
+        "title": "Marvel Studios: Legends",
+        "poster": "https://images.metahub.space/poster/small/tt13650480/img",
+        "rating": "6.5",
+        "year": "2021",
+        "overview": "This series showcases individual characters from the MCU, whom viewers have come to know and love over the years and revisit some of their most iconic moments."
       },
       {
         "id": "tt12291822",
@@ -1489,6 +1489,22 @@
         "rating": "7.1",
         "year": "2025",
         "overview": "Follows the galaxy's criminal underworld. Asajj Ventress, a former assassin, flees with a new ally, while Cad Bane confronts his past when meeting an old friend turned Marshal."
+      },
+      {
+        "id": "tt3232262",
+        "title": "Sonic Boom",
+        "poster": "https://images.metahub.space/poster/small/tt3232262/img",
+        "rating": "6.9",
+        "year": "2014",
+        "overview": "Twenty-three years after the original \"Sonic the Hedgehog\" video game, fast, handsome, arrogant hero Sonic continues to fight his archnemesis, Dr. Eggman, aided by Tails, Knuckles, Amy, and new recruit Sticks."
+      },
+      {
+        "id": "tt6313900",
+        "title": "Agents of S.H.I.E.L.D.: Slingshot",
+        "poster": "https://images.metahub.space/poster/small/tt6313900/img",
+        "rating": "6.7",
+        "year": "2016",
+        "overview": "Following Inhuman Yo-Yo Rodriguez also known as 'Slingshot' on a personal Mission against time."
       },
       {
         "id": "tt0892700",
@@ -1545,14 +1561,6 @@
         "rating": "7.8",
         "year": "2023",
         "overview": "Follows the adventures of best friends Kiff and Barry, an optimistic squirrel and a mellow bunny."
-      },
-      {
-        "id": "tt6313900",
-        "title": "Agents of S.H.I.E.L.D.: Slingshot",
-        "poster": "https://images.metahub.space/poster/small/tt6313900/img",
-        "rating": "6.7",
-        "year": "2016",
-        "overview": "Following Inhuman Yo-Yo Rodriguez also known as 'Slingshot' on a personal Mission against time."
       },
       {
         "id": "tt1058776",
@@ -1689,14 +1697,6 @@
         "rating": "8.1",
         "year": "2013",
         "overview": "Mickey Mouse takes on new adventures finding himself in silly situations in different settings."
-      },
-      {
-        "id": "tt4951098",
-        "title": "Descendants: Wicked World",
-        "poster": "https://images.metahub.space/poster/small/tt4951098/img",
-        "rating": "6.3",
-        "year": "2015",
-        "overview": "After the coronation, the villain kids Mal (Dove Cameron), Evie (Sofia Carson), Jay (Booboo Stewart), and Carlos (Cameron Boyce) use their one shot at being good while their villainous parents roam the Isle Of The Lost."
       }
     ]
   }
