@@ -303,3 +303,22 @@ html.live-dock-active.live-dock-hidden .floating-dock{opacity:0;transform:transl
 #live-view .favorite-toggle{flex:0 0 36px;margin-left:4px}
 @media(max-width:760px){#live-view .live-guide{width:min(88vw,520px)!important;min-width:0!important;max-width:88vw!important;padding:16px 24px 16px 14px!important;border-radius:0!important;clip-path:ellipse(115% 150% at -15% 50%)}#live-view .live-layout{grid-template-columns:minmax(92px,30%) minmax(0,1fr)!important;gap:8px!important}#live-view .group-button{font-size:12px;padding:12px 6px}#live-view .channel-play{padding:8px 6px;gap:8px}#live-view .channel-logo{width:36px;height:36px;flex-basis:36px}}
 @media(prefers-reduced-motion:reduce){#live-view .live-guide{transition:none}}
+
+
+/* PR-A3 A4: reserve a dedicated brand/title stack on every secondary page. */
+.subpage-view{box-sizing:border-box;padding:132px 5vw 104px;min-height:100vh}
+.subpage-title{position:relative;z-index:2;display:block;min-height:42px;margin:0 0 22px;padding-top:8px;line-height:1.25;font-size:clamp(24px,2.2vw,34px);letter-spacing:.015em}
+#catalog-view{padding-top:132px;padding-bottom:104px}
+#catalog-view>#catalog-title{min-height:42px;margin-top:0;padding-top:8px}
+#cloud-view{padding-top:132px;padding-bottom:104px}
+@media(max-width:760px){.subpage-view{padding:108px 5vw 88px}.subpage-title{font-size:24px;min-height:36px;margin-bottom:16px}#catalog-view,#cloud-view{padding-top:108px;padding-bottom:88px}}
+
+
+/* PR-A3 A6: compact short-drama loading skeleton and explicit content states. */
+.shortdrama-poster-skeleton{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:16px;max-height:250px;overflow:hidden;padding:4px 0 18px}
+.shortdrama-poster-skeleton i{display:block;aspect-ratio:2/3;max-height:210px;border-radius:12px;background:linear-gradient(100deg,rgba(255,255,255,.06) 20%,rgba(255,255,255,.14) 38%,rgba(255,255,255,.06) 58%);background-size:220% 100%;animation:shortdrama-shimmer 1.25s ease-in-out infinite}
+#catalog-content .catalog-status[data-state="empty"],#catalog-content .catalog-status[data-state="error"]{min-height:0;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.055)}
+#catalog-content .catalog-status[data-state="error"]{color:#f0b6ad}
+@keyframes shortdrama-shimmer{to{background-position:-220% 0}}
+@media(max-width:760px){.shortdrama-poster-skeleton{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:210px}.shortdrama-poster-skeleton i{max-height:176px}}
+@media(prefers-reduced-motion:reduce){.shortdrama-poster-skeleton i{animation:none}}
