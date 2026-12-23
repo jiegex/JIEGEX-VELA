@@ -231,8 +231,124 @@ export function mountVodCatalog(category, root) {
   root.addEventListener('click',event=>{
    const card=event.target.closest('.vod-card[data-kind="public"]');if(!card)return;
    const title=card.querySelector('b')?.textContent||'',year=card.dataset.year||'';
-   window.dispatchEvent(new CustomEvent('vela:open-vod-search',{detail:{title,year,category}}));
+   root.dispatchEvent(new CustomEvent('vela:open-vod-search',{detail:{title,year,category}}));
   });
   refreshSourceTruth();
   load();
+  mountVodSearch(category,root);
+}
+
+function mountVodSearch(category,root){
+  const heading=document.querySelector('#catalog-title');
+  if(!heading)return;
+  const headingText=heading.textContent||'影视点播';
+  heading.innerHTML='<span>'+esc(headingText)+'</span><button type="button" class="vod-search-trigger" id="vod-search-trigger" aria-label="搜索片源"><span aria-hidden="true">⌕</span> 搜索</button>';
+  const existing=root.querySelector('.vod-search-overlay');
+  if(existing)existing.remove();
+  root.insertAdjacentHTML('beforeend',`
+    <div class="vod-search-overlay" hidden>
+      <button class="vod-search-backdrop" type="button" data-vod-search-close aria-label="关闭寻片"></button>
+      <section class="vod-search-panel" role="dialog" aria-modal="true" aria-labelledby="vod-search-title">
+        <header class="vod-search-header"><div><span class="vod-search-kicker">VELA · LOCAL SOURCES</span><h3 id="vod-search-title">寻片</h3></div><button type="button" class="vod-search-close" data-vod-search-close aria-label="关闭">×</button></header>
+        <form class="vod-search-form"><input class="vod-search-input" type="search" autocomplete="off" placeholder="输入影片名称" aria-label="影片名称"><button type="submit">搜索</button></form>
+        <div class="vod-search-hint" hidden><span>当前尚未绑定点播源。导入后即可并发查询本机已绑定来源。</span><button type="button" class="vod-search-import">导入点播源</button></div>
+        <p class="vod-search-status" aria-live="polite">输入片名，搜索当前设备已绑定的点播源。</p>
+        <div class="vod-search-results"></div>
+      </section>
+    </div>`);
+  const overlay=root.querySelector('.vod-search-overlay');
+  const input=overlay.querySelector('.vod-search-input');
+  const form=overlay.querySelector('.vod-search-form');
+  const status=overlay.querySelector('.vod-search-status');
+  const results=overlay.querySelector('.vod-search-results');
+  const hint=overlay.querySelector('.vod-search-hint');
+  const importButton=overlay.querySelector('.vod-search-import');
+  const trigger=heading.querySelector('#vod-search-trigger');
+  let latestSearch=0;
+  let currentItems=[];
+  const sourceList=()=>[...readCustom(),...readLocalSources()];
+  function refreshHint(){
+    const count=sourceList().length;
+    hint.hidden=count>0;
+    return count;
+  }
+  function close(){
+    overlay.hidden=true;
+    trigger?.focus();
+  }
+  function open(query='',year=''){
+    overlay.hidden=false;
+    input.value=query||'';
+    results.innerHTML='';
+    status.textContent='输入片名，搜索当前设备已绑定的点播源。';
+    refreshHint();
+    requestAnimationFrame(()=>input.focus());
+    if(query)runSearch(query,year);
+  }
+  function renderResults(items){
+    currentItems=items;
+    const grouped=new Map();
+    items.forEach(item=>{
+      const name=item.source||'未命名来源';
+      if(!grouped.has(name))grouped.set(name,[]);
+      grouped.get(name).push(item);
+    });
+    results.innerHTML=[...grouped.entries()].map(([source,rows])=>'<section class="vod-search-source"><h4>'+esc(source)+' <small>'+rows.length+'</small></h4><div class="vod-search-grid">'+rows.map((item,index)=>{
+      const itemIndex=currentItems.indexOf(item);
+      return '<button type="button" class="vod-search-result" data-vod-result="'+itemIndex+'"><span class="vod-search-poster">'+(item.poster?'<img loading="lazy" src="'+esc(item.poster)+'" alt="">':'<span>VELA</span>')+'</span><b>'+esc(item.title||'未命名影片')+'</b><small>'+esc(item.year||'')+'</small></button>';
+    }).join('')+'</div></section>').join('');
+  }
+  async function runSearch(keyword,year=''){
+    const query=String(keyword||'').trim();
+    if(!query)return;
+    const count=refreshHint();
+    results.innerHTML='';
+    if(!count){
+      status.textContent='当前未绑定点播源。请先导入 CMS、M3U、Xtream 或 UZ 源。';
+      return;
+    }
+    const searchId=++latestSearch;
+    status.textContent='正在本机并发查询 '+count+' 个已绑定点播源…';
+    try{
+      const found=await searchLocalSources(query,year);
+      if(searchId!==latestSearch)return;
+      renderResults(found.items);
+      status.textContent=found.items.length?'找到 '+found.items.length+' 条结果，已按来源分组。':'当前已绑定源暂无此片';
+      if(found.failed)status.textContent+=' · '+found.failed+'/'+found.total+' 个来源读取失败';
+    }catch(error){
+      if(searchId!==latestSearch)return;
+      status.textContent='本机搜索失败：'+(error?.message||'未知错误');
+    }
+  }
+  trigger.addEventListener('click',()=>open());
+  form.addEventListener('submit',event=>{event.preventDefault();runSearch(input.value)});
+  overlay.querySelectorAll('[data-vod-search-close]').forEach(button=>button.addEventListener('click',close));
+  importButton.addEventListener('click',()=>{
+    close();
+    root.querySelector('#cms-add')?.click();
+    root.querySelector('.catalog-toolbar')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+  });
+  results.addEventListener('click',event=>{
+    const button=event.target.closest('[data-vod-result]');
+    if(!button)return;
+    const item=currentItems[Number(button.dataset.vodResult)];
+    if(item)openCmsItem(item,status);
+  });
+  root.addEventListener('vela:open-vod-search',event=>{
+    if(event.detail?.category!==category)return;
+    open(event.detail.title||'',event.detail.year||'');
+  });
+  if(!document.documentElement.dataset.vodSearchKeys){
+    document.documentElement.dataset.vodSearchKeys='1';
+    document.addEventListener('keydown',event=>{
+      const activeOverlay=document.querySelector('.vod-search-overlay:not([hidden])');
+      if(activeOverlay&&event.key==='Escape'){event.preventDefault();activeOverlay.querySelector('[data-vod-search-close]')?.click();return}
+      const target=event.target;
+      if(target instanceof HTMLElement&&(target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(target.tagName)))return;
+      if(['Search','BrowserSearch','/'].includes(event.key)||(event.ctrlKey&&event.key.toLowerCase()==='k')){
+        const button=document.querySelector('#vod-search-trigger');
+        if(button){event.preventDefault();button.click()}
+      }
+    });
+  }
 }
