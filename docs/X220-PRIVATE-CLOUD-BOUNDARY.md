@@ -1,7 +1,7 @@
 # X220 私人云边界（永久约束）
 
 - ThinkPad X220 私人云由 OpenList、rclone、SMB/WebDAV 组成，仅服务本人在本屋电脑、电视盒子（N1 / F8）以及“另一个家”的跨网远程访问与影视播放。
-- 本屋设备优先通过家庭局域网直连 OpenList/SMB/WebDAV；另一个家通过 Cloudflare 组件进行本人身份认证后的私有远程访问。当前已核实的 Cloudflare 组件为 Cloudflare Tunnel、Zero Trust Access 与 Cloudflare DNS（代理 CNAME）；不得将 Tailscale 描述为本方案的实际组网组件。
+- 本屋设备优先通过家庭局域网直连 OpenList/SMB/WebDAV；另一个家通过 Cloudflare 组件进行本人身份认证后的私有远程访问。当前已核实的 Cloudflare 组件为 Cloudflare Tunnel、Zero Trust Access 与 Cloudflare DNS（代理 CNAME）；不得将未部署的其他组网工具列为本方案实际组件。
 - Cloudflare Tunnel 的账户侧记录显示隧道健康，入口回源配置指向 X220 本机 OpenList 服务；Access 应用采用本人邮箱允许策略。该账户侧状态不等同于 Windows 端 cloudflared 服务安装、开机自启或 WebDAV 端到端验收完成，未验收项目必须标记为待确认。
 - 播放优先原画直连（Direct Play），不启用服务端转码；本屋优先走局域网直连。Cloudflare Tunnel/Access 仅用于本人私有远程入口和认证，不得默认将持续高码率视频流经 Cloudflare 代理中转；远程原画播放的实际吞吐、延迟和服务条款适用性必须单独验证。
 - 严禁将该私人云设计为大众共用服务、公共源代理、公共转译服务或外部用户共享服务。
