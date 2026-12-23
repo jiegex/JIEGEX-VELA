@@ -120,7 +120,7 @@ export function mountVodCatalog(category, root) {
   if(root.dataset.category===category && root.dataset.ready==='1')return;
   root.dataset.category=category;root.dataset.ready='1';
   const config=CATALOGS[category]||CATALOGS['电影'];
-  root.innerHTML='<div class="catalog-toolbar"><div><button id="vod-refresh">↻ 刷新榜单</button><button id="vod-settings">⚙ 榜单设置</button><button id="cms-add">＋ 导入 CMS</button><button id="xtream-add">＋ 导入 Xtream</button><button id="uz-add">＋ 导入 UZ</button><button id="m3u-import">＋ 导入 M3U 文件</button><button id="m3u-url-add">＋ 添加 M3U 地址</button><input id="vod-m3u-file" type="file" accept=".m3u,.m3u8,.txt" hidden></div></div><p class="catalog-note" id="vod-source-truth">当前未绑定点播源，仅展示发现片单。<b>导入 CMS / M3U / Xtream / UZ 源</b>；海报不代表可播放。</p><div class="vod-featured" id="vod-featured"><div class="vod-featured-copy"><span>VELA · 精选推荐</span><b>将焦点移至海报，查看影片详情</b></div></div><p class="catalog-status" id="vod-status">正在读取每日公开榜单…</p><div class="vod-grid" id="vod-grid"></div><section class="cms-search"><h3>多源并行搜索</h3><div><input id="cms-keyword" placeholder="输入影片名称"><button id="cms-search">并行搜索</button></div><div class="vod-grid" id="cms-results"></div></section>';
+  root.innerHTML='<div class="catalog-toolbar"><div><button id="vod-refresh">↻ 刷新榜单</button><button id="vod-settings">⚙ 榜单设置</button><button id="cms-add">＋ 导入 CMS</button><button id="xtream-add">＋ 导入 Xtream</button><button id="uz-add">＋ 导入 UZ</button><button id="m3u-import">＋ 导入 M3U 文件</button><button id="m3u-url-add">＋ 添加 M3U 地址</button><input id="vod-m3u-file" type="file" accept=".m3u,.m3u8,.txt" hidden></div></div><p class="catalog-note" id="vod-source-truth">当前未绑定点播源，仅展示发现片单。<b>导入 CMS / M3U / Xtream / UZ 源</b>；海报不代表可播放。</p><div class="vod-featured" id="vod-featured"><div class="vod-featured-copy"><span>VELA · 精选推荐</span><b>将焦点移至海报，查看影片详情</b></div></div><p class="catalog-status" id="vod-status">正在读取每日公开榜单…</p><div class="vod-grid" id="vod-grid"></div>';
   const status=root.querySelector('#vod-status'), grid=root.querySelector('#vod-grid');
   async function load() {
     const token=readKey();
@@ -215,16 +215,6 @@ export function mountVodCatalog(category, root) {
    try{const parsed=new URL(url.trim());if(!['http:','https:'].includes(parsed.protocol))throw new Error('只允许 HTTP(S)');const name=prompt('源名称',parsed.hostname)||parsed.hostname;saveLocalSource({id:'m3u-url-'+parsed.href,type:'m3u',name,url:parsed.href});refreshSourceTruth();status.textContent='已保存 M3U 地址；检索时由本机直接读取。'}catch(error){status.textContent='添加失败：'+error.message}
   });
   root.querySelector('#vod-m3u-file').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const body=await file.text();if(!body.trimStart().startsWith('#EXTM3U'))throw new Error('不是有效 M3U 文件');await saveLocalM3u(file.name,body);refreshSourceTruth();status.textContent='M3U 索引已保存在本机 IndexedDB。'}catch(error){status.textContent='导入失败：'+error.message}finally{event.target.value=''}});
-  root.querySelector('#cms-search').addEventListener('click',async()=>{
-   const keyword=root.querySelector('#cms-keyword').value.trim();if(!keyword)return;
-   const result=root.querySelector('#cms-results'),sources=[...readCustom(),...readLocalSources()];
-   if(!sources.length){status.textContent='当前未绑定点播源，仅展示发现片单。请导入 CMS / M3U / Xtream / UZ 源。';return}
-   status.textContent='正在设备本地并发搜索 '+sources.length+' 个点播源…';
-   const found=await searchLocalSources(keyword,''),items=found.items;
-   result.innerHTML=items.map((item,index)=>'<button class="vod-card cms-card" data-index="'+index+'"><span class="vod-poster">'+(item.poster?'<img loading="lazy" src="'+esc(item.poster)+'" alt="">':'<span class="vod-fallback">VELA</span>')+'</span><b>'+esc(item.title)+'</b><small>'+esc(item.year||'')+' · '+esc(item.source)+'</small></button>').join('')||'<p class="catalog-empty">当前已绑定源暂无此片。</p>';
-   result.querySelectorAll('.cms-card').forEach((button,index)=>button.addEventListener('click',()=>openCmsItem(items[index],status)));
-   status.textContent='本机搜索完成：'+items.length+' 条结果，'+found.failed+'/'+found.total+' 个源读取失败。'+(items.length?'':'当前已绑定源暂无此片。');
-  });
   function updateFeatured(card) {
     if(!card)return;
     const featured=root.querySelector('#vod-featured');
@@ -237,17 +227,11 @@ export function mountVodCatalog(category, root) {
   root.addEventListener('pointerover',event=>updateFeatured(event.target.closest('.vod-card')));
   const sourceTruth=root.querySelector('#vod-source-truth');
   function refreshSourceTruth(){const count=readCustom().length+readLocalSources().length;sourceTruth.innerHTML=count?'已绑定 '+count+' 个本机点播源；点击影片后按片名与年份在设备本地并发匹配。':'当前未绑定点播源，仅展示发现片单。<b>导入 CMS / M3U / Xtream / UZ 源</b>；海报不代表可播放。'}
-  root.addEventListener('click',async event=>{
+  root.style.paddingBottom='150px';
+  root.addEventListener('click',event=>{
    const card=event.target.closest('.vod-card[data-kind="public"]');if(!card)return;
-   const title=card.querySelector('b')?.textContent||'',year=card.dataset.year||'',sources=[...readCustom(),...readLocalSources()];
-   root.querySelector('#cms-keyword').value=title;
-   if(!sources.length){status.dataset.state='empty';status.textContent='当前未绑定点播源，仅展示发现片单。请先导入 CMS / M3U / Xtream / UZ 源。';return}
-   status.textContent='正在本机按“'+title+(year?' + '+year:'')+'”并发检索 CMS V10 / M3U / Xtream / UZ…';
-   const found=await searchLocalSources(title,year),items=found.items,result=root.querySelector('#cms-results');
-   result.innerHTML=items.map((item,index)=>'<button class="vod-card cms-card" data-index="'+index+'"><span class="vod-poster">'+(item.poster?'<img loading="lazy" src="'+esc(item.poster)+'" alt="">':'<span class="vod-fallback">VELA</span>')+'</span><b>'+esc(item.title)+'</b><small>'+esc(item.year||'')+' · '+esc(item.source)+'</small></button>').join('')||'<p class="catalog-empty">当前已绑定源暂无此片。</p>';
-   result.querySelectorAll('.cms-card').forEach((button,index)=>button.addEventListener('click',()=>openCmsItem(items[index],status)));
-   status.textContent='本机检索完成：'+items.length+' 条结果，'+found.failed+'/'+found.total+' 个源读取失败。'+(items.length?'':'当前已绑定源暂无此片。');
-   result.scrollIntoView({behavior:'smooth',block:'nearest'});
+   const title=card.querySelector('b')?.textContent||'',year=card.dataset.year||'';
+   window.dispatchEvent(new CustomEvent('vela:open-vod-search',{detail:{title,year,category}}));
   });
   refreshSourceTruth();
   load();
