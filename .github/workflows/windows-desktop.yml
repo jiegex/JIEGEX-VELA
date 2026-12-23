@@ -3,7 +3,7 @@ name: VELA Windows portable ZIP build
 on:
   workflow_dispatch:
   push:
-    branches: [feat/native-dual-platform-foundation, feat/qr-source-transfer, feat/smart-buffer-first-frame]
+    branches: [feat/native-dual-platform-foundation, feat/qr-source-transfer, feat/smart-buffer-first-frame, fix/vod-load-and-cinematic-navigation]
   pull_request:
     branches: [main]
 
@@ -31,7 +31,7 @@ jobs:
         shell: pwsh
         run: |
           $appDir = Join-Path $PWD "release/win-unpacked"
-          $exe = Join-Path $appDir "JIEGEX VELA.exe"
+          $exe = Join-Path $appDir "VELA.exe"
           if (!(Test-Path $exe)) {
             throw "Expected app executable was not found: $exe"
           }
@@ -72,6 +72,9 @@ jobs:
               throw "VELA did not expose a loaded renderer page within 20 seconds. $details"
             }
             Write-Host "VELA renderer loaded: $($page.title)"
+
+            node scripts/windows-brand-smoke.mjs
+            $smokeScript | node --input-type=module
           } finally {
             if (!$process.HasExited) {
               Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
@@ -84,13 +87,13 @@ jobs:
           使用方法：
           1. 将整个 ZIP 压缩包解压到一个独立文件夹。
           2. 保持解压后的目录结构完整，不要单独移动 EXE 文件。
-          3. 双击“JIEGEX VELA.exe”启动。
+          3. 双击“VELA.exe”启动。
 
           首次启动需要少量时间初始化。请勿删除或移动 resources 等运行依赖目录。
           用户数据由应用按 Windows 用户配置目录保存；升级时请勿清理该用户数据目录。
           '@ | Set-Content -Path (Join-Path $appDir "使用说明.txt") -Encoding UTF8
 
-          $zip = Join-Path $PWD "release/JIEGEX-VELA-${{ github.run_number }}-windows-x64.zip"
+          $zip = Join-Path $PWD "release/VELA-${{ github.run_number }}-windows-x64.zip"
           if (Test-Path $zip) { Remove-Item $zip -Force }
           Compress-Archive -Path (Join-Path $appDir "*") -DestinationPath $zip -CompressionLevel Optimal
 
@@ -98,7 +101,7 @@ jobs:
           try {
             $entries = @($archive.Entries | ForEach-Object { $_.FullName })
             foreach ($required in @(
-              "JIEGEX VELA.exe",
+              "VELA.exe",
               "resources/app.asar",
               "resources.pak",
               "icudtl.dat",

@@ -218,6 +218,35 @@ footer{display:none}
 @media(min-width:1920px){.catalog-note{font-size:14px}}
 
 
+/* Keep the VOD heading clear of the fixed cinematic wordmark. */
+#catalog-view{padding:120px 5vw 80px;min-height:100vh}
+#catalog-view>#catalog-title{position:relative;z-index:1;margin:0 0 22px;line-height:1.25}
+
+
+/* Acceptance: one-column full-width live channels and true edge-to-edge playback. */
+#live-view .channel-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:9px}
+#live-view .channel-card{width:100%;min-width:0;display:flex;align-items:center;gap:10px}
+#live-view .channel-play{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:12px}
+#live-view .channel-play b{flex:0 0 auto;min-width:max-content;max-width:none;overflow:visible;text-overflow:clip;white-space:nowrap}
+#live-view .route-count{margin-left:auto;flex:0 0 auto}
+#live-view .favorite-toggle{flex:0 0 36px;margin-left:8px}
+#live-view .live-channels{min-width:0;overflow-y:auto;max-height:calc(100vh - 210px)}
+#player-overlay{position:fixed;inset:0;z-index:70;width:100vw;height:100vh;padding:0;display:block;overflow:hidden;background:#000}
+#player-overlay .player-window{position:fixed;inset:0;width:100vw;height:100vh;max-width:none;max-height:none;margin:0;border:0;border-radius:0;overflow:hidden;background:#000;box-shadow:none}
+#player-overlay .player-top{position:absolute;z-index:4;top:0;left:0;right:0;min-height:64px;padding:12px 22px;background:linear-gradient(180deg,rgba(0,0,0,.78),transparent)}
+#player-overlay .player-top b{font-size:16px;text-shadow:0 1px 6px #000}
+#player-overlay video{position:absolute;inset:0;width:100vw;height:100vh;max-height:none;aspect-ratio:auto;object-fit:contain;background:#000}
+#player-overlay .route-bar{position:absolute;z-index:4;left:22px;right:22px;bottom:62px;padding:8px 0;display:flex;align-items:center;gap:7px}
+#player-overlay #player-message{position:absolute;z-index:4;left:22px;right:22px;bottom:16px;margin:0;padding:7px 10px;max-width:min(70vw,720px);width:max-content;border-radius:6px;background:rgba(0,0,0,.58);line-height:1.4;pointer-events:none}
+#player-overlay .player-actions{margin-left:auto}
+#live-view .live-guide{position:fixed;z-index:85;top:0;bottom:0;left:0;height:100vh;max-height:100vh;overflow-y:auto;transform:translateX(-105%);transition:transform .22s ease}
+#live-view .live-guide.guide-visible{transform:translateX(0)}
+html.live-playback .floating-dock{z-index:90;transition:transform .24s ease,opacity .24s ease}
+html.live-playback.live-dock-hidden .floating-dock{opacity:0;transform:translate(-50%,calc(100% + 40px));pointer-events:none}
+html.live-playback .floating-dock:focus-within{opacity:1;transform:translateX(-50%);pointer-events:auto}
+@media(max-width:760px){#live-view .channel-play b{font-size:12px}#player-overlay .player-top{padding:10px 12px}#player-overlay .route-bar{left:12px;right:12px;bottom:60px}#player-overlay #player-message{left:12px;bottom:12px;max-width:88vw}#live-view .live-guide{width:min(92vw,520px);max-width:92vw;min-width:0}}
+
+
 /* VELA V1.1.1: final six-entry dock and refined live guide geometry. */
 .live-guide{
   top:7vh!important;

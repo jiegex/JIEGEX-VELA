@@ -23,7 +23,7 @@
   },
   "build": {
     "appId": "com.jiegex.vela",
-    "productName": "JIEGEX VELA",
+    "productName": "VELA",
     "directories": {
       "output": "release"
     },
@@ -42,7 +42,7 @@
           ]
         }
       ],
-      "artifactName": "JIEGEX-VELA-${version}-portable-${arch}.${ext}"
+      "artifactName": "VELA-${version}-portable-${arch}.${ext}"
     },
     "compression": "maximum",
     "electronLanguages": [
