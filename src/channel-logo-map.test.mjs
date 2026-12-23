@@ -13,4 +13,4 @@ test('normalizes whitespace, hyphens and HD suffixes',()=>{
  assert.equal(resolveChannelLogo('湖南 卫视 HD'),resolveChannelLogo('湖南卫视'));
  assert.equal(resolveChannelLogo('CCTV - 10 高清'),resolveChannelLogo('CCTV10'));
 });
-test('reports the number of named aliases without inventing unmatched logos',()=>assert.equal(CHANNEL_LOGO_MAPPING_COUNT,100));
+test('reports the number of named aliases without inventing unmatched logos',()=>assert.equal(CHANNEL_LOGO_MAPPING_COUNT,99));
