@@ -36,4 +36,5 @@ test('source board classification follows real category metadata before source l
 test('built-in playable default sources remain empty until verified', async()=>{
   const source=await import('./vod-catalog.js')
   assert.equal(typeof source.mountVodCatalog,'function')
+  assert.deepEqual(source.BUILTIN_DEFAULT_SOURCES,[])
 })

@@ -2,7 +2,7 @@ import { fetchTextCached } from './source-cache.js'
 
 const STORE_KEY = 'vela-vod-local-sources'
 // Intentionally empty until a standard CMS V10 endpoint passes live HTTP and playback checks.
-const BUILTIN_DEFAULT_SOURCES = []
+export const BUILTIN_DEFAULT_SOURCES = []
 const DB_NAME = 'vela-vod-local-index'
 const DB_STORE = 'indexes'
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
