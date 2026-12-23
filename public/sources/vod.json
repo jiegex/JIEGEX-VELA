@@ -5,13 +5,13 @@
     "defaultMode": "smart",
     "cookieRequiredSources": "excluded",
     "remoteCodeExecution": "disabled",
-    "note": "Source metadata only; upstream availability and playback compatibility must be verified by the client."
+    "note": "Source metadata only. type=3/csp_*Guard entries require a local spider JAR and are disabled by default; offline providers are never default candidates. No parser endpoints or secrets are exported."
   },
   "providers": [
     {
       "name": "饭太硬",
       "configUrl": "http://www.饭太硬.net/tv",
-      "status": "unavailable",
+      "status": "offline",
       "httpStatus": null,
       "responseMs": 27,
       "contentType": "",
@@ -21,12 +21,13 @@
       "untestedSites": 0,
       "cookieFreeSites": 0,
       "excludedPluginOrCookieSources": 0,
-      "sites": []
+      "sites": [],
+      "disabled_by_default": true
     },
     {
       "name": "饭太硬备用",
       "configUrl": "http://fty.xxooo.cf/tv",
-      "status": "unavailable",
+      "status": "offline",
       "httpStatus": null,
       "responseMs": 128,
       "contentType": "",
@@ -36,12 +37,13 @@
       "untestedSites": 0,
       "cookieFreeSites": 0,
       "excludedPluginOrCookieSources": 0,
-      "sites": []
+      "sites": [],
+      "disabled_by_default": true
     },
     {
       "name": "肥猫",
       "configUrl": "http://肥猫.net",
-      "status": "unavailable",
+      "status": "offline",
       "httpStatus": null,
       "responseMs": 0,
       "contentType": "",
@@ -51,12 +53,13 @@
       "untestedSites": 0,
       "cookieFreeSites": 0,
       "excludedPluginOrCookieSources": 0,
-      "sites": []
+      "sites": [],
+      "disabled_by_default": true
     },
     {
       "name": "摸鱼儿",
       "configUrl": "http://我不是.摸鱼儿.top",
-      "status": "unavailable",
+      "status": "offline",
       "httpStatus": null,
       "responseMs": 0,
       "contentType": "",
@@ -66,12 +69,13 @@
       "untestedSites": 0,
       "cookieFreeSites": 0,
       "excludedPluginOrCookieSources": 0,
-      "sites": []
+      "sites": [],
+      "disabled_by_default": true
     },
     {
       "name": "王二小",
       "configUrl": "http://tvbox.王二小放牛娃.top",
-      "status": "unavailable",
+      "status": "offline",
       "httpStatus": null,
       "responseMs": 0,
       "contentType": "",
@@ -81,12 +85,13 @@
       "untestedSites": 0,
       "cookieFreeSites": 0,
       "excludedPluginOrCookieSources": 0,
-      "sites": []
+      "sites": [],
+      "disabled_by_default": true
     },
     {
       "name": "王二小新接口",
       "configUrl": "https://9280.kstore.vip/newwex.json",
-      "status": "online",
+      "status": "requires_spider_jar",
       "httpStatus": 200,
       "responseMs": 791,
       "contentType": "application/json",
@@ -96,7 +101,15 @@
       "untestedSites": 0,
       "cookieFreeSites": 0,
       "excludedPluginOrCookieSources": 98,
-      "sites": []
+      "sites": [],
+      "requires_spider_jar": true,
+      "disabled_by_default": true,
+      "excludedSourceSummary": {
+        "count": 98,
+        "match": "type=3 and csp_*Guard",
+        "requires_spider_jar": true,
+        "disabled_by_default": true
+      }
     }
   ],
   "publicCmsApis": []
