@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc">
+  <title id="title">JIEGEX Blog Wordmark</title>
+  <desc id="desc">JIEGEX blog wordmark with an amber X reserved for blog title, header and wordmark use.</desc>
+  <!-- Editable typography; convert to outlines when the final brand font is locked. -->
+  <g font-family="Inter, Arial, Helvetica, sans-serif" font-size="176" font-weight="650" letter-spacing="3">
+    <text x="88" y="545" fill="#182333">JIEGE</text>
+    <text x="668" y="545" fill="#E89B2D">X</text>
+  </g>
+  <path d="M92 610 H908" stroke="#D7DDE5" stroke-width="5" stroke-linecap="round"/>
+  <text x="94" y="674" fill="#697586" font-family="Inter, Arial, sans-serif" font-size="34" letter-spacing="9">BLOG · INFINITE &amp; BEYOND</text>
+</svg>
