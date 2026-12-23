@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc">
+  <title id="title">VELA App Icon</title>
+  <desc id="desc">Silver-white abstract sail and play energy on a deep midnight-blue rounded square.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B192C"/>
+      <stop offset="1" stop-color="#142B47"/>
+    </linearGradient>
+    <linearGradient id="sail" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.55" stop-color="#DDE6F0"/>
+      <stop offset="1" stop-color="#9EAFBF"/>
+    </linearGradient>
+    <linearGradient id="play" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F9FBFF"/>
+      <stop offset="1" stop-color="#B8C7D7"/>
+    </linearGradient>
+  </defs>
+  <rect x="36" y="36" width="928" height="928" rx="214" fill="url(#bg)"/>
+  <path d="M485 166 C365 305 265 489 225 738 C334 680 438 572 485 166 Z" fill="url(#sail)"/>
+  <path d="M526 190 C610 330 693 495 754 704 C659 665 568 564 526 190 Z" fill="#C5D2DF" opacity="0.94"/>
+  <path d="M245 770 C392 720 544 707 744 739 C604 811 414 839 245 770 Z" fill="#E8EEF5" opacity="0.92"/>
+  <path d="M455 430 L455 610 L610 520 Z" fill="url(#play)" opacity="0.96"/>
+  <circle cx="754" cy="270" r="13" fill="#E89B2D"/>
+  <path d="M245 770 C390 727 550 711 744 739" fill="none" stroke="#FFFFFF" stroke-opacity="0.62" stroke-width="12" stroke-linecap="round"/>
+</svg>
