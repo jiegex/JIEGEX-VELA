@@ -245,3 +245,39 @@ html.live-playback .floating-dock{z-index:90;transition:transform .24s ease,opac
 html.live-playback.live-dock-hidden .floating-dock{opacity:0;transform:translate(-50%,calc(100% + 40px));pointer-events:none}
 html.live-playback .floating-dock:focus-within{opacity:1;transform:translateX(-50%);pointer-events:auto}
 @media(max-width:760px){#live-view .channel-play b{font-size:12px}#player-overlay .player-top{padding:10px 12px}#player-overlay .route-bar{left:12px;right:12px;bottom:60px}#player-overlay #player-message{left:12px;bottom:12px;max-width:88vw}#live-view .live-guide{width:min(92vw,520px);max-width:92vw;min-width:0}}
+
+
+/* VELA V1.1.1: final six-entry dock and refined live guide geometry. */
+.live-guide{
+  top:7vh!important;
+  bottom:0!important;
+  height:auto!important;
+  border-radius:0 34px 0 0!important;
+  border-top:1px solid rgba(255,255,255,.18);
+  padding-top:22px!important;
+  box-shadow:18px 0 70px rgba(0,0,0,.42);
+}
+.live-guide-head{margin-bottom:14px}
+.live-layout{height:calc(100% - 104px)!important}
+#live-sidebar{padding-top:6px}
+.channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.floating-dock button{min-width:0}
+.secondary-page .floating-dock{
+  width:min(62vw,760px);
+  bottom:18px;
+  padding:8px 12px;
+  border-radius:20px;
+  opacity:.92;
+}
+.secondary-page .floating-dock button{padding:7px 9px;gap:4px}
+.secondary-page .floating-dock button span{font-size:19px}
+.secondary-page .floating-dock button b{font-size:11px}
+@media(max-width:760px){
+  .live-guide{top:5vh!important;width:94vw!important;max-width:94vw!important;min-width:0!important;padding:12px!important}
+  .live-layout{grid-template-columns:28% minmax(0,72%)!important;height:calc(100% - 100px)!important;gap:6px!important}
+  .channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .secondary-page .floating-dock{width:94vw;max-width:94vw;bottom:10px}
+}
+
+.secondary-page.dock-idle .floating-dock{opacity:.06;transform:translate(-50%,16px)}
+.secondary-page.dock-idle .floating-dock:hover,.secondary-page.dock-idle .floating-dock:focus-within{opacity:.92;transform:translateX(-50%)}
