@@ -25,8 +25,9 @@ test('M3U groups are source-driven and every item has a direct route',()=>{
   assert.equal(rows[0].episodes[0].url,'https://media.example/movie.mp4')
 })
 
-test('source board classification keeps short drama and movie-live independent',()=>{
-  assert.equal(classifyBoard('微短剧订阅'),'短剧')
-  assert.equal(classifyBoard('影视轮播源'),'影视直播')
+test('source board classification follows real category metadata before source labels',()=>{
+  assert.equal(classifyBoard('短剧源','电影'),'影视点播')
+  assert.equal(classifyBoard('通用 CMS 源','短剧'),'短剧')
+  assert.equal(classifyBoard('通用 M3U 源','赛事轮播'),'影视直播')
   assert.equal(classifyBoard('标准 CMS 源'),'影视点播')
 })
