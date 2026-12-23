@@ -384,3 +384,52 @@ html.player-chrome-hidden #player-overlay .player-top{opacity:0;transform:transl
 html.live-playback-dock-hidden #player-overlay .live-playback-dock{opacity:0;transform:translate(-50%,14px);pointer-events:none}
 @media(max-width:760px){#player-overlay .live-playback-dock{left:10px;right:10px;bottom:max(10px,env(safe-area-inset-bottom));transform:none;max-width:none;width:calc(100vw - 20px);gap:7px;padding:8px;border-radius:14px}#player-overlay .live-playback-meta{max-width:24vw}#player-overlay #live-dock-channel{font-size:11px}#player-overlay #player-message{font-size:9px}#player-overlay .live-playback-dock .route-bar{max-width:42vw;gap:3px}#player-overlay .route-summary,#player-overlay .route-mode,#player-overlay .route-chip{height:28px;padding:0 7px;font-size:10px;line-height:26px}#player-overlay #choose-other-channel{height:29px;padding:0 8px;font-size:10px}}
 @media(max-width:420px){#player-overlay .live-playback-meta{display:none}#player-overlay .live-playback-dock .route-bar{max-width:58vw}}
+
+
+/* Final approved dock and live-guide geometry. */
+.floating-dock{width:fit-content!important;max-width:calc(100vw - 16px)!important;gap:clamp(1px,.45vw,7px)!important;padding:clamp(5px,.65vw,10px)!important}
+.floating-dock button{flex:0 1 auto!important;min-width:0!important;padding:clamp(4px,.65vw,10px)!important;gap:clamp(2px,.35vw,5px)!important;white-space:nowrap!important}
+.floating-dock button span{font-size:clamp(14px,1.35vw,22px)!important;white-space:nowrap!important}
+.floating-dock button b{font-size:clamp(8px,.72vw,12px)!important;white-space:nowrap!important}
+.floating-dock *{white-space:nowrap!important}
+html.live-playback .floating-dock{display:none!important}
+#player-overlay .live-playback-dock{display:flex;align-items:center;justify-content:center;gap:clamp(3px,.65vw,10px);width:fit-content;max-width:calc(100vw - 16px);padding:clamp(6px,.7vw,11px) clamp(7px,.9vw,14px);border:0;border-radius:18px;background:rgba(7,17,29,.82);box-shadow:0 12px 42px rgba(0,0,0,.38)}
+#player-overlay .live-playback-dock[hidden]{display:none!important}
+#player-overlay .live-playback-dock>*{flex:0 1 auto;min-width:0;white-space:nowrap!important}
+#player-overlay .live-playback-dock button{height:clamp(27px,2.4vw,34px);padding:0 clamp(5px,.65vw,10px);border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#f4f7fb;font-size:clamp(8px,.68vw,11px);white-space:nowrap!important}
+#player-overlay .live-playback-dock button:focus-visible{outline:2px solid rgba(255,255,255,.9);outline-offset:2px;transform:scale(1.04)}
+#player-overlay .live-playback-dock .live-status{flex:0 0 auto;color:#a8c9bb;font-size:clamp(8px,.68vw,11px);white-space:nowrap}
+#player-overlay #live-dock-channel{flex:0 1 auto;max-width:clamp(52px,15vw,190px);overflow:hidden;text-overflow:ellipsis;font-size:clamp(9px,.78vw,13px);white-space:nowrap}
+#player-overlay #player-message{display:none!important}
+#player-overlay .live-playback-dock .route-bar{position:relative;display:flex;flex:0 1 auto;overflow:visible;max-width:none;min-width:0;padding:0;white-space:nowrap}
+#player-overlay .route-summary,#player-overlay .route-mode{height:clamp(27px,2.4vw,34px);padding:0 clamp(6px,.7vw,11px);border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#f4f7fb;font-size:clamp(8px,.68vw,11px);white-space:nowrap}
+#player-overlay .route-summary{background:rgba(255,255,255,.14);border:0}
+#player-overlay .route-chip{display:block;position:relative;height:auto;min-width:0;padding:8px 12px;border:0;border-radius:8px;background:rgba(12,27,43,.98);color:#edf5ff;font-size:11px;line-height:1.2;white-space:nowrap}
+#player-overlay .route-options{position:absolute;z-index:12;left:0;bottom:calc(100% + 10px);min-width:150px;max-height:min(45vh,280px);overflow-y:auto;padding:5px;border-radius:12px;background:rgba(8,19,32,.97);box-shadow:0 12px 32px rgba(0,0,0,.45);backdrop-filter:blur(20px)}
+#player-overlay .route-options[hidden]{display:none!important}
+#player-overlay .route-chip.active{background:rgba(255,255,255,.2);border:0}
+html.live-playback #player-overlay .player-top{display:none!important}
+#live-view .live-guide{inset:60px auto 0 0!important;top:60px!important;right:auto!important;bottom:0!important;height:auto!important;max-height:none!important;width:clamp(260px,21vw,310px)!important;min-width:260px!important;max-width:310px!important;overflow:visible!important;border:0!important;border-radius:0 30px 0 0!important;padding:16px 14px 24px 16px!important;box-shadow:12px 0 42px rgba(0,0,0,.3)!important;background:rgba(8,20,34,.78)!important;backdrop-filter:blur(22px) saturate(140%)!important;-webkit-backdrop-filter:blur(22px) saturate(140%)!important}
+#live-view .live-guide-edge{top:0!important;right:-36px!important;width:36px!important;height:100%!important;overflow:visible!important}
+#live-view .live-guide-edge path{fill:rgba(8,20,34,.78)!important;stroke:none!important}
+#live-view #group-list,#live-view #live-sidebar{display:none!important}
+#live-view .live-layout{display:block!important;height:calc(100% - 66px)!important;overflow:hidden!important}
+#live-view .live-channels{height:100%!important;max-height:none!important;overflow-y:auto!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
+#live-view .live-channels::-webkit-scrollbar,#live-view #live-sidebar::-webkit-scrollbar,#live-view #group-list::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+#live-view .channel-heading{display:none!important}
+#live-view .channel-grid{overflow:visible!important}
+#live-view .channel-card{gap:6px!important}
+#live-view .channel-play{flex:1 1 0!important;min-width:0!important}
+#live-view .channel-play b{flex:1 1 0!important;min-width:0!important;max-width:none!important;white-space:nowrap!important}
+#live-view .route-count,#live-view .favorite-toggle{flex:0 0 auto!important}
+@media(max-width:760px){
+ .floating-dock{max-width:calc(100vw - 10px)!important;gap:1px!important;padding:4px!important}
+ .floating-dock button{padding:4px 3px!important}
+ .floating-dock button b{font-size:clamp(7px,2.1vw,9px)!important}
+ #player-overlay .live-playback-dock{left:5px;right:5px;bottom:max(8px,env(safe-area-inset-bottom));width:calc(100vw - 10px);max-width:none;gap:2px;padding:6px 4px;border-radius:12px}
+ #player-overlay .live-playback-dock button{padding:0 4px;font-size:clamp(7px,2vw,9px)}
+ #player-overlay #live-dock-channel{max-width:clamp(42px,14vw,76px);font-size:clamp(8px,2.2vw,10px)}
+ #player-overlay .live-status{font-size:clamp(7px,1.9vw,9px)}
+ #player-overlay .route-summary,#player-overlay .route-mode{padding:0 4px;font-size:clamp(7px,1.9vw,9px)}
+ #live-view .live-guide{top:60px!important;inset:60px auto 0 0!important;width:clamp(260px,82vw,310px)!important;min-width:260px!important;max-width:310px!important}
+}
