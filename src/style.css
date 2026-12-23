@@ -482,3 +482,9 @@ html.live-guide-over-player #live-view .live-guide{pointer-events:auto!important
 html.live-guide-over-player #live-view .live-hotzone{pointer-events:none!important}
 #live-view .live-channels{max-height:350px!important}
 @media(max-height:760px){#live-view .live-channels{max-height:300px!important}}
+
+/* Local source truth and accessible import actions. */
+#catalog-content #vod-source-truth{padding:14px 16px;border:1px solid rgba(224,190,135,.28);border-radius:12px;background:linear-gradient(110deg,rgba(224,190,135,.1),rgba(255,255,255,.035));color:#d8e2ec}
+#catalog-content #vod-source-truth b{display:inline-block;margin-left:8px;color:#e8c994;font-weight:650}
+#catalog-content .catalog-toolbar button:focus-visible{outline:2px solid #e8c994;outline-offset:2px}
+#live-view .live-guide{pointer-events:auto!important}
