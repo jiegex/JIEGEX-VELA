@@ -39,7 +39,7 @@ test("the approved VELA sail brand is retained while live playback stays waterma
   assert.match(web, /src="\.\/brand\/vela-app-icon\.svg"/);
   assert.match(style, /#live-view \.channel-grid\{[^}]*grid-template-columns:minmax\(0,1fr\)!important/);
   assert.match(style, /#live-view \.channel-play b\{[^}]*white-space:nowrap/);
-  assert.match(web, /object-fit:contain/);
+  assert.match(style, /object-fit:contain/);
   assert.match(web, /class="brand-name">VELA<\/span>/);
   assert.match(velaBrand, /<svg[^>]*viewBox="0 0 1000 1000"/);
   assert.match(velaBrand, /#0B192C/);
