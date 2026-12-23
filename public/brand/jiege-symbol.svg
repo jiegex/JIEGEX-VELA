@@ -16,7 +16,7 @@
     Intended width bands: 55%-65% / 75%-85% / 90%-100% / 85%-95% / 35%-45%.
     The visible lower stroke is a closed variable-width silhouette, not a live stroke.
   -->
-  <g fill="#F4F7FB">
+  <g fill="#17191D">
     <path d="M150 190 H265 V570 C265 632 231 675 174 675 C137 675 108 660 83 635 L145 562 C155 574 165 580 178 580 C194 580 203 568 203 548 V190 Z"/>
     <path d="M205 190 C300 155 390 145 500 145 C610 145 710 158 812 190 L812 276 C712 244 610 230 500 230 C390 230 300 244 205 276 Z"/>
     <path d="M454 300 H546 V680 H454 Z"/>
