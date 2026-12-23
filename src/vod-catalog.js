@@ -263,18 +263,21 @@ function renderSourceCards(items) {
   return '<div class="vod-grid">'+items.map((item,index)=>'<button type="button" class="vod-card" data-vod-item="'+index+'"><span class="vod-poster">'+(item.poster?'<img loading="lazy" src="'+esc(item.poster)+'" alt="">':'<span class="vod-fallback">VELA</span>')+'</span><b>'+esc(item.title)+'</b><small>'+esc(item.year||item.group||item.source)+'</small><i>'+item.episodes.length+' 条真实线路 / 集数</i></button>').join('')+'</div>'
 }
 function openEpisodePicker(root,item) {
-  const old=root.querySelector('.vod-episode-overlay');old?.remove()
+  const old=root.querySelector('.vod-detail-overlay');old?.remove()
+  const episodes=Array.isArray(item.episodes)?item.episodes.filter(ep=>httpUrl(ep.url)):[]
+  if(!episodes.length)return
   const routes=new Map()
-  item.episodes.forEach((episode,index)=>{const raw=String(episode.name||('第 '+(index+1)+' 集'));const split=raw.indexOf(' · ');const route=split>0?raw.slice(0,split):'默认线路';const label=split>0?raw.slice(split+3):raw;if(!routes.has(route))routes.set(route,[]);routes.get(route).push({episode,index,label})})
-  const sections=[...routes].map(([route,rows])=>'<section class="vod-route-section"><header><b>'+esc(route)+'</b><small>'+rows.length+' 条真实播放地址</small></header><div class="vod-episode-list">'+rows.map(({episode,index,label})=>'<button type="button" data-episode="'+index+'"><span>'+esc(label)+'</span><small>播放</small></button>').join('')+'</div></section>').join('')
-  root.insertAdjacentHTML('beforeend','<div class="vod-episode-overlay"><button type="button" class="vod-episode-backdrop" data-episode-close></button><section class="vod-episode-panel"><header><div><small>VELA · 播放详情</small><h3>'+esc(item.title)+'</h3><p>'+esc(item.year||item.group||'来自当前生效源')+' · '+routes.size+' 条线路</p></div><button type="button" data-episode-close aria-label="关闭详情">×</button></header><div class="vod-route-sections">'+sections+'</div></section></div>')
-  const overlay=root.querySelector('.vod-episode-overlay')
+  episodes.forEach((episode,index)=>{const raw=String(episode.name||('第 '+(index+1)+' 集'));const split=raw.indexOf(' · ');const route=split>0?raw.slice(0,split):'默认线路';const label=split>0?raw.slice(split+3):raw;if(!routes.has(route))routes.set(route,[]);routes.get(route).push({episode,index,label})})
+  const first=episodes[0]
+  const sections=[...routes].map(([route,rows])=>'<section class="vod-detail-route"><header><b>'+esc(route)+'</b><small>'+rows.length+' 个可播放选集</small></header><div class="vod-detail-episodes">'+rows.map(({episode,index,label})=>'<button type="button" data-episode="'+index+'"><span>'+esc(label)+'</span><small>播放</small></button>').join('')+'</div></section>').join('')
+  const poster=item.poster?'<img class="vod-detail-backdrop-image" src="'+esc(item.poster)+'" alt="">':''
+  root.insertAdjacentHTML('beforeend','<div class="vod-detail-overlay"><button type="button" class="vod-detail-dismiss" data-episode-close aria-label="关闭详情"></button><section class="vod-detail-panel"><div class="vod-detail-backdrop">'+poster+'<div class="vod-detail-backdrop-shade"></div></div><div class="vod-detail-topline"><span>VELA ORIGINAL EXPERIENCE</span><button type="button" data-episode-close aria-label="关闭详情">×</button></div><div class="vod-detail-copy"><small>影视详情 · '+esc(item.source||item.group||'当前生效源')+'</small><h2>'+esc(item.title||'未命名内容')+'</h2><p>'+esc(item.year||'')+(item.group?' · '+esc(item.group):'')+' · '+episodes.length+' 个真实可播放选集</p><button type="button" class="vod-detail-play" data-episode="0">▶ 立即播放</button></div><div class="vod-detail-rail"><div class="vod-detail-rail-heading"><b>选集与线路</b><span>只显示源实际返回的播放地址</span></div><div class="vod-detail-route-track">'+sections+'</div></div></section></div>')
+  const overlay=root.querySelector('.vod-detail-overlay')
   overlay.addEventListener('click',event=>{
     if(event.target.closest('[data-episode-close]')){overlay.remove();return}
-    const button=event.target.closest('[data-episode]')
-    if(!button)return
-    const episode=item.episodes[Number(button.dataset.episode)]
-    if(episode?.url)window.dispatchEvent(new CustomEvent('vela:play-vod',{detail:{url:episode.url,title:item.title+' · '+episode.name}}))
+    const button=event.target.closest('[data-episode]');if(!button)return
+    const episode=episodes[Number(button.dataset.episode)];if(!episode?.url)return
+    window.dispatchEvent(new CustomEvent('vela:play-vod',{detail:{url:episode.url,title:item.title+' · '+episode.name,itemTitle:item.title,year:item.year,poster:item.poster,episode:episode.name,episodes,source:item.source||item.group}}))
     overlay.remove()
   })
 }
@@ -367,6 +370,8 @@ export function mountVodCatalog(category,root) {
   const abortController=new AbortController();root._velaAbortController=abortController
   root.innerHTML='<div class="vod-source-toolbar"><div class="vod-toolbar-title"><h2>'+esc(category==='电影'?'影视点播':category)+'</h2></div><div class="vod-source-discovery"><label class="vod-search-box"><span aria-hidden="true">⌕</span><input type="search" data-vod-search placeholder="搜索片名 / 演员 / 年份" aria-label="搜索当前片单"></label><label class="vod-source-switch-wrap"><span>当前源</span><select data-vod-source-switch aria-label="切换当前影视源"><option value="all">全部已导入来源</option><option value="none">尚未添加来源</option></select></label></div><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 导入</button><button type="button" data-vod-open-qr>▦ 扫码</button><button type="button" data-vod-open-file aria-label="从本机选择源文件">本机文件</button><input type="file" data-vod-file-picker accept=".json,.m3u,.m3u8,.txt,.js" hidden></div></div><div class="vod-category-menu" role="tablist" aria-label="当前生效源的真实分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div>'+sourceFormMarkup()+qrDialogMarkup()
   root.parentElement?.classList.add('vod-experience-ready')
+  window.velaOpenVodDetail=item=>openEpisodePicker(root,item)
+  if(window.velaPendingVodDetail){const pending=window.velaPendingVodDetail;window.velaPendingVodDetail=null;queueMicrotask(()=>openEpisodePicker(root,pending))}
   const menu=root.querySelector('.vod-category-menu'),status=root.querySelector('.vod-status'),content=root.querySelector('.vod-content-list')
   const toolbar=root.querySelector('.vod-source-toolbar')
   const form=root.querySelector('.vod-import-panel'),qr=root.querySelector('.vod-qr-overlay'),filePicker=root.querySelector('[data-vod-file-picker]')
