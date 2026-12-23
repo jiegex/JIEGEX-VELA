@@ -358,10 +358,10 @@ class MainActivity : Activity() {
             setPadding(dp(12), dp(10), dp(8), dp(2))
         }
         jieBrand.addView(ImageView(this).apply {
-            setImageResource(R.drawable.jiegex_logo)
+            setImageResource(R.drawable.jiege_author_seal)
             scaleType = ImageView.ScaleType.FIT_CENTER
             adjustViewBounds = true
-            contentDescription = "JIE 金色笑脸品牌标志"
+            contentDescription = "JIEGE 作者印章"
         }, LinearLayout.LayoutParams(dp(104), dp(58)))
         groupColumn.addView(jieBrand)
         sourceUpdatedLabel = label("最新更新：等待首次拉取", 10, Color.rgb(132, 190, 226)).apply {
@@ -405,9 +405,10 @@ class MainActivity : Activity() {
             setBackgroundColor(Color.argb(90, 8, 17, 39))
         }
         header.addView(ImageView(this).apply {
-            setImageResource(R.drawable.jiegex_logo)
+            setImageResource(R.mipmap.ic_launcher)
             scaleType = ImageView.ScaleType.FIT_CENTER
-            contentDescription = "JIEGEX 品牌标志"
+            contentDescription = "VELA 风帆应用图标"
+            setOnClickListener { showAboutDialog() }
         }, LinearLayout.LayoutParams(dp(92), dp(52)).apply { marginEnd = dp(18) })
         header.addView(label("VELA", 19, Color.WHITE).apply {
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
@@ -429,6 +430,19 @@ class MainActivity : Activity() {
         shellHeader = header
         shell.addView(header, LinearLayout.LayoutParams.MATCH_PARENT, dp(62))
         shell.addView(root, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        val authorCredit = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(dp(14), dp(2), dp(14), dp(2))
+            addView(ImageView(this@MainActivity).apply {
+                setImageResource(R.drawable.jiege_author_seal)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                contentDescription = "JIEGE 作者印章"
+            }, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(8) })
+            addView(label("A product by JIEGE · jiege.net", 9, Color.rgb(145, 163, 181)))
+        }
+        shell.addView(authorCredit, LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, dp(26)))
         val dock = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER
@@ -465,6 +479,37 @@ class MainActivity : Activity() {
         setContentView(shell)
         shell.post { styleRemoteControls(shell) }
         dock.getChildAt(0)?.requestFocus()
+    }
+
+    private fun showAboutDialog() {
+        val content = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER_HORIZONTAL
+            setPadding(dp(22), dp(12), dp(22), dp(8))
+            addView(ImageView(this@MainActivity).apply {
+                setImageResource(R.drawable.jiege_author_seal)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                contentDescription = "JIEGE 作者印章"
+            }, LinearLayout.LayoutParams(dp(76), dp(76)))
+            addView(label("VELA", 20, Color.WHITE).apply {
+                gravity = Gravity.CENTER
+                typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
+                letterSpacing = 0.18f
+                setPadding(0, dp(8), 0, dp(4))
+            })
+            addView(label("A product by JIEGE · jiege.net", 12, Color.rgb(220, 231, 241)).apply {
+                gravity = Gravity.CENTER
+                setPadding(0, dp(4), 0, dp(8))
+            })
+            addView(label("VELA 是独立的家庭影音播放器产品。风帆图标代表产品，作者印章标识作品归属。", 11, Color.rgb(145, 163, 181)).apply {
+                gravity = Gravity.CENTER
+            })
+        }
+        AlertDialog.Builder(this)
+            .setTitle("关于 VELA")
+            .setView(content)
+            .setPositiveButton("关闭", null)
+            .show()
     }
 
     private fun beginPlayback(connectingTitle: String? = null) {
