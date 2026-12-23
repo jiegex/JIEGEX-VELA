@@ -716,3 +716,5 @@ html.live-playback,html.live-playback body{background:#000!important;color:#fff!
 #catalog-content .vod-source-switch-wrap{flex:0 1 190px;min-width:130px}
 #catalog-content .vod-source-actions{flex:0 0 auto}
 @media(max-width:900px){#catalog-view.vod-experience-ready{padding-top:92px!important}#catalog-content .vod-source-toolbar{flex-wrap:wrap;gap:10px}#catalog-content .vod-toolbar-title{flex:1 0 100%}#catalog-content .vod-source-discovery{flex:1 1 100%}}
+
+#catalog-content .vod-category-menu[hidden]{display:none!important}
