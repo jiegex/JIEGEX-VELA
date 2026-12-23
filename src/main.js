@@ -319,7 +319,7 @@ function renderRouteBar(){
  bar.innerHTML='<button class="route-summary" id="route-summary" type="button" aria-label="切换到下一条线路">线路 '+shown+'/'+total+'</button>'+currentRoutes.map((route,i)=>'<button class="route-chip '+(i===currentRouteIndex?'active':'')+'" data-route="'+i+'" aria-label="选择线路 '+(i+1)+'">'+(i+1)+(routeLatencies.has(route)?' · '+routeLatencies.get(route)+'ms':'')+(i===0?' · 极速':'')+'</button>').join('')+'<button class="route-mode" id="route-mode" type="button">'+(autoRoute?'自动':'手动')+'</button>'
  bar.querySelectorAll('[data-route]').forEach(b=>b.addEventListener('click',()=>{autoRoute=false;play(currentRoutes[Number(b.dataset.route)],$('#playing-name').textContent,currentRoutes,activePlaybackMode)}))
  $('#route-summary').addEventListener('click',()=>{if(total<2)return;autoRoute=false;const next=(currentRouteIndex+1)%total;play(currentRoutes[next],$('#playing-name').textContent,currentRoutes,activePlaybackMode)})
- $('#route-mode').addEventListener('click',()=>{autoRoute=!autoRoute;renderRouteBar()})
+ $('#route-mode').addEventListener('click',async()=>{autoRoute=!autoRoute;if(autoRoute&&currentRoutes.length>1){const candidates=[...currentRoutes];await Promise.all(candidates.map(async route=>{if(!routeLatencies.has(route)){const latency=await probeRoute(route);if(latency!==null)routeLatencies.set(route,latency)}}));if(!$('#player-overlay').hidden&&autoRoute){const best=[...candidates].sort((a,b)=>(routeLatencies.get(a)??99999)-(routeLatencies.get(b)??99999))[0];renderRouteBar();if(best&&best!==currentRoutes[currentRouteIndex]){play(best,$('#playing-name').textContent,candidates,activePlaybackMode);return}}}renderRouteBar()})
 }
 async function probeRoute(url){
  const start=performance.now()
