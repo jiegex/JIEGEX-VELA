@@ -73,7 +73,7 @@ jobs:
             }
             Write-Host "VELA renderer loaded: $($page.title)"
 
-            @'
+            $smokeScript = @'
             const assert = (await import('node:assert/strict')).default;
             const targets = await fetch('http://127.0.0.1:9229/json').then(r => r.json());
             const page = targets.find(t => t.type === 'page' && /VELA/.test(t.title));
