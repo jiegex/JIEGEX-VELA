@@ -398,8 +398,18 @@ export function mountVodCatalog(category,root) {
     setStatus('正在读取 '+sources.length+' 个本机来源的真实分类…')
     const loaded=await Promise.allSettled(sources.map(groupsForSource))
     loaded.forEach((result,index)=>{if(result.status==='fulfilled')groups.push(...result.value);else setStatus(sources[index].name+' 分类读取失败：'+result.reason.message)})
-    const unique=[...new Map(groups.map(group=>[group.key,group])).values()]
-    groups=unique.sort((a,b)=>categorySort(a.name)-categorySort(b.name)||a.name.localeCompare(b.name,'zh-CN')||a.sourceName.localeCompare(b.sourceName,'zh-CN'))
+    const merged=new Map()
+    groups.forEach(group=>{
+      const key=String(group.name||'').toLowerCase().replace(/[\\s·•_-]/g,'')
+      if(!merged.has(key))merged.set(key,{...group,loaders:[group.loader],sourceNames:[group.sourceName]})
+      else{
+        const current=merged.get(key)
+        current.loaders.push(group.loader)
+        if(!current.sourceNames.includes(group.sourceName))current.sourceNames.push(group.sourceName)
+      }
+    })
+    groups=[...merged.values()].map(group=>({...group,sourceName:group.sourceNames.join(' / '),loader:async()=>(await Promise.all(group.loaders.map(load=>load()))).flat()}))
+      .sort((a,b)=>categorySort(a.name)-categorySort(b.name)||a.name.localeCompare(b.name,'zh-CN'))
     if(!groups.length){
       menu.innerHTML=''
       content.innerHTML=renderGuide('当前源没有返回可用分类','检查源地址、网络和 CMS / UZ 配置；不会用公开榜单图片替代真实片单。')
