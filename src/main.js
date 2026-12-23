@@ -178,8 +178,8 @@ function showLiveDock(){if(!liveDockActive())return;document.documentElement.cla
 function startLiveDock(){if(!liveDockActive())return;document.documentElement.classList.add('live-dock-active');document.documentElement.classList.remove('live-dock-hidden');showLiveDock()}
 function stopLiveDock(){clearTimeout(chromeIdleTimer);document.documentElement.classList.remove('live-dock-active','live-dock-hidden');lastDockPointer=null}
 function resetLiveDockTimer(){if(liveDockActive())showLiveDock()}
-document.addEventListener('pointermove',event=>{if(!liveDockActive())return;const point={x:event.clientX,y:event.clientY};if(!lastDockPointer){lastDockPointer=point;return}const dx=point.x-lastDockPointer.x,dy=point.y-lastDockPointer.y;if(dx*dx+dy*dy>=64){lastDockPointer=point;resetLiveDockTimer()}},{passive:true});
-document.addEventListener('pointerdown',()=>{if(liveDockActive())resetLiveDockTimer()},{passive:true});
+document.addEventListener('pointermove',event=>{if(!liveDockActive())return;const point={x:event.clientX,y:event.clientY};if(!lastDockPointer){lastDockPointer=point;return}const dx=point.x-lastDockPointer.x,dy=point.y-lastDockPointer.y;if(dx*dx+dy*dy>=64){lastDockPointer=point;if(!$('#player-overlay').hidden)showPlayerChrome();else resetLiveDockTimer()}},{passive:true});
+document.addEventListener('pointerdown',()=>{if(liveDockActive()){if(!$('#player-overlay').hidden)showPlayerChrome();else resetLiveDockTimer()}},{passive:true});
 document.addEventListener('keydown',event=>{if(liveDockActive()&&!['Escape','Backspace','BrowserBack'].includes(event.key))resetLiveDockTimer()});
 $('#floating-dock').addEventListener('focusin',()=>{if(liveDockActive())resetLiveDockTimer()});
 $('#floating-dock').addEventListener('focusout',event=>{if(!event.relatedTarget?.closest('#floating-dock')&&liveDockActive())armLiveDockTimer()});
