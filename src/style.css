@@ -322,3 +322,27 @@ html.live-dock-active.live-dock-hidden .floating-dock{opacity:0;transform:transl
 @keyframes shortdrama-shimmer{to{background-position:-220% 0}}
 @media(max-width:760px){.shortdrama-poster-skeleton{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-height:210px}.shortdrama-poster-skeleton i{max-height:176px}}
 @media(prefers-reduced-motion:reduce){.shortdrama-poster-skeleton i{animation:none}}
+
+
+/* PR-A3: compact channel rail, single-row group tabs and curved white SVG edge. */
+#live-view .live-guide{width:clamp(260px,21vw,310px)!important;min-width:260px!important;max-width:310px!important;overflow:visible!important;padding:18px 14px 30px 16px!important;clip-path:none!important}
+#live-view .live-guide-edge{position:absolute;top:0;right:-36px;width:36px;height:100%;overflow:visible;pointer-events:none}
+#live-view .live-guide-edge path{fill:none;stroke:rgba(255,255,255,.52);stroke-width:1;vector-effect:non-scaling-stroke}
+#live-view .live-guide-head{height:54px;margin:0 0 12px;padding-right:2px}
+#live-view .live-layout{display:flex!important;flex-direction:column!important;gap:10px!important;min-height:0}
+#live-view #live-sidebar{width:100%;min-width:0}
+#live-view #group-list{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:6px!important;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:2px 0 8px;scrollbar-width:thin}
+#live-view .group-button{width:auto!important;min-width:max-content;flex:0 0 auto!important;display:flex;align-items:center;gap:5px;padding:7px 9px!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:14px!important;font-size:11px!important;white-space:nowrap!important}
+#live-view .group-button small{float:none;font-size:9px}
+#live-view .live-channels{min-width:0}
+#live-view .channel-grid{display:flex!important;flex-direction:column;gap:5px!important}
+#live-view .channel-card{width:100%;min-height:48px;min-width:0;display:flex;align-items:center;gap:10px;padding:4px 6px!important;border-radius:8px}
+#live-view .channel-play{width:auto!important;min-width:0;flex:0 1 auto!important;display:flex;align-items:center;gap:10px!important;padding:3px 2px!important}
+#live-view .channel-play b{flex:0 1 auto!important;min-width:0!important;max-width:150px;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;overflow-wrap:normal!important;font-size:12px!important}
+#live-view .channel-logo{width:34px!important;height:34px!important;flex:0 0 34px!important;border-radius:7px!important}
+#live-view .route-count{margin:0!important;flex:0 0 auto!important;padding:2px 5px!important}
+#live-view .channel-play i{flex:0 0 auto;margin-left:2px;font-size:10px}
+#live-view .favorite-toggle{flex:0 0 28px!important;width:28px!important;height:28px!important;margin:0 0 0 auto!important;font-size:16px!important}
+#live-view .source-note{margin:18px 0 0!important;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important;line-height:1.5}
+#live-view .live-guide{padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}
+@media(max-width:760px){#live-view .live-guide{width:min(86vw,310px)!important;min-width:260px!important;max-width:310px!important;padding:14px 12px 26px 12px!important}#live-view .channel-play b{max-width:130px!important}#live-view .source-note{padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}}
