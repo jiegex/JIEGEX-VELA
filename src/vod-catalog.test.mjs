@@ -1,0 +1,32 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { classifyBoard, extractCmsCategories, extractCmsEpisodes, parseM3u } from './vod-catalog.js'
+
+test('CMS V10 categories are read from class and class_list',()=>{
+  assert.deepEqual(extractCmsCategories({class:[{type_id:1,type_name:'电影'},{type_id:2,type_name:'短剧'}]}),[
+    {id:'1',name:'电影'},{id:'2',name:'短剧'}
+  ])
+  assert.deepEqual(extractCmsCategories({data:{class_list:[{id:'7',name:'纪录片'}]}}),[
+    {id:'7',name:'纪录片'}
+  ])
+})
+
+test('CMS V10 detail parsing yields real episode URLs only',()=>{
+  const episodes=extractCmsEpisodes({list:[{vod_play_from:'主线$$$备用',vod_play_url:'第1集$https://media.example/a.m3u8#第2集$https://media.example/b.mp4$$$第1集$https://backup.example/a.m3u8'}]})
+  assert.equal(episodes.length,3)
+  assert.equal(episodes[0].url,'https://media.example/a.m3u8')
+  assert.equal(episodes[2].name,'备用 · 第1集')
+  assert.equal(extractCmsEpisodes({list:[{vod_name:'只有海报',vod_pic:'https://img.example/poster.jpg'}]}).length,0)
+})
+
+test('M3U groups are source-driven and every item has a direct route',()=>{
+  const rows=parseM3u('#EXTM3U\n#EXTINF:-1 group-title="电影",测试电影\nhttps://media.example/movie.mp4\n#EXTINF:-1 group-title="短剧",测试短剧\nhttps://media.example/short.m3u8','本机源')
+  assert.deepEqual([...new Set(rows.map(row=>row.group))],['电影','短剧'])
+  assert.equal(rows[0].episodes[0].url,'https://media.example/movie.mp4')
+})
+
+test('source board classification keeps short drama and movie-live independent',()=>{
+  assert.equal(classifyBoard('微短剧订阅'),'短剧')
+  assert.equal(classifyBoard('影视轮播源'),'影视直播')
+  assert.equal(classifyBoard('标准 CMS 源'),'影视点播')
+})
