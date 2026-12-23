@@ -302,7 +302,7 @@ class MainActivity : Activity() {
             setPadding(dp(64), dp(58), dp(48), dp(42))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 intArrayOf(Color.rgb(7, 19, 33), Color.rgb(12, 38, 63), Color.rgb(7, 19, 33)))
-            addView(label("JIEGEX-VELA  ·  为大屏而生", 20, Color.WHITE).apply {
+            addView(label("VELA  ·  为大屏而生", 20, Color.WHITE).apply {
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
             })
             addView(label("电视直播 · 影视点播 · 体育赛事 · YouTube · 家庭云盘 · KTV", 15, Color.rgb(205, 220, 234)).apply {
@@ -322,6 +322,19 @@ class MainActivity : Activity() {
             setPadding(dp(26), dp(8), dp(26), dp(8))
             setOnClickListener { showLiveDrawer() }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(52)).apply { topMargin = dp(24) })
+        val heroCredit = LinearLayout(this).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, dp(24), 0, 0)
+            addView(ImageView(this@MainActivity).apply {
+                setImageResource(R.drawable.jiege_author_seal)
+                scaleType = ImageView.ScaleType.FIT_CENTER
+                contentDescription = "JIEGE 作者印章"
+            }, LinearLayout.LayoutParams(dp(26), dp(26)).apply { marginEnd = dp(9) })
+            addView(label("A product by JIEGE · jiege.net", 10, Color.rgb(183, 199, 215)))
+        }
+        homeHero.addView(heroCredit, LinearLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)))
         screen.addView(homeHero, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
         val liveBrowser = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -1005,7 +1018,7 @@ class MainActivity : Activity() {
         items += "弹幕透明度 −"; actions += { setDanmakuAlpha(danmakuAlpha - 0.1f) }
         items += "弹幕显示区域"; actions += { cycleDanmakuRegion() }
         items += "手机扫码发送弹幕"; actions += { startQrSourceTransfer() }
-        AlertDialog.Builder(this).setTitle("JIEGEX-VELA 播放控制")
+        AlertDialog.Builder(this).setTitle("VELA 播放控制")
             .setItems(items.toTypedArray()) { _, which -> actions[which].invoke() }
             .setNegativeButton("关闭", null)
             .show().also { styleDialog(it) }
@@ -2708,7 +2721,7 @@ class MainActivity : Activity() {
                 connection.instanceFollowRedirects = false
                 connection.connectTimeout = 5_000
                 connection.readTimeout = 7_000
-                connection.setRequestProperty("User-Agent", "JIEGEX-VELA/0.1")
+                connection.setRequestProperty("User-Agent", "VELA/1.0")
                 if (connection.responseCode !in 200..299) null else connection.inputStream.use { input ->
                     BitmapFactory.decodeStream(input, null, BitmapFactory.Options().apply {
                         inSampleSize = deviceProfile.backgroundDecodeSampleSize
