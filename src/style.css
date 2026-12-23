@@ -600,3 +600,27 @@ html.live-playback,html.live-playback body{background:#000!important;color:#fff!
 #live-view.sports-view .channel-card{background:linear-gradient(145deg,rgba(255,255,255,.92),rgba(231,243,244,.9))!important;border-color:rgba(91,139,151,.22)!important}
 #live-view.sports-view .channel-play{color:#19384b!important}
 #live-view .live-channels{scroll-behavior:smooth!important}
+
+
+/* VELA live rail: content-height geometry and a restrained champagne edge. */
+#live-view .live-guide{top:60px!important;bottom:auto!important;height:fit-content!important;max-height:calc(100vh - 96px)!important;min-height:0!important;overflow:visible!important;padding:16px 14px 18px 16px!important;border-radius:0 0 0 0!important}
+#live-view .live-layout{height:auto!important;max-height:calc(100vh - 170px)!important;min-height:0!important;overflow:visible!important;gap:9px!important}
+#live-view .live-channels{height:auto!important;max-height:calc(100vh - 220px)!important;overflow-y:auto!important;overscroll-behavior:contain;padding-bottom:8px!important}
+#live-view .channel-grid{max-height:none!important;overflow:visible!important;gap:6px!important}
+#live-view .channel-card{min-height:52px!important}
+#live-view .channel-play{min-height:48px!important}
+#live-view .live-guide-edge{top:0!important;height:100%!important}
+#live-view .live-guide-edge .sail-edge{stroke:#e7c78b!important;stroke-width:1.15!important;opacity:.92;vector-effect:non-scaling-stroke}
+#live-view .live-guide-edge .sail-glow{stroke:#e7c78b!important;stroke-width:3!important;opacity:.16;filter:url(#sail-glow);vector-effect:non-scaling-stroke}
+#live-view .live-guide-edge .sail-fill{fill:rgba(8,20,34,.76)!important;stroke:none!important}
+@media(max-width:760px){#live-view .live-guide{top:60px!important;max-height:calc(100vh - 96px)!important;width:min(88vw,310px)!important;min-width:260px!important;max-width:88vw!important;padding:13px 12px 14px!important}#live-view .live-layout{max-height:calc(100vh - 168px)!important}#live-view .live-channels{max-height:calc(100vh - 220px)!important}}
+
+/* Volume is a compact utility, not a permanent control panel. */
+#player-overlay .live-volume-control{position:relative;display:flex;align-items:center;gap:7px;flex:0 0 auto}
+#player-overlay #live-volume-toggle{width:34px;height:32px;display:grid;place-items:center;border:1px solid rgba(231,199,139,.3);border-radius:999px;background:rgba(231,199,139,.1);color:#f5e4c4;font-size:15px}
+#player-overlay #live-volume-slider{width:0;max-width:0;opacity:0;pointer-events:none;transition:width .2s ease,max-width .2s ease,opacity .16s ease;accent-color:#e7c78b}
+#player-overlay .live-volume-control:hover #live-volume-slider,#player-overlay .live-volume-control:focus-within #live-volume-slider,#player-overlay .live-playback-dock.volume-expanded #live-volume-slider{width:94px;max-width:94px;opacity:1;pointer-events:auto}
+#player-overlay #live-volume-value{min-width:38px;color:rgba(241,231,211,.76);font-size:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#player-overlay #live-home-button{height:32px;padding:0 12px;border:1px solid rgba(231,199,139,.32);border-radius:999px;background:rgba(231,199,139,.11);color:#f5e4c4;font-size:11px;white-space:nowrap}
+#player-overlay #live-home-button:hover,#player-overlay #live-home-button:focus-visible,#player-overlay #live-volume-toggle:hover,#player-overlay #live-volume-toggle:focus-visible{border-color:rgba(231,199,139,.72);background:rgba(231,199,139,.22);outline:none}
+@media(max-width:760px){#player-overlay .live-volume-control{gap:3px}#player-overlay .live-volume-control:hover #live-volume-slider,#player-overlay .live-volume-control:focus-within #live-volume-slider,#player-overlay .live-playback-dock.volume-expanded #live-volume-slider{width:64px;max-width:64px}#player-overlay #live-volume-value{display:none}#player-overlay #live-home-button{padding:0 8px}}
