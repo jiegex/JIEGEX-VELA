@@ -117,10 +117,10 @@ function catalogFreshnessLabel(generatedAt){
   return ageHours>24?'目录超过24小时未更新 · '+updated:'更新于 '+updated;
 }
 export function mountVodCatalog(category, root) {
-  if(root.dataset.category===category && root.dataset.ready==='1')return;
+  if(root.dataset.category===category && root.dataset.ready==='1'){mountVodSearch(category,root);return;}
   root.dataset.category=category;root.dataset.ready='1';
   const config=CATALOGS[category]||CATALOGS['电影'];
-  root.innerHTML='<div class="catalog-toolbar"><div><button id="vod-refresh">↻ 刷新榜单</button><button id="vod-settings">⚙ 榜单设置</button><button id="cms-add">＋ 导入 CMS</button><button id="xtream-add">＋ 导入 Xtream</button><button id="uz-add">＋ 导入 UZ</button><button id="m3u-import">＋ 导入 M3U 文件</button><button id="m3u-url-add">＋ 添加 M3U 地址</button><input id="vod-m3u-file" type="file" accept=".m3u,.m3u8,.txt" hidden></div></div><p class="catalog-note" id="vod-source-truth">当前未绑定点播源，仅展示发现片单。<b>导入 CMS / M3U / Xtream / UZ 源</b>；海报不代表可播放。</p><div class="vod-featured" id="vod-featured"><div class="vod-featured-copy"><span>VELA · 精选推荐</span><b>将焦点移至海报，查看影片详情</b></div></div><p class="catalog-status" id="vod-status">正在读取每日公开榜单…</p><div class="vod-grid" id="vod-grid"></div><section class="cms-search"><h3>多源并行搜索</h3><div><input id="cms-keyword" placeholder="输入影片名称"><button id="cms-search">并行搜索</button></div><div class="vod-grid" id="cms-results"></div></section>';
+  root.innerHTML='<div class="catalog-toolbar"><div><button id="vod-refresh">↻ 刷新榜单</button><button id="vod-settings">⚙ 榜单设置</button><button id="cms-add">＋ 导入 CMS</button><button id="xtream-add">＋ 导入 Xtream</button><button id="uz-add">＋ 导入 UZ</button><button id="m3u-import">＋ 导入 M3U 文件</button><button id="m3u-url-add">＋ 添加 M3U 地址</button><input id="vod-m3u-file" type="file" accept=".m3u,.m3u8,.txt" hidden></div></div><p class="catalog-note" id="vod-source-truth">当前未绑定点播源，仅展示发现片单。<b>导入 CMS / M3U / Xtream / UZ 源</b>；海报不代表可播放。</p><div class="vod-featured" id="vod-featured"><div class="vod-featured-copy"><span>VELA · 精选推荐</span><b>将焦点移至海报，查看影片详情</b></div></div><p class="catalog-status" id="vod-status">正在读取每日公开榜单…</p><div class="vod-grid" id="vod-grid"></div>';
   const status=root.querySelector('#vod-status'), grid=root.querySelector('#vod-grid');
   async function load() {
     const token=readKey();
@@ -215,16 +215,6 @@ export function mountVodCatalog(category, root) {
    try{const parsed=new URL(url.trim());if(!['http:','https:'].includes(parsed.protocol))throw new Error('只允许 HTTP(S)');const name=prompt('源名称',parsed.hostname)||parsed.hostname;saveLocalSource({id:'m3u-url-'+parsed.href,type:'m3u',name,url:parsed.href});refreshSourceTruth();status.textContent='已保存 M3U 地址；检索时由本机直接读取。'}catch(error){status.textContent='添加失败：'+error.message}
   });
   root.querySelector('#vod-m3u-file').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const body=await file.text();if(!body.trimStart().startsWith('#EXTM3U'))throw new Error('不是有效 M3U 文件');await saveLocalM3u(file.name,body);refreshSourceTruth();status.textContent='M3U 索引已保存在本机 IndexedDB。'}catch(error){status.textContent='导入失败：'+error.message}finally{event.target.value=''}});
-  root.querySelector('#cms-search').addEventListener('click',async()=>{
-   const keyword=root.querySelector('#cms-keyword').value.trim();if(!keyword)return;
-   const result=root.querySelector('#cms-results'),sources=[...readCustom(),...readLocalSources()];
-   if(!sources.length){status.textContent='当前未绑定点播源，仅展示发现片单。请导入 CMS / M3U / Xtream / UZ 源。';return}
-   status.textContent='正在设备本地并发搜索 '+sources.length+' 个点播源…';
-   const found=await searchLocalSources(keyword,''),items=found.items;
-   result.innerHTML=items.map((item,index)=>'<button class="vod-card cms-card" data-index="'+index+'"><span class="vod-poster">'+(item.poster?'<img loading="lazy" src="'+esc(item.poster)+'" alt="">':'<span class="vod-fallback">VELA</span>')+'</span><b>'+esc(item.title)+'</b><small>'+esc(item.year||'')+' · '+esc(item.source)+'</small></button>').join('')||'<p class="catalog-empty">当前已绑定源暂无此片。</p>';
-   result.querySelectorAll('.cms-card').forEach((button,index)=>button.addEventListener('click',()=>openCmsItem(items[index],status)));
-   status.textContent='本机搜索完成：'+items.length+' 条结果，'+found.failed+'/'+found.total+' 个源读取失败。'+(items.length?'':'当前已绑定源暂无此片。');
-  });
   function updateFeatured(card) {
     if(!card)return;
     const featured=root.querySelector('#vod-featured');
@@ -237,18 +227,170 @@ export function mountVodCatalog(category, root) {
   root.addEventListener('pointerover',event=>updateFeatured(event.target.closest('.vod-card')));
   const sourceTruth=root.querySelector('#vod-source-truth');
   function refreshSourceTruth(){const count=readCustom().length+readLocalSources().length;sourceTruth.innerHTML=count?'已绑定 '+count+' 个本机点播源；点击影片后按片名与年份在设备本地并发匹配。':'当前未绑定点播源，仅展示发现片单。<b>导入 CMS / M3U / Xtream / UZ 源</b>；海报不代表可播放。'}
-  root.addEventListener('click',async event=>{
+  root.style.paddingBottom='150px';
+  root.addEventListener('click',event=>{
    const card=event.target.closest('.vod-card[data-kind="public"]');if(!card)return;
-   const title=card.querySelector('b')?.textContent||'',year=card.dataset.year||'',sources=[...readCustom(),...readLocalSources()];
-   root.querySelector('#cms-keyword').value=title;
-   if(!sources.length){status.dataset.state='empty';status.textContent='当前未绑定点播源，仅展示发现片单。请先导入 CMS / M3U / Xtream / UZ 源。';return}
-   status.textContent='正在本机按“'+title+(year?' + '+year:'')+'”并发检索 CMS V10 / M3U / Xtream / UZ…';
-   const found=await searchLocalSources(title,year),items=found.items,result=root.querySelector('#cms-results');
-   result.innerHTML=items.map((item,index)=>'<button class="vod-card cms-card" data-index="'+index+'"><span class="vod-poster">'+(item.poster?'<img loading="lazy" src="'+esc(item.poster)+'" alt="">':'<span class="vod-fallback">VELA</span>')+'</span><b>'+esc(item.title)+'</b><small>'+esc(item.year||'')+' · '+esc(item.source)+'</small></button>').join('')||'<p class="catalog-empty">当前已绑定源暂无此片。</p>';
-   result.querySelectorAll('.cms-card').forEach((button,index)=>button.addEventListener('click',()=>openCmsItem(items[index],status)));
-   status.textContent='本机检索完成：'+items.length+' 条结果，'+found.failed+'/'+found.total+' 个源读取失败。'+(items.length?'':'当前已绑定源暂无此片。');
-   result.scrollIntoView({behavior:'smooth',block:'nearest'});
+   const title=card.querySelector('b')?.textContent||'',year=card.dataset.year||'';
+   root.dispatchEvent(new CustomEvent('vela:open-vod-search',{detail:{title,year,category}}));
   });
   refreshSourceTruth();
   load();
+  mountVodSearch(category,root);
+}
+
+function mountVodSearch(category,root){
+  const heading=document.querySelector('#catalog-title');
+  if(!heading)return;
+  const headingText=heading.textContent||'影视点播';
+  heading.innerHTML='<span>'+esc(headingText)+'</span><button type="button" class="vod-search-trigger" id="vod-search-trigger" aria-label="搜索片源"><span aria-hidden="true">⌕</span> 搜索</button>';
+  if(!document.getElementById('vela-vod-search-style')){
+    const style=document.createElement('style');
+    style.id='vela-vod-search-style';
+    style.textContent=`
+      #catalog-view>#catalog-title{display:flex;align-items:center;justify-content:space-between;gap:18px}
+      .vod-search-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:78px;height:36px;padding:0 13px;border:1px solid rgba(231,211,178,.28);border-radius:11px;background:rgba(220,232,244,.09);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#f4ead8;font-size:12px;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.12),0 5px 18px rgba(0,0,0,.16)}
+      .vod-search-trigger>span{font-size:22px;line-height:1}
+      .vod-search-trigger:hover,.vod-search-trigger:focus-visible{border-color:rgba(231,211,178,.72);background:rgba(220,232,244,.15);outline:2px solid rgba(231,211,178,.28);outline-offset:2px}
+      .vod-search-overlay[hidden]{display:none!important}
+      .vod-search-overlay{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:24px}
+      .vod-search-backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(3,10,18,.66);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+      .vod-search-panel{position:relative;z-index:1;width:min(760px,94vw);max-height:min(78vh,760px);overflow:auto;padding:25px 28px 28px;border:1px solid rgba(228,211,183,.26);border-radius:22px;background:linear-gradient(145deg,rgba(23,43,62,.96),rgba(8,20,34,.96));box-shadow:0 28px 90px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.11);color:#edf4fa}
+      .vod-search-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+      .vod-search-kicker{font-size:9px;letter-spacing:.2em;color:#bca77f}
+      .vod-search-header h3{margin:5px 0 0;font-size:23px;font-weight:550;letter-spacing:.08em}
+      .vod-search-close{width:34px;height:34px;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(255,255,255,.06);color:#dce7f0;font-size:22px;cursor:pointer}
+      .vod-search-form{display:flex;gap:10px}
+      .vod-search-input{flex:1;min-width:0;height:46px;padding:0 15px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(2,12,22,.58);color:#fff;font-size:14px;outline:none}
+      .vod-search-input:focus{border-color:#d7bd8d;box-shadow:0 0 0 3px rgba(215,189,141,.13)}
+      .vod-search-form>button,.vod-search-import{height:46px;padding:0 20px;border:1px solid rgba(231,211,178,.4);border-radius:12px;background:linear-gradient(135deg,rgba(197,165,113,.28),rgba(255,255,255,.09));color:#f4ead8;font-size:12px;cursor:pointer}
+      .vod-search-hint{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:13px 15px;border:1px solid rgba(231,211,178,.2);border-radius:12px;background:rgba(231,211,178,.07);color:#c5d2df;font-size:11px;line-height:1.6}
+      .vod-search-hint[hidden]{display:none!important}
+      .vod-search-import{height:34px;flex:none;padding:0 12px}
+      .vod-search-status{margin:16px 0 12px;color:#aebfd0;font-size:11px;min-height:18px}
+      .vod-search-source{margin-top:18px}
+      .vod-search-source h4{display:flex;align-items:center;gap:9px;margin:0 0 10px;color:#e8d6b5;font-size:12px;font-weight:550}
+      .vod-search-source h4 small{color:#91a8bc;font-size:10px}
+      .vod-search-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+      .vod-search-result{min-width:0;padding:0;border:1px solid rgba(255,255,255,.1);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.035);color:#edf4fa;text-align:left;cursor:pointer}
+      .vod-search-result:hover,.vod-search-result:focus-visible{border-color:#d7bd8d;outline:none;transform:translateY(-2px)}
+      .vod-search-poster{display:grid;place-items:center;aspect-ratio:2/3;background:linear-gradient(145deg,#183750,#091827);color:#7594ad;font-size:18px}
+      .vod-search-poster img{width:100%;height:100%;object-fit:cover}
+      .vod-search-result>b{display:block;padding:8px 8px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+      .vod-search-result>small{display:block;padding:0 8px 8px;color:#92a9bd;font-size:9px}
+      @media(max-width:600px){.vod-search-overlay{padding:12px}.vod-search-panel{padding:20px 16px;border-radius:17px}.vod-search-hint{align-items:flex-start;flex-direction:column}.vod-search-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+    `;
+    document.head.append(style);
+  }
+  const existing=root.querySelector('.vod-search-overlay');
+  if(existing)existing.remove();
+  root.insertAdjacentHTML('beforeend',`
+    <div class="vod-search-overlay" hidden>
+      <button class="vod-search-backdrop" type="button" data-vod-search-close aria-label="关闭寻片"></button>
+      <section class="vod-search-panel" role="dialog" aria-modal="true" aria-labelledby="vod-search-title">
+        <header class="vod-search-header"><div><span class="vod-search-kicker">VELA · LOCAL SOURCES</span><h3 id="vod-search-title">寻片</h3></div><button type="button" class="vod-search-close" data-vod-search-close aria-label="关闭">×</button></header>
+        <form class="vod-search-form"><input class="vod-search-input" type="search" autocomplete="off" placeholder="输入影片名称" aria-label="影片名称"><button type="submit">搜索</button></form>
+        <div class="vod-search-hint" hidden><span>当前尚未绑定点播源。导入后即可并发查询本机已绑定来源。</span><button type="button" class="vod-search-import">导入点播源</button></div>
+        <p class="vod-search-status" aria-live="polite">输入片名，搜索当前设备已绑定的点播源。</p>
+        <div class="vod-search-results"></div>
+      </section>
+    </div>`);
+  const overlay=root.querySelector('.vod-search-overlay');
+  const input=overlay.querySelector('.vod-search-input');
+  const form=overlay.querySelector('.vod-search-form');
+  const status=overlay.querySelector('.vod-search-status');
+  const results=overlay.querySelector('.vod-search-results');
+  const hint=overlay.querySelector('.vod-search-hint');
+  const importButton=overlay.querySelector('.vod-search-import');
+  const trigger=heading.querySelector('#vod-search-trigger');
+  let latestSearch=0;
+  let currentItems=[];
+  const sourceList=()=>[...readCustom(),...readLocalSources()];
+  function refreshHint(){
+    const count=sourceList().length;
+    hint.hidden=count>0;
+    return count;
+  }
+  function close(){
+    overlay.hidden=true;
+    trigger?.focus();
+  }
+  function open(query='',year=''){
+    overlay.hidden=false;
+    input.value=query||'';
+    results.innerHTML='';
+    status.textContent='输入片名，搜索当前设备已绑定的点播源。';
+    refreshHint();
+    requestAnimationFrame(()=>input.focus());
+    if(query)runSearch(query,year);
+  }
+  function renderResults(items){
+    currentItems=items;
+    const grouped=new Map();
+    items.forEach(item=>{
+      const name=item.source||'未命名来源';
+      if(!grouped.has(name))grouped.set(name,[]);
+      grouped.get(name).push(item);
+    });
+    results.innerHTML=[...grouped.entries()].map(([source,rows])=>'<section class="vod-search-source"><h4>'+esc(source)+' <small>'+rows.length+'</small></h4><div class="vod-search-grid">'+rows.map((item,index)=>{
+      const itemIndex=currentItems.indexOf(item);
+      return '<button type="button" class="vod-search-result" data-vod-result="'+itemIndex+'"><span class="vod-search-poster">'+(item.poster?'<img loading="lazy" src="'+esc(item.poster)+'" alt="">':'<span>VELA</span>')+'</span><b>'+esc(item.title||'未命名影片')+'</b><small>'+esc(item.year||'')+'</small></button>';
+    }).join('')+'</div></section>').join('');
+  }
+  async function runSearch(keyword,year=''){
+    const query=String(keyword||'').trim();
+    if(!query)return;
+    const count=refreshHint();
+    results.innerHTML='';
+    if(!count){
+      status.textContent='当前未绑定点播源。请先导入 CMS、M3U、Xtream 或 UZ 源。';
+      return;
+    }
+    const searchId=++latestSearch;
+    status.textContent='正在本机并发查询 '+count+' 个已绑定点播源…';
+    try{
+      const found=await searchLocalSources(query,year);
+      if(searchId!==latestSearch)return;
+      renderResults(found.items);
+      status.textContent=found.items.length?'找到 '+found.items.length+' 条结果，已按来源分组。':'当前已绑定源暂无此片';
+      if(found.failed)status.textContent+=' · '+found.failed+'/'+found.total+' 个来源读取失败';
+    }catch(error){
+      if(searchId!==latestSearch)return;
+      status.textContent='本机搜索失败：'+(error?.message||'未知错误');
+    }
+  }
+  trigger.addEventListener('click',()=>open());
+  form.addEventListener('submit',event=>{event.preventDefault();runSearch(input.value)});
+  overlay.querySelectorAll('[data-vod-search-close]').forEach(button=>button.addEventListener('click',close));
+  importButton.addEventListener('click',()=>{
+    close();
+    root.querySelector('.catalog-toolbar')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+    root.querySelector('#cms-add')?.focus();
+  });
+  results.addEventListener('click',event=>{
+    const button=event.target.closest('[data-vod-result]');
+    if(!button)return;
+    const item=currentItems[Number(button.dataset.vodResult)];
+    if(item)openCmsItem(item,status);
+  });
+  root._velaVodSearchOpen=detail=>{
+    if(detail?.category!==category)return;
+    open(detail.title||'',detail.year||'');
+  };
+  if(root.dataset.vodSearchOpen!=='1'){
+    root.dataset.vodSearchOpen='1';
+    root.addEventListener('vela:open-vod-search',event=>root._velaVodSearchOpen?.(event.detail));
+  }
+  if(!document.documentElement.dataset.vodSearchKeys){
+    document.documentElement.dataset.vodSearchKeys='1';
+    document.addEventListener('keydown',event=>{
+      const activeOverlay=document.querySelector('.vod-search-overlay:not([hidden])');
+      if(activeOverlay&&event.key==='Escape'){event.preventDefault();activeOverlay.querySelector('[data-vod-search-close]')?.click();return}
+      const target=event.target;
+      if(target instanceof HTMLElement&&(target.isContentEditable||['INPUT','TEXTAREA','SELECT'].includes(target.tagName)))return;
+      if(['Search','BrowserSearch','/'].includes(event.key)||(event.ctrlKey&&event.key.toLowerCase()==='k')){
+        const button=document.querySelector('#vod-search-trigger');
+        if(button){event.preventDefault();button.click()}
+      }
+    });
+  }
 }
