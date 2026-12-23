@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-22T09:08:28.311312+00:00",
+  "generatedAt": "2026-12-23T08:54:06.683900+00:00",
   "sourcePolicy": "public-no-key; empty means upstream unavailable",
   "sources": {
     "movies": "Cinemeta public top catalogue",
@@ -437,6 +437,14 @@
         "overview": "Asta and Yuno were abandoned together at the same church and have been inseparable since. As children, they promised that they would compete against each other to see who would become the next Emperor Magus."
       },
       {
+        "id": "tt37196475",
+        "title": "Frisco King",
+        "poster": "https://images.metahub.space/poster/small/tt37196475/img",
+        "rating": "",
+        "year": "2027",
+        "overview": "Ex-con Russell Lee Washington Jr. befriends Dwight in prison. Sent by the mob to kill him in Tulsa, he's instead inspired to build his own criminal empire in Frisco, Texas."
+      },
+      {
         "id": "tt26598805",
         "title": "Nocturne",
         "poster": "https://images.metahub.space/poster/small/tt26598805/img",
@@ -661,6 +669,14 @@
         "overview": "CIA operative Joe McNamara and her team attempt to balance their personal and professional lives as the tip of the spear in the agency's war on terror."
       },
       {
+        "id": "tt36881756",
+        "title": "Ted: The Animated Series",
+        "poster": "https://images.metahub.space/poster/small/tt36881756/img",
+        "rating": "",
+        "year": "2026",
+        "overview": ""
+      },
+      {
         "id": "tt6151526",
         "title": "The Rainmaker",
         "poster": "https://images.metahub.space/poster/small/tt6151526/img",
@@ -795,22 +811,6 @@
         "rating": "9.0",
         "year": "2005",
         "overview": "A mockumentary on a group of typical office workers, where the workday consists of ego clashes, inappropriate behavior, tedium and romance."
-      },
-      {
-        "id": "tt14186672",
-        "title": "Landman",
-        "poster": "https://images.metahub.space/poster/small/tt14186672/img",
-        "rating": "8.2",
-        "year": "2024",
-        "overview": "A modern-day tale of fortune seeking in the world of West Texas oil rigs."
-      },
-      {
-        "id": "tt1520211",
-        "title": "The Walking Dead",
-        "poster": "https://images.metahub.space/poster/small/tt1520211/img",
-        "rating": "8.1",
-        "year": "2010",
-        "overview": "Sheriff Deputy Rick Grimes wakes up from a coma to learn the world is in ruins and must lead a group of survivors to stay alive."
       }
     ],
     "综艺": [
@@ -911,14 +911,6 @@
         "overview": "RuPaul searches for America's next drag superstar."
       },
       {
-        "id": "tt3455408",
-        "title": "The Curse of Oak Island",
-        "poster": "https://images.metahub.space/poster/small/tt3455408/img",
-        "rating": "6.8",
-        "year": "2014",
-        "overview": "Rick and Marty Lagina, two brothers from Michigan with a life-long interest in the mystery of Oak Island, renew efforts to discover the legendary treasure with sophisticated machinery."
-      },
-      {
         "id": "tt35050741",
         "title": "Last One Laughing: UK",
         "poster": "https://images.metahub.space/poster/small/tt35050741/img",
@@ -941,14 +933,6 @@
         "rating": "7.6",
         "year": "2019",
         "overview": "A successful entrepreneur is dropped into a remote community with little resources and has 90 days to create a successful company."
-      },
-      {
-        "id": "tt40826306",
-        "title": "This Is a Gardening Show",
-        "poster": "https://images.metahub.space/poster/small/tt40826306/img",
-        "rating": "7.6",
-        "year": "2026",
-        "overview": "Follows Zach Galifianakis as he approaches gardening with curiosity and self-effacing humor, blending comedy with appreciation for the planet while providing accessible tools and tips."
       },
       {
         "id": "tt0285335",
@@ -991,20 +975,12 @@
         "overview": "Let yourself be enchanted by the social scene, linked to tradition and splendor like no other culture in America, by a group of the city's most charismatic gentlemen and their equally charming Southern belles."
       },
       {
-        "id": "tt4305162",
-        "title": "Expedition Unknown",
-        "poster": "https://images.metahub.space/poster/small/tt4305162/img",
-        "rating": "8.2",
-        "year": "2015",
-        "overview": "An archeologist travels around the world looking for unknown and missing artifacts from throughout time."
-      },
-      {
-        "id": "tt22640400",
-        "title": "The Traitors Australia",
-        "poster": "https://images.metahub.space/poster/small/tt22640400/img",
-        "rating": "7.9",
-        "year": "2022",
-        "overview": "Deception, lies and betrayal are the name of the game as four Traitors infiltrate a group of 24 players and use their skills to eradicate 'loyal' contestants trying to win $250,000 in silver bars."
+        "id": "tt32491422",
+        "title": "Million Dollar Secret",
+        "poster": "https://images.metahub.space/poster/small/tt32491422/img",
+        "rating": "7.7",
+        "year": "2025",
+        "overview": "One player starts with $1 million, while 11 others engage in a countrywide pursuit to track and capture them, hoping to claim the cash prize for themselves."
       },
       {
         "id": "tt14674086",
@@ -1013,6 +989,14 @@
         "rating": "8.3",
         "year": "2022",
         "overview": "Docuseries chronicling the purchase and stewardship of Wrexham AFC, one of professional football's oldest clubs, by two Hollywood actors, Ryan Reynolds and Rob McElhenney."
+      },
+      {
+        "id": "tt4305162",
+        "title": "Expedition Unknown",
+        "poster": "https://images.metahub.space/poster/small/tt4305162/img",
+        "rating": "8.2",
+        "year": "2015",
+        "overview": "An archeologist travels around the world looking for unknown and missing artifacts from throughout time."
       },
       {
         "id": "tt2342499",
@@ -1039,20 +1023,12 @@
         "overview": "Improvisational comedy competition show in which four members of the regular cast as comedians and often with guest appearances with other comedians and celebrities and members of the audience perform various comic games and sketc..."
       },
       {
-        "id": "tt32491422",
-        "title": "Million Dollar Secret",
-        "poster": "https://images.metahub.space/poster/small/tt32491422/img",
-        "rating": "7.7",
-        "year": "2025",
-        "overview": "One player starts with $1 million, while 11 others engage in a countrywide pursuit to track and capture them, hoping to claim the cash prize for themselves."
-      },
-      {
-        "id": "tt34599590",
-        "title": "The Later Daters",
-        "poster": "https://live.metahub.space/poster/small/tt34599590/img",
-        "rating": "6.7",
-        "year": "2024",
-        "overview": "Six golden singles learn the new rules of modern romance as they set out to find love and rediscover themselves in this heartfelt reality series."
+        "id": "tt3455408",
+        "title": "The Curse of Oak Island",
+        "poster": "https://images.metahub.space/poster/small/tt3455408/img",
+        "rating": "6.8",
+        "year": "2014",
+        "overview": "Rick and Marty Lagina, two brothers from Michigan with a life-long interest in the mystery of Oak Island, renew efforts to discover the legendary treasure with sophisticated machinery."
       },
       {
         "id": "tt14126234",
@@ -1087,12 +1063,12 @@
         "overview": "It follows people on the autism spectrum as they navigate the world of dating and relationships."
       },
       {
-        "id": "tt32460481",
-        "title": "Owning Manhattan",
-        "poster": "https://images.metahub.space/poster/small/tt32460481/img",
-        "rating": "7.3",
+        "id": "tt33040785",
+        "title": "Culinary Class Wars",
+        "poster": "https://images.metahub.space/poster/small/tt33040785/img",
+        "rating": "8.5",
         "year": "2024",
-        "overview": "Real estate mogul Ryan Serhant leads one of the biggest firms in New York and pushes his agents to greatness while tackling the most expensive listings."
+        "overview": "Pits 100 renowned chefs and undiscovered talents against each other in a culinary battle. Judged by the esteemed Paik Jong-won and Chef Anh Sung-jae, the show promises to showcase the ultimate clash of culinary skills and creativity."
       },
       {
         "id": "tt11382554",
@@ -1141,6 +1117,14 @@
         "rating": "8.6",
         "year": "2004",
         "overview": "Ewan McGregor and Charley Boorman embark on a grueling quest to motorbike from London to New York. Going east through Europe, Asia and then to Alaska, they experience different cultures and have to overcome the elements and advers..."
+      },
+      {
+        "id": "tt34599590",
+        "title": "The Later Daters",
+        "poster": "https://live.metahub.space/poster/small/tt34599590/img",
+        "rating": "6.7",
+        "year": "2024",
+        "overview": "Six golden singles learn the new rules of modern romance as they set out to find love and rediscover themselves in this heartfelt reality series."
       },
       {
         "id": "tt0227972",
@@ -1213,6 +1197,22 @@
         "rating": "6.5",
         "year": "1981",
         "overview": "The People's Court is an American arbitration-based reality court show currently presided over by retired Florida State Circuit Court Judge Marilyn Milian. Milian, the show's longest-reigning arbiter, handles small claims disputes in a simulated courtroom set.\n\nThe People's Court has had two contrasting lives. The show's first life was presided over solely by former Los Angeles County Superior Court Judge Joseph Wapner. His tenure lasted from the show's debut on September 14, 1981, until May 21, 1993, when the show was cancelled due to low ratings. This left the show with a total of 2,484 ½-hour episodes and 12 seasons. The show was taped in Los Angeles during its first life. After being cancelled, reruns aired until September 9, 1994."
+      },
+      {
+        "id": "tt0163488",
+        "title": "Robot Wars",
+        "poster": "https://images.metahub.space/poster/small/tt0163488/img",
+        "rating": "7.3",
+        "year": "1998",
+        "overview": "Knockout competition between deadly robots designed and controlled by contestants. There's chainsaws, spikes, and lots of flying metal."
+      },
+      {
+        "id": "tt0815063",
+        "title": "Million Dollar Listing Los Angeles",
+        "poster": "https://images.metahub.space/poster/small/tt0815063/img",
+        "rating": "6.3",
+        "year": "2006",
+        "overview": "Follows the lives of property brokers in Los Angeles."
       }
     ],
     "动漫": [
@@ -1387,20 +1387,20 @@
         "overview": "A series of shorts featuring the seedling Groot along with several new and unusual characters."
       },
       {
-        "id": "tt40826306",
-        "title": "This Is a Gardening Show",
-        "poster": "https://images.metahub.space/poster/small/tt40826306/img",
-        "rating": "7.6",
-        "year": "2026",
-        "overview": "Follows Zach Galifianakis as he approaches gardening with curiosity and self-effacing humor, blending comedy with appreciation for the planet while providing accessible tools and tips."
-      },
-      {
         "id": "tt36985473",
         "title": "The Wonderfully Weird World of Gumball",
         "poster": "https://images.metahub.space/poster/small/tt36985473/img",
         "rating": "8.5",
         "year": "2025",
         "overview": "In Elmore, reality bends and family life gets weird. Gumball pulls Darwin, Anais, and the whole town into adventures - from fighting evil fast food to dealing with an AI crushing on his mom. The show's so wild, it needed a new name."
+      },
+      {
+        "id": "tt20723374",
+        "title": "Star Wars: Tales of the Jedi",
+        "poster": "https://images.metahub.space/poster/small/tt20723374/img",
+        "rating": "8.1",
+        "year": "2022",
+        "overview": "Animated shorts that feature Jedi from the prequel era."
       },
       {
         "id": "tt10580064",
@@ -1419,14 +1419,6 @@
         "overview": "Follows the trials and tribulations of a group of feral British cats from all walks of society, who seek companionship while ruminating on everyday life."
       },
       {
-        "id": "tt0426769",
-        "title": "Peppa Pig",
-        "poster": "https://images.metahub.space/poster/small/tt0426769/img",
-        "rating": "6.2",
-        "year": "2004",
-        "overview": "A little pig named Peppa and her little brother George have journeys everyday with their family and friends."
-      },
-      {
         "id": "tt4859164",
         "title": "The Loud House",
         "poster": "https://images.metahub.space/poster/small/tt4859164/img",
@@ -1435,28 +1427,20 @@
         "overview": "Lincoln Loud is an eleven-year-old boy who lives with ten sisters. With the help of his right-hand man Clyde, Lincoln finds new ways to survive in such a large family every day."
       },
       {
-        "id": "tt13640670",
-        "title": "Man vs. Bee",
-        "poster": "https://images.metahub.space/poster/small/tt13640670/img",
-        "rating": "6.7",
-        "year": "2022",
-        "overview": "A man finds himself at war with a bee while housesitting a luxurious mansion. Who will win, and what irreparable damage will be done in the process?"
-      },
-      {
-        "id": "tt20723374",
-        "title": "Star Wars: Tales of the Jedi",
-        "poster": "https://images.metahub.space/poster/small/tt20723374/img",
-        "rating": "8.1",
-        "year": "2022",
-        "overview": "Animated shorts that feature Jedi from the prequel era."
-      },
-      {
         "id": "tt12597800",
         "title": "Home Movie: The Princess Bride",
         "poster": "https://live.metahub.space/poster/small/tt12597800/img",
         "rating": "7.8",
         "year": "2020",
         "overview": "Serialized remake of 'The Princess Bride' told in short chapters featuring celebrities at home during quarantine."
+      },
+      {
+        "id": "tt36414431",
+        "title": "Star Wars: Tales of the Underworld",
+        "poster": "https://images.metahub.space/poster/small/tt36414431/img",
+        "rating": "7.1",
+        "year": "2025",
+        "overview": "Follows the galaxy's criminal underworld. Asajj Ventress, a former assassin, flees with a new ally, while Cad Bane confronts his past when meeting an old friend turned Marshal."
       },
       {
         "id": "tt1325113",
@@ -1475,28 +1459,20 @@
         "overview": "This series showcases individual characters from the MCU, whom viewers have come to know and love over the years and revisit some of their most iconic moments."
       },
       {
-        "id": "tt12291822",
-        "title": "Hyperventilation",
-        "poster": "https://live.metahub.space/poster/small/tt12291822/img",
-        "rating": "7.4",
-        "year": "2017",
-        "overview": "It's winter. Myeongyi came to the highschool reunion party to see Seonho, a guy he secretly had a crush on. Yet, it is hard for Myeongyi to have fun with others because of his shy disposition. He sneaks out of the party for smoking. Then, Seonho also gets up and follows after Myeongyi."
-      },
-      {
-        "id": "tt36414431",
-        "title": "Star Wars: Tales of the Underworld",
-        "poster": "https://images.metahub.space/poster/small/tt36414431/img",
-        "rating": "7.1",
-        "year": "2025",
-        "overview": "Follows the galaxy's criminal underworld. Asajj Ventress, a former assassin, flees with a new ally, while Cad Bane confronts his past when meeting an old friend turned Marshal."
-      },
-      {
         "id": "tt3232262",
         "title": "Sonic Boom",
         "poster": "https://images.metahub.space/poster/small/tt3232262/img",
         "rating": "6.9",
         "year": "2014",
         "overview": "Twenty-three years after the original \"Sonic the Hedgehog\" video game, fast, handsome, arrogant hero Sonic continues to fight his archnemesis, Dr. Eggman, aided by Tails, Knuckles, Amy, and new recruit Sticks."
+      },
+      {
+        "id": "tt0426769",
+        "title": "Peppa Pig",
+        "poster": "https://images.metahub.space/poster/small/tt0426769/img",
+        "rating": "6.2",
+        "year": "2004",
+        "overview": "A little pig named Peppa and her little brother George have journeys everyday with their family and friends."
       },
       {
         "id": "tt6313900",
@@ -1697,6 +1673,30 @@
         "rating": "8.1",
         "year": "2013",
         "overview": "Mickey Mouse takes on new adventures finding himself in silly situations in different settings."
+      },
+      {
+        "id": "tt4951098",
+        "title": "Descendants: Wicked World",
+        "poster": "https://images.metahub.space/poster/small/tt4951098/img",
+        "rating": "6.3",
+        "year": "2015",
+        "overview": "After the coronation, the villain kids Mal (Dove Cameron), Evie (Sofia Carson), Jay (Booboo Stewart), and Carlos (Cameron Boyce) use their one shot at being good while their villainous parents roam the Isle Of The Lost."
+      },
+      {
+        "id": "tt6046238",
+        "title": "Molang",
+        "poster": "https://live.metahub.space/poster/small/tt6046238/img",
+        "rating": "8.2",
+        "year": "2015",
+        "overview": "Molang is an affectionate and humorous perspective on the relationship between an eccentric, joyful, and enthusiastic rabbit and a shy, discreet, and emotional little chick. Despite their many differences, these two enjoy a unique friendship. They have great times together ranging from the mundane to the extraordinary. Whether they're flying to the moon or merely watering the vegetable patch, Molang and Piu Piu experience unexpected, even unsettling situations. Tricky incidents and misunderstandings are soon transformed into opportunities for fun moments and humor, which Molang's friends are happy to come and share in."
+      },
+      {
+        "id": "tt1842127",
+        "title": "Mortal Kombat: Legacy",
+        "poster": "https://images.metahub.space/poster/small/tt1842127/img",
+        "rating": "7.3",
+        "year": "2011",
+        "overview": "A motley crew of fighters are recruited one by one to take part in a deadly inter-dimensional martial arts tournament in which the future of the planet itself is at stake."
       }
     ]
   }
