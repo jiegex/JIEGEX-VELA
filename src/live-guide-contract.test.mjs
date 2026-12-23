@@ -27,8 +27,13 @@ test("live guide preserves all five production channel groups on web and Android
 
 test("live guide remains a presentation overlay with the agreed hide and Back behavior", () => {
   assert.doesNotMatch(web, /setTimeout\(closeLiveGuide,3500\)/);
-  assert.match(web, /#choose-other-channel.*openLiveGuide/);\n  assert.match(web, /closeLiveGuide\(\);play\(routes\[0\]/);\n  assert.match(web, /requestVideoFrameCallback/);\n  assert.match(web, /first-frame-pending/);\n  assert.equal((web.match(/id="fit-mode-[^"]+"/g)||[]).length, 2);
-  assert.match(web, /setTimeout\(hideLiveDock,2500\)/);\n  assert.match(web, /let chromeIdleTimer=null/);
+  assert.match(web, /#choose-other-channel.*openLiveGuide/);
+  assert.match(web, /closeLiveGuide\(\);play\(routes\[0\]/);
+  assert.match(web, /requestVideoFrameCallback/);
+  assert.match(web, /first-frame-pending/);
+  assert.equal((web.match(/id="fit-mode-[^"]+"/g)||[]).length, 2);
+  assert.match(web, /setTimeout\(hideLiveDock,2500\)/);
+  assert.match(web, /let chromeIdleTimer=null/);
   assert.match(web, /live-dock-hidden/);
   assert.match(web, /closeLiveGuide\(\);return/);
   assert.match(android, /handler\.postDelayed\(task, 3_500L\)/);
