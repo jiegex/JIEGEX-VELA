@@ -130,7 +130,7 @@ async function fetchJson(url) {
   return payload
 }
 async function fetchM3u(source) {
-  if (source.contentId||source.id?.startsWith('m3u-')) return readText(source.contentId||source.id.slice(4))
+  if (source.contentId||source.id?.startsWith('m3u-')) return readText(source.contentId||source.id)
   const cached = await fetchTextCached(source.url,{validate:text=>String(text).trimStart().startsWith('#EXTM3U'),invalidMessage:'不是有效 M3U 播放列表'})
   return cached.text
 }
@@ -265,7 +265,7 @@ function openEpisodePicker(root,item) {
   })
 }
 function sourceFormMarkup() {
-  return '<section class="vod-import-panel" hidden><header><b>添加本机影视源</b><button type="button" data-vod-close-import>×</button></header><div class="vod-import-fields"><label>源格式<select id="vod-source-type"><option value="auto">自动识别</option><option value="cms">苹果 CMS V10 JSON</option><option value="m3u">M3U / M3U8</option><option value="xtream">Xtream</option><option value="uz">UZ JSON / JS 扩展</option></select></label><label>内容板块<select id="vod-source-board"><option value="auto">自动归类</option><option value="影视直播">影视直播</option><option value="影视点播">影视点播</option><option value="短剧">短剧</option></select></label><label>源名称<input id="vod-source-name" placeholder="自动识别"></label><label class="vod-source-url-field">源地址<input id="vod-source-url" type="url" placeholder="https://..."></label><label class="vod-source-user-field">Xtream 用户名<input id="vod-source-user"></label><label class="vod-source-pass-field">Xtream 密码<input id="vod-source-pass" type="password"></label><label>或选择本地配置文件<input id="vod-source-file" type="file" accept=".json,.m3u,.m3u8,.txt,.js"></label></div><p class="vod-import-status" aria-live="polite"></p><footer><button type="button" data-vod-save-source>保存并读取分类</button></footer></section>'
+  return '<section class="vod-import-panel" hidden><header><b>添加本机影视源</b><button type="button" data-vod-close-import>×</button></header><div class="vod-import-fields"><label>源格式<select id="vod-source-type"><option value="auto">自动识别</option><option value="cms">苹果 CMS V10 JSON</option><option value="m3u">M3U / M3U8</option><option value="xtream">Xtream</option><option value="uz">UZ JSON / JS 扩展</option></select></label><label>内容板块<select id="vod-source-board"><option value="auto">自动归类</option><option value="影视直播">影视直播</option><option value="影视点播">影视点播</option><option value="短剧">短剧</option></select></label><label>源名称<input id="vod-source-name" placeholder="自动识别"></label><label class="vod-source-url-field">源地址<input id="vod-source-url" type="url" placeholder="https://..."></label><label class="vod-source-user-field" hidden>Xtream 用户名<input id="vod-source-user"></label><label class="vod-source-pass-field" hidden>Xtream 密码<input id="vod-source-pass" type="password"></label><label>或选择本地配置文件<input id="vod-source-file" type="file" accept=".json,.m3u,.m3u8,.txt,.js"></label></div><p class="vod-import-status" aria-live="polite"></p><footer><button type="button" data-vod-save-source>保存并读取分类</button></footer></section>'
 }
 function qrDialogMarkup() {
   return '<div class="vod-qr-overlay" hidden><button class="vod-qr-backdrop" data-vod-close-qr></button><section class="vod-qr-panel"><header><b>手机扫码传源</b><button type="button" data-vod-close-qr>×</button></header><img class="vod-qr-image" alt="本机局域网传源二维码"><p class="vod-qr-address"></p><small>仅本机局域网可访问 · 一次性令牌 · 5 分钟失效 · 不经过公网或私人云</small></section></div>'
@@ -276,7 +276,14 @@ async function parseAndSaveImport({url='',content='',filename='',name='',forcedT
   const label=String(name||filename||'').replace(/\.[^.]+$/,'').trim()
   const hint=(filename+' '+sourceUrl).toLowerCase()
   let type=forcedType
-  if(type==='auto')type=body.trimStart().startsWith('#EXTM3U')||/\.m3u8?(?:$|\?)/.test(hint)?'m3u':/\.js(?:$|\?)/.test(hint)?'uz':sourceUrl&&!/\.json(?:$|\?)/.test(hint)?'cms':safeJson(body)?'uz':'cms'
+  if(type==='auto'){
+    const parsedUrl=sourceUrl?new URL(sourceUrl):null
+    if(body.trimStart().startsWith('#EXTM3U')||/\.m3u8?(?:$|\?)/.test(hint)||parsedUrl?.searchParams.get('type')?.includes('m3u'))type='m3u'
+    else if(/\.js(?:$|\?)/.test(hint))type='uz'
+    else if(parsedUrl?.pathname.toLowerCase().endsWith('/player_api.php'))type='xtream'
+    else if(sourceUrl&&!/\.json(?:$|\?)/.test(hint))type='cms'
+    else type=safeJson(body)?'uz':'cms'
+  }
   if(sourceUrl&&type==='cms'&&!body){
     const board=forcedBoard==='auto'?classifyBoard(label,'',hint):forcedBoard
     saveSource({id:'cms-'+sourceUrl,type:'cms',name:label||new URL(sourceUrl).hostname,api:sourceUrl,board})
@@ -298,7 +305,16 @@ async function parseAndSaveImport({url='',content='',filename='',name='',forcedT
     return {count:1,name:label||filename||'本机 M3U',board,items:rows.length}
   }
   if(type==='xtream'){
-    throw new Error('Xtream 请填写服务地址、用户名和密码后保存')
+    const parsed=sourceUrl?new URL(sourceUrl):null
+    const username=parsed?.searchParams.get('username')||''
+    const password=parsed?.searchParams.get('password')||''
+    if(!parsed||!username||!password)throw new Error('Xtream 请填写服务地址、用户名和密码后保存')
+    const baseUrl=parsed.origin+(parsed.pathname.toLowerCase().endsWith('/player_api.php')?parsed.pathname.slice(0,-'player_api.php'.length):'/')
+    const source={id:'xtream-'+baseUrl+'-'+username,type:'xtream',name:label||parsed.hostname,baseUrl,username,password,board}
+    const api=new URL('player_api.php',baseUrl.endsWith('/')?baseUrl:baseUrl+'/')
+    api.search=new URLSearchParams({username,password,action:'get_vod_categories'}).toString()
+    await fetchJson(api.href);saveSource(source)
+    return {count:1,name:source.name,board,items:0}
   }
   if(type==='uz'&&/\.js(?:$|\?)/.test(hint)){
     const found=[...body.matchAll(/(?:host|api|url)\s*[:=]\s*['"]((?:https?:\/\/)[^'"]+)['"]/gi)].map(m=>httpUrl(m[1])).filter(Boolean)
@@ -333,7 +349,7 @@ async function parseAndSaveImport({url='',content='',filename='',name='',forcedT
 }
 export function mountVodCatalog(category,root) {
   if(root.dataset.vodMounted===category){refreshSourceMenu(root,category);return}
-  root._velaAbortController?.abort();root._velaQrUnsubscribe?.();root.dataset.vodMounted=category
+  root._velaAbortController?.abort();root._velaQrUnsubscribe?.();root.dataset.qrListener='';window.velaWindow?.stopLanSourceTransfer?.();root.dataset.vodMounted=category
   const abortController=new AbortController();root._velaAbortController=abortController
   root.innerHTML='<div class="vod-source-toolbar"><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 添加源</button><button type="button" data-vod-open-qr>▦ 扫码传源</button><button type="button" data-vod-open-file>导入本地源</button><input type="file" data-vod-file-picker accept=".json,.m3u,.m3u8,.txt,.js" hidden></div><span class="vod-source-priority">本机自导源优先 · 无已验证默认源</span></div><div class="vod-category-menu" role="tablist" aria-label="当前源分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div>'+sourceFormMarkup()+qrDialogMarkup()
   const menu=root.querySelector('.vod-category-menu'),status=root.querySelector('.vod-status'),content=root.querySelector('.vod-content-list')
@@ -406,7 +422,7 @@ export function mountVodCatalog(category,root) {
     const url=root.querySelector('#vod-source-url').value.trim()
     if(forcedType==='xtream')return saveXtream()
     const content=file?await file.text():''
-    return parseAndSaveImport({url,content,filename:file?.name||'',name,forcedType,forcedBoard})
+    return parseAndSaveImport({url,content,filename:file?.name||'',name,forcedType,forcedBoard:forcedBoard==='auto'&&category==='短剧'?'短剧':forcedBoard==='auto'&&category==='影视直播'?'影视直播':forcedBoard})
   }
   root._velaRefreshVodCatalog=refreshSourceMenu
   root.addEventListener('click',async event=>{
@@ -434,7 +450,6 @@ export function mountVodCatalog(category,root) {
     showForm();root.querySelector('#vod-source-file').files=filePicker.files
     root.querySelector('#vod-source-name').value=file.name.replace(/\.[^.]+$/,'')
     root.querySelector('#vod-source-type').value=/\.m3u8?$/i.test(file.name)?'m3u':/\.js$/i.test(file.name)?'uz':'auto'
-    filePicker.value=''
   })
   root.querySelector('#vod-source-file').addEventListener('change',event=>{
     const file=event.target.files?.[0];if(file&&!root.querySelector('#vod-source-name').value)root.querySelector('#vod-source-name').value=file.name.replace(/\.[^.]+$/,'')
@@ -444,7 +459,7 @@ export function mountVodCatalog(category,root) {
     root._velaQrUnsubscribe=window.velaWindow.onLanSourceImported(async payload=>{
       await closeQr()
       try{
-        const result=await parseAndSaveImport({...payload,forcedType:'auto',forcedBoard:'auto'})
+        const result=await parseAndSaveImport({...payload,forcedType:'auto',forcedBoard:category==='短剧'?'短剧':category==='影视直播'?'影视直播':'auto'})
         form.hidden=true
         await refreshSourceMenu()
         setStatus('手机传源成功：'+result.name+' · 自动归类 '+result.board+' · 已在本机保存')
