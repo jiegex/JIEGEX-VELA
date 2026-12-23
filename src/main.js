@@ -35,7 +35,7 @@ function normalizeGroup(value,name=''){
  return ''
 }
 
-const pages = ['电视直播','电影','电视剧','综艺','动漫','短剧','YouTube','我的网盘']
+const pages = ['电视直播','影视直播','电影','电视剧','综艺','动漫','短剧','YouTube','我的网盘']
 const app = document.querySelector('#app')
 app.innerHTML = `
 <div class="shell">
@@ -123,7 +123,7 @@ function page(p){
  $('#home-view').hidden=p!=='首页';$('#quick-view').hidden=p!=='首页'
  const livePage=p==='电视直播'||p==='体育赛事'
  if(p==='电视直播')startLiveDock();else stopLiveDock()
- $('#live-view').hidden=!livePage;$('#live-view').classList.toggle('sports-view',p==='体育赛事');$('#catalog-view').hidden=!['电影','电视剧','综艺','动漫','短剧'].includes(p);$('#youtube-view').hidden=p!=='YouTube';$('#cloud-view').hidden=p!=='我的网盘';$('#ktv-view').hidden=p!=='KTV'
+ $('#live-view').hidden=!livePage;$('#live-view').classList.toggle('sports-view',p==='体育赛事');$('#catalog-view').hidden=!['影视直播','电影','电视剧','综艺','动漫','短剧'].includes(p);$('#youtube-view').hidden=p!=='YouTube';$('#cloud-view').hidden=p!=='我的网盘';$('#ktv-view').hidden=p!=='KTV'
  if(!$('#catalog-view').hidden){
   $('#catalog-title').textContent=p==='电影'?'影视点播':p
   if(!vodCatalogModulePromise)vodCatalogModulePromise=import('./vod-catalog.js')
