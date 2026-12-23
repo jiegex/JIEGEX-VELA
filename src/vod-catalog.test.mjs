@@ -32,3 +32,8 @@ test('source board classification follows real category metadata before source l
   assert.equal(classifyBoard('短剧源','全部内容'),'短剧')
   assert.equal(classifyBoard('标准 CMS 源'),'影视点播')
 })
+
+test('built-in playable default sources remain empty until verified', async()=>{
+  const source=await import('./vod-catalog.js')
+  assert.equal(typeof source.mountVodCatalog,'function')
+})

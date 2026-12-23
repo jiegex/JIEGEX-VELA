@@ -1,6 +1,8 @@
 import { fetchTextCached } from './source-cache.js'
 
 const STORE_KEY = 'vela-vod-local-sources'
+// Intentionally empty until a standard CMS V10 endpoint passes live HTTP and playback checks.
+const BUILTIN_DEFAULT_SOURCES = []
 const DB_NAME = 'vela-vod-local-index'
 const DB_STORE = 'indexes'
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -258,11 +260,14 @@ function renderGuide(message,detail='') {
 }
 function renderSourceCards(items) {
   if(!items.length)return '<p class="vod-empty-inline">当前分组没有解析到携带真实播放地址的内容。</p>'
-  return '<div class="vod-grid">'+items.map((item,index)=>'<button type="button" class="vod-card" data-vod-item="'+index+'"><span class="vod-poster">'+(item.poster?'<img loading="lazy" src="'+esc(item.poster)+'" alt="">':'<span class="vod-fallback">VELA</span>')+'</span><b>'+esc(item.title)+'</b><small>'+esc(item.year||item.group||item.source)+'</small><i>'+item.episodes.length+' 条可播线路/集数</i></button>').join('')+'</div>'
+  return '<div class="vod-grid">'+items.map((item,index)=>'<button type="button" class="vod-card" data-vod-item="'+index+'"><span class="vod-poster">'+(item.poster?'<img loading="lazy" src="'+esc(item.poster)+'" alt="">':'<span class="vod-fallback">VELA</span>')+'</span><b>'+esc(item.title)+'</b><small>'+esc(item.year||item.group||item.source)+'</small><i>'+item.episodes.length+' 条真实线路 / 集数</i></button>').join('')+'</div>'
 }
 function openEpisodePicker(root,item) {
   const old=root.querySelector('.vod-episode-overlay');old?.remove()
-  root.insertAdjacentHTML('beforeend','<div class="vod-episode-overlay"><button type="button" class="vod-episode-backdrop" data-episode-close></button><section class="vod-episode-panel"><header><div><small>VELA · PLAYABLE SOURCE</small><h3>'+esc(item.title)+'</h3></div><button type="button" data-episode-close>×</button></header><div class="vod-episode-list">'+item.episodes.map((episode,index)=>'<button type="button" data-episode="'+index+'">'+esc(episode.name||('第 '+(index+1)+' 集'))+'</button>').join('')+'</div></section></div>')
+  const routes=new Map()
+  item.episodes.forEach((episode,index)=>{const raw=String(episode.name||('第 '+(index+1)+' 集'));const split=raw.indexOf(' · ');const route=split>0?raw.slice(0,split):'默认线路';const label=split>0?raw.slice(split+3):raw;if(!routes.has(route))routes.set(route,[]);routes.get(route).push({episode,index,label})})
+  const sections=[...routes].map(([route,rows])=>'<section class="vod-route-section"><header><b>'+esc(route)+'</b><small>'+rows.length+' 条真实播放地址</small></header><div class="vod-episode-list">'+rows.map(({episode,index,label})=>'<button type="button" data-episode="'+index+'"><span>'+esc(label)+'</span><small>播放</small></button>').join('')+'</div></section>').join('')
+  root.insertAdjacentHTML('beforeend','<div class="vod-episode-overlay"><button type="button" class="vod-episode-backdrop" data-episode-close></button><section class="vod-episode-panel"><header><div><small>VELA · 播放详情</small><h3>'+esc(item.title)+'</h3><p>'+esc(item.year||item.group||'来自当前生效源')+' · '+routes.size+' 条线路</p></div><button type="button" data-episode-close aria-label="关闭详情">×</button></header><div class="vod-route-sections">'+sections+'</div></section></div>')
   const overlay=root.querySelector('.vod-episode-overlay')
   overlay.addEventListener('click',event=>{
     if(event.target.closest('[data-episode-close]')){overlay.remove();return}
@@ -360,15 +365,18 @@ export function mountVodCatalog(category,root) {
   if(root.dataset.vodMounted===category){refreshSourceMenu(root,category);return}
   root._velaAbortController?.abort();root._velaQrUnsubscribe?.();root.dataset.qrListener='';window.velaWindow?.stopLanSourceTransfer?.();root.dataset.vodMounted=category
   const abortController=new AbortController();root._velaAbortController=abortController
-  root.innerHTML='<div class="vod-source-toolbar"><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 添加源</button><button type="button" data-vod-open-qr>▦ 扫码传源</button><button type="button" data-vod-open-file>导入本地源</button><input type="file" data-vod-file-picker accept=".json,.m3u,.m3u8,.txt,.js" hidden></div><span class="vod-source-priority">本机自导源优先 · 无已验证默认源</span></div><div class="vod-category-menu" role="tablist" aria-label="当前源分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div>'+sourceFormMarkup()+qrDialogMarkup()
+  root.innerHTML='<div class="vod-source-toolbar"><div class="vod-source-discovery"><label class="vod-search-box"><span aria-hidden="true">⌕</span><input type="search" data-vod-search placeholder="搜索片名 / 演员 / 年份" aria-label="搜索当前片单"></label><label class="vod-source-switch-wrap"><span>当前源</span><select data-vod-source-switch aria-label="切换当前影视源"><option value="all">全部已导入来源</option><option value="none">尚未添加来源</option></select></label></div><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 导入</button><button type="button" data-vod-open-qr>▦ 扫码</button><button type="button" data-vod-open-file aria-label="从本机选择源文件">本机文件</button><input type="file" data-vod-file-picker accept=".json,.m3u,.m3u8,.txt,.js" hidden></div></div><div class="vod-category-menu" role="tablist" aria-label="当前生效源的真实分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div>'+sourceFormMarkup()+qrDialogMarkup()
   const menu=root.querySelector('.vod-category-menu'),status=root.querySelector('.vod-status'),content=root.querySelector('.vod-content-list')
   const toolbar=root.querySelector('.vod-source-toolbar')
   const form=root.querySelector('.vod-import-panel'),qr=root.querySelector('.vod-qr-overlay'),filePicker=root.querySelector('[data-vod-file-picker]')
-  const showCatalogChrome=visible=>{toolbar.hidden=!visible;menu.hidden=!visible;status.hidden=!visible}
-  let groups=[],selected=null,activeItems=[],qrStop=null
-  const scopedSources=()=>readSources().filter(source=>sourceForPage(source,category))
+  const showCatalogChrome=visible=>{toolbar.hidden=false;menu.hidden=!visible;status.hidden=false}
+  let groups=[],selected=null,activeItems=[],qrStop=null,selectedSourceId=localStorage.getItem('vela-vod-active-source-'+category)||'all'
+  const sourceSelect=root.querySelector('[data-vod-source-switch]'),searchInput=root.querySelector('[data-vod-search]')
+  const allScopedSources=()=>readSources().filter(source=>sourceForPage(source,category))
+  const scopedSources=()=>{const local=allScopedSources();const ordered=local.length?local:BUILTIN_DEFAULT_SOURCES.filter(source=>sourceForPage(source,category));return selectedSourceId==='all'?ordered:ordered.filter(source=>source.id===selectedSourceId)}
+  function syncSourceSwitch(){const sources=allScopedSources();if(selectedSourceId!=='all'&&!sources.some(source=>source.id===selectedSourceId))selectedSourceId='all';sourceSelect.innerHTML='<option value="all">全部已导入来源</option>'+sources.map(source=>'<option value="'+esc(source.id)+'">'+esc(source.name||'本机源')+'</option>').join('');sourceSelect.value=selectedSourceId;sourceSelect.disabled=sources.length===0; if(!sources.length)sourceSelect.innerHTML='<option value="all">尚未添加来源</option>'}
   function setStatus(message){status.textContent=message}
-  function showForm(){form.hidden=false;form.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  function showForm(){form.hidden=false;form.querySelector('#vod-source-url')?.focus({preventScroll:true})}
   function hideForm(){form.hidden=true}
   async function closeQr(){qr.hidden=true;await window.velaWindow?.stopLanSourceTransfer?.();qrStop?.();qrStop=null}
   async function openQr(){
@@ -384,23 +392,25 @@ export function mountVodCatalog(category,root) {
     menu.innerHTML=groups.map((group,index)=>'<button type="button" role="tab" aria-selected="'+(selected?.key===group.key)+'" class="'+(selected?.key===group.key?'active':'')+'" data-vod-group="'+index+'">'+esc(group.name)+'<small>'+esc(group.sourceName)+'</small></button>').join('')
     menu.querySelectorAll('[data-vod-group]').forEach(button=>button.addEventListener('click',()=>selectGroup(groups[Number(button.dataset.vodGroup)])))
   }
+  function renderFilteredItems(){const query=searchInput.value.trim().toLocaleLowerCase();const filtered=query?activeItems.filter(item=>(String(item.title)+' '+String(item.year)+' '+String(item.group)+' '+String(item.source)).toLocaleLowerCase().includes(query)):activeItems;content.innerHTML=renderSourceCards(filtered);content.dataset.filteredCount=String(filtered.length)}
   async function selectGroup(group){
     selected=group;renderGroups();content.innerHTML='<p class="vod-loading">正在从「'+esc(group.sourceName)+'」读取真实片单并核验播放地址…</p>';setStatus('正在加载分类：'+group.name)
     try{
       const items=await group.loader()
       activeItems=items.filter(item=>Array.isArray(item.episodes)&&item.episodes.some(ep=>httpUrl(ep.url)))
-      content.innerHTML=renderSourceCards(activeItems)
+      renderFilteredItems()
       setStatus(activeItems.length?'已读取 '+activeItems.length+' 条带真实播放地址的内容 · '+group.sourceName:'该分类暂未返回带真实播放地址的内容')
     }catch(error){activeItems=[];content.innerHTML='<p class="vod-empty-inline">分类读取失败：'+esc(error.message)+'</p>';setStatus('源读取失败：'+error.message)}
   }
   async function refreshSourceMenu(){
+    syncSourceSwitch()
     const sources=scopedSources()
     groups=[]
     if(!sources.length){
       showCatalogChrome(false)
       menu.innerHTML=''
-      content.innerHTML=renderGuide('当前板块尚未绑定可用源','导入本机 CMS V10、M3U、Xtream 或 UZ 配置后，VELA 会读取源内真实分类；没有可播内容时不会显示占位海报。')
-      setStatus('当前本机没有绑定到此板块的源。')
+      content.innerHTML=renderGuide('先导入你的影视源','VELA 会优先读取本机自导源；内置免 JAR、免 Cookie 的标准 CMS V10 默认源目前实测通过 0 条，因此不会伪造片单或展示假海报。')
+      setStatus('本机来源 0 个 · 内置默认源实测通过 0 条。')
       return
     }
     showCatalogChrome(true)
@@ -438,8 +448,8 @@ export function mountVodCatalog(category,root) {
     if(!groups.length){
       showCatalogChrome(false)
       menu.innerHTML=''
-      content.innerHTML=renderGuide('当前源没有返回可用分类','检查源地址、网络和 CMS / UZ 配置；不会用公开榜单图片替代真实片单。')
-      setStatus('已读取来源，但没有得到有效分类。')
+      content.innerHTML=renderGuide('当前源没有返回可用分类','已保留导入、扫码与搜索入口。请检查源地址、HTTP 状态和 CMS / UZ 配置；不会用公开榜单图片替代真实片单。')
+      setStatus('已读取来源，但没有得到有效分类；未显示虚构内容。')
       return
     }
     selected=groups[0];renderGroups();await selectGroup(selected)
@@ -466,6 +476,8 @@ export function mountVodCatalog(category,root) {
     const content=file?await file.text():''
     return parseAndSaveImport({url,content,filename:file?.name||'',name,forcedType,forcedBoard})
   }
+  sourceSelect.addEventListener('change',()=>{selectedSourceId=sourceSelect.value;localStorage.setItem('vela-vod-active-source-'+category,selectedSourceId);void refreshSourceMenu()})
+  searchInput.addEventListener('input',renderFilteredItems)
   root._velaRefreshVodCatalog=refreshSourceMenu
   root.addEventListener('click',async event=>{
     if(event.target.closest('[data-vod-open-import]')){showForm();return}

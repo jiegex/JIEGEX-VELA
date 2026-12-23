@@ -656,3 +656,50 @@ html.live-playback,html.live-playback body{background:#000!important;color:#fff!
 .vod-episode-list button{padding:11px;border:1px solid rgba(91,139,151,.2);border-radius:10px;background:rgba(255,255,255,.78);color:#31586a;text-align:left;font-size:11px}
 .vod-episode-list button:hover,.vod-episode-list button:focus-visible{border-color:#65a8b5;background:#fff}
 @media(max-width:650px){.vod-import-fields{grid-template-columns:1fr}.vod-source-toolbar{align-items:flex-start;flex-direction:column}.vod-category-menu{flex-wrap:nowrap;overflow:auto;padding-bottom:6px}.vod-category-menu button{flex:0 0 auto}}
+
+
+/* VELA discovery surface: persistent controls, real-source categories, and a quiet detail drawer. */
+#catalog-content .vod-source-toolbar{position:sticky;top:86px;z-index:24;display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;padding:10px 0 14px;background:linear-gradient(180deg,rgba(9,22,36,.96),rgba(9,22,36,.78));backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+#catalog-content .vod-source-discovery{display:flex;align-items:center;gap:10px;min-width:min(100%,420px);flex:1 1 480px}
+#catalog-content .vod-search-box,#catalog-content .vod-source-switch-wrap{height:42px;display:flex;align-items:center;gap:9px;padding:0 13px;border:1px solid rgba(224,201,160,.22);border-radius:999px;background:rgba(245,249,252,.075);color:#e8edf1}
+#catalog-content .vod-search-box{flex:1 1 220px;min-width:160px}
+#catalog-content .vod-search-box>span{font-size:22px;color:#e7c78b}
+#catalog-content .vod-search-box input{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f7f8fa;font-size:13px}
+#catalog-content .vod-search-box input::placeholder{color:rgba(226,235,243,.5)}
+#catalog-content .vod-source-switch-wrap{flex:0 1 210px;min-width:160px;font-size:11px;color:#e7c78b}
+#catalog-content .vod-source-switch-wrap select{width:100%;min-width:0;border:0;outline:0;background:transparent;color:#f6f4ef;font-size:12px}
+#catalog-content .vod-source-switch-wrap option{background:#10243a;color:#fff}
+#catalog-content .vod-source-actions{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+#catalog-content .vod-source-actions button{height:38px;padding:0 13px;border:1px solid rgba(231,199,139,.3);border-radius:999px;background:rgba(231,199,139,.09);color:#f3dfb3;font-size:12px;white-space:nowrap}
+#catalog-content .vod-source-actions button:first-child{background:linear-gradient(135deg,rgba(231,199,139,.2),rgba(231,199,139,.07));border-color:rgba(231,199,139,.5)}
+#catalog-content .vod-category-menu{display:flex;flex-wrap:nowrap;gap:8px;overflow-x:auto;overflow-y:hidden;white-space:nowrap;padding:4px 0 13px;scrollbar-width:none;overscroll-behavior-x:contain}
+#catalog-content .vod-category-menu::-webkit-scrollbar{display:none}
+#catalog-content .vod-category-menu [role=tab]{flex:0 0 auto;display:flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.055);color:rgba(238,243,248,.78);white-space:nowrap;transition:background .2s ease,border-color .2s ease,transform .2s ease}
+#catalog-content .vod-category-menu [role=tab] small{font-size:10px;color:rgba(231,199,139,.72)}
+#catalog-content .vod-category-menu [role=tab].active,#catalog-content .vod-category-menu [role=tab]:focus-visible{background:rgba(231,199,139,.15);border-color:rgba(231,199,139,.55);color:#fff;transform:translateY(-1px);outline:none}
+#catalog-content .vod-import-panel{position:fixed!important;z-index:180;left:50%;top:50%;transform:translate(-50%,-50%);width:min(560px,calc(100vw - 28px));max-height:min(82vh,760px);overflow:auto;padding:22px;border:1px solid rgba(231,199,139,.32);border-radius:22px;background:linear-gradient(145deg,rgba(19,39,58,.98),rgba(8,20,34,.98));box-shadow:0 28px 90px rgba(0,0,0,.58);isolation:isolate}
+#catalog-content .vod-import-panel::before{content:"";position:fixed;z-index:-1;inset:-100vh -100vw;background:rgba(2,9,17,.68);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+#catalog-content .vod-import-panel[hidden]{display:none!important}
+#catalog-content .vod-import-panel header{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}
+#catalog-content .vod-import-panel header b{font-size:17px;color:#f5e4c4}
+#catalog-content .vod-import-panel header button{width:34px;height:34px;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(255,255,255,.08)}
+#catalog-content .vod-import-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#catalog-content .vod-import-fields label{min-width:0;display:flex;flex-direction:column;gap:6px;color:rgba(238,243,248,.76);font-size:12px}
+#catalog-content .vod-import-fields input,#catalog-content .vod-import-fields select{width:100%;min-width:0;height:40px;padding:0 10px;border:1px solid rgba(255,255,255,.15);border-radius:9px;background:rgba(255,255,255,.07);color:#fff}
+#catalog-content .vod-import-fields input[type=file]{height:auto;padding:8px}
+#catalog-content .vod-import-fields option{background:#10243a}
+#catalog-content .vod-import-fields .vod-source-url-field{grid-column:1/-1}
+#catalog-content .vod-import-status{min-height:20px;color:#e7c78b;font-size:12px}
+#catalog-content .vod-import-panel footer{display:flex;justify-content:flex-end}
+#catalog-content .vod-import-panel footer button{padding:10px 18px;border:1px solid rgba(231,199,139,.5);border-radius:999px;background:rgba(231,199,139,.16);color:#f7e7c8}
+#catalog-content .vod-episode-panel{width:min(780px,calc(100vw - 28px));max-height:min(84vh,820px);overflow:auto}
+#catalog-content .vod-episode-panel>header p{margin:7px 0 0;color:rgba(226,235,243,.58);font-size:11px}
+#catalog-content .vod-route-sections{display:grid;gap:15px}
+#catalog-content .vod-route-section>header{display:flex;align-items:center;justify-content:space-between;padding:0 2px 8px;border-bottom:1px solid rgba(231,199,139,.18)}
+#catalog-content .vod-route-section>header b{font-size:13px;color:#f1d7a8}
+#catalog-content .vod-route-section>header small{font-size:10px;color:rgba(226,235,243,.5)}
+#catalog-content .vod-episode-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px;padding-top:9px}
+#catalog-content .vod-episode-list button{display:flex;align-items:center;justify-content:space-between;gap:7px;min-width:0;padding:10px 11px;border:1px solid rgba(255,255,255,.11);border-radius:10px;background:rgba(255,255,255,.055);color:#f0f3f6;text-align:left}
+#catalog-content .vod-episode-list button small{color:#e7c78b;font-size:10px}
+#catalog-content .vod-episode-list button:hover,#catalog-content .vod-episode-list button:focus-visible{border-color:rgba(231,199,139,.6);background:rgba(231,199,139,.13);outline:none}
+@media(max-width:640px){#catalog-content .vod-source-toolbar{top:72px;gap:9px}#catalog-content .vod-source-discovery{flex-basis:100%}#catalog-content .vod-source-actions{width:100%}#catalog-content .vod-source-actions button{flex:1 1 auto;padding:0 8px}#catalog-content .vod-import-fields{grid-template-columns:1fr}#catalog-content .vod-import-fields .vod-source-url-field{grid-column:auto}}
