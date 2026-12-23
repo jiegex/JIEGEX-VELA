@@ -53,9 +53,17 @@ function removeSource(id) {
   localStorage.setItem(STORE_KEY,JSON.stringify(readSources().filter(x => x.id !== id)))
 }
 export function classifyBoard(name='',group='',hint='') {
-  const value = (String(name)+' '+String(group)+' '+String(hint)).toLowerCase()
-  if (/短剧|微短剧|short.?drama/.test(value)) return '短剧'
-  if (/影视直播|直播|轮播|movie.?live/.test(value)) return '影视直播'
+  const primary = String(group||'').toLowerCase()
+  const secondary = String(name||'').toLowerCase()
+  const fallback = String(hint||'').toLowerCase()
+  const shortDrama = /短剧|微短剧|short.?drama/
+  const movieLive = /影视直播|直播|轮播|movie.?live/
+  if (shortDrama.test(primary)) return '短剧'
+  if (movieLive.test(primary)) return '影视直播'
+  if (shortDrama.test(secondary)) return '短剧'
+  if (movieLive.test(secondary)) return '影视直播'
+  if (shortDrama.test(fallback)) return '短剧'
+  if (movieLive.test(fallback)) return '影视直播'
   return '影视点播'
 }
 export function parseM3u(text,sourceName='M3U') {
@@ -141,7 +149,8 @@ function categorySort(name) {
   return index < 0 ? 100 : index
 }
 function makeGroup(source, id, name, loader) {
-  const inferred=classifyBoard(source.name,name);const board=inferred==='影视点播'?(source.board||inferred):inferred;return {key:source.id+'::'+id,sourceId:source.id,sourceName:source.name||'本机源',id,name,board,loader}
+  const board=source.boardExplicit?source.board:classifyBoard(source.name,name)
+  return {key:source.id+'::'+id,sourceId:source.id,sourceName:source.name||'本机源',id,name,board,loader}
 }
 async function cmsGroups(source) {
   const payload = await fetchJson(cmsApiUrl(source.api,{ac:'list',pg:1}))
@@ -441,8 +450,8 @@ export function mountVodCatalog(category,root) {
     const name=root.querySelector('#vod-source-name').value.trim()||'Xtream'
     const selectedBoard=root.querySelector('#vod-source-board').value
     if(!baseUrl||!username||!password)throw new Error('请填写有效 Xtream 地址、用户名和密码')
-    const board=selectedBoard==='auto'?(category==='短剧'?'短剧':category==='影视直播'?'影视直播':'影视点播'):selectedBoard
-    const source={id:'xtream-'+baseUrl+'-'+username,type:'xtream',name,baseUrl,username,password,board,boardExplicit:selectedBoard!=='auto'||category==='短剧'||category==='影视直播'}
+    const board=selectedBoard==='auto'?classifyBoard(name):selectedBoard
+    const source={id:'xtream-'+baseUrl+'-'+username,type:'xtream',name,baseUrl,username,password,board,boardExplicit:selectedBoard!=='auto'}
     await fetchJson((()=>{const u=new URL('player_api.php',baseUrl.replace(/\/+$/,'')+'/');u.search=new URLSearchParams({username,password,action:'get_vod_categories'}).toString();return u.href})())
     saveSource(source);return {count:1,name,board:source.board,items:0}
   }
@@ -453,7 +462,7 @@ export function mountVodCatalog(category,root) {
     const url=root.querySelector('#vod-source-url').value.trim()
     if(forcedType==='xtream')return saveXtream()
     const content=file?await file.text():''
-    return parseAndSaveImport({url,content,filename:file?.name||'',name,forcedType,forcedBoard:forcedBoard==='auto'&&category==='短剧'?'短剧':forcedBoard==='auto'&&category==='影视直播'?'影视直播':forcedBoard})
+    return parseAndSaveImport({url,content,filename:file?.name||'',name,forcedType,forcedBoard})
   }
   root._velaRefreshVodCatalog=refreshSourceMenu
   root.addEventListener('click',async event=>{
