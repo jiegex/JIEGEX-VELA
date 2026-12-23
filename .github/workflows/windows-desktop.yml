@@ -3,7 +3,7 @@ name: VELA Windows portable ZIP build
 on:
   workflow_dispatch:
   push:
-    branches: [feat/native-dual-platform-foundation, feat/qr-source-transfer, feat/smart-buffer-first-frame, fix/vod-load-and-cinematic-navigation]
+    branches: [feat/native-dual-platform-foundation, feat/qr-source-transfer, feat/smart-buffer-first-frame, fix/vod-load-and-cinematic-navigation, fix/real-vod-only-and-working-menus]
   pull_request:
     branches: [main]
 
