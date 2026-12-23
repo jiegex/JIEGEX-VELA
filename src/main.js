@@ -53,6 +53,29 @@ const $ = s => document.querySelector(s)
 let channels=[], selectedGroup='📺 央视频道', hls=null, hlsModulePromise=null, currentRoutes=[], currentRouteIndex=0, routeLatencies=new Map(), autoRoute=true, currentPage='首页', loadedFeedMode=null
 let brandTimer=null
 let liveDockTimer=null
+let firstFrameWatchdog=null, stallWatchdog=null, activePlaybackMode='live', firstFrameSeen=false
+function clearPlaybackWatchdogs(){clearTimeout(firstFrameWatchdog);clearTimeout(stallWatchdog);firstFrameWatchdog=null;stallWatchdog=null}
+function armPlaybackWatchdogs(video,sessionToken,mode){
+ clearPlaybackWatchdogs();firstFrameSeen=false
+ const firstFrameLimit=mode==='live'?12000:20000
+ firstFrameWatchdog=setTimeout(()=>{if(playbackSession.isCurrent(sessionToken)&&!firstFrameSeen)failCurrentRoute('线路在 '+Math.round(firstFrameLimit/1000)+' 秒内没有呈现首帧。')},firstFrameLimit)
+ const markFirstFrame=()=>{
+  if(!playbackSession.isCurrent(sessionToken)||firstFrameSeen)return
+  firstFrameSeen=true;clearTimeout(firstFrameWatchdog);firstFrameWatchdog=null
+  $('#player-message').textContent='首帧已呈现 · 正在监测播放稳定性'
+ }
+ video.onloadeddata=markFirstFrame
+ if(typeof video.requestVideoFrameCallback==='function'){
+  try{video.requestVideoFrameCallback(()=>markFirstFrame())}catch{}
+ }
+ video.onplaying=()=>{clearTimeout(stallWatchdog);stallWatchdog=null}
+ video.onwaiting=()=>{
+  if(!firstFrameSeen||!playbackSession.isCurrent(sessionToken))return
+  clearTimeout(stallWatchdog)
+  const stallLimit=mode==='live'?10000:15000
+  stallWatchdog=setTimeout(()=>{if(playbackSession.isCurrent(sessionToken)&&video.paused===false&&video.readyState<3)failCurrentRoute('播放停滞超过 '+Math.round(stallLimit/1000)+' 秒，正在恢复线路。')},stallLimit)
+ }
+}
 function showBrand(){
   const liveMode=currentPage==='电视直播'
   document.documentElement.classList.toggle('live-active',liveMode)
@@ -257,17 +280,19 @@ async function loadHlsEngine(){
  return hlsModulePromise
 }
 function failCurrentRoute(reason){
+ if(!currentRoutes[currentRouteIndex])return
+ clearPlaybackWatchdogs()
  routeLatencies.set(currentRoutes[currentRouteIndex],Number.MAX_SAFE_INTEGER)
  if(currentRouteIndex+1<currentRoutes.length){
   const next=currentRouteIndex+1
   $('#player-message').textContent=reason+' 正在自动切换到第 '+(next+1)+' 条线路…'
-  play(currentRoutes[next],$('#playing-name').textContent,currentRoutes)
+  play(currentRoutes[next],$('#playing-name').textContent,currentRoutes,activePlaybackMode)
  }else $('#player-message').textContent=reason+'；所有备用线路均已尝试，可手动切换或稍后重试。'
 }
 function renderRouteBar(){
  const bar=$('#route-bar');if(!bar)return
  bar.innerHTML=currentRoutes.map((route,i)=>'<button class="route-chip '+(i===currentRouteIndex?'active':'')+'" data-route="'+i+'">线路'+(i+1)+(routeLatencies.has(route)?' · '+routeLatencies.get(route)+'ms':'')+(i===0?' · 极速':'')+'</button>').join('')+'<button class="route-mode" id="route-mode">'+(autoRoute?'自动优选最快':'手动指定线路')+'</button>'
- bar.querySelectorAll('[data-route]').forEach(b=>b.addEventListener('click',()=>{autoRoute=false;play(currentRoutes[Number(b.dataset.route)],$('#playing-name').textContent,currentRoutes)}))
+ bar.querySelectorAll('[data-route]').forEach(b=>b.addEventListener('click',()=>{autoRoute=false;play(currentRoutes[Number(b.dataset.route)],$('#playing-name').textContent,currentRoutes,activePlaybackMode)}))
  $('#route-mode').addEventListener('click',()=>{autoRoute=!autoRoute;renderRouteBar()})
 }
 async function probeRoute(url){
@@ -275,6 +300,8 @@ async function probeRoute(url){
  try{const response=await fetch(url,{headers:{Range:'bytes=0-0'},cache:'no-store',signal:AbortSignal.timeout(1800)});if(!response.ok)return null;return Math.round(performance.now()-start)}catch{return null}
 }
 async function play(url,name,routes=[url],mode='live'){
+ clearPlaybackWatchdogs()
+ activePlaybackMode=mode
  const sessionToken=playbackSession.begin()
  currentRoutes=routes.length?routes:[url];currentRouteIndex=Math.max(0,currentRoutes.indexOf(url));renderRouteBar()
  const routesForProbe=[...currentRoutes]
@@ -291,7 +318,8 @@ async function play(url,name,routes=[url],mode='live'){
  $('#switch-route').hidden=currentRoutes.length<2
  $('#switch-route').textContent='切换线路（'+(currentRouteIndex+1)+'/'+currentRoutes.length+'）'
  const v=$('#video');$('#player-overlay').hidden=false;showBrand();document.documentElement.classList.toggle('live-playback',mode==='live'&&currentPage==='电视直播');if(mode==='live'&&currentPage==='电视直播'){showLiveDock();$('#live-empty').hidden=true;openLiveGuide()}$('#playing-name').textContent=name;$('#player-message').textContent='正在连接线路 '+(currentRouteIndex+1)+'/'+currentRoutes.length+'…'
- if(hls){hls.destroy();hls=null}v.onerror=null;v.pause();v.removeAttribute('src');v.load()
+ if(hls){hls.destroy();hls=null}v.onerror=null;v.onloadeddata=null;v.onplaying=null;v.onwaiting=null;v.pause();v.removeAttribute('src');v.load()
+ armPlaybackWatchdogs(v,sessionToken,mode)
  v.onerror=()=>failCurrentRoute('当前线路解码或网络错误。')
  const nativeHls=v.canPlayType('application/vnd.apple.mpegurl')
  if(nativeHls){v.src=url;v.play().catch(()=>$('#player-message').textContent='请按播放键开始观看');return}
@@ -308,9 +336,9 @@ async function play(url,name,routes=[url],mode='live'){
  }else $('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'
 }
 window.addEventListener('vela:play-vod',event=>{const detail=event.detail||{};if(detail.url)play(detail.url,detail.title||'影视播放',[detail.url],'vod')})
-function close(){playbackSession.invalidate();clearTimeout(liveDockTimer);document.documentElement.classList.remove('live-playback','live-dock-hidden');if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-overlay').hidden=true;showBrand();if(currentPage==='电视直播'||currentPage==='体育赛事'){$('#live-empty').hidden=false;if(currentPage==='电视直播')openLiveGuide()}}
+function close(){clearPlaybackWatchdogs();playbackSession.invalidate();clearTimeout(liveDockTimer);document.documentElement.classList.remove('live-playback','live-dock-hidden');if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-overlay').hidden=true;showBrand();if(currentPage==='电视直播'||currentPage==='体育赛事'){$('#live-empty').hidden=false;if(currentPage==='电视直播')openLiveGuide()}}
 $('#close-player').addEventListener('click',close)
-$('#switch-route').addEventListener('click',()=>{if(currentRoutes.length<2)return;autoRoute=false;currentRouteIndex=(currentRouteIndex+1)%currentRoutes.length;play(currentRoutes[currentRouteIndex],$('#playing-name').textContent,currentRoutes)})
+$('#switch-route').addEventListener('click',()=>{if(currentRoutes.length<2)return;autoRoute=false;currentRouteIndex=(currentRouteIndex+1)%currentRoutes.length;play(currentRoutes[currentRouteIndex],$('#playing-name').textContent,currentRoutes,activePlaybackMode)})
 document.addEventListener('keydown',e=>{if(['Escape','Backspace','BrowserBack'].includes(e.key)){if(!$('#live-guide').hidden){e.preventDefault();closeLiveGuide();return}if(!$('#player-overlay').hidden&&!document.documentElement.classList.contains('live-dock-hidden')){e.preventDefault();hideLiveDock();return}if(!$('#player-overlay').hidden){e.preventDefault();close();return}}if(e.key==='ArrowLeft'&&!$('#live-view').hidden&&(e.target===document.body||!$('#player-overlay').hidden)){e.preventDefault();openLiveGuide();}if(e.key==='/'&&document.activeElement!==$('#search')){$('#search').focus();e.preventDefault()}})
 
 document.addEventListener('keydown',e=>{
