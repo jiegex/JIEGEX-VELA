@@ -93,9 +93,8 @@ function extractRoutes(detail) {
   return [...new Set(found)];
 }
 async function openCmsItem(item,status){
- if(item.routes?.length){await verifyAndPlay(item.routes,item.title,status);return}
- status.textContent='正在读取影片详情…';
- try{const response=await fetch(cmsUrl(item.__api,{ac:'detail',ids:item.id}),{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('详情 HTTP '+response.status);await verifyAndPlay(extractRoutes(await response.json()),item.title,status)}catch(error){status.textContent='详情读取失败：'+error.message}
+ status.textContent='正在读取真实播放线路…'
+ try{let routes=Array.isArray(item.routes)?item.routes:[];if(!routes.length){const response=await fetch(cmsUrl(item.__api,{ac:'detail',ids:item.id}),{headers:{Accept:'application/json'}});if(!response.ok)throw new Error('详情 HTTP '+response.status);routes=extractRoutes(await response.json())}if(!routes.length)throw new Error('该片目详情没有返回真实播放地址');window.dispatchEvent(new CustomEvent('vela:show-vod-detail',{detail:{title:item.title,year:item.year||'',poster:item.poster||'',source:item.source||'本机点播源',routes:routes.map((url,index)=>({name:'线路 '+(index+1),url}))}}));status.textContent='已读取 '+routes.length+' 条真实播放线路。'}catch(error){status.textContent='详情读取失败：'+error.message}
 }
 function renderCards(items, kind) {
   if(!items.length)return '<p class="catalog-empty">当前没有可展示的内容。请配置公开榜单凭据或添加 CMS 源。</p>';
