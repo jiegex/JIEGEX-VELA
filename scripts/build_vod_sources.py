@@ -354,7 +354,7 @@ def build() -> dict[str, Any]:
         record: dict[str, Any] = {
             "name": name,
             "configUrl": url,
-            "status": ("requires_spider_jar" if excluded_sources and len(excluded_sources) == count_excluded_plugins(payload) and not sites
+            "status": ("requires_spider_jar" if excluded_sources and not sites
                        else "online" if 200 <= status < 400 else "unavailable"),
             "disabled_by_default": bool(excluded_sources and not sites),
             "requires_spider_jar": bool(excluded_sources and not sites),
