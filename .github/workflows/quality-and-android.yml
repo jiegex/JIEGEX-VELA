@@ -56,7 +56,7 @@ jobs:
           path: |
             ${{ runner.temp }}/vela-lgpl-native
             android/app/src/main/jniLibs
-          key: vela-native-${{ runner.os }}-ndk29-${{ hashFiles('scripts/build_lgpl_native.sh', 'scripts/patch_mpv_ffmpeg8.py') }}-armeabi-v7a-arm64-v8a
+          key: vela-native-v2-${{ runner.os }}-ndk29-${{ hashFiles('scripts/build_lgpl_native.sh', 'scripts/patch_mpv_ffmpeg8.py') }}-armeabi-v7a-arm64-v8a
       - name: Build or verify pinned LGPL-only libmpv for both ARM ABIs
         env:
           VELA_NATIVE_CACHE_HIT: ${{ steps.native-cache.outputs.cache-hit }}
