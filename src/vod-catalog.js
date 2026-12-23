@@ -267,14 +267,19 @@ async function parseAndSaveImport({url='',content='',filename='',name='',forcedT
   let body=String(content||'').trim()
   let sourceUrl=httpUrl(url)
   const label=String(name||filename||'').replace(/\.[^.]+$/,'').trim()
+  const hint=(filename+' '+sourceUrl).toLowerCase()
+  let type=forcedType
+  if(type==='auto')type=body.trimStart().startsWith('#EXTM3U')||/\.m3u8?(?:$|\?)/.test(hint)?'m3u':/\.js(?:$|\?)/.test(hint)?'uz':sourceUrl&&!/\.json(?:$|\?)/.test(hint)?'cms':safeJson(body)?'uz':'cms'
+  if(sourceUrl&&type==='cms'&&!body){
+    const board=forcedBoard==='auto'?classifyBoard(label,'',hint):forcedBoard
+    saveSource({id:'cms-'+sourceUrl,type:'cms',name:label||new URL(sourceUrl).hostname,api:sourceUrl,board})
+    return {count:1,name:label||new URL(sourceUrl).hostname,board,items:0}
+  }
   if(!body&&sourceUrl){
     const response=await fetch(sourceUrl,{headers:{Accept:'application/json,text/plain,audio/x-mpegurl,*/*'}})
     if(!response.ok)throw new Error('读取源失败 HTTP '+response.status)
     body=await response.text()
   }
-  const hint=(filename+' '+sourceUrl).toLowerCase()
-  let type=forcedType
-  if(type==='auto')type=body.trimStart().startsWith('#EXTM3U')||/\.m3u8?(?:$|\?)/.test(hint)?'m3u':/\.js(?:$|\?)/.test(hint)?'uz':safeJson(body)?'uz':'cms'
   let board=forcedBoard==='auto'?classifyBoard(label,body.slice(0,1000),hint):forcedBoard
   if(type==='m3u'){
     if(!body.trimStart().startsWith('#EXTM3U'))throw new Error('不是有效 M3U 播放列表')
@@ -321,7 +326,8 @@ async function parseAndSaveImport({url='',content='',filename='',name='',forcedT
 }
 export function mountVodCatalog(category,root) {
   if(root.dataset.vodMounted===category){refreshSourceMenu(root,category);return}
-  root.dataset.vodMounted=category
+  root._velaAbortController?.abort();root._velaQrUnsubscribe?.();root.dataset.vodMounted=category
+  const abortController=new AbortController();root._velaAbortController=abortController
   root.innerHTML='<div class="vod-source-toolbar"><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 添加源</button><button type="button" data-vod-open-qr>▦ 扫码传源</button><button type="button" data-vod-open-file>导入本地源</button><input type="file" data-vod-file-picker accept=".json,.m3u,.m3u8,.txt,.js" hidden></div><span class="vod-source-priority">本机自导源优先 · 无已验证默认源</span></div><div class="vod-category-menu" role="tablist" aria-label="当前源分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div>'+sourceFormMarkup()+qrDialogMarkup()
   const menu=root.querySelector('.vod-category-menu'),status=root.querySelector('.vod-status'),content=root.querySelector('.vod-content-list')
   const form=root.querySelector('.vod-import-panel'),qr=root.querySelector('.vod-qr-overlay'),filePicker=root.querySelector('[data-vod-file-picker]')
@@ -395,6 +401,7 @@ export function mountVodCatalog(category,root) {
     const content=file?await file.text():''
     return parseAndSaveImport({url,content,filename:file?.name||'',name,forcedType,forcedBoard})
   }
+  root._velaRefreshVodCatalog=refreshSourceMenu
   root.addEventListener('click',async event=>{
     if(event.target.closest('[data-vod-open-import]')){showForm();return}
     if(event.target.closest('[data-vod-open-qr]')){openQr();return}
@@ -410,7 +417,7 @@ export function mountVodCatalog(category,root) {
       catch(error){label.textContent='添加失败：'+error.message}
       finally{button.disabled=false}
     }
-  })
+  },{signal:abortController.signal})
   root.querySelector('#vod-source-type').addEventListener('change',event=>{
     const xtream=event.target.value==='xtream'
     root.querySelectorAll('.vod-source-user-field,.vod-source-pass-field').forEach(el=>el.hidden=!xtream)
@@ -427,7 +434,7 @@ export function mountVodCatalog(category,root) {
   })
   if(window.velaWindow?.onLanSourceImported&&!root.dataset.qrListener){
     root.dataset.qrListener='1'
-    window.velaWindow.onLanSourceImported(async payload=>{
+    root._velaQrUnsubscribe=window.velaWindow.onLanSourceImported(async payload=>{
       await closeQr()
       try{
         const result=await parseAndSaveImport({...payload,forcedType:'auto',forcedBoard:'auto'})
@@ -442,7 +449,7 @@ export function mountVodCatalog(category,root) {
     if(event.target.matches('[role=tab]')&&['ArrowRight','ArrowLeft'].includes(event.key)){
       event.preventDefault();const index=Number(event.target.dataset.vodGroup),next=(index+(event.key==='ArrowRight'?1:-1)+groups.length)%groups.length;menu.querySelector('[data-vod-group="'+next+'"]')?.focus()
     }
-  })
+  },{signal:abortController.signal})
   refreshSourceMenu()
 }
-function refreshSourceMenu(root,category){root.querySelector('[data-vod-open-import]')?.click()}
+function refreshSourceMenu(root){root._velaRefreshVodCatalog?.()}
