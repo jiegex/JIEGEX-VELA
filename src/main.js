@@ -54,7 +54,7 @@ app.innerHTML = `
 const $ = s => document.querySelector(s)
 let channels=[], selectedGroup='央视频道', hls=null, hlsModulePromise=null, currentRoutes=[], currentRouteIndex=0, routeLatencies=new Map(), autoRoute=true, currentPage='首页', loadedFeedMode=null
 let brandTimer=null
-let liveDockTimer=null
+let chromeIdleTimer=null
 let playbackWindowState=null
 let firstFrameWatchdog=null, stallWatchdog=null, activePlaybackMode='live', firstFrameSeen=false
 function clearPlaybackWatchdogs(){clearTimeout(firstFrameWatchdog);clearTimeout(stallWatchdog);firstFrameWatchdog=null;stallWatchdog=null}
@@ -149,34 +149,34 @@ setTimeout(()=>document.documentElement.classList.add('brand-idle'),3500)
 $('#home-search').addEventListener('click',()=>{const search=$('.topbar .search');search.style.display='flex';$('#search').focus()})
 $('#home-settings').addEventListener('click',()=>$('#source-settings').click())
 $('#live-hotzone').addEventListener('click',openLiveGuide)
-function openLiveGuide(){const panel=$('#live-guide');if(!panel)return;panel.hidden=false;panel.classList.add('guide-visible');$('#choose-other-channel').setAttribute('aria-expanded','true')}
-function closeLiveGuide(){const panel=$('#live-guide');if(!panel)return;panel.classList.remove('guide-visible');panel.hidden=true;$('#choose-other-channel').setAttribute('aria-expanded','false')}
+function openLiveGuide(){const panel=$('#live-guide');if(!panel)return;panel.hidden=false;panel.classList.add('guide-visible');document.documentElement.classList.toggle('live-guide-over-player',!$('#player-overlay').hidden);$('#choose-other-channel').textContent='收起选台';$('#choose-other-channel').setAttribute('aria-expanded','true')}
+function closeLiveGuide(){const panel=$('#live-guide');if(!panel)return;panel.classList.remove('guide-visible');panel.hidden=true;document.documentElement.classList.remove('live-guide-over-player');$('#choose-other-channel').textContent='返回选台';$('#choose-other-channel').setAttribute('aria-expanded','false')}
 let lastDockPointer=null
-let playerChromeTimer=null
+let chromeIdleTimer=null
 let lastChromePointer=null
 let videoFitMode='contain'
 function playbackDockHeld(){const dock=$('#live-playback-dock'),menu=$('#route-options');return !!dock&&(dock.matches(':hover')||dock.contains(document.activeElement)||!!(menu&&!menu.hidden))}
-function showPlayerChrome(){document.documentElement.classList.remove('player-chrome-hidden','live-playback-dock-hidden');clearTimeout(playerChromeTimer);if(!$('#player-overlay').hidden)playerChromeTimer=setTimeout(()=>{if(playbackDockHeld()){showPlayerChrome();return}document.documentElement.classList.add('player-chrome-hidden');if(document.documentElement.classList.contains('live-playback'))document.documentElement.classList.add('live-playback-dock-hidden')},2500)}
-function hidePlayerChrome(){clearTimeout(playerChromeTimer);document.documentElement.classList.add('player-chrome-hidden');if(document.documentElement.classList.contains('live-playback'))document.documentElement.classList.add('live-playback-dock-hidden')}
+function showPlayerChrome(){document.documentElement.classList.remove('player-chrome-hidden','live-playback-dock-hidden');clearTimeout(chromeIdleTimer);if(!$('#player-overlay').hidden)chromeIdleTimer=setTimeout(()=>{if(playbackDockHeld()){showPlayerChrome();return}document.documentElement.classList.add('player-chrome-hidden');if(document.documentElement.classList.contains('live-playback'))document.documentElement.classList.add('live-playback-dock-hidden');if(liveDockActive())document.documentElement.classList.add('live-dock-hidden')},2500)}
+function hidePlayerChrome(){clearTimeout(chromeIdleTimer);document.documentElement.classList.add('player-chrome-hidden');if(document.documentElement.classList.contains('live-playback'))document.documentElement.classList.add('live-playback-dock-hidden');if(liveDockActive())document.documentElement.classList.add('live-dock-hidden')}
 function syncVideoFitControls(){const label=videoFitMode==='cover'?'铺满':'适应',aria=videoFitMode==='cover'?'切换为适应画面':'切换为铺满画面';for(const id of ['#fit-mode-top','#fit-mode-dock']){const button=$(id);if(button){button.textContent=label;button.setAttribute('aria-label',aria)}}}
 function toggleVideoFit(){videoFitMode=videoFitMode==='contain'?'cover':'contain';$('#video').style.objectFit=videoFitMode;syncVideoFitControls()}
 for(const id of ['#fit-mode-top','#fit-mode-dock'])$(id).addEventListener('click',event=>{event.stopPropagation();toggleVideoFit();showPlayerChrome()});
 $('#play-toggle').addEventListener('click',()=>{const video=$('#video');if(video.paused)video.play().catch(()=>{$('#player-message').textContent='请重新按播放键'});else video.pause();showPlayerChrome()});
 $('#video').addEventListener('play',()=>{$('#play-toggle').textContent='Ⅱ 暂停';$('#play-toggle').setAttribute('aria-label','暂停播放')});
 $('#video').addEventListener('pause',()=>{$('#play-toggle').textContent='▶ 播放';$('#play-toggle').setAttribute('aria-label','继续播放')});
-$('#live-playback-dock').addEventListener('pointerenter',()=>clearTimeout(playerChromeTimer));
+$('#live-playback-dock').addEventListener('pointerenter',()=>clearTimeout(chromeIdleTimer));
 $('#live-playback-dock').addEventListener('pointerleave',()=>showPlayerChrome());
-$('#live-playback-dock').addEventListener('focusin',()=>clearTimeout(playerChromeTimer));
+$('#live-playback-dock').addEventListener('focusin',()=>clearTimeout(chromeIdleTimer));
 $('#live-playback-dock').addEventListener('focusout',event=>{if(!event.relatedTarget?.closest('#live-playback-dock'))showPlayerChrome()});
 $('#player-overlay').addEventListener('pointermove',event=>{const p={x:event.clientX,y:event.clientY};if(!lastChromePointer){lastChromePointer=p;showPlayerChrome();return}const dx=p.x-lastChromePointer.x,dy=p.y-lastChromePointer.y;if(dx*dx+dy*dy>=64){lastChromePointer=p;showPlayerChrome()}},{passive:true});
 $('#player-overlay').addEventListener('pointerdown',()=>showPlayerChrome(),{passive:true});
 document.addEventListener('keydown',event=>{if(!$('#player-overlay').hidden&&!['Escape','Backspace','BrowserBack'].includes(event.key))showPlayerChrome()});
 function liveDockActive(){return currentPage==='电视直播'}
 function hideLiveDock(){document.documentElement.classList.add('live-dock-hidden')}
-function armLiveDockTimer(){clearTimeout(liveDockTimer);if(liveDockActive())liveDockTimer=setTimeout(hideLiveDock,2500)}
+function armLiveDockTimer(){clearTimeout(chromeIdleTimer);if(liveDockActive())chromeIdleTimer=setTimeout(hideLiveDock,2500)}
 function showLiveDock(){if(!liveDockActive())return;document.documentElement.classList.remove('live-dock-hidden');armLiveDockTimer()}
 function startLiveDock(){if(!liveDockActive())return;document.documentElement.classList.add('live-dock-active');document.documentElement.classList.remove('live-dock-hidden');showLiveDock()}
-function stopLiveDock(){clearTimeout(liveDockTimer);document.documentElement.classList.remove('live-dock-active','live-dock-hidden');lastDockPointer=null}
+function stopLiveDock(){clearTimeout(chromeIdleTimer);document.documentElement.classList.remove('live-dock-active','live-dock-hidden');lastDockPointer=null}
 function resetLiveDockTimer(){if(liveDockActive())showLiveDock()}
 document.addEventListener('pointermove',event=>{if(!liveDockActive())return;const point={x:event.clientX,y:event.clientY};if(!lastDockPointer){lastDockPointer=point;return}const dx=point.x-lastDockPointer.x,dy=point.y-lastDockPointer.y;if(dx*dx+dy*dy>=64){lastDockPointer=point;resetLiveDockTimer()}},{passive:true});
 document.addEventListener('pointerdown',()=>{if(liveDockActive())resetLiveDockTimer()},{passive:true});
@@ -282,7 +282,7 @@ async function loadLive(force=false,sportsOnly=false){
  if(cachedFeeds.length){
   channels=mergeLiveFeeds(cachedFeeds.map(feed=>parseM3U(feed.text)))
   loadedFeedMode=mode
-  selectedGroup=sportsOnly?'全部体育':groups[0][0]
+  selectedGroup=sportsOnly?'体育频道':groups[0][0]
   $('#live-updated').textContent=formatLiveUpdateLabel(cachedFeeds)
   render()
  }else if(!channels.length){
@@ -296,7 +296,7 @@ async function loadLive(force=false,sportsOnly=false){
   channels=mergeLiveFeeds(feeds.map(feed=>parseM3U(feed.text)))
   if(!channels.length)throw new Error('直播源没有解析到可用频道')
   loadedFeedMode=mode
-  selectedGroup=sportsOnly?'全部体育':groups[0][0]
+  selectedGroup=sportsOnly?'体育频道':groups[0][0]
   $('#live-updated').textContent=formatLiveUpdateLabel(feeds)
   render()
  }else if(!channels.length){
@@ -383,7 +383,7 @@ async function play(url,name,routes=[url],mode='live'){
  }else $('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'
 }
 window.addEventListener('vela:play-vod',event=>{const detail=event.detail||{};if(detail.url)play(detail.url,detail.title||'影视播放',[detail.url],'vod')})
-async function close(){clearTimeout(playerChromeTimer);lastChromePointer=null;$('#live-playback-dock').hidden=true;document.documentElement.classList.remove('player-chrome-hidden','live-playback-dock-hidden','live-playback','first-frame-pending','first-frame-confirmed');clearPlaybackWatchdogs();playbackSession.invalidate();clearTimeout(liveDockTimer);document.documentElement.classList.remove('live-dock-hidden');if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();const savedWindowState=playbackWindowState;playbackWindowState=null;if(savedWindowState&&window.velaWindow)await window.velaWindow.restoreWindow(savedWindowState);$('#player-overlay').hidden=true;showBrand();if(currentPage==='电视直播'||currentPage==='体育赛事'){$('#live-empty').hidden=false;if(currentPage==='电视直播')openLiveGuide()}}
+async function close(){clearTimeout(chromeIdleTimer);lastChromePointer=null;$('#live-playback-dock').hidden=true;document.documentElement.classList.remove('player-chrome-hidden','live-playback-dock-hidden','live-playback','first-frame-pending','first-frame-confirmed');clearPlaybackWatchdogs();playbackSession.invalidate();clearTimeout(chromeIdleTimer);document.documentElement.classList.remove('live-dock-hidden');if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();const savedWindowState=playbackWindowState;playbackWindowState=null;if(savedWindowState&&window.velaWindow)await window.velaWindow.restoreWindow(savedWindowState);$('#player-overlay').hidden=true;showBrand();if(currentPage==='电视直播'||currentPage==='体育赛事'){$('#live-empty').hidden=false;if(currentPage==='电视直播')openLiveGuide()}}
 $('#close-player').addEventListener('click',()=>{void close()})
 $('#choose-other-channel').addEventListener('click',()=>{if($('#live-guide').hidden)openLiveGuide();else closeLiveGuide()})
 document.addEventListener('pointerdown',event=>{const panel=$('#live-guide');if(!panel.hidden&&!$('#player-overlay').hidden&&!panel.contains(event.target)&&!$('#choose-other-channel').contains(event.target))closeLiveGuide()},{capture:true})
