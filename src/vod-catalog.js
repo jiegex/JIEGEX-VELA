@@ -221,7 +221,7 @@ export function mountVodCatalog(category, root) {
    result.querySelectorAll('.cms-card').forEach((button,index)=>button.addEventListener('click',()=>openCmsItem(items[index],status)));
    status.textContent='本机搜索完成：'+items.length+' 条结果，'+found.failed+'/'+found.total+' 个源读取失败。'+(items.length?'':'当前已绑定源暂无此片。');
   });
-  function updateFeatured(card)  function updateFeatured(card) {
+  function updateFeatured(card) {
     if(!card)return;
     const featured=root.querySelector('#vod-featured');
     const title=card.querySelector('b')?.textContent||'VELA 精选';
