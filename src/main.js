@@ -52,6 +52,7 @@ app.innerHTML = `
 const $ = s => document.querySelector(s)
 let channels=[], selectedGroup='📺 央视频道', hls=null, hlsModulePromise=null, currentRoutes=[], currentRouteIndex=0, routeLatencies=new Map(), autoRoute=true, currentPage='电视直播', loadedFeedMode=null
 let brandTimer=null
+let liveDockTimer=null
 function showBrand(){
   const liveMode=currentPage==='电视直播'
   document.documentElement.classList.toggle('live-active',liveMode)
@@ -112,6 +113,10 @@ $('#home-settings').addEventListener('click',()=>$('#source-settings').click())
 $('#live-hotzone').addEventListener('click',openLiveGuide)
 function openLiveGuide(){const panel=$('#live-guide');if(!panel)return;panel.hidden=false;panel.classList.add('guide-visible');clearTimeout(window.velaGuideTimer);if(!$('#player-overlay').hidden)window.velaGuideTimer=setTimeout(closeLiveGuide,3500)}
 function closeLiveGuide(){const panel=$('#live-guide');if(!panel)return;panel.classList.remove('guide-visible');panel.hidden=true;clearTimeout(window.velaGuideTimer)}
+function hideLiveDock(){document.documentElement.classList.add('live-dock-hidden')}
+function showLiveDock(){document.documentElement.classList.remove('live-dock-hidden');clearTimeout(liveDockTimer);if(!$('#player-overlay').hidden&&currentPage==='电视直播')liveDockTimer=setTimeout(hideLiveDock,2500)}
+function resetLiveDockTimer(){if(!$('#player-overlay').hidden&&currentPage==='电视直播')showLiveDock()}
+document.addEventListener('pointermove',resetLiveDockTimer,{passive:true});document.addEventListener('pointerdown',resetLiveDockTimer,{passive:true});document.addEventListener('keydown',event=>{if(!$('#player-overlay').hidden&&currentPage==='电视直播'&&!['Escape','Backspace','BrowserBack'].includes(event.key))resetLiveDockTimer()});
 $('#live-view').addEventListener('pointermove',event=>{if(event.clientX<=window.innerWidth*.12)openLiveGuide()})
 $('#live-view').addEventListener('click',event=>{if(event.target.closest('#live-guide')&&!$('#player-overlay').hidden){clearTimeout(window.velaGuideTimer);window.velaGuideTimer=setTimeout(closeLiveGuide,3500)}})
 $('#choose-channel').addEventListener('click',openLiveGuide)
@@ -280,7 +285,7 @@ async function play(url,name,routes=[url],mode='live'){
  }
  $('#switch-route').hidden=currentRoutes.length<2
  $('#switch-route').textContent='切换线路（'+(currentRouteIndex+1)+'/'+currentRoutes.length+'）'
- const v=$('#video');$('#player-overlay').hidden=false;showBrand();if(mode==='live'){$('#live-empty').hidden=true;openLiveGuide()}$('#playing-name').textContent=name;$('#player-message').textContent='正在连接线路 '+(currentRouteIndex+1)+'/'+currentRoutes.length+'…'
+ const v=$('#video');$('#player-overlay').hidden=false;showBrand();document.documentElement.classList.toggle('live-playback',mode==='live'&&currentPage==='电视直播');if(mode==='live'&&currentPage==='电视直播'){showLiveDock();$('#live-empty').hidden=true;openLiveGuide()}$('#playing-name').textContent=name;$('#player-message').textContent='正在连接线路 '+(currentRouteIndex+1)+'/'+currentRoutes.length+'…'
  if(hls){hls.destroy();hls=null}v.onerror=null;v.pause();v.removeAttribute('src');v.load()
  v.onerror=()=>failCurrentRoute('当前线路解码或网络错误。')
  const nativeHls=v.canPlayType('application/vnd.apple.mpegurl')
@@ -298,10 +303,10 @@ async function play(url,name,routes=[url],mode='live'){
  }else $('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'
 }
 window.addEventListener('vela:play-vod',event=>{const detail=event.detail||{};if(detail.url)play(detail.url,detail.title||'影视播放',[detail.url],'vod')})
-function close(){playbackSession.invalidate();if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-overlay').hidden=true;showBrand();if(currentPage==='电视直播'||currentPage==='体育赛事'){$('#live-empty').hidden=false;if(currentPage==='电视直播')openLiveGuide()}}
+function close(){playbackSession.invalidate();clearTimeout(liveDockTimer);document.documentElement.classList.remove('live-playback','live-dock-hidden');if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-overlay').hidden=true;showBrand();if(currentPage==='电视直播'||currentPage==='体育赛事'){$('#live-empty').hidden=false;if(currentPage==='电视直播')openLiveGuide()}}
 $('#close-player').addEventListener('click',close)
 $('#switch-route').addEventListener('click',()=>{if(currentRoutes.length<2)return;autoRoute=false;currentRouteIndex=(currentRouteIndex+1)%currentRoutes.length;play(currentRoutes[currentRouteIndex],$('#playing-name').textContent,currentRoutes)})
-document.addEventListener('keydown',e=>{if(['Escape','Backspace','BrowserBack'].includes(e.key)){if(!$('#live-guide').hidden){e.preventDefault();closeLiveGuide();return}if(!$('#player-overlay').hidden){e.preventDefault();close();return}}if(e.key==='ArrowLeft'&&!$('#live-view').hidden&&(e.target===document.body||!$('#player-overlay').hidden)){e.preventDefault();openLiveGuide();}if(e.key==='/'&&document.activeElement!==$('#search')){$('#search').focus();e.preventDefault()}})
+document.addEventListener('keydown',e=>{if(['Escape','Backspace','BrowserBack'].includes(e.key)){if(!$('#live-guide').hidden){e.preventDefault();closeLiveGuide();return}if(!$('#player-overlay').hidden&&document.documentElement.classList.contains('live-dock-visible')){e.preventDefault();hideLiveDock();return}if(!$('#player-overlay').hidden){e.preventDefault();close();return}}if(e.key==='ArrowLeft'&&!$('#live-view').hidden&&(e.target===document.body||!$('#player-overlay').hidden)){e.preventDefault();openLiveGuide();}if(e.key==='/'&&document.activeElement!==$('#search')){$('#search').focus();e.preventDefault()}})
 
 document.addEventListener('keydown',e=>{
  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)||!$('#player-overlay').hidden)return

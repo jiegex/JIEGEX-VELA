@@ -19,7 +19,7 @@ test("live guide preserves all five production channel groups on web and Android
 });
 
 test("live guide remains a presentation overlay with the agreed hide and Back behavior", () => {
-  assert.match(web, /setTimeout\(closeLiveGuide,3500\)/);
+  assert.match(web, /setTimeout\(closeLiveGuide,3500\)/);\n  assert.match(web, /setTimeout\(hideLiveDock,2500\)/);\n  assert.match(web, /live-dock-hidden/);
   assert.match(web, /closeLiveGuide\(\);return/);
   assert.match(android, /handler\.postDelayed\(task, 3_500L\)/);
   assert.match(android, /if \(liveDrawerDialog\?\.isShowing == true\) \{\s*liveDrawerDialog\?\.dismiss\(\)/);
@@ -27,7 +27,7 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
 
 test("the approved VELA sail brand is retained while live playback stays watermark-free", () => {
   assert.doesNotMatch(web, /JGX-night\.png/);
-  assert.match(web, /src="\.\/brand\/vela-app-icon\.svg"/);
+  assert.match(web, /src="\.\/brand\/vela-app-icon\.svg"/);\n  assert.match(web, /grid-template-columns:minmax\(0,1fr\)!important/);\n  assert.match(web, /white-space:nowrap/);\n  assert.match(web, /object-fit:contain/);
   assert.match(web, /class="brand-name">VELA<\/span>/);
   assert.match(velaBrand, /<svg[^>]*viewBox="0 0 1000 1000"/);
   assert.match(velaBrand, /#0B192C/);
