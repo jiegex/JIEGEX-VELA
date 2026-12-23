@@ -35,6 +35,41 @@ PROVIDERS = [
     ("王二小", "http://tvbox.王二小放牛娃.top"),
     ("王二小新接口", "https://9280.kstore.vip/newwex.json"),
 ]
+OFFLINE_PROVIDERS = {"饭太硬", "饭太硬备用", "肥猫", "摸鱼儿", "王二小"}
+
+
+def is_spider_guard(item: Any) -> bool:
+    if not isinstance(item, dict):
+        return False
+    api = str(item.get("api") or "")
+    source_type = str(item.get("type") or "").lower()
+    return source_type == "3" or bool(re.fullmatch(r"csp_[A-Za-z0-9_]*Guard", api))
+
+
+def collect_excluded_sources(payload: Any) -> list[dict[str, Any]]:
+    candidates: list[Any] = []
+    if isinstance(payload, dict):
+        for key in ("sites", "sources", "source", "providers", "data"):
+            value = payload.get(key)
+            if isinstance(value, list):
+                candidates.extend(value)
+            elif isinstance(value, dict):
+                candidates.extend(value.values())
+    elif isinstance(payload, list):
+        candidates.extend(payload)
+    excluded = []
+    for item in candidates:
+        if not is_spider_guard(item):
+            continue
+        excluded.append({
+            "key": str(item.get("key") or "")[:120],
+            "name": str(item.get("name") or "")[:120],
+            "api": str(item.get("api") or "")[:160],
+            "type": str(item.get("type") or ""),
+            "requires_spider_jar": True,
+            "disabled_by_default": True,
+        })
+    return excluded
 
 
 def is_http_url(value: Any, base_url: str = "") -> bool:
@@ -300,8 +335,18 @@ def build() -> dict[str, Any]:
 
     providers: list[dict[str, Any]] = []
     for name, url in PROVIDERS:
+        if name in OFFLINE_PROVIDERS:
+            providers.append({
+                "name": name, "configUrl": url, "status": "offline",
+                "disabled_by_default": True, "httpStatus": None,
+                "candidateSites": 0, "testedSites": 0, "deadSites": 0,
+                "untestedSites": 0, "cookieFreeSites": 0,
+                "excludedPluginOrCookieSources": 0, "sites": [],
+            })
+            continue
         status, content_type, payload, elapsed = fetch(url)
         candidates = collect_sites(payload, url) if payload is not None else []
+        excluded_sources = collect_excluded_sources(payload) if payload is not None else []
         # Probe up to 50 standard CMS APIs concurrently; configuration reachability alone is not enough.
         with ThreadPoolExecutor(max_workers=8) as pool:
             probed = list(pool.map(probe_cms_site, candidates[:50]))
@@ -309,7 +354,11 @@ def build() -> dict[str, Any]:
         record: dict[str, Any] = {
             "name": name,
             "configUrl": url,
-            "status": "online" if 200 <= status < 400 else "unavailable",
+            "status": ("requires_spider_jar" if excluded_sources and not sites
+                       else "online" if 200 <= status < 400 else "unavailable"),
+            "disabled_by_default": bool(excluded_sources and not sites),
+            "requires_spider_jar": bool(excluded_sources and not sites),
+            "excludedSources": excluded_sources,
             "httpStatus": status or None,
             "responseMs": elapsed,
             "contentType": content_type[:100],
@@ -339,7 +388,7 @@ def build() -> dict[str, Any]:
             "defaultMode": "smart",
             "cookieRequiredSources": "excluded",
             "remoteCodeExecution": "disabled",
-            "note": "Source metadata only; upstream availability and playback compatibility must be verified by the client.",
+            "note": "Source metadata only. type=3/csp_*Guard entries require a local spider JAR and are disabled by default; offline providers are never default candidates. No parser endpoints or secrets are exported.",
         },
         "providers": providers,
         "publicCmsApis": public_cms,

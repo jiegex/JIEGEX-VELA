@@ -12,7 +12,7 @@ function openWindow() {
     show: false,
     autoHideMenuBar: true,
     backgroundColor: '#080d16',
-    title: 'JIEGEX VELA',
+    title: 'VELA',
     webPreferences: {
       preload: path.join(__dirname, 'preload.cjs'),
       contextIsolation: true,

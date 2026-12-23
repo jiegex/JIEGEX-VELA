@@ -107,3 +107,25 @@ jobs:
           ! unzip -Z1 "$ARM64" | grep -q '^lib/armeabi-v7a/'
           unzip -Z1 "$UNIVERSAL" | grep -q '^lib/arm64-v8a/'
           unzip -Z1 "$UNIVERSAL" | grep -q '^lib/armeabi-v7a/'
+
+      - name: Generate SHA-256 checksums for verified APKs
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_DIR=android/app/build/outputs/apk/debug
+          cd "$APK_DIR"
+          sha256sum \
+            VELA-android-armeabi-v7a.apk \
+            VELA-android-arm64-v8a.apk \
+            VELA-android-universal.apk | tee SHA256SUMS.txt
+      - name: Upload verified Android TV debug APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: vela-android-tv-debug-apks-${{ github.sha }}
+          path: |
+            android/app/build/outputs/apk/debug/VELA-android-armeabi-v7a.apk
+            android/app/build/outputs/apk/debug/VELA-android-arm64-v8a.apk
+            android/app/build/outputs/apk/debug/VELA-android-universal.apk
+            android/app/build/outputs/apk/debug/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
