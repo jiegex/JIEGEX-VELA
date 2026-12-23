@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc">
+  <title id="title">VELA App Icon</title>
+  <desc id="desc">Silver-white abstract sail and softly rounded play mark above a slim water reflection, on a deep midnight-blue rounded square.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0B192C"/>
+      <stop offset="1" stop-color="#142B47"/>
+    </linearGradient>
+    <linearGradient id="sail" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="0.55" stop-color="#DDE6F0"/>
+      <stop offset="1" stop-color="#9EAFBF"/>
+    </linearGradient>
+    <linearGradient id="play" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#F9FBFF"/>
+      <stop offset="1" stop-color="#B8C7D7"/>
+    </linearGradient>
+  </defs>
+  <rect x="36" y="36" width="928" height="928" rx="214" fill="url(#bg)"/>
+  <path d="M485 166 C365 305 265 489 225 738 C334 680 438 572 485 166 Z" fill="url(#sail)"/>
+  <path d="M526 190 C610 330 693 495 754 704 C659 665 568 564 526 190 Z" fill="#C5D2DF" opacity="0.94"/>
+  <!-- Slimmer water reflection: lifted, approximately 25% thinner, with softened ends. -->
+  <path d="M247 750 C392 713 544 700 742 719 C751 720 753 727 744 732 C604 780 414 801 250 760 C239 757 238 753 247 750 Z" fill="#E8EEF5" opacity="0.92"/>
+  <!-- Rounded play triangle shifted right by 3.5% of the canvas. -->
+  <path d="M490 438 Q490 425 503 432 L640 507 Q654 515 640 524 L503 609 Q490 617 490 603 Z" fill="url(#play)" opacity="0.98"/>
+  <!-- Enlarged amber glint, moved slightly inward for 16px/24px legibility. -->
+  <circle cx="742" cy="280" r="17" fill="#E89B2D"/>
+  <path d="M247 750 C392 713 544 700 742 719" fill="none" stroke="#FFFFFF" stroke-opacity="0.62" stroke-width="10" stroke-linecap="round"/>
+</svg>
