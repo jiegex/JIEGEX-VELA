@@ -409,7 +409,7 @@ html.live-playback .floating-dock{display:none!important}
 #player-overlay .route-options[hidden]{display:none!important}
 #player-overlay .route-chip.active{background:rgba(255,255,255,.2);border:0}
 html.live-playback #player-overlay .player-top{display:none!important}
-#live-view .live-guide{inset:60px auto 0 0!important;top:60px!important;right:auto!important;bottom:0!important;height:auto!important;max-height:none!important;width:clamp(260px,21vw,310px)!important;min-width:260px!important;max-width:310px!important;overflow:hidden!important;border:0!important;border-radius:0 30px 0 0!important;padding:16px 14px 24px 16px!important;box-shadow:12px 0 42px rgba(0,0,0,.3)!important;background:rgba(8,20,34,.78)!important;backdrop-filter:blur(22px) saturate(140%)!important;-webkit-backdrop-filter:blur(22px) saturate(140%)!important}
+#live-view .live-guide{inset:60px auto 0 0!important;top:60px!important;right:auto!important;bottom:0!important;height:auto!important;max-height:none!important;width:clamp(260px,21vw,310px)!important;min-width:260px!important;max-width:310px!important;overflow:visible!important;border:0!important;border-radius:0 30px 0 0!important;padding:16px 14px 24px 16px!important;box-shadow:12px 0 42px rgba(0,0,0,.3)!important;background:rgba(8,20,34,.78)!important;backdrop-filter:blur(22px) saturate(140%)!important;-webkit-backdrop-filter:blur(22px) saturate(140%)!important}
 #live-view .live-guide-edge{top:0!important;right:-36px!important;width:36px!important;height:100%!important;overflow:visible!important}
 #live-view .live-guide-edge path{fill:rgba(8,20,34,.78)!important;stroke:none!important}
 #live-view #group-list,#live-view #live-sidebar{display:none!important}
