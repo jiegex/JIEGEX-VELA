@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc">
   <title id="title">VELA App Icon</title>
-  <desc id="desc">Silver-white abstract sail and softly rounded play mark above a slim water reflection, on a deep midnight-blue rounded square.</desc>
+  <desc id="desc">Silver-white abstract sail and softly rounded play mark above a clean water reflection, on a deep midnight-blue rounded square.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#0B192C"/>
@@ -20,11 +20,9 @@
   <rect x="36" y="36" width="928" height="928" rx="214" fill="url(#bg)"/>
   <path d="M485 166 C365 305 265 489 225 738 C334 680 438 572 485 166 Z" fill="url(#sail)"/>
   <path d="M526 190 C610 330 693 495 754 704 C659 665 568 564 526 190 Z" fill="#C5D2DF" opacity="0.94"/>
-  <!-- Water reflection: lifted, about 25% thinner, narrower than the sail span, and rounded at both ends. -->
-  <path d="M300 750 C410 713 555 700 700 719 C710 720 712 727 701 732 C575 780 430 801 305 760 C293 757 291 753 300 750 Z" fill="#E8EEF5" opacity="0.92"/>
-  <!-- Rounded play triangle shifted right by 3.5% of the canvas, with restrained softened vertices. -->
-  <path d="M490 438 Q490 425 503 432 L640 507 Q654 515 640 524 L503 609 Q490 617 490 603 Z" fill="url(#play)" opacity="0.98"/>
-  <!-- Amber glint enlarged 1.3x and pulled inward for 16px/24px legibility. -->
+  <!-- Water reflection: clean fill only, slightly thinner; no outline or outer stroke. -->
+  <path d="M300 752 C410 720 555 709 700 724 C710 725 712 730 701 735 C575 780 430 795 305 762 C293 759 291 755 300 752 Z" fill="#E8EEF5" stroke="none" opacity="0.92"/>
+  <!-- Play mark reduced 12% around its own visual center; clear navy spacing from the secondary sail. -->
+  <path d="M490 438 Q490 425 503 432 L640 507 Q654 515 640 524 L503 609 Q490 617 490 603 Z" transform="translate(68.64 62.52) scale(0.88)" fill="url(#play)" opacity="0.98"/>
   <circle cx="742" cy="280" r="17" fill="#E89B2D"/>
-  <path d="M300 750 C410 713 555 700 700 719" fill="none" stroke="#FFFFFF" stroke-opacity="0.62" stroke-width="8" stroke-linecap="round"/>
 </svg>
