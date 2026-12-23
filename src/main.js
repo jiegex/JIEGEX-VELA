@@ -113,6 +113,7 @@ function page(p){
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===p))
  $('#home-view').hidden=p!=='首页';$('#quick-view').hidden=p!=='首页'
  const livePage=p==='电视直播'||p==='体育赛事'
+ if(p==='电视直播')startLiveDock();else stopLiveDock()
  $('#live-view').hidden=!livePage;$('#live-view').classList.toggle('sports-view',p==='体育赛事');$('#catalog-view').hidden=!['电影','电视剧','综艺','动漫','短剧'].includes(p);$('#youtube-view').hidden=p!=='YouTube';$('#cloud-view').hidden=p!=='我的网盘';$('#ktv-view').hidden=p!=='KTV'
  if(!$('#catalog-view').hidden){
   $('#catalog-title').textContent=p==='电影'?'影视点播':p
@@ -142,10 +143,19 @@ $('#home-settings').addEventListener('click',()=>$('#source-settings').click())
 $('#live-hotzone').addEventListener('click',openLiveGuide)
 function openLiveGuide(){const panel=$('#live-guide');if(!panel)return;panel.hidden=false;panel.classList.add('guide-visible');clearTimeout(window.velaGuideTimer);if(!$('#player-overlay').hidden)window.velaGuideTimer=setTimeout(closeLiveGuide,3500)}
 function closeLiveGuide(){const panel=$('#live-guide');if(!panel)return;panel.classList.remove('guide-visible');panel.hidden=true;clearTimeout(window.velaGuideTimer)}
+let lastDockPointer=null
+function liveDockActive(){return currentPage==='电视直播'}
 function hideLiveDock(){document.documentElement.classList.add('live-dock-hidden')}
-function showLiveDock(){document.documentElement.classList.remove('live-dock-hidden');clearTimeout(liveDockTimer);if(!$('#player-overlay').hidden&&currentPage==='电视直播')liveDockTimer=setTimeout(hideLiveDock,2500)}
-function resetLiveDockTimer(){if(!$('#player-overlay').hidden&&currentPage==='电视直播')showLiveDock()}
-document.addEventListener('pointermove',resetLiveDockTimer,{passive:true});document.addEventListener('pointerdown',resetLiveDockTimer,{passive:true});document.addEventListener('keydown',event=>{if(!$('#player-overlay').hidden&&currentPage==='电视直播'&&!['Escape','Backspace','BrowserBack'].includes(event.key))resetLiveDockTimer()});
+function armLiveDockTimer(){clearTimeout(liveDockTimer);if(liveDockActive())liveDockTimer=setTimeout(hideLiveDock,2500)}
+function showLiveDock(){if(!liveDockActive())return;document.documentElement.classList.remove('live-dock-hidden');armLiveDockTimer()}
+function startLiveDock(){if(!liveDockActive())return;document.documentElement.classList.add('live-dock-active');document.documentElement.classList.remove('live-dock-hidden');showLiveDock()}
+function stopLiveDock(){clearTimeout(liveDockTimer);document.documentElement.classList.remove('live-dock-active','live-dock-hidden');lastDockPointer=null}
+function resetLiveDockTimer(){if(liveDockActive())showLiveDock()}
+document.addEventListener('pointermove',event=>{if(!liveDockActive())return;const point={x:event.clientX,y:event.clientY};if(!lastDockPointer){lastDockPointer=point;return}const dx=point.x-lastDockPointer.x,dy=point.y-lastDockPointer.y;if(dx*dx+dy*dy>=64){lastDockPointer=point;resetLiveDockTimer()}},{passive:true});
+document.addEventListener('pointerdown',()=>{if(liveDockActive())resetLiveDockTimer()},{passive:true});
+document.addEventListener('keydown',event=>{if(liveDockActive()&&!['Escape','Backspace','BrowserBack'].includes(event.key))resetLiveDockTimer()});
+$('#floating-dock').addEventListener('focusin',()=>{if(liveDockActive())resetLiveDockTimer()});
+$('#floating-dock').addEventListener('focusout',event=>{if(!event.relatedTarget?.closest('#floating-dock')&&liveDockActive())armLiveDockTimer()});
 $('#live-view').addEventListener('pointermove',event=>{if(event.clientX<=window.innerWidth*.12)openLiveGuide()})
 $('#live-view').addEventListener('click',event=>{if(event.target.closest('#live-guide')&&!$('#player-overlay').hidden){clearTimeout(window.velaGuideTimer);window.velaGuideTimer=setTimeout(closeLiveGuide,3500)}})
 $('#choose-channel').addEventListener('click',openLiveGuide)
