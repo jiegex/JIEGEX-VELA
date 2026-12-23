@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 
 const web = await readFile(new URL("./main.js", import.meta.url), "utf8");
 const vod = await readFile(new URL("./vod-catalog.js", import.meta.url), "utf8");
+const style = await readFile(new URL("./style.css", import.meta.url), "utf8");
 const android = await readFile(new URL("../android/app/src/main/java/com/jiegex/vela/tv/MainActivity.kt", import.meta.url), "utf8");
 const velaBrand = await readFile(new URL("../public/brand/vela-app-icon.svg", import.meta.url), "utf8");
 
@@ -30,8 +31,8 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
 test("the approved VELA sail brand is retained while live playback stays watermark-free", () => {
   assert.doesNotMatch(web, /JGX-night\.png/);
   assert.match(web, /src="\.\/brand\/vela-app-icon\.svg"/);
-  assert.match(web, /grid-template-columns:minmax\(0,1fr\)!important/);
-  assert.match(web, /white-space:nowrap/);
+  assert.match(style, /#live-view \.channel-grid\{[^}]*grid-template-columns:minmax\(0,1fr\)!important/);
+  assert.match(style, /#live-view \.channel-play b\{[^}]*white-space:nowrap/);
   assert.match(web, /object-fit:contain/);
   assert.match(web, /class="brand-name">VELA<\/span>/);
   assert.match(velaBrand, /<svg[^>]*viewBox="0 0 1000 1000"/);
