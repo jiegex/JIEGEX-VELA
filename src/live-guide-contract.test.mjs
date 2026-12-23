@@ -8,7 +8,7 @@ const style = await readFile(new URL("./style.css", import.meta.url), "utf8");
 const android = await readFile(new URL("../android/app/src/main/java/com/jiegex/vela/tv/MainActivity.kt", import.meta.url), "utf8");
 const velaBrand = await readFile(new URL("../public/brand/vela-app-icon.svg", import.meta.url), "utf8");
 
-const groups = ["央视频道", "卫视频道", "国际频道", "体育频道", "赛事直播"];
+const groups = ["央视频道", "卫视频道", "国际频道", "体育频道", "赛事"];
 
 test("live guide preserves all five production channel groups on web and Android TV", () => {
   for (const group of groups) {
@@ -17,17 +17,23 @@ test("live guide preserves all five production channel groups on web and Android
   for (const group of ["央视频道", "卫视频道", "港澳频道", "体育频道", "赛事直播"]) {
     assert.ok(android.includes(group), `Android TV live guide lost existing production group: ${group}`);
   }
-  assert.match(web, /channels\.filter\(c=>\(selectedGroup==='全部体育'\|\|c\.group===selectedGroup\)/);
+  assert.match(web, /channels\.filter\(c=>c\.group===selectedGroup/);
   assert.match(android, /loadedLiveChannels\.filter \{ it\.channel\.group == groups\.getOrNull\(position\) \}/);
-  assert.match(web, /\['🌏 国际频道','🌏 国际频道'\]/);
-  assert.match(web, /return '🌏 国际频道'/);
+  assert.match(web, /\['国际频道','国际频道'\]/);
+  assert.match(web, /return '国际频道'/);
   assert.match(web, /originalGroup/);
   assert.match(web, /normalizeGroup\(originalGroup,name\)/);
 });
 
 test("live guide remains a presentation overlay with the agreed hide and Back behavior", () => {
-  assert.match(web, /setTimeout\(closeLiveGuide,3500\)/);
+  assert.doesNotMatch(web, /setTimeout\(closeLiveGuide,3500\)/);
+  assert.match(web, /#choose-other-channel.*openLiveGuide/);
+  assert.match(web, /closeLiveGuide\(\);play\(routes\[0\]/);
+  assert.match(web, /requestVideoFrameCallback/);
+  assert.match(web, /first-frame-pending/);
+  assert.equal((web.match(/id="fit-mode-[^"]+"/g)||[]).length, 2);
   assert.match(web, /setTimeout\(hideLiveDock,2500\)/);
+  assert.match(web, /let chromeIdleTimer=null/);
   assert.match(web, /live-dock-hidden/);
   assert.match(web, /closeLiveGuide\(\);return/);
   assert.match(android, /handler\.postDelayed\(task, 3_500L\)/);
