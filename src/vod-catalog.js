@@ -55,7 +55,7 @@ function removeSource(id) {
 export function classifyBoard(name='',group='',hint='') {
   const value = (String(name)+' '+String(group)+' '+String(hint)).toLowerCase()
   if (/短剧|微短剧|short.?drama/.test(value)) return '短剧'
-  if (/影视直播|轮播|影视直播源|movie.?live/.test(value)) return '影视直播'
+  if (/影视直播|直播|轮播|movie.?live/.test(value)) return '影视直播'
   return '影视点播'
 }
 export function parseM3u(text,sourceName='M3U') {
@@ -141,7 +141,7 @@ function categorySort(name) {
   return index < 0 ? 100 : index
 }
 function makeGroup(source, id, name, loader) {
-  return {key:source.id+'::'+id,sourceId:source.id,sourceName:source.name||'本机源',id,name,board:source.board||classifyBoard(source.name,name),loader}
+  const inferred=classifyBoard(source.name,name);const board=inferred==='影视点播'?(source.board||inferred):inferred;return {key:source.id+'::'+id,sourceId:source.id,sourceName:source.name||'本机源',id,name,board,loader}
 }
 async function cmsGroups(source) {
   const payload = await fetchJson(cmsApiUrl(source.api,{ac:'list',pg:1}))
@@ -210,7 +210,7 @@ async function uzGroups(source) {
   const payload=safeJson(text)
   if (!payload) throw new Error('UZ 配置不是可识别的 JSON/M3U')
   if(sourceUrl&&type==='uz'&&(payload.class||payload.class_list||payload.data?.class||payload.data?.class_list)){
-    saveSource({id:'cms-'+sourceUrl,type:'cms',name:label||new URL(sourceUrl).hostname,api:sourceUrl,board})
+    saveSource({id:'cms-'+sourceUrl,type:'cms',name:label||new URL(sourceUrl).hostname,api:sourceUrl,board,boardExplicit:forcedBoard!=='auto'})
     return {count:1,name:label||new URL(sourceUrl).hostname,board,items:0}
   }
   const sites=payload.sites||payload.providers||payload.data?.sites
@@ -243,10 +243,8 @@ async function mapLimit(items,limit,mapper) {
   await Promise.all(workers);return output
 }
 function sourceForPage(source,page) {
-  const board=source.board||classifyBoard(source.name)
-  if(page==='影视直播')return board==='影视直播'
-  if(page==='短剧')return board==='短剧'
-  return board==='影视点播'
+  if(source.boardExplicit)return source.board===(page==='影视直播'?'影视直播':page==='短剧'?'短剧':'影视点播')
+  return true
 }
 function renderGuide(message,detail='') {
   return '<section class="vod-empty-guide"><span class="vod-empty-mark">VELA</span><h3>'+esc(message)+'</h3><p>'+esc(detail)+'</p><div><button type="button" data-vod-open-import>导入本地源</button><button type="button" data-vod-open-qr>扫码传源</button></div></section>'
@@ -305,7 +303,7 @@ async function parseAndSaveImport({url='',content='',filename='',name='',forcedT
     if(!rows.length)throw new Error('M3U 中没有可解析的 HTTP(S) 播放地址')
     const contentId=await storeText(filename||label||'本地 M3U',body)
     const id='m3u-'+contentId
-    saveSource({id,type:'m3u',name:label||filename||'本机 M3U',contentId,board:forcedBoard==='auto'?classifyBoard(label,rows.map(x=>x.group).join(' ')):board,itemCount:rows.length})
+    saveSource({id,type:'m3u',name:label||filename||'本机 M3U',contentId,board:forcedBoard==='auto'?classifyBoard(label):board,boardExplicit:forcedBoard!=='auto',itemCount:rows.length})
     return {count:1,name:label||filename||'本机 M3U',board,items:rows.length}
   }
   if(type==='xtream'){
@@ -335,14 +333,14 @@ async function parseAndSaveImport({url='',content='',filename='',name='',forcedT
     if(!valid.length)throw new Error('配置中没有无需 spider JAR、无 Cookie 的标准 CMS API')
     valid.forEach((site,index)=>{
       const api=httpUrl(site.api)|| (sourceUrl?httpUrl(new URL(site.api,sourceUrl).href):'')
-      if(api)saveSource({id:'cms-'+api,type:'cms',name:site.name||label||('CMS '+(index+1)),api,board:forcedBoard==='auto'?classifyBoard(site.name||label,site.type_name):board})
+      if(api)saveSource({id:'cms-'+api,type:'cms',name:site.name||label||('CMS '+(index+1)),api,board:forcedBoard==='auto'?classifyBoard(site.name||label,site.type_name):board,boardExplicit:forcedBoard!=='auto'})
     })
     return {count:valid.length,name:label||'CMS / UZ 源配置',board,items:valid.length}
   }
   const rows=rowsOf(payload)
   if(rows.some(row=>extractCmsEpisodes(row).length)){
     const contentId=await storeText(filename||label||'CMS JSON',body)
-    saveSource({id:'cms-file-'+contentId,type:'cms-file',name:label||filename||'本地 CMS JSON',contentId,board,itemCount:rows.length})
+    saveSource({id:'cms-file-'+contentId,type:'cms-file',name:label||filename||'本地 CMS JSON',contentId,board,boardExplicit:forcedBoard!=='auto',itemCount:rows.length})
     return {count:1,name:label||filename||'本地 CMS JSON',board,items:rows.length}
   }
   if(sourceUrl&&type==='cms'){
@@ -398,6 +396,8 @@ export function mountVodCatalog(category,root) {
     setStatus('正在读取 '+sources.length+' 个本机来源的真实分类…')
     const loaded=await Promise.allSettled(sources.map(groupsForSource))
     loaded.forEach((result,index)=>{if(result.status==='fulfilled')groups.push(...result.value);else setStatus(sources[index].name+' 分类读取失败：'+result.reason.message)})
+    const pageBoard=category==='影视直播'?'影视直播':category==='短剧'?'短剧':'影视点播'
+    groups=groups.filter(group=>group.board===pageBoard)
     const merged=new Map()
     groups.forEach(group=>{
       const key=String(group.name||'').toLowerCase().replace(/[\s·•_-]/g,'')
@@ -439,7 +439,7 @@ export function mountVodCatalog(category,root) {
     const name=root.querySelector('#vod-source-name').value.trim()||'Xtream'
     const board=root.querySelector('#vod-source-board').value
     if(!baseUrl||!username||!password)throw new Error('请填写有效 Xtream 地址、用户名和密码')
-    const source={id:'xtream-'+baseUrl+'-'+username,type:'xtream',name,baseUrl,username,password,board:board==='auto'?'影视点播':board}
+    const source={id:'xtream-'+baseUrl+'-'+username,type:'xtream',name,baseUrl,username,password,board:board==='auto'?'影视点播':board,boardExplicit:board!=='auto'}
     await fetchJson((()=>{const u=new URL('player_api.php',baseUrl.replace(/\/+$/,'')+'/');u.search=new URLSearchParams({username,password,action:'get_vod_categories'}).toString();return u.href})())
     saveSource(source);return {count:1,name,board:source.board,items:0}
   }
