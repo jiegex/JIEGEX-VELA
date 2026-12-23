@@ -243,6 +243,44 @@ function mountVodSearch(category,root){
   if(!heading)return;
   const headingText=heading.textContent||'影视点播';
   heading.innerHTML='<span>'+esc(headingText)+'</span><button type="button" class="vod-search-trigger" id="vod-search-trigger" aria-label="搜索片源"><span aria-hidden="true">⌕</span> 搜索</button>';
+  if(!document.getElementById('vela-vod-search-style')){
+    const style=document.createElement('style');
+    style.id='vela-vod-search-style';
+    style.textContent=`
+      #catalog-view>#catalog-title{display:flex;align-items:center;justify-content:space-between;gap:18px}
+      .vod-search-trigger{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-width:78px;height:36px;padding:0 13px;border:1px solid rgba(231,211,178,.28);border-radius:11px;background:rgba(220,232,244,.09);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#f4ead8;font-size:12px;cursor:pointer;box-shadow:inset 0 1px rgba(255,255,255,.12),0 5px 18px rgba(0,0,0,.16)}
+      .vod-search-trigger>span{font-size:22px;line-height:1}
+      .vod-search-trigger:hover,.vod-search-trigger:focus-visible{border-color:rgba(231,211,178,.72);background:rgba(220,232,244,.15);outline:2px solid rgba(231,211,178,.28);outline-offset:2px}
+      .vod-search-overlay[hidden]{display:none!important}
+      .vod-search-overlay{position:fixed;inset:0;z-index:1200;display:grid;place-items:center;padding:24px}
+      .vod-search-backdrop{position:absolute;inset:0;width:100%;height:100%;border:0;background:rgba(3,10,18,.66);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
+      .vod-search-panel{position:relative;z-index:1;width:min(760px,94vw);max-height:min(78vh,760px);overflow:auto;padding:25px 28px 28px;border:1px solid rgba(228,211,183,.26);border-radius:22px;background:linear-gradient(145deg,rgba(23,43,62,.96),rgba(8,20,34,.96));box-shadow:0 28px 90px rgba(0,0,0,.48),inset 0 1px rgba(255,255,255,.11);color:#edf4fa}
+      .vod-search-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+      .vod-search-kicker{font-size:9px;letter-spacing:.2em;color:#bca77f}
+      .vod-search-header h3{margin:5px 0 0;font-size:23px;font-weight:550;letter-spacing:.08em}
+      .vod-search-close{width:34px;height:34px;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:rgba(255,255,255,.06);color:#dce7f0;font-size:22px;cursor:pointer}
+      .vod-search-form{display:flex;gap:10px}
+      .vod-search-input{flex:1;min-width:0;height:46px;padding:0 15px;border:1px solid rgba(255,255,255,.2);border-radius:12px;background:rgba(2,12,22,.58);color:#fff;font-size:14px;outline:none}
+      .vod-search-input:focus{border-color:#d7bd8d;box-shadow:0 0 0 3px rgba(215,189,141,.13)}
+      .vod-search-form>button,.vod-search-import{height:46px;padding:0 20px;border:1px solid rgba(231,211,178,.4);border-radius:12px;background:linear-gradient(135deg,rgba(197,165,113,.28),rgba(255,255,255,.09));color:#f4ead8;font-size:12px;cursor:pointer}
+      .vod-search-hint{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:13px 15px;border:1px solid rgba(231,211,178,.2);border-radius:12px;background:rgba(231,211,178,.07);color:#c5d2df;font-size:11px;line-height:1.6}
+      .vod-search-hint[hidden]{display:none!important}
+      .vod-search-import{height:34px;flex:none;padding:0 12px}
+      .vod-search-status{margin:16px 0 12px;color:#aebfd0;font-size:11px;min-height:18px}
+      .vod-search-source{margin-top:18px}
+      .vod-search-source h4{display:flex;align-items:center;gap:9px;margin:0 0 10px;color:#e8d6b5;font-size:12px;font-weight:550}
+      .vod-search-source h4 small{color:#91a8bc;font-size:10px}
+      .vod-search-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:12px}
+      .vod-search-result{min-width:0;padding:0;border:1px solid rgba(255,255,255,.1);border-radius:10px;overflow:hidden;background:rgba(255,255,255,.035);color:#edf4fa;text-align:left;cursor:pointer}
+      .vod-search-result:hover,.vod-search-result:focus-visible{border-color:#d7bd8d;outline:none;transform:translateY(-2px)}
+      .vod-search-poster{display:grid;place-items:center;aspect-ratio:2/3;background:linear-gradient(145deg,#183750,#091827);color:#7594ad;font-size:18px}
+      .vod-search-poster img{width:100%;height:100%;object-fit:cover}
+      .vod-search-result>b{display:block;padding:8px 8px 2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11px}
+      .vod-search-result>small{display:block;padding:0 8px 8px;color:#92a9bd;font-size:9px}
+      @media(max-width:600px){.vod-search-overlay{padding:12px}.vod-search-panel{padding:20px 16px;border-radius:17px}.vod-search-hint{align-items:flex-start;flex-direction:column}.vod-search-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+    `;
+    document.head.append(style);
+  }
   const existing=root.querySelector('.vod-search-overlay');
   if(existing)existing.remove();
   root.insertAdjacentHTML('beforeend',`
