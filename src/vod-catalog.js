@@ -363,8 +363,8 @@ function mountVodSearch(category,root){
   overlay.querySelectorAll('[data-vod-search-close]').forEach(button=>button.addEventListener('click',close));
   importButton.addEventListener('click',()=>{
     close();
-    root.querySelector('#cms-add')?.click();
     root.querySelector('.catalog-toolbar')?.scrollIntoView({behavior:'smooth',block:'nearest'});
+    root.querySelector('#cms-add')?.focus();
   });
   results.addEventListener('click',event=>{
     const button=event.target.closest('[data-vod-result]');
