@@ -216,3 +216,16 @@ footer{display:none}
 }
 .catalog-note{margin:10px 0 16px;color:#9db4c9;font-size:11px;line-height:1.6}
 @media(min-width:1920px){.catalog-note{font-size:14px}}
+
+/* Persistent JIEGE author credit: distinct from the VELA product mark. */
+.brand-credit{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:42px;padding:7px 0 10px;border-top:1px solid #ffffff16;color:#91a2b4;font-size:9px;letter-spacing:.04em}
+.brand-credit-signature{display:flex;align-items:center;gap:9px;min-width:0}
+.brand-credit-signature img{width:24px;height:24px;object-fit:contain}
+.brand-credit button,.about-card button{border:1px solid #ffffff25;border-radius:16px;background:#ffffff0a;color:#dce6f0;padding:6px 13px;font-size:10px}
+.about-view{min-height:55vh;display:grid;place-items:center}
+.about-card{max-width:560px;width:100%;margin:auto;text-align:center;padding:38px 28px;border:1px solid #ffffff18;border-radius:16px;background:linear-gradient(145deg,#122943,#0b1727);box-shadow:0 24px 70px #0005}
+.about-card img{width:92px;height:92px;object-fit:contain;margin-bottom:16px}
+.about-card h2{margin:0 0 9px;font-size:24px}
+.about-card p{font-size:12px;line-height:1.9;color:#91a5b8}
+.about-card .about-byline{color:#d8e4ef;letter-spacing:.08em}
+@media(max-width:720px){.brand-credit{font-size:8px;padding:8px 0}.brand-credit-signature img{width:21px;height:21px}}
