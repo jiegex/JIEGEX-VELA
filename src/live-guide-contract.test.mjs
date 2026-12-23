@@ -26,16 +26,16 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
 });
 
 test("the approved VELA sail brand is retained while live playback stays watermark-free", () => {
-  assert.doesNotMatch(web, /JGX-night\\.png/);
-  assert.match(web, /src="\\/brand\\/vela-app-icon\\.svg"/);
-  assert.match(web, /class="brand-name">VELA<\\/span>/);
+  assert.doesNotMatch(web, /JGX-night\.png/);
+  assert.match(web, /src="\/brand\/vela-app-icon\.svg"/);
+  assert.match(web, /class="brand-name">VELA<\/span>/);
   assert.match(velaBrand, /<svg[^>]*viewBox="0 0 1000 1000"/);
   assert.match(velaBrand, /#0B192C/);
   assert.doesNotMatch(web, /class="live-watermark"/);
   assert.doesNotMatch(web, /DAILY DISCOVERY/);
   assert.doesNotMatch(vod, /DAILY DISCOVERY/);
   assert.doesNotMatch(web, /THE WORLD OF ENTERTAINMENT|JIE ENTERTAINMENT/);
-  assert.doesNotMatch(android, /jiegex-watermark|R\\.drawable\\.jiegex_watermark/);
-  assert.match(android, /R\\.drawable\\.jiegex_logo/);
-  assert.doesNotMatch(web, /<span class="brand-mark">V<\\/span>/);
-});;
+  assert.doesNotMatch(android, /jiegex-watermark|R\.drawable\.jiegex_watermark/);
+  assert.match(android, /R\.drawable\.jiegex_logo/);
+  assert.doesNotMatch(web, /<span class="brand-mark">V<\/span>/);
+});
