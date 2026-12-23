@@ -1,7 +1,7 @@
 name: VELA quality and Android TV build
 
 concurrency:
-  group: vela-quality-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  group: vela-quality-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: false
 
 on:
