@@ -141,7 +141,8 @@ export function mountVodCatalog(category, root) {
   const status=root.querySelector('#vod-status'), grid=root.querySelector('#vod-grid');
   async function load() {
     const token=readKey();
-    status.textContent='正在读取每日公开榜单…';
+    status.dataset.state='loading';status.textContent=category==='短剧'?'正在加载短剧海报…':'正在读取每日公开榜单…';
+    if(category==='短剧')grid.innerHTML='<div class="shortdrama-poster-skeleton" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>';
     try {
       if(token){
         const params={language:'zh-CN',...(config.params||{})};
@@ -205,8 +206,9 @@ export function mountVodCatalog(category, root) {
         } catch {}
       }
       grid.innerHTML=renderCards(items,'public');
-      status.textContent=items.length?'公开上游目录 · '+items.length+' 项'+(freshness?' · '+freshness:''):'公开榜单正在首次生成或上游暂不可用；可使用自定义 CMS 源搜索。';
-    } catch(error){status.textContent='榜单读取失败：'+error.message+'。可使用自定义 CMS 源搜索。';}
+      status.dataset.state=items.length?'ready':'empty';
+      status.textContent=items.length?'公开上游目录 · '+items.length+' 项'+(freshness?' · '+freshness:''):(category==='短剧'?'暂无短剧内容。可稍后刷新，或使用下方自定义 CMS 源搜索。':'公开榜单暂无内容；可使用自定义 CMS 源搜索。');
+    } catch(error){status.dataset.state='error';grid.innerHTML='<p class="catalog-empty">目录暂时无法显示。</p>';status.textContent='加载失败：'+error.message+'。请检查网络后重试，或使用自定义 CMS 源搜索。';}
   }
   root.querySelector('#vod-refresh').addEventListener('click',load);
   root.querySelector('#vod-settings').addEventListener('click',()=>{
