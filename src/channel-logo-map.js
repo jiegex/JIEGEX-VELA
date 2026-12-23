@@ -93,9 +93,9 @@ const FILES={
   "魅力足球": "魅力足球.png",
   "足球频道": "足球频道.png",
   "高尔夫网球": "高尔夫网球.png",
-  "ELTA体育": "ELTA_Ent.png",
+  "ELTA体育": "elta_sports2.png",
   "ELEVEN体育": "ELEVENsports1.png",
-  "纬来体育": "eurosport.png",
+  
   "FOX体育": "FOXSports.png",
   "FOX体育2": "FOXSports2.png",
   "Now新闻台": "NOW新闻台.png"
