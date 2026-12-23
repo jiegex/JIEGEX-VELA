@@ -377,7 +377,7 @@ async function probeRoute(url){
 }
 async function play(url,name,routes=[url],mode='live',meta={}){
  if(!Object.keys(meta).length&&currentPlaybackMeta&&currentPlaybackMeta.kind===(mode==='live'?'live':'vod'))meta=currentPlaybackMeta
- currentPlaybackMeta={kind:mode==='live'?'live':'vod',title:mode==='live'?String(name||''):String(meta.title||name||''),url:String(url),poster:meta.poster||'',year:meta.year||'',episode:meta.episode||'',episodes:Array.isArray(meta.episodes)?meta.episodes:[],source:meta.source||'',resumePosition:Number(meta.resumePosition)||0,duration:0,position:0,updatedAt:Date.now()}
+ currentPlaybackMeta={kind:mode==='live'?'live':'vod',title:mode==='live'?String(name||''):String(meta.title||name||''),url:String(url),poster:meta.poster||'',year:meta.year||'',episode:meta.episode||'',episodes:Array.isArray(meta.episodes)?meta.episodes.slice(0,80):[],source:meta.source||'',resumePosition:Number(meta.resumePosition)||0,duration:0,position:0,updatedAt:Date.now()}
  clearPlaybackWatchdogs()
  activePlaybackMode=mode
  const sessionToken=playbackSession.begin()
