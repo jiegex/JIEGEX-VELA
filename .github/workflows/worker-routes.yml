@@ -8,6 +8,7 @@ on:
       - 'src/worker-routes.test.mjs'
       - 'src/vod-catalog.js'
       - 'src/vod-catalog.test.mjs'
+      - 'electron/main.cjs'
       - 'wrangler*.jsonc'
       - 'package.json'
       - 'package-lock.json'
