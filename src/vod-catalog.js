@@ -120,7 +120,7 @@ export function mountVodCatalog(category, root) {
   if(root.dataset.category===category && root.dataset.ready==='1')return;
   root.dataset.category=category;root.dataset.ready='1';
   const config=CATALOGS[category]||CATALOGS['电影'];
-  root.innerHTML='<div class="catalog-toolbar"><div><button id="vod-refresh">↻ 刷新榜单</button><button id="vod-settings">⚙ 榜单设置</button><button id="cms-add">＋ 导入 CMS</button><button id="xtream-add">＋ 导入 Xtream</button><button id="uz-add">＋ 导入 UZ</button><button id="m3u-import">＋ 导入 M3U</button><input id="vod-m3u-file" type="file" accept=".m3u,.m3u8,.txt" hidden></div></div><p class="catalog-note" id="vod-source-truth">当前未绑定点播源，仅展示发现片单。<b>导入 CMS / M3U / Xtream / UZ 源</b>；海报不代表可播放。</p><div class="vod-featured" id="vod-featured"><div class="vod-featured-copy"><span>VELA · 精选推荐</span><b>将焦点移至海报，查看影片详情</b></div></div><p class="catalog-status" id="vod-status">正在读取每日公开榜单…</p><div class="vod-grid" id="vod-grid"></div><section class="cms-search"><h3>多源并行搜索</h3><div><input id="cms-keyword" placeholder="输入影片名称"><button id="cms-search">并行搜索</button></div><div class="vod-grid" id="cms-results"></div></section>';
+  root.innerHTML='<div class="catalog-toolbar"><div><button id="vod-refresh">↻ 刷新榜单</button><button id="vod-settings">⚙ 榜单设置</button><button id="cms-add">＋ 导入 CMS</button><button id="xtream-add">＋ 导入 Xtream</button><button id="uz-add">＋ 导入 UZ</button><button id="m3u-import">＋ 导入 M3U 文件</button><button id="m3u-url-add">＋ 添加 M3U 地址</button><input id="vod-m3u-file" type="file" accept=".m3u,.m3u8,.txt" hidden></div></div><p class="catalog-note" id="vod-source-truth">当前未绑定点播源，仅展示发现片单。<b>导入 CMS / M3U / Xtream / UZ 源</b>；海报不代表可播放。</p><div class="vod-featured" id="vod-featured"><div class="vod-featured-copy"><span>VELA · 精选推荐</span><b>将焦点移至海报，查看影片详情</b></div></div><p class="catalog-status" id="vod-status">正在读取每日公开榜单…</p><div class="vod-grid" id="vod-grid"></div><section class="cms-search"><h3>多源并行搜索</h3><div><input id="cms-keyword" placeholder="输入影片名称"><button id="cms-search">并行搜索</button></div><div class="vod-grid" id="cms-results"></div></section>';
   const status=root.querySelector('#vod-status'), grid=root.querySelector('#vod-grid');
   async function load() {
     const token=readKey();
@@ -210,6 +210,10 @@ export function mountVodCatalog(category, root) {
    const url=prompt('UZ 源地址（支持 M3U 或 JSON 索引）');if(!url)return;try{const parsed=new URL(url.trim());if(!['http:','https:'].includes(parsed.protocol))throw new Error('只允许 HTTP(S)');const name=prompt('源名称',parsed.hostname)||parsed.hostname;saveLocalSource({id:'uz-'+parsed.href,type:'uz',name,url:parsed.href});refreshSourceTruth();status.textContent='已保存 UZ 源入口；索引由本机直接读取。'}catch(error){status.textContent='导入失败：'+error.message}
   });
   root.querySelector('#m3u-import').addEventListener('click',()=>root.querySelector('#vod-m3u-file').click());
+  root.querySelector('#m3u-url-add').addEventListener('click',()=>{
+   const url=prompt('M3U 点播索引地址（由当前设备直接读取）');if(!url)return;
+   try{const parsed=new URL(url.trim());if(!['http:','https:'].includes(parsed.protocol))throw new Error('只允许 HTTP(S)');const name=prompt('源名称',parsed.hostname)||parsed.hostname;saveLocalSource({id:'m3u-url-'+parsed.href,type:'m3u',name,url:parsed.href});refreshSourceTruth();status.textContent='已保存 M3U 地址；检索时由本机直接读取。'}catch(error){status.textContent='添加失败：'+error.message}
+  });
   root.querySelector('#vod-m3u-file').addEventListener('change',async event=>{const file=event.target.files?.[0];if(!file)return;try{const body=await file.text();if(!body.trimStart().startsWith('#EXTM3U'))throw new Error('不是有效 M3U 文件');await saveLocalM3u(file.name,body);refreshSourceTruth();status.textContent='M3U 索引已保存在本机 IndexedDB。'}catch(error){status.textContent='导入失败：'+error.message}finally{event.target.value=''}});
   root.querySelector('#cms-search').addEventListener('click',async()=>{
    const keyword=root.querySelector('#cms-keyword').value.trim();if(!keyword)return;
