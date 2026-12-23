@@ -348,3 +348,20 @@ html.live-dock-active.live-dock-hidden .floating-dock{opacity:0;transform:transl
 #live-view .source-note{margin:18px 0 0!important;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important;line-height:1.5}
 #live-view .live-guide{padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}
 @media(max-width:760px){#live-view .live-guide{width:min(86vw,310px)!important;min-width:260px!important;max-width:310px!important;padding:14px 12px 26px 12px!important}#live-view .channel-play b{max-width:130px!important}#live-view .source-note{padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}}
+
+
+/* Compact navigation dock and idle playback chrome. */
+.floating-dock{width:fit-content!important;max-width:calc(100vw - 24px)!important;gap:5px!important;padding:8px 10px!important}
+.floating-dock button{flex:0 0 auto!important;min-width:0!important;padding:7px 8px!important;gap:4px!important}
+.floating-dock button span{font-size:20px!important}
+.floating-dock button b{font-size:11px!important;white-space:nowrap}
+@media(max-width:760px){.floating-dock{width:fit-content!important;max-width:calc(100vw - 16px)!important;gap:3px!important;padding:6px!important}.floating-dock button{flex:0 1 auto!important;padding:6px 5px!important}.floating-dock button b{font-size:9px!important}}
+#player-overlay .player-top{transition:opacity .22s ease,transform .22s ease;opacity:1;transform:translateY(0);pointer-events:auto}
+html.player-chrome-hidden #player-overlay .player-top{opacity:0;transform:translateY(-14px);pointer-events:none}
+#player-overlay .player-actions{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+#player-overlay .player-actions button{white-space:nowrap;flex:0 0 auto;min-width:max-content;padding:0 10px;width:auto}
+#player-overlay #switch-route{white-space:nowrap;writing-mode:horizontal-tb;word-break:keep-all;overflow-wrap:normal}
+#player-overlay #fit-mode{height:34px;border:0;border-radius:5px;background:#ffffff12;color:#eaf5ff;font-size:12px}
+#player-overlay .route-bar{bottom:22px!important;left:22px;right:22px;min-height:32px;max-width:calc(100% - 44px);overflow-x:auto;overflow-y:hidden;white-space:nowrap}
+#player-overlay #player-message{bottom:72px!important;left:22px;right:auto;max-width:min(70vw,720px);width:max-content;min-height:0;padding:5px 9px;line-height:1.35}
+@media(max-width:760px){#player-overlay .route-bar{left:12px;right:12px;bottom:18px!important;max-width:calc(100% - 24px)}#player-overlay #player-message{left:12px;bottom:62px!important;max-width:88vw}#player-overlay .player-actions{gap:5px}#player-overlay .player-actions button{padding:0 8px;font-size:11px}}
