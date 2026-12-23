@@ -327,7 +327,8 @@ html.live-dock-active.live-dock-hidden .floating-dock{opacity:0;transform:transl
 /* PR-A3: compact channel rail, single-row group tabs and curved white SVG edge. */
 #live-view .live-guide{width:clamp(260px,21vw,310px)!important;min-width:260px!important;max-width:310px!important;overflow:visible!important;padding:18px 14px 30px 16px!important;clip-path:none!important}
 #live-view .live-guide-edge{position:absolute;top:0;right:-36px;width:36px;height:100%;overflow:visible;pointer-events:none}
-#live-view .live-guide-edge path{fill:none;stroke:rgba(255,255,255,.52);stroke-width:1;vector-effect:non-scaling-stroke}
+#live-view .live-guide{border-right:0!important}
+#live-view .live-guide-edge path{fill:rgba(8,20,34,.76);stroke:rgba(255,255,255,.52);stroke-width:1;vector-effect:non-scaling-stroke}
 #live-view .live-guide-head{height:54px;margin:0 0 12px;padding-right:2px}
 #live-view .live-layout{display:flex!important;flex-direction:column!important;gap:10px!important;min-height:0}
 #live-view #live-sidebar{width:100%;min-width:0}
@@ -342,7 +343,8 @@ html.live-dock-active.live-dock-hidden .floating-dock{opacity:0;transform:transl
 #live-view .channel-logo{width:34px!important;height:34px!important;flex:0 0 34px!important;border-radius:7px!important}
 #live-view .route-count{margin:0!important;flex:0 0 auto!important;padding:2px 5px!important}
 #live-view .channel-play i{flex:0 0 auto;margin-left:2px;font-size:10px}
-#live-view .favorite-toggle{flex:0 0 28px!important;width:28px!important;height:28px!important;margin:0 0 0 auto!important;font-size:16px!important}
+#live-view .favorite-toggle{flex:0 0 28px!important;width:28px!important;height:28px!important;margin:0!important;font-size:16px!important}
+#live-view .channel-logo .logo-fallback{white-space:nowrap;font-size:clamp(7px,2.1vw,9px);line-height:1;letter-spacing:-.06em;max-width:100%;overflow:visible}
 #live-view .source-note{margin:18px 0 0!important;padding-bottom:calc(18px + env(safe-area-inset-bottom))!important;line-height:1.5}
 #live-view .live-guide{padding-bottom:calc(30px + env(safe-area-inset-bottom))!important}
 @media(max-width:760px){#live-view .live-guide{width:min(86vw,310px)!important;min-width:260px!important;max-width:310px!important;padding:14px 12px 26px 12px!important}#live-view .channel-play b{max-width:130px!important}#live-view .source-note{padding-bottom:calc(22px + env(safe-area-inset-bottom))!important}}
