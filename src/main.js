@@ -184,7 +184,6 @@ document.addEventListener('keydown',event=>{if(liveDockActive()&&!['Escape','Bac
 $('#floating-dock').addEventListener('focusin',()=>{if(liveDockActive())resetLiveDockTimer()});
 $('#floating-dock').addEventListener('focusout',event=>{if(!event.relatedTarget?.closest('#floating-dock')&&liveDockActive())armLiveDockTimer()});
 $('#live-view').addEventListener('pointermove',event=>{if(event.clientX<=window.innerWidth*.12)openLiveGuide()})
-$('#live-view').addEventListener('click',event=>{if(event.target.closest('#live-guide')&&!$('#player-overlay').hidden){clearTimeout(window.velaGuideTimer);window.velaGuideTimer=setTimeout(closeLiveGuide,3500)}})
 $('#choose-channel').addEventListener('click',openLiveGuide)
 
 function readLiveSourceSettings(){
