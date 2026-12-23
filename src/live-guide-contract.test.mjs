@@ -27,7 +27,7 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
 
 test("the approved VELA sail brand is retained while live playback stays watermark-free", () => {
   assert.doesNotMatch(web, /JGX-night\.png/);
-    assert.match(web, /src="\\.\/brand\/vela-app-icon\\.svg"/);
+  assert.match(web, /src="\\.\/brand\/vela-app-icon\\.svg"/);
   assert.match(web, /class="brand-name">VELA<\/span>/);
   assert.match(velaBrand, /<svg[^>]*viewBox="0 0 1000 1000"/);
   assert.match(velaBrand, /#0B192C/);
