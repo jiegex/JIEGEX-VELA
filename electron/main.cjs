@@ -1,7 +1,26 @@
-const { app, BrowserWindow, shell } = require('electron')
+const { app, BrowserWindow, shell, ipcMain } = require('electron')
 const path = require('node:path')
 
 const allowedExternalProtocols = new Set(['https:', 'http:'])
+
+
+ipcMain.handle('vela:enter-playback', event => {
+  const window = BrowserWindow.fromWebContents(event.sender)
+  if (!window || window.isDestroyed()) return null
+  const state = { bounds: window.isFullScreen() ? window.getNormalBounds() : window.getBounds() }
+  window.setFullScreen(true)
+  return state
+})
+ipcMain.handle('vela:restore-window', (event, state) => {
+  const window = BrowserWindow.fromWebContents(event.sender)
+  if (!window || window.isDestroyed() || !state || !state.bounds) return false
+  if (window.isFullScreen()) window.setFullScreen(false)
+  const bounds = state.bounds
+  if ([bounds.x,bounds.y,bounds.width,bounds.height].every(Number.isFinite)) {
+    window.setBounds({ x:bounds.x, y:bounds.y, width:Math.max(960,bounds.width), height:Math.max(600,bounds.height) })
+  }
+  return true
+})
 
 function openWindow() {
   const window = new BrowserWindow({
