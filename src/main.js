@@ -7,7 +7,7 @@ import { fetchTextCached, readSourceCache } from './source-cache.js'
 const LIVE_URL = 'https://velatv.jiegex.workers.dev/live.m3u'
 const SPORTS_URL = 'https://velatv.jiegex.workers.dev/sports.m3u'
 const groups = [
-  ['📺 央视频道','📺 央视频道'],['📡 卫视频道','📡 卫视频道'],['🌏 港澳频道','🌏 港澳频道'],
+  ['📺 央视频道','📺 央视频道'],['📡 卫视频道','📡 卫视频道'],['🌏 国际频道','🌏 国际频道'],
   ['🏅 体育频道','🏅 体育频道'],['⚽ 赛事直播','⚽ 赛事直播']
 ]
 function normalizeChannelName(value){
@@ -28,7 +28,7 @@ function normalizeGroup(value,name=''){
  if(/央视频道|央视/.test(group)||/^CCTV[- ]?\d+/i.test(channel))return '📺 央视频道'
  if(/体育/.test(group))return '🏅 体育频道'
  if(/卫视/.test(group))return '📡 卫视频道'
- if(/港澳|香港|澳门|台湾|港台|TVB|TVBS|东森|纬来|Now News|无线新闻|星空|凤凰/.test(group+' '+channel))return '🌏 港澳频道'
+ if(/港澳|香港|澳门|台湾|港台|TVB|TVBS|东森|纬来|Now News|无线新闻|星空|凤凰/.test(group+' '+channel))return '🌏 国际频道'
  return ''
 }
 
@@ -71,7 +71,7 @@ function parseM3U(raw){
  const name=normalizeChannelName(line.split(',').slice(1).join(',').trim()||'未命名频道'), key=name.toLocaleLowerCase().replace(/[\s_-]+/g,'').replace(/[（）()]/g,'')
  const item=merged.get(key)
  if(item){if(!item.routes.includes(url))item.routes.push(url)}
- else merged.set(key,{name,group:normalizeGroup((line.match(/group-title="([^"]*)"/i)||[])[1]||'',name),logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})
+ else {const originalGroup=(line.match(/group-title="([^"]*)"/i)||[])[1]||'';merged.set(key,{name,group:normalizeGroup(originalGroup,name),originalGroup,logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})}
  }
  return [...merged.values()].filter(channel=>channel.group).map(channel=>({...channel,routes:[...channel.routes]}))
 }
