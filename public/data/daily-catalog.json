@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-23T15:34:26.086732+00:00",
+  "generatedAt": "2026-12-23T15:42:16.357930+00:00",
   "sourcePolicy": "public-no-key; empty means upstream unavailable",
   "sources": {
     "movies": "Cinemeta public top catalogue",
@@ -219,6 +219,14 @@
         "overview": "A science teacher wakes up alone on a spaceship. As his memory returns, he uncovers a mission to stop a mysterious substance killing Earth's sun, and realizes that an unexpected friendship may be the key."
       },
       {
+        "id": "tt36408401",
+        "title": "The Further Mis-Adventures of Cliff Booth",
+        "poster": "https://images.metahub.space/poster/small/tt36408401/img",
+        "rating": "",
+        "year": "2026",
+        "overview": "Showcases more of Cliff Booth's backstory in his new role as a Hollywood fixer."
+      },
+      {
         "id": "tt6611324",
         "title": "The Bodyguard",
         "poster": "https://images.metahub.space/poster/small/tt6611324/img",
@@ -401,14 +409,6 @@
         "rating": "8.9",
         "year": "2001",
         "overview": "A meek Hobbit from the Shire and eight companions set out on a journey to destroy the powerful One Ring and save Middle-earth from the Dark Lord Sauron."
-      },
-      {
-        "id": "tt34374553",
-        "title": "Victorian Psycho",
-        "poster": "https://images.metahub.space/poster/small/tt34374553/img",
-        "rating": "6.1",
-        "year": "2026",
-        "overview": "In 1858, an eccentric young governess, Winifred Notty, arrives at the remote gothic manor Ensor House. As Winifred assimilates, staff begin to inexplicably disappear, and the owners wonder if something is amiss about this new gove..."
       }
     ],
     "电视剧": [
