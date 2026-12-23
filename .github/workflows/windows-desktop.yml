@@ -118,7 +118,8 @@ jobs:
             assert.ok(result.complete === true && result.naturalWidth > 0,
               `VELA brand SVG failed to load: ${JSON.stringify(result)}`);
             console.log('VELA brand SVG loaded:', result.src, 'naturalWidth=', result.naturalWidth);
-'@ | node --input-type=module
+'@
+            $smokeScript | node --input-type=module
           } finally {
             if (!$process.HasExited) {
               Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
