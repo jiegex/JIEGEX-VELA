@@ -209,10 +209,6 @@ async function uzGroups(source) {
   }
   const payload=safeJson(text)
   if (!payload) throw new Error('UZ 配置不是可识别的 JSON/M3U')
-  if(sourceUrl&&type==='uz'&&(payload.class||payload.class_list||payload.data?.class||payload.data?.class_list)){
-    saveSource({id:'cms-'+sourceUrl,type:'cms',name:label||new URL(sourceUrl).hostname,api:sourceUrl,board,boardExplicit:forcedBoard!=='auto'})
-    return {count:1,name:label||new URL(sourceUrl).hostname,board,items:0}
-  }
   const sites=payload.sites||payload.providers||payload.data?.sites
   if (Array.isArray(sites)) {
     const safe=sites.filter(site=>site&&site.api&&String(site.type??'1')!=='3'&&!site.jar&&!site.spider&&!site.cookie&&!site.loginRequired)
@@ -355,7 +351,9 @@ export function mountVodCatalog(category,root) {
   const abortController=new AbortController();root._velaAbortController=abortController
   root.innerHTML='<div class="vod-source-toolbar"><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 添加源</button><button type="button" data-vod-open-qr>▦ 扫码传源</button><button type="button" data-vod-open-file>导入本地源</button><input type="file" data-vod-file-picker accept=".json,.m3u,.m3u8,.txt,.js" hidden></div><span class="vod-source-priority">本机自导源优先 · 无已验证默认源</span></div><div class="vod-category-menu" role="tablist" aria-label="当前源分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div>'+sourceFormMarkup()+qrDialogMarkup()
   const menu=root.querySelector('.vod-category-menu'),status=root.querySelector('.vod-status'),content=root.querySelector('.vod-content-list')
+  const toolbar=root.querySelector('.vod-source-toolbar')
   const form=root.querySelector('.vod-import-panel'),qr=root.querySelector('.vod-qr-overlay'),filePicker=root.querySelector('[data-vod-file-picker]')
+  const showCatalogChrome=visible=>{toolbar.hidden=!visible;menu.hidden=!visible;status.hidden=!visible}
   let groups=[],selected=null,activeItems=[],qrStop=null
   const scopedSources=()=>readSources().filter(source=>sourceForPage(source,category))
   function setStatus(message){status.textContent=message}
@@ -388,11 +386,13 @@ export function mountVodCatalog(category,root) {
     const sources=scopedSources()
     groups=[]
     if(!sources.length){
+      showCatalogChrome(false)
       menu.innerHTML=''
       content.innerHTML=renderGuide('当前板块尚未绑定可用源','导入本机 CMS V10、M3U、Xtream 或 UZ 配置后，VELA 会读取源内真实分类；没有可播内容时不会显示占位海报。')
       setStatus('当前本机没有绑定到此板块的源。')
       return
     }
+    showCatalogChrome(true)
     setStatus('正在读取 '+sources.length+' 个本机来源的真实分类…')
     const loaded=await Promise.allSettled(sources.map(groupsForSource))
     loaded.forEach((result,index)=>{if(result.status==='fulfilled')groups.push(...result.value);else setStatus(sources[index].name+' 分类读取失败：'+result.reason.message)})
@@ -425,6 +425,7 @@ export function mountVodCatalog(category,root) {
       }}))
       .sort((a,b)=>categorySort(a.name)-categorySort(b.name)||a.name.localeCompare(b.name,'zh-CN'))
     if(!groups.length){
+      showCatalogChrome(false)
       menu.innerHTML=''
       content.innerHTML=renderGuide('当前源没有返回可用分类','检查源地址、网络和 CMS / UZ 配置；不会用公开榜单图片替代真实片单。')
       setStatus('已读取来源，但没有得到有效分类。')
@@ -438,9 +439,10 @@ export function mountVodCatalog(category,root) {
     const username=root.querySelector('#vod-source-user').value.trim()
     const password=root.querySelector('#vod-source-pass').value
     const name=root.querySelector('#vod-source-name').value.trim()||'Xtream'
-    const board=root.querySelector('#vod-source-board').value
+    const selectedBoard=root.querySelector('#vod-source-board').value
     if(!baseUrl||!username||!password)throw new Error('请填写有效 Xtream 地址、用户名和密码')
-    const source={id:'xtream-'+baseUrl+'-'+username,type:'xtream',name,baseUrl,username,password,board:board==='auto'?'影视点播':board,boardExplicit:board!=='auto'}
+    const board=selectedBoard==='auto'?(category==='短剧'?'短剧':category==='影视直播'?'影视直播':'影视点播'):selectedBoard
+    const source={id:'xtream-'+baseUrl+'-'+username,type:'xtream',name,baseUrl,username,password,board,boardExplicit:selectedBoard!=='auto'||category==='短剧'||category==='影视直播'}
     await fetchJson((()=>{const u=new URL('player_api.php',baseUrl.replace(/\/+$/,'')+'/');u.search=new URLSearchParams({username,password,action:'get_vod_categories'}).toString();return u.href})())
     saveSource(source);return {count:1,name,board:source.board,items:0}
   }
