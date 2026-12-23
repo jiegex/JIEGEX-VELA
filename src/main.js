@@ -1,4 +1,5 @@
 import './style.css'
+import { attachActivityListeners } from './input-events.js'
 import { createPlaybackSessionGuard } from './playback-session.js'
 let vodCatalogModulePromise
 import { fetchTextCached, readSourceCache } from './source-cache.js'
@@ -6,7 +7,7 @@ import { fetchTextCached, readSourceCache } from './source-cache.js'
 const LIVE_URL = 'https://velatv.jiegex.workers.dev/live.m3u'
 const SPORTS_URL = 'https://velatv.jiegex.workers.dev/sports.m3u'
 const groups = [
-  ['📺 央视频道','📺 央视频道'],['📡 卫视频道','📡 卫视频道'],['🌏 港澳频道','🌏 港澳频道'],
+  ['📺 央视频道','📺 央视频道'],['📡 卫视频道','📡 卫视频道'],['🌏 国际频道','🌏 国际频道'],
   ['🏅 体育频道','🏅 体育频道'],['⚽ 赛事直播','⚽ 赛事直播']
 ]
 function normalizeChannelName(value){
@@ -27,30 +28,32 @@ function normalizeGroup(value,name=''){
  if(/央视频道|央视/.test(group)||/^CCTV[- ]?\d+/i.test(channel))return '📺 央视频道'
  if(/体育/.test(group))return '🏅 体育频道'
  if(/卫视/.test(group))return '📡 卫视频道'
- if(/港澳|香港|澳门|台湾|港台|TVB|TVBS|东森|纬来|Now News|无线新闻|星空|凤凰/.test(group+' '+channel))return '🌏 港澳频道'
+ if(/港澳|香港|澳门|台湾|港台|TVB|TVBS|东森|纬来|Now News|无线新闻|星空|凤凰/.test(group+' '+channel))return '🌏 国际频道'
  return ''
 }
 
-const pages = ['电视直播','体育赛事','电影','电视剧','综艺','动漫','短剧','YouTube','我的网盘']
+const pages = ['电视直播','电影','电视剧','综艺','动漫','短剧','YouTube','我的网盘']
 const app = document.querySelector('#app')
 app.innerHTML = `
-<div class="ambient-brand" id="ambient-brand" aria-hidden="true"><img src="./brand/JGX-night.png" alt=""><span>VELA</span></div><div class="shell">
+<div class="shell">
 <header class="topbar">
-<a class="brand" href="#" aria-label="VELA"><img class="brand-logo" src="./brand/JGX-night.png" alt="JIE"><span class="brand-name">VELA</span></a>
+<a class="brand" href="#" aria-label="VELA"><img class="brand-logo" src="./brand/vela-app-icon.svg" alt=""><span class="brand-name">VELA</span></a>
 <nav class="nav">${pages.map((p,i)=>'<button class="nav-item '+(i===0?'active':'')+'" data-page="'+p+'">'+p+'</button>').join('')}</nav><button class="settings-entry" id="source-settings" aria-label="源管理与设置" title="源管理与设置">⚙ 源管理与设置</button>
 <label class="search">⌕ <input id="search" placeholder="搜索频道 / 片名" aria-label="搜索频道或片名"><kbd>/</kbd></label>
 </header>
 <main>
 <section class="hero" id="home-view"><div class="hero-backdrop"></div><div class="hero-art" aria-hidden="true"><div class="orb"></div><span>VELA</span></div><div class="hero-copy"><h1>让好内容，<br><em>自然呈现。</em></h1><p class="hero-note">电影、直播、赛事与家庭影音，一个入口。</p><button class="discover" id="go-live">▶ 立即观看</button></div><div class="home-tools"><button class="glass-tool" id="home-search" aria-label="搜索">⌕</button><button class="glass-tool" id="home-settings" aria-label="设置">⚙</button></div></section>
 <section class="section home-spacer" id="quick-view" aria-label="VELA 六大入口"></section>
-<section class="section live-cinema" id="live-view" hidden><div class="cinema-brand sports-brand"><img src="./brand/JGX-night.png" alt="JIE"><span>VELA</span></div><button class="live-hotzone" id="live-hotzone" aria-label="打开频道节目单"></button><div class="live-empty" id="live-empty"><span>选择一个频道，开始观看</span><button class="choose-channel" id="choose-channel" type="button">选择频道</button></div><aside class="live-guide" id="live-guide" hidden><div class="live-guide-head"><img src="./brand/JGX-night.png" alt="JIE"><div><b>电视直播</b><span id="live-updated">最新更新：读取中</span></div><button id="refresh-live" class="glass-tool" aria-label="刷新频道">↻</button></div><div class="live-layout"><nav id="live-sidebar"><div id="group-list"></div></nav><div class="live-channels"><div class="channel-heading"><h3 id="group-title">📺 央视频道</h3><span id="channel-count"></span></div><div class="channel-grid" id="channel-grid"><p>正在读取直播列表…</p></div></div></div><p class="source-note">直播列表来自 JIEGEX-IPTV；线路可用性取决于源站与网络。</p></aside></section>
-<section class="section" id="catalog-view" hidden><div class="cinema-brand"><img src="./brand/JGX-night.png" alt="JIE"><span>VELA</span></div><h2 id="catalog-title"></h2><div id="catalog-content"></div></section><section class="section" id="youtube-view" hidden><h2>YouTube</h2><p class="catalog-status">搜索 YouTube 公开视频与频道；播放能力将在统一播放器接入阶段完成。</p><div class="youtube-search"><input id="youtube-keyword" placeholder="搜索频道或视频关键词" aria-label="YouTube 搜索关键词"><button id="youtube-search-button">搜索 YouTube</button></div><div class="youtube-shortcuts"><button data-youtube-query="热门音乐">热门音乐</button><button data-youtube-query="新闻直播">新闻直播</button><button data-youtube-query="纪录片">纪录片</button><button data-youtube-query="科技频道">科技频道</button></div><p id="youtube-status" class="catalog-status">输入关键词即可打开 YouTube 搜索结果。</p></section><section class="section" id="cloud-view" hidden><h2>家庭云盘</h2><p class="catalog-status">连接你自己的家庭 NAS、OpenList 或 WebDAV。凭据仅用于当前连接，不会写入出厂源文件。</p><div class="cloud-layout"><aside class="cloud-categories"><a href="#cloud-api-panel">家庭 NAS / OpenList</a><a href="#cloud-webdav-panel">WebDAV</a><a href="#cloud-share-url">分享链接</a></aside><div class="cloud-content"><div class="cloud-api-panel" id="cloud-api-panel"><h3>家庭 NAS / OpenList</h3><div class="cloud-connect"><input id="cloud-api-url" type="url" placeholder="https://你的 OpenList 地址" aria-label="OpenList API 地址" autocomplete="off"><input id="cloud-api-token" type="password" placeholder="OpenList API Token（仅本次会话）" aria-label="OpenList API Token" autocomplete="off"><input id="cloud-mount-path" placeholder="填写你自己的挂载路径，例如 /Movies" aria-label="OpenList 存储挂载路径" autocomplete="off"><button id="cloud-api-connect">连接 OpenList</button></div><p id="cloud-api-status" class="catalog-status">连接后可浏览对应挂载目录；缓存清理仅在取得真实容量数据后启用。</p><div class="cloud-connect"><input id="cloud-share-url" placeholder="粘贴网盘分享链接或直链" aria-label="网盘分享链接"><button id="cloud-transfer">识别 / 转存到 VELA_Cache</button></div><div id="cloud-api-list" class="cloud-list"></div></div><div class="cloud-webdav-panel" id="cloud-webdav-panel"><h3>WebDAV 兼容入口</h3><div class="cloud-connect"><input id="cloud-url" type="url" placeholder="https://你的 NAS 或 WebDAV 地址/dav" aria-label="WebDAV 地址" autocomplete="off"><input id="cloud-user" placeholder="用户名（仅本次连接）" aria-label="WebDAV 用户名" autocomplete="off"><input id="cloud-password" type="password" placeholder="密码（仅本次连接）" aria-label="WebDAV 密码" autocomplete="off"><button id="cloud-connect-button">连接 WebDAV</button></div><p id="cloud-status" class="catalog-status">可使用现有 WebDAV 目录浏览。</p><div id="cloud-list" class="cloud-list"></div></div></div></div></section><section class="section" id="ktv-view" hidden><h2>KTV</h2><p class="catalog-status">KTV 曲库、点歌队列与同步歌词正在独立接入。当前版本不会展示虚构曲库或假装已连接麦克风。</p></section>
+<section class="section live-cinema" id="live-view" hidden><button class="live-hotzone" id="live-hotzone" aria-label="打开频道节目单"></button><div class="live-empty" id="live-empty"><span>选择一个频道，开始观看</span><button class="choose-channel" id="choose-channel" type="button">选择频道</button></div><aside class="live-guide" id="live-guide" hidden><div class="live-guide-head"><div><b>电视直播</b><span id="live-updated">最新更新：读取中</span></div><button id="refresh-live" class="glass-tool" aria-label="刷新频道">↻</button></div><div class="live-layout"><nav id="live-sidebar"><div id="group-list"></div></nav><div class="live-channels"><div class="channel-heading"><h3 id="group-title">📺 央视频道</h3><span id="channel-count"></span></div><div class="channel-grid" id="channel-grid"><p>正在读取直播列表…</p></div></div></div><p class="source-note">直播列表来自 JIEGEX-IPTV；线路可用性取决于源站与网络。</p></aside></section>
+<section class="section" id="catalog-view" hidden><h2 id="catalog-title"></h2><div id="catalog-content"></div></section><section class="section" id="youtube-view" hidden><h2>YouTube</h2><p class="catalog-status">搜索 YouTube 公开视频与频道；播放能力将在统一播放器接入阶段完成。</p><div class="youtube-search"><input id="youtube-keyword" placeholder="搜索频道或视频关键词" aria-label="YouTube 搜索关键词"><button id="youtube-search-button">搜索 YouTube</button></div><div class="youtube-shortcuts"><button data-youtube-query="热门音乐">热门音乐</button><button data-youtube-query="新闻直播">新闻直播</button><button data-youtube-query="纪录片">纪录片</button><button data-youtube-query="科技频道">科技频道</button></div><p id="youtube-status" class="catalog-status">输入关键词即可打开 YouTube 搜索结果。</p></section><section class="section" id="cloud-view" hidden><h2>家庭云盘</h2><p class="catalog-status">连接你自己的家庭 NAS、OpenList 或 WebDAV。凭据仅用于当前连接，不会写入出厂源文件。</p><div class="cloud-layout"><aside class="cloud-categories"><a href="#cloud-api-panel">家庭 NAS / OpenList</a><a href="#cloud-webdav-panel">WebDAV</a><a href="#cloud-share-url">分享链接</a></aside><div class="cloud-content"><div class="cloud-api-panel" id="cloud-api-panel"><h3>家庭 NAS / OpenList</h3><div class="cloud-connect"><input id="cloud-api-url" type="url" placeholder="https://你的 OpenList 地址" aria-label="OpenList API 地址" autocomplete="off"><input id="cloud-api-token" type="password" placeholder="OpenList API Token（仅本次会话）" aria-label="OpenList API Token" autocomplete="off"><input id="cloud-mount-path" placeholder="填写你自己的挂载路径，例如 /Movies" aria-label="OpenList 存储挂载路径" autocomplete="off"><button id="cloud-api-connect">连接 OpenList</button></div><p id="cloud-api-status" class="catalog-status">连接后可浏览对应挂载目录；缓存清理仅在取得真实容量数据后启用。</p><div class="cloud-connect"><input id="cloud-share-url" placeholder="粘贴网盘分享链接或直链" aria-label="网盘分享链接"><button id="cloud-transfer">识别 / 转存到 VELA_Cache</button></div><div id="cloud-api-list" class="cloud-list"></div></div><div class="cloud-webdav-panel" id="cloud-webdav-panel"><h3>WebDAV 兼容入口</h3><div class="cloud-connect"><input id="cloud-url" type="url" placeholder="https://你的 NAS 或 WebDAV 地址/dav" aria-label="WebDAV 地址" autocomplete="off"><input id="cloud-user" placeholder="用户名（仅本次连接）" aria-label="WebDAV 用户名" autocomplete="off"><input id="cloud-password" type="password" placeholder="密码（仅本次连接）" aria-label="WebDAV 密码" autocomplete="off"><button id="cloud-connect-button">连接 WebDAV</button></div><p id="cloud-status" class="catalog-status">可使用现有 WebDAV 目录浏览。</p><div id="cloud-list" class="cloud-list"></div></div></div></div></section><section class="section" id="ktv-view" hidden><h2>KTV</h2><p class="catalog-status">KTV 曲库、点歌队列与同步歌词正在独立接入。当前版本不会展示虚构曲库或假装已连接麦克风。</p></section>
 </main></div>
-<nav class="floating-dock" id="floating-dock" aria-label="VELA 六大入口"><button data-home-page="电视直播"><span>▣</span><b>电视直播</b></button><button data-home-page="影视点播"><span>▧</span><b>影视点播</b></button><button data-home-page="体育赛事"><span>◎</span><b>体育赛事</b></button><button data-home-page="YouTube"><span>▶</span><b>YouTube</b></button><button data-home-page="家庭云盘"><span>▤</span><b>家庭云盘</b></button><button data-home-page="KTV"><span>♫</span><b>KTV</b></button></nav>
+<nav class="floating-dock" id="floating-dock" aria-label="VELA 六大入口"><button data-home-page="电视直播"><span>▣</span><b>电视直播</b></button><button data-home-page="影视点播"><span>▧</span><b>影视点播</b></button><button data-home-page="短剧"><span>▤</span><b>短剧</b></button><button data-home-page="YouTube"><span>▶</span><b>YouTube</b></button><button data-home-page="家庭云盘"><span>▥</span><b>云盘</b></button><button data-home-page="KTV"><span>♫</span><b>KTV</b></button></nav>
  <div class="player-overlay" id="player-overlay" hidden><div class="player-window"><div class="player-top"><b id="playing-name">正在播放</b><div class="player-actions"><button id="switch-route" hidden>切换线路</button><button id="close-player">✕</button></div></div><video id="video" controls autoplay playsinline></video><div id="route-bar" class="route-bar"></div><p id="player-message">正在连接线路…</p></div></div>`
 const $ = s => document.querySelector(s)
-let channels=[], selectedGroup='📺 央视频道', hls=null, hlsModulePromise=null, currentRoutes=[], currentRouteIndex=0, routeLatencies=new Map(), autoRoute=true, currentPage='电视直播', loadedFeedMode=null
-let brandTimer=null, firstFrameWatchdog=null, stallWatchdog=null, activePlaybackMode='live', firstFrameSeen=false
+let channels=[], selectedGroup='📺 央视频道', hls=null, hlsModulePromise=null, currentRoutes=[], currentRouteIndex=0, routeLatencies=new Map(), autoRoute=true, currentPage='首页', loadedFeedMode=null
+let brandTimer=null
+let liveDockTimer=null
+let firstFrameWatchdog=null, stallWatchdog=null, activePlaybackMode='live', firstFrameSeen=false
 function clearPlaybackWatchdogs(){clearTimeout(firstFrameWatchdog);clearTimeout(stallWatchdog);firstFrameWatchdog=null;stallWatchdog=null}
 function armPlaybackWatchdogs(video,sessionToken,mode){
  clearPlaybackWatchdogs();firstFrameSeen=false
@@ -76,10 +79,13 @@ function armPlaybackWatchdogs(video,sessionToken,mode){
 function showBrand(){
   const liveMode=currentPage==='电视直播'
   document.documentElement.classList.toggle('live-active',liveMode)
-  document.documentElement.classList.remove('brand-idle')
+  document.documentElement.classList.remove('brand-idle','dock-idle')
   clearTimeout(brandTimer)
   if(liveMode || !$('#player-overlay').hidden){document.documentElement.classList.add('brand-idle');return}
-  brandTimer=setTimeout(()=>document.documentElement.classList.add('brand-idle'),3500)
+  brandTimer=setTimeout(()=>{
+    document.documentElement.classList.add('brand-idle')
+    if(currentPage!=='首页'&&!document.activeElement?.closest('#floating-dock'))document.documentElement.classList.add('dock-idle')
+  },2500)
 }
 const playbackSession = createPlaybackSessionGuard()
 const favorites=new Set()
@@ -91,7 +97,7 @@ function parseM3U(raw){
  const name=normalizeChannelName(line.split(',').slice(1).join(',').trim()||'未命名频道'), key=name.toLocaleLowerCase().replace(/[\s_-]+/g,'').replace(/[（）()]/g,'')
  const item=merged.get(key)
  if(item){if(!item.routes.includes(url))item.routes.push(url)}
- else merged.set(key,{name,group:normalizeGroup((line.match(/group-title="([^"]*)"/i)||[])[1]||'',name),logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})
+ else {const originalGroup=(line.match(/group-title="([^"]*)"/i)||[])[1]||'';merged.set(key,{name,group:normalizeGroup(originalGroup,name),originalGroup,logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})}
  }
  return [...merged.values()].filter(channel=>channel.group).map(channel=>({...channel,routes:[...channel.routes]}))
 }
@@ -100,6 +106,8 @@ function channelMark(name){return String(name||'TV').replace(/[^a-z0-9\u4e00-\u9
 function page(p){
  if(p==='影视点播')p='电影';if(p==='家庭云盘')p='我的网盘'
  currentPage=p
+ document.documentElement.classList.toggle('secondary-page',p!=='首页')
+ document.documentElement.classList.remove('dock-idle')
  showBrand()
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===p))
  $('#home-view').hidden=p!=='首页';$('#quick-view').hidden=p!=='首页'
@@ -107,10 +115,16 @@ function page(p){
  $('#live-view').hidden=!livePage;$('#live-view').classList.toggle('sports-view',p==='体育赛事');$('#catalog-view').hidden=!['电影','电视剧','综艺','动漫','短剧'].includes(p);$('#youtube-view').hidden=p!=='YouTube';$('#cloud-view').hidden=p!=='我的网盘';$('#ktv-view').hidden=p!=='KTV'
  if(!$('#catalog-view').hidden){
   $('#catalog-title').textContent=p==='电影'?'影视点播':p
-  vodCatalogModulePromise ||= import('./vod-catalog.js')
+  if(!vodCatalogModulePromise)vodCatalogModulePromise=import('./vod-catalog.js')
   vodCatalogModulePromise.then(({mountVodCatalog})=>{
    if(currentPage===p&&!$('#catalog-view').hidden)mountVodCatalog(p,$('#catalog-content'))
-  }).catch(error=>{$('#catalog-content').textContent='影视模块加载失败，请稍后重试。'})
+  }).catch(error=>{
+   vodCatalogModulePromise=null
+   const root=$('#catalog-content')
+   root.innerHTML='<div class="load-error">影视模块加载失败：'+escapeHtml(error?.message||'未知模块错误')+' <button id="retry-vod-module">重新加载</button></div>'
+   root.querySelector('#retry-vod-module')?.addEventListener('click',()=>{root.innerHTML='<p class="catalog-status">正在重新加载影视模块…</p>';page(p)},{once:true})
+   console.error('[VELA] VOD module load failed',error)
+  })
  }
  
  if(p==='电视直播'){loadLive(false,false);openLiveGuide()}
@@ -120,13 +134,17 @@ function page(p){
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)))
 document.querySelectorAll('[data-home-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.homePage)))
 
-['pointermove','keydown','focusin','touchstart'].forEach(type=>document.addEventListener(type,showBrand,{passive:true}))
+attachActivityListeners(document,showBrand)
 setTimeout(()=>document.documentElement.classList.add('brand-idle'),3500)
 $('#home-search').addEventListener('click',()=>{const search=$('.topbar .search');search.style.display='flex';$('#search').focus()})
 $('#home-settings').addEventListener('click',()=>$('#source-settings').click())
 $('#live-hotzone').addEventListener('click',openLiveGuide)
 function openLiveGuide(){const panel=$('#live-guide');if(!panel)return;panel.hidden=false;panel.classList.add('guide-visible');clearTimeout(window.velaGuideTimer);if(!$('#player-overlay').hidden)window.velaGuideTimer=setTimeout(closeLiveGuide,3500)}
 function closeLiveGuide(){const panel=$('#live-guide');if(!panel)return;panel.classList.remove('guide-visible');panel.hidden=true;clearTimeout(window.velaGuideTimer)}
+function hideLiveDock(){document.documentElement.classList.add('live-dock-hidden')}
+function showLiveDock(){document.documentElement.classList.remove('live-dock-hidden');clearTimeout(liveDockTimer);if(!$('#player-overlay').hidden&&currentPage==='电视直播')liveDockTimer=setTimeout(hideLiveDock,2500)}
+function resetLiveDockTimer(){if(!$('#player-overlay').hidden&&currentPage==='电视直播')showLiveDock()}
+document.addEventListener('pointermove',resetLiveDockTimer,{passive:true});document.addEventListener('pointerdown',resetLiveDockTimer,{passive:true});document.addEventListener('keydown',event=>{if(!$('#player-overlay').hidden&&currentPage==='电视直播'&&!['Escape','Backspace','BrowserBack'].includes(event.key))resetLiveDockTimer()});
 $('#live-view').addEventListener('pointermove',event=>{if(event.clientX<=window.innerWidth*.12)openLiveGuide()})
 $('#live-view').addEventListener('click',event=>{if(event.target.closest('#live-guide')&&!$('#player-overlay').hidden){clearTimeout(window.velaGuideTimer);window.velaGuideTimer=setTimeout(closeLiveGuide,3500)}})
 $('#choose-channel').addEventListener('click',openLiveGuide)
@@ -299,7 +317,7 @@ async function play(url,name,routes=[url],mode='live'){
  }
  $('#switch-route').hidden=currentRoutes.length<2
  $('#switch-route').textContent='切换线路（'+(currentRouteIndex+1)+'/'+currentRoutes.length+'）'
- const v=$('#video');$('#player-overlay').hidden=false;showBrand();if(mode==='live'){$('#live-empty').hidden=true;openLiveGuide()}$('#playing-name').textContent=name;$('#player-message').textContent='正在连接线路 '+(currentRouteIndex+1)+'/'+currentRoutes.length+'…'
+ const v=$('#video');$('#player-overlay').hidden=false;showBrand();document.documentElement.classList.toggle('live-playback',mode==='live'&&currentPage==='电视直播');if(mode==='live'&&currentPage==='电视直播'){showLiveDock();$('#live-empty').hidden=true;openLiveGuide()}$('#playing-name').textContent=name;$('#player-message').textContent='正在连接线路 '+(currentRouteIndex+1)+'/'+currentRoutes.length+'…'
  if(hls){hls.destroy();hls=null}v.onerror=null;v.onloadeddata=null;v.onplaying=null;v.onwaiting=null;v.pause();v.removeAttribute('src');v.load()
  armPlaybackWatchdogs(v,sessionToken,mode)
  v.onerror=()=>failCurrentRoute('当前线路解码或网络错误。')
@@ -318,10 +336,10 @@ async function play(url,name,routes=[url],mode='live'){
  }else $('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'
 }
 window.addEventListener('vela:play-vod',event=>{const detail=event.detail||{};if(detail.url)play(detail.url,detail.title||'影视播放',[detail.url],'vod')})
-function close(){clearPlaybackWatchdogs();playbackSession.invalidate();if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-overlay').hidden=true;showBrand();if(currentPage==='电视直播'||currentPage==='体育赛事'){$('#live-empty').hidden=false;if(currentPage==='电视直播')openLiveGuide()}}
+function close(){clearPlaybackWatchdogs();playbackSession.invalidate();clearTimeout(liveDockTimer);document.documentElement.classList.remove('live-playback','live-dock-hidden');if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();$('#player-overlay').hidden=true;showBrand();if(currentPage==='电视直播'||currentPage==='体育赛事'){$('#live-empty').hidden=false;if(currentPage==='电视直播')openLiveGuide()}}
 $('#close-player').addEventListener('click',close)
 $('#switch-route').addEventListener('click',()=>{if(currentRoutes.length<2)return;autoRoute=false;currentRouteIndex=(currentRouteIndex+1)%currentRoutes.length;play(currentRoutes[currentRouteIndex],$('#playing-name').textContent,currentRoutes,activePlaybackMode)})
-document.addEventListener('keydown',e=>{if(['Escape','Backspace','BrowserBack'].includes(e.key)){if(!$('#live-guide').hidden){e.preventDefault();closeLiveGuide();return}if(!$('#player-overlay').hidden){e.preventDefault();close();return}}if(e.key==='ArrowLeft'&&!$('#live-view').hidden&&(e.target===document.body||!$('#player-overlay').hidden)){e.preventDefault();openLiveGuide();}if(e.key==='/'&&document.activeElement!==$('#search')){$('#search').focus();e.preventDefault()}})
+document.addEventListener('keydown',e=>{if(['Escape','Backspace','BrowserBack'].includes(e.key)){if(!$('#live-guide').hidden){e.preventDefault();closeLiveGuide();return}if(!$('#player-overlay').hidden&&!document.documentElement.classList.contains('live-dock-hidden')){e.preventDefault();hideLiveDock();return}if(!$('#player-overlay').hidden){e.preventDefault();close();return}}if(e.key==='ArrowLeft'&&!$('#live-view').hidden&&(e.target===document.body||!$('#player-overlay').hidden)){e.preventDefault();openLiveGuide();}if(e.key==='/'&&document.activeElement!==$('#search')){$('#search').focus();e.preventDefault()}})
 
 document.addEventListener('keydown',e=>{
  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)||!$('#player-overlay').hidden)return
