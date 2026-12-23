@@ -374,8 +374,9 @@ export function mountVodCatalog(category,root) {
   let groups=[],selected=null,activeItems=[],qrStop=null,selectedSourceId=localStorage.getItem('vela-vod-active-source-'+category)||'all'
   const sourceSelect=root.querySelector('[data-vod-source-switch]'),searchInput=root.querySelector('[data-vod-search]')
   const allScopedSources=()=>readSources().filter(source=>sourceForPage(source,category))
-  const scopedSources=()=>{const local=allScopedSources();const ordered=local.length?local:BUILTIN_DEFAULT_SOURCES.filter(source=>sourceForPage(source,category));return selectedSourceId==='all'?ordered:ordered.filter(source=>source.id===selectedSourceId)}
-  function syncSourceSwitch(){const sources=allScopedSources();if(selectedSourceId!=='all'&&!sources.some(source=>source.id===selectedSourceId))selectedSourceId='all';sourceSelect.innerHTML='<option value="all">全部已导入来源</option>'+sources.map(source=>'<option value="'+esc(source.id)+'">'+esc(source.name||'本机源')+'</option>').join('');sourceSelect.value=selectedSourceId;sourceSelect.disabled=sources.length===0; if(!sources.length)sourceSelect.innerHTML='<option value="all">尚未添加来源</option>'}
+  const availableSources=()=>{const local=allScopedSources();return local.length?local:BUILTIN_DEFAULT_SOURCES.filter(source=>sourceForPage(source,category))}
+  const scopedSources=()=>{const ordered=availableSources();return selectedSourceId==='all'?ordered:ordered.filter(source=>source.id===selectedSourceId)}
+  function syncSourceSwitch(){const sources=availableSources();if(selectedSourceId!=='all'&&!sources.some(source=>source.id===selectedSourceId))selectedSourceId='all';sourceSelect.innerHTML='<option value="all">'+(allScopedSources().length?'全部已导入来源':'全部默认来源')+'</option>'+sources.map(source=>'<option value="'+esc(source.id)+'">'+esc(source.name||'本机源')+'</option>').join('');sourceSelect.value=selectedSourceId;sourceSelect.disabled=sources.length===0;if(!sources.length)sourceSelect.innerHTML='<option value="all">尚未添加来源</option>'}
   function setStatus(message){status.textContent=message}
   function showForm(){form.hidden=false;form.querySelector('#vod-source-url')?.focus({preventScroll:true})}
   function hideForm(){form.hidden=true}
