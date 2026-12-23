@@ -344,7 +344,7 @@ async function parseAndSaveImport({url='',content='',filename='',name='',forcedT
     return {count:1,name:label||filename||'本地 CMS JSON',board,items:rows.length}
   }
   if(sourceUrl&&type==='cms'){
-    saveSource({id:'cms-'+sourceUrl,type:'cms',name:label||new URL(sourceUrl).hostname,api:sourceUrl,board})
+    saveSource({id:'cms-'+sourceUrl,type:'cms',name:label||new URL(sourceUrl).hostname,api:sourceUrl,board,boardExplicit:forcedBoard!=='auto'})
     return {count:1,name:label||new URL(sourceUrl).hostname,board,items:0}
   }
   throw new Error('JSON 中没有可识别的 CMS API、UZ 站点或含真实播放地址的片单')
