@@ -400,7 +400,7 @@ export function mountVodCatalog(category,root) {
     loaded.forEach((result,index)=>{if(result.status==='fulfilled')groups.push(...result.value);else setStatus(sources[index].name+' 分类读取失败：'+result.reason.message)})
     const merged=new Map()
     groups.forEach(group=>{
-      const key=String(group.name||'').toLowerCase().replace(/[\\s·•_-]/g,'')
+      const key=String(group.name||'').toLowerCase().replace(/[\s·•_-]/g,'')
       if(!merged.has(key))merged.set(key,{...group,loaders:[group.loader],sourceNames:[group.sourceName]})
       else{
         const current=merged.get(key)
@@ -478,9 +478,9 @@ export function mountVodCatalog(category,root) {
       const typeInput=root.querySelector('#vod-source-type')
       const fileInput=root.querySelector('#vod-source-file')
       urlInput.value=payload.url||''
-      nameInput.value=payload.name||payload.filename?.replace(/\\.[^.]+$/,'')||''
+      nameInput.value=payload.name||payload.filename?.replace(/\.[^.]+$/,'')||''
       const detected=String(payload.filename||payload.url||'').toLowerCase()
-      typeInput.value=payload.content?.trimStart().startsWith('#EXTM3U')||/\\.m3u8?(?:$|\\?)/.test(detected)?'m3u':/\\.js(?:$|\\?)/.test(detected)?'uz':payload.url&&/player_api\\.php/i.test(payload.url)?'xtream':'auto'
+      typeInput.value=payload.content?.trimStart().startsWith('#EXTM3U')||/\.m3u8?(?:$|\?)/.test(detected)?'m3u':/\.js(?:$|\?)/.test(detected)?'uz':payload.url&&/player_api\.php/i.test(payload.url)?'xtream':'auto'
       if(payload.content){
         try{
           const file=new File([payload.content],payload.filename||'lan-source.json',{type:'text/plain'})
