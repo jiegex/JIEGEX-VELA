@@ -441,6 +441,8 @@ class MainActivity : Activity() {
             }, LinearLayout.LayoutParams(dp(20), dp(20)).apply { marginEnd = dp(8) })
             addView(label("A product by JIEGE · jiege.net", 9, Color.rgb(145, 163, 181)))
         }
+        authorCredit.isFocusable = true
+        authorCredit.setOnClickListener { showAboutDialog() }
         shell.addView(authorCredit, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, dp(26)))
         val dock = LinearLayout(this).apply {
