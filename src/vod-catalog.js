@@ -117,7 +117,7 @@ function catalogFreshnessLabel(generatedAt){
   return ageHours>24?'目录超过24小时未更新 · '+updated:'更新于 '+updated;
 }
 export function mountVodCatalog(category, root) {
-  if(root.dataset.category===category && root.dataset.ready==='1')return;
+  if(root.dataset.category===category && root.dataset.ready==='1'){mountVodSearch(category,root);return;}
   root.dataset.category=category;root.dataset.ready='1';
   const config=CATALOGS[category]||CATALOGS['电影'];
   root.innerHTML='<div class="catalog-toolbar"><div><button id="vod-refresh">↻ 刷新榜单</button><button id="vod-settings">⚙ 榜单设置</button><button id="cms-add">＋ 导入 CMS</button><button id="xtream-add">＋ 导入 Xtream</button><button id="uz-add">＋ 导入 UZ</button><button id="m3u-import">＋ 导入 M3U 文件</button><button id="m3u-url-add">＋ 添加 M3U 地址</button><input id="vod-m3u-file" type="file" accept=".m3u,.m3u8,.txt" hidden></div></div><p class="catalog-note" id="vod-source-truth">当前未绑定点播源，仅展示发现片单。<b>导入 CMS / M3U / Xtream / UZ 源</b>；海报不代表可播放。</p><div class="vod-featured" id="vod-featured"><div class="vod-featured-copy"><span>VELA · 精选推荐</span><b>将焦点移至海报，查看影片详情</b></div></div><p class="catalog-status" id="vod-status">正在读取每日公开榜单…</p><div class="vod-grid" id="vod-grid"></div>';
@@ -372,10 +372,14 @@ function mountVodSearch(category,root){
     const item=currentItems[Number(button.dataset.vodResult)];
     if(item)openCmsItem(item,status);
   });
-  root.addEventListener('vela:open-vod-search',event=>{
-    if(event.detail?.category!==category)return;
-    open(event.detail.title||'',event.detail.year||'');
-  });
+  root._velaVodSearchOpen=detail=>{
+    if(detail?.category!==category)return;
+    open(detail.title||'',detail.year||'');
+  };
+  if(root.dataset.vodSearchOpen!=='1'){
+    root.dataset.vodSearchOpen='1';
+    root.addEventListener('vela:open-vod-search',event=>root._velaVodSearchOpen?.(event.detail));
+  }
   if(!document.documentElement.dataset.vodSearchKeys){
     document.documentElement.dataset.vodSearchKeys='1';
     document.addEventListener('keydown',event=>{
