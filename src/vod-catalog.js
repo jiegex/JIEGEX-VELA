@@ -58,8 +58,10 @@ export function classifyBoard(name='',group='',hint='') {
   const fallback = String(hint||'').toLowerCase()
   const shortDrama = /短剧|微短剧|short.?drama/
   const movieLive = /影视直播|直播|轮播|movie.?live/
+  const movieVod = /影视点播|电影|电视剧|剧集|综艺|动漫|动画|纪录片|少儿|vod/
   if (shortDrama.test(primary)) return '短剧'
   if (movieLive.test(primary)) return '影视直播'
+  if (movieVod.test(primary)) return '影视点播'
   if (shortDrama.test(secondary)) return '短剧'
   if (movieLive.test(secondary)) return '影视直播'
   if (shortDrama.test(fallback)) return '短剧'
