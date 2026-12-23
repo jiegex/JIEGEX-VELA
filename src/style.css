@@ -216,3 +216,8 @@ footer{display:none}
 }
 .catalog-note{margin:10px 0 16px;color:#9db4c9;font-size:11px;line-height:1.6}
 @media(min-width:1920px){.catalog-note{font-size:14px}}
+
+
+/* Keep the VOD heading clear of the fixed cinematic wordmark. */
+#catalog-view{padding:120px 5vw 80px;min-height:100vh}
+#catalog-view>#catalog-title{position:relative;z-index:1;margin:0 0 22px;line-height:1.25}
