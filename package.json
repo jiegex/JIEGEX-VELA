@@ -13,7 +13,8 @@
     "build:windows": "vite build --base=./ && electron-builder --win --x64 --dir --publish never"
   },
   "dependencies": {
-    "hls.js": "^1.6.15"
+    "hls.js": "^1.6.15",
+    "qrcode": "^1.5.4"
   },
   "devDependencies": {
     "vite": "^6.1.0",
