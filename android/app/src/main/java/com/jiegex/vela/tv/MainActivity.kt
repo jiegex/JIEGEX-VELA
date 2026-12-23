@@ -2467,10 +2467,8 @@ class MainActivity : Activity() {
     private fun showCmsBrowser(source: VelaSource) {
         val baseUrl = source.config.optString("url")
         AlertDialog.Builder(this).setTitle("${source.name} · CMS JSON")
-            .setItems(arrayOf("浏览影片分类", "搜索影片", "扫码传源")) { _, which ->
-                if (which == 2) {
-                    startQrSourceTransfer()
-                } else if (which == 0) io.execute {
+            .setItems(arrayOf("浏览影片分类", "搜索影片")) { _, which ->
+                if (which == 0) io.execute {
                     val result = runCatching { CmsApiClient.categories(baseUrl, source.id) }
                     runOnUiThread {
                         result.onSuccess { categories ->
