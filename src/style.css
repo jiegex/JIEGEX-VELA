@@ -475,3 +475,10 @@ html.first-frame-confirmed #player-overlay:after{animation:sail-frame-retract .4
  #player-overlay .live-playback-dock button{font-size:clamp(9px,2.4vw,11px)!important;padding:0 6px!important}
 }
 @media(prefers-reduced-motion:reduce){html.first-frame-confirmed #player-overlay:after{animation:none;opacity:0}}
+
+/* The guide is promoted above the player only while the live selector is open. */
+html.live-guide-over-player .live-cinema{z-index:90!important}
+html.live-guide-over-player #live-view .live-guide{pointer-events:auto!important}
+html.live-guide-over-player #live-view .live-hotzone{pointer-events:none!important}
+#live-view .live-channels{max-height:350px!important}
+@media(max-height:760px){#live-view .live-channels{max-height:300px!important}}
