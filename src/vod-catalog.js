@@ -52,7 +52,7 @@ function saveSource(source) {
 function removeSource(id) {
   localStorage.setItem(STORE_KEY,JSON.stringify(readSources().filter(x => x.id !== id)))
 }
-function classifyBoard(name='',group='',hint='') {
+export function classifyBoard(name='',group='',hint='') {
   const value = (String(name)+' '+String(group)+' '+String(hint)).toLowerCase()
   if (/短剧|微短剧|short.?drama/.test(value)) return '短剧'
   if (/影视直播|轮播|影视直播源|movie.?live/.test(value)) return '影视直播'
@@ -209,6 +209,10 @@ async function uzGroups(source) {
   }
   const payload=safeJson(text)
   if (!payload) throw new Error('UZ 配置不是可识别的 JSON/M3U')
+  if(sourceUrl&&type==='uz'&&(payload.class||payload.class_list||payload.data?.class||payload.data?.class_list)){
+    saveSource({id:'cms-'+sourceUrl,type:'cms',name:label||new URL(sourceUrl).hostname,api:sourceUrl,board})
+    return {count:1,name:label||new URL(sourceUrl).hostname,board,items:0}
+  }
   const sites=payload.sites||payload.providers||payload.data?.sites
   if (Array.isArray(sites)) {
     const safe=sites.filter(site=>site&&site.api&&String(site.type??'1')!=='3'&&!site.jar&&!site.spider&&!site.cookie&&!site.loginRequired)
