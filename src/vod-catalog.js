@@ -288,7 +288,7 @@ async function parseAndSaveImport({url='',content='',filename='',name='',forcedT
   }
   if(sourceUrl&&type==='cms'&&!body){
     const board=forcedBoard==='auto'?classifyBoard(label,'',hint):forcedBoard
-    saveSource({id:'cms-'+sourceUrl,type:'cms',name:label||new URL(sourceUrl).hostname,api:sourceUrl,board})
+    saveSource({id:'cms-'+sourceUrl,type:'cms',name:label||new URL(sourceUrl).hostname,api:sourceUrl,board,boardExplicit:forcedBoard!=='auto'})
     return {count:1,name:label||new URL(sourceUrl).hostname,board,items:0}
   }
   if(!body&&sourceUrl){
@@ -312,7 +312,7 @@ async function parseAndSaveImport({url='',content='',filename='',name='',forcedT
     const password=parsed?.searchParams.get('password')||''
     if(!parsed||!username||!password)throw new Error('Xtream 请填写服务地址、用户名和密码后保存')
     const baseUrl=parsed.origin+(parsed.pathname.toLowerCase().endsWith('/player_api.php')?parsed.pathname.slice(0,-'player_api.php'.length):'/')
-    const source={id:'xtream-'+baseUrl+'-'+username,type:'xtream',name:label||parsed.hostname,baseUrl,username,password,board}
+    const source={id:'xtream-'+baseUrl+'-'+username,type:'xtream',name:label||parsed.hostname,baseUrl,username,password,board,boardExplicit:forcedBoard!=='auto'}
     const api=new URL('player_api.php',baseUrl.endsWith('/')?baseUrl:baseUrl+'/')
     api.search=new URLSearchParams({username,password,action:'get_vod_categories'}).toString()
     await fetchJson(api.href);saveSource(source)
@@ -322,7 +322,7 @@ async function parseAndSaveImport({url='',content='',filename='',name='',forcedT
     const found=[...body.matchAll(/(?:host|api|url)\s*[:=]\s*['"]((?:https?:\/\/)[^'"]+)['"]/gi)].map(m=>httpUrl(m[1])).filter(Boolean)
     const unique=[...new Set(found)]
     if(!unique.length)throw new Error('识别到 UZ JS 扩展；出于安全策略不会执行远程 JS，未找到可安全提取的静态 HTTP(S) API 地址')
-    unique.forEach((api,index)=>saveSource({id:'uz-js-'+api,type:'cms',name:(label||'UZ 扩展')+(unique.length>1?' '+(index+1):''),api,board}))
+    unique.forEach((api,index)=>saveSource({id:'uz-js-'+api,type:'cms',name:(label||'UZ 扩展')+(unique.length>1?' '+(index+1):''),api,board,boardExplicit:forcedBoard!=='auto'}))
     return {count:unique.length,name:label||'UZ JS 扩展',board,items:0}
   }
   const payload=safeJson(body)
@@ -433,7 +433,8 @@ export function mountVodCatalog(category,root) {
     selected=groups[0];renderGroups();await selectGroup(selected)
   }
   async function saveXtream(){
-    const baseUrl=httpUrl(root.querySelector('#vod-source-url').value)
+    let baseUrl=httpUrl(root.querySelector('#vod-source-url').value)
+    if(baseUrl){const parsed=new URL(baseUrl);if(parsed.pathname.toLowerCase().endsWith('/player_api.php'))parsed.pathname=parsed.pathname.slice(0,-'player_api.php'.length);parsed.search='';baseUrl=parsed.href}
     const username=root.querySelector('#vod-source-user').value.trim()
     const password=root.querySelector('#vod-source-pass').value
     const name=root.querySelector('#vod-source-name').value.trim()||'Xtream'
@@ -492,9 +493,18 @@ export function mountVodCatalog(category,root) {
       const typeInput=root.querySelector('#vod-source-type')
       const fileInput=root.querySelector('#vod-source-file')
       urlInput.value=payload.url||''
+      fileInput.value=''
       nameInput.value=payload.name||payload.filename?.replace(/\.[^.]+$/,'')||''
       const detected=String(payload.filename||payload.url||'').toLowerCase()
       typeInput.value=payload.content?.trimStart().startsWith('#EXTM3U')||/\.m3u8?(?:$|\?)/.test(detected)?'m3u':/\.js(?:$|\?)/.test(detected)?'uz':payload.url&&/player_api\.php/i.test(payload.url)?'xtream':'auto'
+      if(typeInput.value==='xtream'&&payload.url){
+        const parsed=new URL(payload.url)
+        root.querySelector('#vod-source-user').value=parsed.searchParams.get('username')||''
+        root.querySelector('#vod-source-pass').value=parsed.searchParams.get('password')||''
+        if(parsed.pathname.toLowerCase().endsWith('/player_api.php'))parsed.pathname=parsed.pathname.slice(0,-'player_api.php'.length)
+        parsed.search='';urlInput.value=parsed.href
+      }
+      typeInput.dispatchEvent(new Event('change',{bubbles:true}))
       if(payload.content){
         try{
           const file=new File([payload.content],payload.filename||'lan-source.json',{type:'text/plain'})
