@@ -29,5 +29,6 @@ test('source board classification follows real category metadata before source l
   assert.equal(classifyBoard('短剧源','电影'),'影视点播')
   assert.equal(classifyBoard('通用 CMS 源','短剧'),'短剧')
   assert.equal(classifyBoard('通用 M3U 源','赛事轮播'),'影视直播')
+  assert.equal(classifyBoard('短剧源','全部内容'),'短剧')
   assert.equal(classifyBoard('标准 CMS 源'),'影视点播')
 })
