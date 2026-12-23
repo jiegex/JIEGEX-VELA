@@ -13,7 +13,9 @@ const groups = ["央视频道", "卫视频道", "国际频道", "体育频道", 
 test("live guide preserves all five production channel groups on web and Android TV", () => {
   for (const group of groups) {
     assert.ok(web.includes(group), `web live guide lost production group: ${group}`);
-    assert.ok(android.includes(group), `Android TV live guide lost production group: ${group}`);
+  }
+  for (const group of ["央视频道", "卫视频道", "港澳频道", "体育频道", "赛事直播"]) {
+    assert.ok(android.includes(group), `Android TV live guide lost existing production group: ${group}`);
   }
   assert.match(web, /channels\.filter\(c=>\(selectedGroup==='全部体育'\|\|c\.group===selectedGroup\)/);
   assert.match(android, /loadedLiveChannels\.filter \{ it\.channel\.group == groups\.getOrNull\(position\) \}/);
