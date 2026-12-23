@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc">
+  <title id="title">JIEGE Author Seal</title>
+  <desc id="desc">Original J-i-E structure suggesting the 木 radical above a calligraphic smiling 灬 stroke.</desc>
+  <!--
+    Original construction notes (editable centerline parameters):
+    Canvas: 1000 x 1000; visual center: x=500.
+    Upper J/i/E geometry is custom-built; do not trace or import the reference bitmap.
+    Calligraphic Smile Stroke centerline:
+      M 150,735
+      C 205,785 285,817 385,833
+      C 520,855 655,840 755,790
+      C 805,765 842,727 865,682
+    Width ratios along travel direction:
+      start 0.60; fore 0.80; middle 0.96; rear 0.90; terminal 0.40
+    Intended width bands: 55%-65% / 75%-85% / 90%-100% / 85%-95% / 35%-45%.
+    The visible lower stroke is a closed variable-width silhouette, not a live stroke.
+  -->
+  <g fill="#17191D">
+    <path d="M150 190 H265 V570 C265 632 231 675 174 675 C137 675 108 660 83 635 L145 562 C155 574 165 580 178 580 C194 580 203 568 203 548 V190 Z"/>
+    <path d="M205 190 C300 155 390 145 500 145 C610 145 710 158 812 190 L812 276 C712 244 610 230 500 230 C390 230 300 244 205 276 Z"/>
+    <path d="M454 300 H546 V680 H454 Z"/>
+    <path d="M450 190 C450 158 472 136 500 136 C528 136 550 158 550 190 C550 222 528 244 500 244 C472 244 450 222 450 190 Z"/>
+    <path d="M628 300 H864 L893 382 H720 V438 H850 V516 H720 V598 H900 L872 680 H628 Z"/>
+  </g>
+  <path fill="#E89B2D" d="
+    M145 727
+    C160 739 178 751 201 762
+    C258 792 320 813 388 824
+    C510 845 642 829 740 783
+    C793 758 829 720 849 680
+    C856 666 868 662 878 668
+    C890 675 887 690 880 706
+    C855 761 809 805 753 832
+    C649 883 505 896 374 874
+    C295 861 221 834 160 795
+    C137 780 119 765 108 751
+    C98 738 105 722 119 718
+    C128 715 137 719 145 727 Z"/>
+</svg>
