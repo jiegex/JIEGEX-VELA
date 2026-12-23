@@ -292,7 +292,7 @@ async function parseAndSaveImport({url='',content='',filename='',name='',forcedT
     if(!response.ok)throw new Error('读取源失败 HTTP '+response.status)
     body=await response.text()
   }
-  let board=forcedBoard==='auto'?classifyBoard(label,body.slice(0,1000),hint):forcedBoard
+  let board=forcedBoard==='auto'?classifyBoard(label,'',hint):forcedBoard
   if(type==='m3u'){
     if(!body.trimStart().startsWith('#EXTM3U'))throw new Error('不是有效 M3U 播放列表')
     const rows=parseM3u(body,label||'M3U')
