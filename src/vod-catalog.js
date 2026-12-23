@@ -6,7 +6,14 @@ const DB_STORE = 'indexes'
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const httpUrl = value => { try { const u = new URL(String(value || '').trim()); return ['http:','https:'].includes(u.protocol) && !u.username && !u.password ? u.href : '' } catch { return '' } }
 const safeJson = value => { try { return JSON.parse(value) } catch { return null } }
-const readSources = () => { try { const rows = JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); return Array.isArray(rows) ? rows.filter(x => x && ['cms','m3u','xtream','uz','cms-file'].includes(x.type)) : [] } catch { return [] } }
+const readSources = () => {
+  try {
+    const current = JSON.parse(localStorage.getItem(STORE_KEY) || '[]')
+    const legacy = JSON.parse(localStorage.getItem('vela-cms-sources') || '[]')
+    const rows = [...(Array.isArray(current)?current:[]),...(Array.isArray(legacy)?legacy.filter(x=>x&&typeof x.api==='string').map(x=>({...x,type:'cms',board:x.board||'影视点播'})):[])]
+    return [...new Map(rows.filter(x=>x&&['cms','m3u','xtream','uz','cms-file'].includes(x.type)).map(x=>[x.id||x.api||x.url||JSON.stringify(x),x])).values()]
+  } catch { return [] }
+}
 let dbPromise
 function openDb() {
   if (typeof indexedDB === 'undefined') return Promise.reject(new Error('当前设备不支持本地索引缓存'))
@@ -51,7 +58,7 @@ function classifyBoard(name='',group='',hint='') {
   if (/影视直播|轮播|影视直播源|movie.?live/.test(value)) return '影视直播'
   return '影视点播'
 }
-function parseM3u(text,sourceName='M3U') {
+export function parseM3u(text,sourceName='M3U') {
   const lines = String(text||'').replace(/^\uFEFF/,'').split(/\r?\n/)
   const items = []
   let pending = null
@@ -123,7 +130,7 @@ async function fetchJson(url) {
   return payload
 }
 async function fetchM3u(source) {
-  if (source.contentId) return readText(source.contentId)
+  if (source.contentId||source.id?.startsWith('m3u-')) return readText(source.contentId||source.id.slice(4))
   const cached = await fetchTextCached(source.url,{validate:text=>String(text).trimStart().startsWith('#EXTM3U'),invalidMessage:'不是有效 M3U 播放列表'})
   return cached.text
 }
@@ -194,7 +201,7 @@ async function staticJsonGroups(source,payload) {
   }))
 }
 async function uzGroups(source) {
-  const text = source.contentId ? await readText(source.contentId) : (await fetchTextCached(source.url)).text
+  const text = source.contentId||source.id?.startsWith('m3u-')||source.id?.startsWith('local-') ? await readText(source.contentId||source.id) : (await fetchTextCached(source.url)).text
   if (String(text).trimStart().startsWith('#EXTM3U')) {
     const items = parseM3u(text,source.name)
     const groups = [...new Set(items.map(x=>x.group))]
