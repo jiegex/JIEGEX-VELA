@@ -9,9 +9,10 @@ import { resolveChannelLogo } from './channel-logo-map.js'
 const LIVE_URL = 'https://velatv.jiegex.workers.dev/live.m3u'
 const SPORTS_URL = 'https://velatv.jiegex.workers.dev/sports.m3u'
 const groups = [
-  ['央视频道','央视频道','央视'],['卫视频道','卫视频道','卫视'],['国际频道','国际频道','国际'],
-  ['体育频道','体育频道','体育'],['赛事','赛事','赛事']
+  ['央视频道','央视频道'],['卫视频道','卫视频道'],['国际频道','国际频道'],
+  ['体育频道','体育频道'],['赛事','赛事']
 ]
+const groupShortLabels = {'央视频道':'央视','卫视频道':'卫视','国际频道':'国际','体育频道':'体育','赛事':'赛事'}
 function normalizeChannelName(value){
  let name=String(value||'').trim().replace(/\s+/g,'')
  name=name.replace(/(高清|超清|FHD|HD|4K|备用)$/i,'')
@@ -241,7 +242,7 @@ function render(){
  const visibleGroups=groups
  const list=channels.filter(c=>c.group===selectedGroup&&(currentPage!=='体育赛事'||['体育频道','赛事'].includes(c.group))&&(!$('#search').value||c.name.toLowerCase().includes($('#search').value.toLowerCase()))).sort((a,b)=>Number(favorites.has(b.name))-Number(favorites.has(a.name))||compareChannelNames(a.name,b.name))
  const all=visibleGroups
- $('#group-list').innerHTML=all.map(g=>'<button class="group-button '+(selectedGroup===g[0]?'selected':'')+'" data-group="'+g[0]+'">'+g[2]+' <small>'+(g[0]==='全部体育'?channels.length:channels.filter(c=>c.group===g[0]).length)+'</small></button>').join('')
+ $('#group-list').innerHTML=all.map(g=>'<button class="group-button '+(selectedGroup===g[0]?'selected':'')+'" data-group="'+g[0]+'">'+groupShortLabels[g[0]]+' <small>'+(g[0]==='全部体育'?channels.length:channels.filter(c=>c.group===g[0]).length)+'</small></button>').join('')
  document.querySelectorAll('[data-group]').forEach(b=>b.addEventListener('click',()=>{selectedGroup=b.dataset.group;render()}))
  $('#group-title').textContent=(all.find(g=>g[0]===selectedGroup)||all[0])[1];$('#channel-count').textContent=list.length+' 个频道'
  $('#channel-grid').innerHTML=list.length?list.map(c=>'<div class="channel-card"><button class="channel-play" data-name="'+escapeHtml(c.name)+'" data-routes="'+encodeURIComponent(JSON.stringify(c.routes))+'"><span class="channel-logo"><span class="logo-fallback">'+escapeHtml(channelMark(c.name))+'</span>'+((c.logo||resolveChannelLogo(c.name))?'<img data-logo-src="'+escapeHtml(c.logo||resolveChannelLogo(c.name))+'" data-logo-fallback="'+escapeHtml(c.logo&&resolveChannelLogo(c.name)?resolveChannelLogo(c.name):'')+'" alt="" loading="lazy" decoding="async">':'')+'</span><b>'+escapeHtml(c.name)+'</b>'+(c.routes.length>1?'<small class="route-count">'+c.routes.length+'源</small>':'')+'<i>▶</i></button><button class="favorite-toggle" data-name="'+escapeHtml(c.name)+'" aria-label="收藏频道">'+(favorites.has(c.name)?'★':'☆')+'</button></div>').join(''):'<p>没有找到频道</p>'
