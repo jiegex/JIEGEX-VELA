@@ -5,6 +5,7 @@ import { readFile } from "node:fs/promises";
 const web = await readFile(new URL("./main.js", import.meta.url), "utf8");
 const vod = await readFile(new URL("./vod-catalog.js", import.meta.url), "utf8");
 const android = await readFile(new URL("../android/app/src/main/java/com/jiegex/vela/tv/MainActivity.kt", import.meta.url), "utf8");
+const velaBrand = await readFile(new URL("../public/brand/vela-app-icon.svg", import.meta.url), "utf8");
 
 const groups = ["央视频道", "卫视频道", "港澳频道", "体育频道", "赛事直播"];
 
@@ -24,13 +25,17 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.match(android, /if \(liveDrawerDialog\?\.isShowing == true\) \{\s*liveDrawerDialog\?\.dismiss\(\)/);
 });
 
-test("the approved JIE night logo is retained while live playback stays watermark-free", () => {
-  assert.match(web, /src="(?:\.\/|\/)brand\/JGX-night\.png"/);
+test("the approved VELA sail brand is retained while live playback stays watermark-free", () => {
+  assert.doesNotMatch(web, /JGX-night\\.png/);
+  assert.match(web, /src="\\/brand\\/vela-app-icon\\.svg"/);
+  assert.match(web, /class="brand-name">VELA<\\/span>/);
+  assert.match(velaBrand, /<svg[^>]*viewBox="0 0 1000 1000"/);
+  assert.match(velaBrand, /#0B192C/);
   assert.doesNotMatch(web, /class="live-watermark"/);
   assert.doesNotMatch(web, /DAILY DISCOVERY/);
   assert.doesNotMatch(vod, /DAILY DISCOVERY/);
   assert.doesNotMatch(web, /THE WORLD OF ENTERTAINMENT|JIE ENTERTAINMENT/);
-  assert.doesNotMatch(android, /jiegex-watermark|R\.drawable\.jiegex_watermark/);
-  assert.match(android, /R\.drawable\.jiegex_logo/);
-  assert.doesNotMatch(web, /<span class="brand-mark">V<\/span>/);
-});
+  assert.doesNotMatch(android, /jiegex-watermark|R\\.drawable\\.jiegex_watermark/);
+  assert.match(android, /R\\.drawable\\.jiegex_logo/);
+  assert.doesNotMatch(web, /<span class="brand-mark">V<\\/span>/);
+});;
