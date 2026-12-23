@@ -408,7 +408,21 @@ export function mountVodCatalog(category,root) {
         if(!current.sourceNames.includes(group.sourceName))current.sourceNames.push(group.sourceName)
       }
     })
-    groups=[...merged.values()].map(group=>({...group,sourceName:group.sourceNames.join(' / '),loader:async()=>(await Promise.all(group.loaders.map(load=>load()))).flat()}))
+    groups=[...merged.values()].map(group=>({...group,sourceName:group.sourceNames.join(' / '),loader:async()=>{
+        const all=(await Promise.all(group.loaders.map(load=>load()))).flat()
+        const mergedItems=new Map()
+        all.forEach(item=>{
+          const key=(String(item.title||'').toLowerCase().replace(/[\\s·•:：,，.。!！?？'"“”‘’()（）【】\\[\\]_-]/g,'')+'_'+String(item.year||''))
+          if(!mergedItems.has(key))mergedItems.set(key,{...item,episodes:[...item.episodes]})
+          else{
+            const current=mergedItems.get(key)
+            const urls=new Set(current.episodes.map(episode=>episode.url))
+            item.episodes.forEach(episode=>{if(!urls.has(episode.url)){current.episodes.push(episode);urls.add(episode.url)}})
+            current.source=[...new Set(String(current.source||'').split(' / ').concat(item.source||[]))].filter(Boolean).join(' / ')
+          }
+        })
+        return [...mergedItems.values()]
+      }}))
       .sort((a,b)=>categorySort(a.name)-categorySort(b.name)||a.name.localeCompare(b.name,'zh-CN'))
     if(!groups.length){
       menu.innerHTML=''
