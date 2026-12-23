@@ -40,6 +40,7 @@ ipcMain.handle('vela:start-lan-source-transfer', async event => {
   const window = BrowserWindow.fromWebContents(event.sender)
   if (!window || window.isDestroyed()) throw new Error('VELA 窗口不可用')
   const windowId = window.id
+  const ip = localIpv4()
   stopLanSession(windowId)
   const token = crypto.randomBytes(24).toString('base64url')
   let session
@@ -82,9 +83,11 @@ ipcMain.handle('vela:start-lan-source-transfer', async event => {
   await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'0.0.0.0',resolve)})
   session.expiry = setTimeout(()=>stopLanSession(windowId),LAN_SESSION_MS)
   lanSessions.set(windowId,session)
-  const address = 'http://' + localIpv4() + ':' + server.address().port + '/' + token + '/'
-  const qrDataUrl = await QRCode.toDataURL(address,{width:300,margin:1,errorCorrectionLevel:'M'})
-  return {address,qrDataUrl,expiresInMs:LAN_SESSION_MS}
+  const address = 'http://' + ip + ':' + server.address().port + '/' + token + '/'
+  try {
+    const qrDataUrl = await QRCode.toDataURL(address,{width:300,margin:1,errorCorrectionLevel:'M'})
+    return {address,qrDataUrl,expiresInMs:LAN_SESSION_MS}
+  } catch (error) { stopLanSession(windowId); throw error }
 })
 ipcMain.handle('vela:stop-lan-source-transfer', event => {
   const window = BrowserWindow.fromWebContents(event.sender)
@@ -108,7 +111,7 @@ ipcMain.handle('vela:restore-window', (event, state) => {
 })
 function openWindow() {
   const window = new BrowserWindow({
-    width:1440,height:900,minWidth:960,minHeight:600,show:false,autoHideMenuBar:true,backgroundColor:'#edf5f6',title:'VELA',
+    width:1440,height:900,minWidth:960,minHeight:600,show:false,autoHideMenuBar:true,backgroundColor:'#080d16',title:'VELA',
     webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true}
   })
   window.once('ready-to-show',()=>window.show())
