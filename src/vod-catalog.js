@@ -472,12 +472,23 @@ export function mountVodCatalog(category,root) {
     root.dataset.qrListener='1'
     root._velaQrUnsubscribe=window.velaWindow.onLanSourceImported(async payload=>{
       await closeQr()
-      try{
-        const result=await parseAndSaveImport({...payload,forcedType:'auto',forcedBoard:category==='短剧'?'短剧':category==='影视直播'?'影视直播':'auto'})
-        form.hidden=true
-        await refreshSourceMenu()
-        setStatus('手机传源成功：'+result.name+' · 自动归类 '+result.board+' · 已在本机保存')
-      }catch(error){form.hidden=false;form.querySelector('.vod-import-status').textContent='扫码内容识别失败：'+error.message;showForm()}
+      form.hidden=false
+      const urlInput=root.querySelector('#vod-source-url')
+      const nameInput=root.querySelector('#vod-source-name')
+      const typeInput=root.querySelector('#vod-source-type')
+      const fileInput=root.querySelector('#vod-source-file')
+      urlInput.value=payload.url||''
+      nameInput.value=payload.name||payload.filename?.replace(/\\.[^.]+$/,'')||''
+      const detected=String(payload.filename||payload.url||'').toLowerCase()
+      typeInput.value=payload.content?.trimStart().startsWith('#EXTM3U')||/\\.m3u8?(?:$|\\?)/.test(detected)?'m3u':/\\.js(?:$|\\?)/.test(detected)?'uz':payload.url&&/player_api\\.php/i.test(payload.url)?'xtream':'auto'
+      if(payload.content){
+        try{
+          const file=new File([payload.content],payload.filename||'lan-source.json',{type:'text/plain'})
+          const transfer=new DataTransfer();transfer.items.add(file);fileInput.files=transfer.files
+        }catch(error){form.querySelector('.vod-import-status').textContent='接收成功，但当前环境无法将文件写入导入表单：'+error.message;showForm();return}
+      }
+      form.querySelector('.vod-import-status').textContent='手机内容已接收并自动识别格式。检查源名称与板块后，点击「保存并读取分类」即可写入本机。'
+      showForm()
     })
   }
   root.addEventListener('keydown',event=>{
