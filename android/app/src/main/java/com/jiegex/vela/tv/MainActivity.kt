@@ -2064,7 +2064,7 @@ class MainActivity : Activity() {
                             .onSuccess { source ->
                                 sourceManagerDialog?.dismiss()
                                 Toast.makeText(this, "订阅源已添加，正在自动拉取…", Toast.LENGTH_LONG).show()
-                                loadLiveSource(source)
+                                if (source.kind == "CMS_JSON") showCmsBrowser(source) else loadLiveSource(source)
                             }
                             .onFailure { Toast.makeText(this, "添加失败：${it.message}", Toast.LENGTH_LONG).show() }
                     }
