@@ -433,3 +433,45 @@ html.live-playback #player-overlay .player-top{display:none!important}
  #player-overlay .route-summary,#player-overlay .route-mode{padding:0 4px;font-size:clamp(7px,1.9vw,9px)}
  #live-view .live-guide{top:60px!important;inset:60px auto 0 0!important;width:clamp(260px,82vw,310px)!important;min-width:260px!important;max-width:310px!important}
 }
+
+/* VELA sail finish: one continuous glass sail with a restrained champagne edge. */
+#live-view .live-guide{z-index:95!important;top:60px!important;bottom:0!important;inset:60px auto 0 0!important;width:clamp(260px,21vw,310px)!important;min-width:260px!important;max-width:310px!important;height:auto!important;display:flex!important;flex-direction:column!important;gap:10px!important;padding:14px 14px 18px 16px!important;overflow:visible!important;border:0!important;border-radius:0 30px 0 0!important;background:linear-gradient(112deg,rgba(15,34,52,.88),rgba(9,24,39,.84) 72%,rgba(9,24,39,.72))!important;backdrop-filter:blur(24px) saturate(145%)!important;-webkit-backdrop-filter:blur(24px) saturate(145%)!important;box-shadow:12px 0 44px rgba(0,0,0,.34)!important}
+#live-view .live-guide-head{flex:0 0 42px!important;height:42px!important;margin:0!important}
+#live-view .live-layout{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;height:auto!important;gap:8px!important;overflow:hidden!important}
+#live-view #live-sidebar{display:block!important;flex:0 0 auto!important;min-height:0!important;width:100%!important;min-width:0!important;overflow:visible!important;padding:0!important}
+#live-view #group-list{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;min-width:0!important;overflow:visible!important;padding:0 0 8px!important}
+#live-view .group-button{display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;width:100%!important;height:34px!important;padding:4px 2px!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:999px!important;background:rgba(255,255,255,.055)!important;color:rgba(224,235,245,.78)!important;font-size:10px!important;line-height:1!important;white-space:nowrap!important;overflow:hidden!important}
+#live-view .group-button.selected{border-color:rgba(225,194,145,.58)!important;background:linear-gradient(135deg,rgba(225,194,145,.2),rgba(255,255,255,.075))!important;color:#fff!important;box-shadow:inset 0 1px rgba(255,255,255,.1),0 3px 12px rgba(0,0,0,.14)!important}
+#live-view .group-button small{display:none!important}
+#live-view .live-channels{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;height:auto!important;max-height:none!important;overflow-y:auto!important;overflow-x:hidden!important;padding:2px 4px 14px 0!important;scrollbar-width:none!important;-ms-overflow-style:none!important}
+#live-view .live-channels::-webkit-scrollbar{display:none!important;width:0!important;height:0!important}
+#live-view .channel-grid{display:flex!important;flex-direction:column!important;gap:5px!important;min-height:0!important;overflow:visible!important}
+#live-view .channel-card{display:flex!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;width:100%!important;min-height:44px!important;padding:3px 4px!important;border:1px solid rgba(255,255,255,.07)!important;background:linear-gradient(110deg,rgba(255,255,255,.055),rgba(255,255,255,.018))!important}
+#live-view .channel-play{display:flex!important;flex:0 1 auto!important;align-items:center!important;justify-content:flex-start!important;gap:8px!important;min-width:0!important;width:auto!important;padding:2px!important}
+#live-view .channel-play b{flex:0 1 auto!important;min-width:0!important;max-width:138px!important;margin-right:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:12px!important}
+#live-view .channel-play .route-count{flex:0 0 auto!important;margin:0!important}
+#live-view .channel-play i{flex:0 0 auto!important;margin:0!important}
+#live-view .favorite-toggle{flex:0 0 28px!important;width:28px!important;height:28px!important;margin:0!important;padding:0!important}
+#live-view .source-note{flex:0 0 auto!important;margin:0!important;padding:4px 0 0!important;font-size:9px!important}
+#live-view .live-guide-edge{position:absolute!important;z-index:2!important;top:0!important;right:-32px!important;width:32px!important;height:100%!important;overflow:visible!important;pointer-events:none!important}
+#live-view .live-guide-edge .sail-fill{fill:url(#sail-glass)!important;stroke:none!important}
+#live-view .live-guide-edge .sail-glow{fill:none!important;stroke:#dfbd83!important;stroke-width:4!important;opacity:.14!important;filter:url(#sail-glow)}
+#live-view .live-guide-edge .sail-edge{fill:none!important;stroke:url(#sail-champagne)!important;stroke-width:1!important;vector-effect:non-scaling-stroke}
+#live-view #group-list,#live-view #live-sidebar{visibility:visible!important}
+#player-overlay .live-playback-dock{gap:clamp(7px,.9vw,14px)!important;padding:clamp(8px,.85vw,13px) clamp(10px,1vw,16px)!important}
+#player-overlay .live-playback-dock button{font-size:clamp(10px,.78vw,13px)!important;min-width:max-content!important}
+#player-overlay #live-dock-channel{font-size:clamp(11px,.9vw,14px)!important;max-width:clamp(76px,16vw,210px)!important}
+#player-overlay .live-playback-dock .live-status{font-size:clamp(10px,.76vw,12px)!important}
+#player-overlay #fit-mode-top,#player-overlay #fit-mode-dock{white-space:nowrap!important}
+html.first-frame-pending #player-overlay:after{content:"";position:absolute;z-index:2;left:0;top:50%;width:3px;height:clamp(72px,18vh,180px);transform:translateY(-50%);border-radius:0 100% 100% 0;background:linear-gradient(180deg,transparent,#e7c78b 22%,#f5e3bd 50%,#d4a968 78%,transparent);box-shadow:0 0 12px rgba(231,199,139,.26);opacity:.9;pointer-events:none}
+html.first-frame-confirmed #player-overlay:after{animation:sail-frame-retract .48s cubic-bezier(.2,.75,.25,1) forwards}
+@keyframes sail-frame-retract{to{height:0;opacity:0;filter:blur(2px)}}
+@media(max-width:760px){
+ #live-view .live-guide{width:clamp(260px,82vw,310px)!important;min-width:260px!important;max-width:310px!important;padding:12px 12px 14px 13px!important}
+ #live-view #group-list{gap:3px!important}
+ #live-view .group-button{font-size:9px!important;height:32px!important}
+ #live-view .channel-play b{max-width:clamp(82px,30vw,138px)!important}
+ #player-overlay .live-playback-dock{gap:4px!important;padding:7px 6px!important}
+ #player-overlay .live-playback-dock button{font-size:clamp(9px,2.4vw,11px)!important;padding:0 6px!important}
+}
+@media(prefers-reduced-motion:reduce){html.first-frame-confirmed #player-overlay:after{animation:none;opacity:0}}
