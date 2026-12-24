@@ -114,6 +114,8 @@ try {
         const sail=await page.locator('#live-view .live-guide-edge').evaluate(el=>({display:getComputedStyle(el).display,width:el.getBoundingClientRect().width,stroke:getComputedStyle(el.querySelector('.sail-edge')).strokeWidth}))
         assert.ok(sail.display!=='none'&&sail.width>=30&&parseFloat(sail.stroke)===1,'The live guide must retain its continuous 1px champagne sail edge')
         assert.deepEqual((await page.locator('#group-list .group-button').allTextContents()).map(value=>value.replace(/\s+\d+$/,'').trim()),['央视','卫视','国际'],'The live drawer must not duplicate sports categories')
+        assert.equal(await page.locator('.live-guide-brand img').count(),0,'The live drawer must not repeat the VELA wordmark beside the channel list')
+        assert.ok(!(await page.locator('#live-updated').innerText()).includes('源文件未提供'),'Missing update metadata must use neutral copy, not a raw source-file error')
         const livePanel=await page.locator('#live-guide').boundingBox(),liveSide=await page.locator('#live-sidebar').boundingBox()
         if(viewport.width>=900)assert.ok(livePanel&&livePanel.width<=490&&liveSide&&liveSide.width<=110,'The live guide and its left rail must stay compact')
         await page.locator('#route-summary').click()
