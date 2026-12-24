@@ -1,8 +1,11 @@
 import { fetchTextCached } from './source-cache.js'
+import sourceCatalog from '../sources/vod.json'
 
 const STORE_KEY = 'vela-vod-local-sources'
-// Intentionally empty until a standard CMS V10 endpoint passes live HTTP and playback checks.
-export const BUILTIN_DEFAULT_SOURCES = []
+// Only sample-verified, cookie-free media endpoints become built-in defaults.
+export const BUILTIN_DEFAULT_SOURCES = (sourceCatalog.publicCmsApis || [])
+  .filter(source => source.samplePlaybackStatus === 'sample-verified' && source.api && source.cookieFree === true)
+  .map(source => ({ id: 'builtin-' + source.api, type: 'cms', name: source.name, api: source.api, board: /短剧/.test(source.name || '') ? '短剧' : '影视点播', boardExplicit: true, builtin: true }))
 const DB_NAME = 'vela-vod-local-index'
 const DB_STORE = 'indexes'
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -380,7 +383,7 @@ export function mountVodCatalog(category,root) {
   let groups=[],selected=null,activeItems=[],qrStop=null,selectedSourceId=localStorage.getItem('vela-vod-active-source-'+category)||'all'
   const sourceSelect=root.querySelector('[data-vod-source-switch]'),searchInput=root.querySelector('[data-vod-search]')
   const allScopedSources=()=>readSources().filter(source=>sourceForPage(source,category))
-  const availableSources=()=>{const local=allScopedSources();return local.length?local:BUILTIN_DEFAULT_SOURCES.filter(source=>sourceForPage(source,category))}
+  const availableSources=()=>[...BUILTIN_DEFAULT_SOURCES.filter(source=>sourceForPage(source,category)),...allScopedSources()]
   const scopedSources=()=>{const ordered=availableSources();return selectedSourceId==='all'?ordered:ordered.filter(source=>source.id===selectedSourceId)}
   function syncSourceSwitch(){const sources=availableSources();if(selectedSourceId!=='all'&&!sources.some(source=>source.id===selectedSourceId))selectedSourceId='all';sourceSelect.innerHTML='<option value="all">'+(allScopedSources().length?'全部已导入来源':'全部默认来源')+'</option>'+sources.map(source=>'<option value="'+esc(source.id)+'">'+esc(source.name||'本机源')+'</option>').join('');sourceSelect.value=selectedSourceId;sourceSelect.disabled=sources.length===0;if(!sources.length)sourceSelect.innerHTML='<option value="all">尚未添加来源</option>'}
   function setStatus(message){status.textContent=message}
@@ -400,7 +403,28 @@ export function mountVodCatalog(category,root) {
     menu.innerHTML=groups.map((group,index)=>'<button type="button" role="tab" aria-selected="'+(selected?.key===group.key)+'" class="'+(selected?.key===group.key?'active':'')+'" data-vod-group="'+index+'">'+esc(group.name)+'<small>'+esc(group.sourceName)+'</small></button>').join('')
     menu.querySelectorAll('[data-vod-group]').forEach(button=>button.addEventListener('click',()=>selectGroup(groups[Number(button.dataset.vodGroup)])))
   }
+  let globalSearchToken=0
   function renderFilteredItems(){const query=searchInput.value.trim().toLocaleLowerCase();const filtered=query?activeItems.filter(item=>(String(item.title)+' '+String(item.year)+' '+String(item.group)+' '+String(item.source)).toLocaleLowerCase().includes(query)):activeItems;content.innerHTML=renderSourceCards(filtered);content.dataset.filteredCount=String(filtered.length)}
+  async function searchAcrossEnabledSources(){
+    const query=searchInput.value.trim().toLocaleLowerCase(),token=++globalSearchToken
+    if(!query){if(selected)await selectGroup(selected);return}
+    const board=category==='影视直播'?'影视直播':category==='短剧'?'短剧':'影视点播'
+    const sources=availableSources().filter(source=>sourceForPage(source,category))
+    setStatus('正在跨 '+sources.length+' 个启用来源、全部分类检索…')
+    content.innerHTML='<p class="vod-loading">正在检索全部启用来源与分类…</p>'
+    const loaded=await Promise.allSettled(sources.map(groupsForSource))
+    if(token!==globalSearchToken)return
+    const allGroups=loaded.flatMap(result=>result.status==='fulfilled'?result.value:[]).filter(group=>group.board===board)
+    const rows=await Promise.allSettled(allGroups.map(group=>group.loader()))
+    if(token!==globalSearchToken)return
+    const matches=[]
+    rows.forEach((result,index)=>{if(result.status!=='fulfilled')return;for(const item of result.value){
+      if(!Array.isArray(item.episodes)||!item.episodes.some(ep=>httpUrl(ep.url)))continue
+      if([item.title,item.year,item.group,item.source].join(' ').toLocaleLowerCase().includes(query))matches.push({...item,source:item.source||allGroups[index].sourceName})
+    }})
+    activeItems=matches;content.innerHTML=renderSourceCards(matches);content.dataset.filteredCount=String(matches.length)
+    setStatus('跨源检索完成：'+matches.length+' 条匹配 · '+sources.length+' 个来源 · '+allGroups.length+' 个分类')
+  }
   async function selectGroup(group){
     selected=group;renderGroups();content.innerHTML='<p class="vod-loading">正在从「'+esc(group.sourceName)+'」读取真实片单并核验播放地址…</p>';setStatus('正在加载分类：'+group.name)
     try{
@@ -485,7 +509,8 @@ export function mountVodCatalog(category,root) {
     return parseAndSaveImport({url,content,filename:file?.name||'',name,forcedType,forcedBoard})
   }
   sourceSelect.addEventListener('change',()=>{selectedSourceId=sourceSelect.value;localStorage.setItem('vela-vod-active-source-'+category,selectedSourceId);void refreshSourceMenu()})
-  searchInput.addEventListener('input',renderFilteredItems)
+  let searchDebounceTimer
+  searchInput.addEventListener('input',()=>{clearTimeout(searchDebounceTimer);searchDebounceTimer=setTimeout(()=>{if(searchInput.value.trim())void searchAcrossEnabledSources();else if(selected)void selectGroup(selected)},180)})
   root._velaRefreshVodCatalog=refreshSourceMenu
   root.addEventListener('click',async event=>{
     if(event.target.closest('[data-vod-open-import]')){showForm();return}
