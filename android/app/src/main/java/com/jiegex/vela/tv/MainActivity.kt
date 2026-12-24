@@ -2979,7 +2979,7 @@ class MainActivity : Activity() {
         if (hasFocus) window.decorView.post {
             if (currentFocus == null && focusCoordinator.modalDepth == 0) {
                 val region = if (activeSessionId != null) "playback" else "main"
-                val fallback = if (activeSessionId != null) videoContainer else shellDock?.getChildAt(0)
+                val fallback = if (activeSessionId != null) videoContainer else (shellDock as? ViewGroup)?.getChildAt(0)
                 focusCoordinator.restore(region, fallback)
             }
         }
