@@ -598,7 +598,7 @@ class MainActivity : Activity() {
                 when (playbackState) {
                     Player.STATE_BUFFERING -> updatePlaybackState(PlaybackUiState.BUFFERING)
                     Player.STATE_READY -> if (firstFrameRendered) updatePlaybackState(PlaybackUiState.PLAYING)
-                    Player.STATE_IDLE -> updatePlaybackState(PlaybackUiState.CONNECTING)
+                    Player.STATE_IDLE -> updatePlaybackState(if (routeIndex > 0) PlaybackUiState.SWITCHING else PlaybackUiState.CONNECTING)
                 }
             }
 
@@ -728,6 +728,7 @@ class MainActivity : Activity() {
                     if (System.currentTimeMillis() - lastHistorySavedAtMs >= 10_000L) {
                         watchHistory.save(currentPlaybackTitle, currentPlaybackYear, currentEpisodeIndex,
                             positionMs, null, currentSourceId, currentVodId)
+                        runOnUiThread { refreshHomeShelves() }
                         lastHistorySavedAtMs = System.currentTimeMillis()
                     }
                     if (!outroAdvanceTriggered) {
@@ -1228,6 +1229,7 @@ class MainActivity : Activity() {
                         if (System.currentTimeMillis() - lastHistorySavedAtMs >= 10_000L) {
                             watchHistory.save(title, currentPlaybackYear, currentEpisodeIndex, exo.currentPosition,
                                 exo.duration.takeIf { it > 0 }, currentSourceId, currentVodId)
+                            refreshHomeShelves()
                             lastHistorySavedAtMs = System.currentTimeMillis()
                         }
                         if (currentEpisodeIndex > 0 && !outroAdvanceTriggered) {
