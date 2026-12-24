@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T02:21:47.549985+00:00",
+  "generatedAt": "2026-12-24T02:59:29.011611+00:00",
   "sourcePolicy": "public-no-key; empty means upstream unavailable",
   "sources": {
     "movies": "Cinemeta public top catalogue",
@@ -823,20 +823,20 @@
         "overview": "The elite real estate brokers at The Oppenheim Group sell the luxe life to affluent buyers in LA. The drama ramps up when a new agent joins the team."
       },
       {
-        "id": "tt0239195",
-        "title": "Survivor",
-        "poster": "https://images.metahub.space/poster/small/tt0239195/img",
-        "rating": "7.6",
-        "year": "2000",
-        "overview": "A reality show where a group of contestants are stranded in a remote location with little more than the clothes on their back. The lone survivor of this contest takes home a million dollars."
-      },
-      {
         "id": "tt15557874",
         "title": "The Traitors",
         "poster": "https://images.metahub.space/poster/small/tt15557874/img",
         "rating": "7.7",
         "year": "2023",
         "overview": "Contestants in the game move into a majestic castle and work as a team to complete a series of dramatic and challenging missions to earn money for the prize pot. Some contestants are loyal--but some are traitors."
+      },
+      {
+        "id": "tt0239195",
+        "title": "Survivor",
+        "poster": "https://images.metahub.space/poster/small/tt0239195/img",
+        "rating": "7.6",
+        "year": "2000",
+        "overview": "A reality show where a group of contestants are stranded in a remote location with little more than the clothes on their back. The lone survivor of this contest takes home a million dollars."
       },
       {
         "id": "tt33248156",
@@ -869,14 +869,6 @@
         "rating": "8.7",
         "year": "2002",
         "overview": "The hosts talk about everything car-related. From new cars to how they're fueled, this show has it all."
-      },
-      {
-        "id": "tt32374361",
-        "title": "Harry Potter: Wizards of Baking",
-        "poster": "https://images.metahub.space/poster/small/tt32374361/img",
-        "rating": "7.3",
-        "year": "2024",
-        "overview": "Pairs of professional bakers compete to create spellbinding edible showpieces on the sets where the Harry Potter films were made."
       },
       {
         "id": "tt23743442",
@@ -935,28 +927,12 @@
         "overview": "Ten top UK comedians face off in Jimmy Carr's challenge: make others laugh while keeping a straight face. They'll try everything to crack their opponents, but must never break themselves."
       },
       {
-        "id": "tt0285335",
-        "title": "The Amazing Race",
-        "poster": "https://images.metahub.space/poster/small/tt0285335/img",
-        "rating": "7.8",
-        "year": "2001",
-        "overview": "Multiple teams race around the globe for $1,000,000 to 'amazing' locations."
-      },
-      {
         "id": "tt2343157",
         "title": "Vanderpump Rules",
         "poster": "https://images.metahub.space/poster/small/tt2343157/img",
         "rating": "6.4",
         "year": "2013",
         "overview": "Best known as one of The Real Housewives of Beverly Hills, Lisa Vanderpump opens the salacious kitchen doors of her exclusive Hollywood restaurant and lounge, SUR."
-      },
-      {
-        "id": "tt11363282",
-        "title": "The Real Housewives of Salt Lake City",
-        "poster": "https://images.metahub.space/poster/small/tt11363282/img",
-        "rating": "6.9",
-        "year": "2020",
-        "overview": "A peek inside the unconventional lives of six successful women navigating an exclusive social circle in a city where religion, status and perfection are praised to the highest degree."
       },
       {
         "id": "tt2815522",
@@ -999,6 +975,14 @@
         "overview": "An archeologist travels around the world looking for unknown and missing artifacts from throughout time."
       },
       {
+        "id": "tt0285335",
+        "title": "The Amazing Race",
+        "poster": "https://images.metahub.space/poster/small/tt0285335/img",
+        "rating": "7.8",
+        "year": "2001",
+        "overview": "Multiple teams race around the globe for $1,000,000 to 'amazing' locations."
+      },
+      {
         "id": "tt2342499",
         "title": "Below Deck",
         "poster": "https://images.metahub.space/poster/small/tt2342499/img",
@@ -1031,6 +1015,14 @@
         "overview": "Improvisational comedy competition show in which four members of the regular cast as comedians and often with guest appearances with other comedians and celebrities and members of the audience perform various comic games and sketc..."
       },
       {
+        "id": "tt11363282",
+        "title": "The Real Housewives of Salt Lake City",
+        "poster": "https://images.metahub.space/poster/small/tt11363282/img",
+        "rating": "6.9",
+        "year": "2020",
+        "overview": "A peek inside the unconventional lives of six successful women navigating an exclusive social circle in a city where religion, status and perfection are praised to the highest degree."
+      },
+      {
         "id": "tt3455408",
         "title": "The Curse of Oak Island",
         "poster": "https://images.metahub.space/poster/small/tt3455408/img",
@@ -1045,6 +1037,14 @@
         "rating": "7.5",
         "year": "2007",
         "overview": "Gordon Ramsay visits struggling restaurants across America and spends one week trying to help them become successful."
+      },
+      {
+        "id": "tt32374361",
+        "title": "Harry Potter: Wizards of Baking",
+        "poster": "https://images.metahub.space/poster/small/tt32374361/img",
+        "rating": "7.3",
+        "year": "2024",
+        "overview": "Pairs of professional bakers compete to create spellbinding edible showpieces on the sets where the Harry Potter films were made."
       },
       {
         "id": "tt1785123",
@@ -1069,6 +1069,14 @@
         "rating": "8.5",
         "year": "2024",
         "overview": "Pits 100 renowned chefs and undiscovered talents against each other in a culinary battle. Judged by the esteemed Paik Jong-won and Chef Anh Sung-jae, the show promises to showcase the ultimate clash of culinary skills and creativity."
+      },
+      {
+        "id": "tt3469050",
+        "title": "90 Day Fiancé",
+        "poster": "https://images.metahub.space/poster/small/tt3469050/img",
+        "rating": "6.4",
+        "year": "2014",
+        "overview": "Using a unique 90 Day Fiance visa, overseas fiances will travel to the US to live with their partners for the first time. Each couple will have just 90 days to decide to get married or send their international mate home."
       },
       {
         "id": "tt11382554",
@@ -1101,6 +1109,14 @@
         "rating": "7.1",
         "year": "2022",
         "overview": "Gordon Ramsay, Nyesha Arrington, and Richard Blais compete together on what is the next evolution in cooking competitions."
+      },
+      {
+        "id": "tt22003362",
+        "title": "Special Forces: World's Toughest Test",
+        "poster": "https://images.metahub.space/poster/small/tt22003362/img",
+        "rating": "7.2",
+        "year": "2023",
+        "overview": "16 celebrity contestants battle through a set of emulated special forces training challenges, they are removed from society and the staff sergeants control everything within the camp."
       },
       {
         "id": "tt34599590",
@@ -1197,22 +1213,6 @@
         "rating": "7.3",
         "year": "1998",
         "overview": "Knockout competition between deadly robots designed and controlled by contestants. There's chainsaws, spikes, and lots of flying metal."
-      },
-      {
-        "id": "tt0815063",
-        "title": "Million Dollar Listing Los Angeles",
-        "poster": "https://images.metahub.space/poster/small/tt0815063/img",
-        "rating": "6.3",
-        "year": "2006",
-        "overview": "Follows the lives of property brokers in Los Angeles."
-      },
-      {
-        "id": "tt0283172",
-        "title": "Bargain Hunt",
-        "poster": "https://images.metahub.space/poster/small/tt0283172/img",
-        "rating": "6.1",
-        "year": "2000",
-        "overview": "Two teams go head to head in a bid to sell their recently acquired items for a profit at auction"
       }
     ],
     "动漫": [
