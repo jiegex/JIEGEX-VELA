@@ -159,7 +159,7 @@ try {
       }
       if (target.name === 'vod') {
         assert.ok(await page.locator('#catalog-view').isVisible(),'VOD Dock entry must open the movie catalog')
-        assert.equal(await page.locator('#catalog-title').innerText(),'电影','VOD Dock entry must select the all-movies catalog')
+        assert.equal(await page.locator('#catalog-title').innerText(),'影视点播','VOD Dock entry must select the all-movies catalog')
         const catalog = page.locator('#catalog-content')
         await catalog.waitFor({ state: 'visible' })
         const text = await catalog.innerText()
