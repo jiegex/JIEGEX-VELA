@@ -291,6 +291,7 @@ def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any], int]:
     checked["responseMs"] = total_ms
     checked["sampleTitle"] = str(detail_rows[0].get("vod_name") or "")[:120]
     if any(check.get("verified") for check in checks):
+        checked["status"] = "online"
         checked["mediaSampleStatus"] = "byte-range-readable"
         checked["verificationStatus"] = "media-sample-readable"
         # A byte-range probe is not a decoder/first-frame test. Never promote it to playable.
