@@ -493,6 +493,14 @@ async function loadLive(force=false,sportsOnly=false){
   selectedGroup=sportsOnly?'体育频道':groups[0][0]
   $('#live-updated').textContent=formatLiveUpdateLabel(feeds)
   render();maybeStartDefaultLive()
+ }else if(sportsOnly){
+  // Never leave the previous live-channel list on screen when the sports feed is empty or unavailable.
+  channels=[]
+  selectedGroup='体育频道'
+  loadedFeedMode=mode
+  liveAutoStartPending=false
+  $('#live-updated').textContent='赛事源暂不可用或尚无可播放频道'
+  render()
  }else if(!channels.length){
   liveAutoStartPending=false
   const error=results.find(result=>result.error)?.error||new Error('所有内置直播源暂不可用')
