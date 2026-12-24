@@ -16,6 +16,9 @@ export const BUILTIN_DEFAULT_SOURCES = verifiedBuiltinRows.map(source => ({
   boardExplicit: true,
   builtin: true,
 }))
+export function combineSourceOptions(builtins=[], imported=[]) {
+  return [...builtins, ...imported]
+}
 const DB_NAME = 'vela-vod-local-index'
 const DB_STORE = 'indexes'
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
@@ -288,7 +291,7 @@ function renderGuide(message,detail='') {
 }
 function renderSourceCards(items) {
   if(!items.length)return '<p class="vod-empty-inline">当前分组没有解析到携带真实播放地址的内容。</p>'
-  return '<div class="vod-grid">'+items.map((item,index)=>'<button type="button" class="vod-card" data-vod-item="'+index+'"><span class="vod-poster">'+(item.poster?'<img loading="lazy" src="'+esc(item.poster)+'" alt="">':'<span class="vod-fallback">VELA</span>')+'</span><b>'+esc(item.title)+'</b><small>'+esc(item.year||item.group||item.source)+'</small><i>'+item.episodes.length+' 条真实线路 / 集数</i></button>').join('')+'</div>'
+  return '<div class="vod-grid">'+items.map((item,index)=>{const routes=new Set(item.episodes.map(ep=>String(ep.name||'默认线路').split(' · ')[0]));return '<button type="button" class="vod-card" data-vod-item="'+index+'"><span class="vod-poster">'+(item.poster?'<img loading="lazy" src="'+esc(item.poster)+'" alt="">':'<span class="vod-fallback">VELA</span>')+'</span><b>'+esc(item.title)+'</b><small>来源：'+esc(item.source||'当前来源')+'</small><i>'+routes.size+' 条线路 · '+item.episodes.length+' 集 / 地址</i></button>'}).join('')+'</div>'
 }
 function openEpisodePicker(root,item) {
   const old=root.querySelector('.vod-detail-overlay');old?.remove()
@@ -408,7 +411,7 @@ export function mountVodCatalog(category,root) {
   let groups=[],selected=null,activeItems=[],qrStop=null,selectedSourceId=localStorage.getItem('vela-vod-active-source-'+category)||'all'
   const sourceSelect=root.querySelector('[data-vod-source-switch]'),searchInput=root.querySelector('[data-vod-search]')
   const allScopedSources=()=>readSources().filter(source=>sourceForPage(source,category))
-  const availableSources=()=>[...BUILTIN_DEFAULT_SOURCES.filter(source=>sourceForPage(source,category)),...allScopedSources()]
+  const availableSources=()=>combineSourceOptions(BUILTIN_DEFAULT_SOURCES.filter(source=>sourceForPage(source,category)),allScopedSources())
   const scopedSources=()=>{const ordered=availableSources();return selectedSourceId==='all'?ordered:ordered.filter(source=>source.id===selectedSourceId)}
   function syncSourceSwitch(){const sources=availableSources();if(selectedSourceId!=='all'&&!sources.some(source=>source.id===selectedSourceId))selectedSourceId='all';sourceSelect.innerHTML='<option value="all">'+(allScopedSources().length?'全部内置 + 已导入来源':'全部内置来源')+'</option>'+sources.map(source=>'<option value="'+esc(source.id)+'">'+esc(source.name||'本机源')+'</option>').join('');sourceSelect.value=selectedSourceId;sourceSelect.disabled=sources.length===0;if(!sources.length)sourceSelect.innerHTML='<option value="all">尚未添加来源</option>'}
   function setStatus(message){status.textContent=message}
@@ -433,19 +436,18 @@ export function mountVodCatalog(category,root) {
   async function searchAcrossEnabledSources(){
     const query=searchInput.value.trim().toLocaleLowerCase(),token=++globalSearchToken
     if(!query){if(selected)await selectGroup(selected);return}
-    const board=category==='影视直播'?'影视直播':category==='短剧'?'短剧':'影视点播'
-    const sources=availableSources().filter(source=>sourceForPage(source,category))
+    const sources=availableSources()
     setStatus('正在跨 '+sources.length+' 个启用来源、全部分类检索…')
     content.innerHTML='<p class="vod-loading">正在检索全部启用来源与分类…</p>'
     const loaded=await Promise.allSettled(sources.map(groupsForSource))
     if(token!==globalSearchToken)return
-    const allGroups=loaded.flatMap(result=>result.status==='fulfilled'?result.value:[]).filter(group=>group.board===board)
+    const allGroups=loaded.flatMap(result=>result.status==='fulfilled'?result.value:[])
     const rows=await Promise.allSettled(allGroups.map(group=>group.loader()))
     if(token!==globalSearchToken)return
     const matches=[]
     rows.forEach((result,index)=>{if(result.status!=='fulfilled')return;for(const item of result.value){
       if(!Array.isArray(item.episodes)||!item.episodes.some(ep=>httpUrl(ep.url)))continue
-      if([item.title,item.year,item.group,item.source].join(' ').toLocaleLowerCase().includes(query))matches.push({...item,source:item.source||allGroups[index].sourceName})
+      if([item.title,item.year,item.group,item.source,allGroups[index].name].join(' ').toLocaleLowerCase().includes(query))matches.push({...item,source:item.source||allGroups[index].sourceName})
     }})
     activeItems=matches;content.innerHTML=renderSourceCards(matches);content.dataset.filteredCount=String(matches.length)
     setStatus('跨源检索完成：'+matches.length+' 条匹配 · '+sources.length+' 个来源 · '+allGroups.length+' 个分类')
@@ -495,7 +497,7 @@ export function mountVodCatalog(category,root) {
         const all=(await Promise.all(group.loaders.map(load=>load()))).flat()
         const mergedItems=new Map()
         all.forEach(item=>{
-          const titleKey=String(item.title||'').toLowerCase().replace(/[\s·•:：,，.。!！?？'"“”‘’()（）【】\[\]_-]/g,'')+'_'+String(item.year||'');const identity=item.poster?'poster:'+String(item.poster).toLowerCase():'source:'+String(item.source||'')+':'+String(item.id||item.episodes?.[0]?.url||'');const key=titleKey+'_'+identity
+          const titleKey=String(item.title||'').toLowerCase().replace(/[\s·•:：,，.。!！?？'"“”‘’()（）【】\[\]_-]/g,'')+'_'+String(item.year||'');const identity='source:'+String(item.source||'')+':'+String(item.id||item.episodes?.[0]?.url||'');const key=titleKey+'_'+identity
           if(!mergedItems.has(key))mergedItems.set(key,{...item,episodes:[...item.episodes]})
           else{
             const current=mergedItems.get(key)
