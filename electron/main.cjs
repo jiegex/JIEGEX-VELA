@@ -1,5 +1,6 @@
-const { app, BrowserWindow, shell, ipcMain } = require('electron')
+const { app, BrowserWindow, shell, ipcMain, safeStorage } = require('electron')
 const path = require('node:path')
+const fs = require('node:fs/promises')
 const http = require('node:http')
 const https = require('node:https')
 const dns = require('node:dns').promises
@@ -16,6 +17,40 @@ let webDavProxyServer = null
 let webDavProxyPort = null
 const LAN_SESSION_MS = 5 * 60 * 1000
 const LAN_MAX_BODY = 5 * 1024 * 1024
+
+function assertWindowsDpapiAvailable() {
+  if (process.platform !== 'win32') throw new Error('NAS 凭据持久化仅在 Windows 当前用户 DPAPI 下启用')
+  if (!safeStorage.isEncryptionAvailable()) throw new Error('Windows DPAPI 安全存储当前不可用')
+  if (typeof safeStorage.getSelectedStorageBackend === 'function' && safeStorage.getSelectedStorageBackend() !== 'dpapi') throw new Error('当前 Electron 安全后端不是 Windows DPAPI，已拒绝保存凭据')
+}
+function nasCredentialKey(url) {
+  const port = url.port || (url.protocol === 'https:' ? '443' : '80')
+  const normalized = url.protocol.toLowerCase() + '//' + url.hostname.toLowerCase() + ':' + port + url.pathname.replace(/\/+$/,'')
+  return crypto.createHash('sha256').update(normalized).digest('hex')
+}
+function nasCredentialFile() {
+  return path.join(app.getPath('userData'),'nas-credentials.dpapi.json')
+}
+async function readNasCredentialEntries() {
+  try {
+    const parsed = JSON.parse(await fs.readFile(nasCredentialFile(),'utf8'))
+    return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {}
+  } catch (error) {
+    if (error && error.code === 'ENOENT') return {}
+    throw new Error('无法读取本机 NAS 授权存储')
+  }
+}
+async function writeNasCredentialEntries(entries) {
+  const file = nasCredentialFile()
+  const temp = file + '.tmp'
+  await fs.writeFile(temp,JSON.stringify(entries),'utf8')
+  await fs.rename(temp,file)
+}
+async function validatedNasCredentialKey(value) {
+  const url = await assertLanUrl(String(value || '').trim())
+  return {url,key:nasCredentialKey(url)}
+}
+
 
 function isPrivateAddress(value) {
   const ip = String(value || '').replace(/^\[|\]$/g, '').split('%')[0].toLowerCase()
@@ -247,6 +282,51 @@ ipcMain.handle('vela:stop-lan-source-transfer', event => {
   const window = BrowserWindow.fromWebContents(event.sender)
   if (window) stopLanSession(window.id)
   return true
+})
+ipcMain.handle('vela:webdav-credential-load', async (event,payload = {}) => {
+  const owner = BrowserWindow.fromWebContents(event.sender)
+  if (!owner || owner.isDestroyed()) throw new Error('VELA 窗口不可用')
+  assertWindowsDpapiAvailable()
+  const {key} = await validatedNasCredentialKey(payload.url)
+  const entries = await readNasCredentialEntries()
+  const encrypted = entries[key]
+  if (typeof encrypted !== 'string' || !encrypted) return {found:false,invalidated:false}
+  try {
+    const value = JSON.parse(safeStorage.decryptString(Buffer.from(encrypted,'base64')))
+    if (typeof value.username !== 'string' || typeof value.password !== 'string') throw new Error('凭据格式无效')
+    return {found:true,username:value.username,password:value.password}
+  } catch {
+    delete entries[key]
+    await writeNasCredentialEntries(entries)
+    return {found:false,invalidated:true}
+  }
+})
+ipcMain.handle('vela:webdav-credential-save', async (event,payload = {}) => {
+  const owner = BrowserWindow.fromWebContents(event.sender)
+  if (!owner || owner.isDestroyed()) throw new Error('VELA 窗口不可用')
+  assertWindowsDpapiAvailable()
+  const {key} = await validatedNasCredentialKey(payload.url)
+  const entries = await readNasCredentialEntries()
+  if (payload.remember === true) {
+    const value = JSON.stringify({username:String(payload.username || ''),password:String(payload.password || '')})
+    entries[key] = safeStorage.encryptString(value).toString('base64')
+    await writeNasCredentialEntries(entries)
+    return {saved:true}
+  }
+  delete entries[key]
+  await writeNasCredentialEntries(entries)
+  return {saved:false}
+})
+ipcMain.handle('vela:webdav-credential-clear', async (event,payload = {}) => {
+  const owner = BrowserWindow.fromWebContents(event.sender)
+  if (!owner || owner.isDestroyed()) throw new Error('VELA 窗口不可用')
+  assertWindowsDpapiAvailable()
+  const {key} = await validatedNasCredentialKey(payload.url)
+  const entries = await readNasCredentialEntries()
+  const existed = Object.prototype.hasOwnProperty.call(entries,key)
+  delete entries[key]
+  await writeNasCredentialEntries(entries)
+  return {cleared:existed}
 })
 ipcMain.handle('vela:webdav-connect', async (event,payload = {}) => {
   const owner = BrowserWindow.fromWebContents(event.sender)

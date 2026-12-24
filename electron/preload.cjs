@@ -8,6 +8,9 @@ contextBridge.exposeInMainWorld('velaWindow', {
   webDavList: options => ipcRenderer.invoke('vela:webdav-list', options),
   webDavPlay: options => ipcRenderer.invoke('vela:webdav-play', options),
   webDavClose: options => ipcRenderer.invoke('vela:webdav-close', options),
+  webDavCredentialLoad: options => ipcRenderer.invoke('vela:webdav-credential-load', options),
+  webDavCredentialSave: options => ipcRenderer.invoke('vela:webdav-credential-save', options),
+  webDavCredentialClear: options => ipcRenderer.invoke('vela:webdav-credential-clear', options),
   onLanSourceImported: callback => {
     const handler = (_event, payload) => callback(payload)
     ipcRenderer.on('vela:lan-source-imported', handler)
