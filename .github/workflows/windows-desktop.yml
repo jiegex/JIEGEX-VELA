@@ -36,7 +36,6 @@ jobs:
               - 'scripts/windows*'
               - 'scripts/generate_windows_icon.py'
               - 'scripts/test_windows_icon.py'
-              - '.github/workflows/windows-desktop.yml'
 
   windows-portable:
     needs: desktop-changes
