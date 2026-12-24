@@ -543,6 +543,7 @@ class MainActivity : Activity() {
         manualRouteSelectedForSession = false
 
         invalidateSession()
+        releasePlayerOnly()
         val generation = sessionGeneration
         activeSessionId = UUID.randomUUID().toString()
         sessionStartedAtMs = System.currentTimeMillis()
