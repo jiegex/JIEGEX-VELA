@@ -71,7 +71,8 @@ export class RoutePreferenceStore {
     const id = routeIdentity(channelId, routeId);
     if (this.state.blocked[id]) return false;
     const key = JSON.stringify([cleanId(channelId), cleanId(bucket) || 'general/unknown']);
-    this.state.preferences[key] = { routeId: cleanId(routeId), manual: manual === true, at: Math.max(0, Number(at) || 0) };
+    const pinned = manual === true || (this.state.preferences[key]?.routeId === cleanId(routeId) && this.state.preferences[key]?.manual === true);
+    this.state.preferences[key] = { routeId: cleanId(routeId), manual: pinned, at: Math.max(0, Number(at) || 0) };
     this.persist(); return true;
   }
   preferredRoute(channelId, { bucket = this.bucket } = {}) {
