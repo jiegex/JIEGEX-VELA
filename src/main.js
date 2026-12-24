@@ -464,9 +464,9 @@ function formatLiveUpdateLabel(feeds){
   const match=raw.match(/(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/)
   return match?match[1]+' '+match[2]:null
  }).filter(Boolean).sort()
- const latest=stamps.at(-1)||'源文件未提供'
+ const latest=stamps.at(-1)
  const cached=feeds.some(feed=>feed.fromCache)
- return '最新更新：'+latest+(cached?'（本地缓存）':'')
+ return latest?'最新更新：'+latest+(cached?'（本地缓存）':''):cached?'频道列表来自本机缓存':'频道列表已加载'
 }
 async function loadLive(force=false,sportsOnly=false){
  const mode=sportsOnly?'sports':'all'
