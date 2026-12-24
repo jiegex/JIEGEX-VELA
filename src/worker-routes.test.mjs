@@ -313,6 +313,26 @@ test("VELA VOD candidate proxy maps only the audited source IDs and adds CORS", 
   assert.deepEqual(await response.json(),{class:[{type_id:"1",type_name:"电影"}],list:[]});
 });
 
+test("VELA branch preview hosts expose the allowlisted VOD proxy without exposing OAuth", async (t) => {
+  const originalFetch=globalThis.fetch,originalCaches=globalThis.caches;
+  const cache=new Map();
+  globalThis.caches={default:{match:async request=>cache.get(request.url)?.clone(),put:async(request,response)=>cache.set(request.url,response.clone())}};
+  t.after(()=>{globalThis.fetch=originalFetch;if(originalCaches===undefined)delete globalThis.caches;else globalThis.caches=originalCaches});
+  globalThis.fetch=async(url,init)=>{
+    assert.equal(url,"https://360zy.com/api.php/seaxml/vod/?ac=list&pg=1");
+    assert.equal(init.redirect,"error");
+    return Response.json({class:[{type_id:"1",type_name:"电影"}],list:[]});
+  };
+  const previewHost="https://fix-vela-910-web-ux-quality-gates-vela.jiegex.workers.dev";
+  const response=await worker.fetch(new Request(previewHost+"/vod-source/360?ac=list&pg=1"),{ASSETS:{fetch:async()=>new Response("fallback")}});
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get("access-control-allow-origin"),"*");
+  assert.equal(response.headers.get("x-vela-source-proxy"),"360");
+  assert.deepEqual(await response.json(),{class:[{type_id:"1",type_name:"电影"}],list:[]});
+  const oauth=await worker.fetch(new Request(previewHost+"/oauth/google/device/code",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scopes:["https://www.googleapis.com/auth/youtube.readonly"]})}),{ASSETS:{fetch:async()=>new Response("fallback")}});
+  assert.equal(oauth.status,405,"Preview hosts must not expose production OAuth routes");
+});
+
 test("VELA VOD candidate proxy rejects arbitrary URLs, unsupported actions and unknown source IDs", async () => {
   const originalFetch=globalThis.fetch;let called=false;globalThis.fetch=async()=>{called=true;return Response.json({})};
   try{
