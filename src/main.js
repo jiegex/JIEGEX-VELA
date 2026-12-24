@@ -1,6 +1,7 @@
 import './style.css'
 import { attachActivityListeners } from './input-events.js'
 import { createPlaybackSessionGuard } from './playback-session.js'
+import { createRouteFailureGuard } from './route-failover.js'
 let vodCatalogModulePromise
 import { fetchTextCached, readSourceCache } from './source-cache.js'
 import { hydrateChannelLogos } from './channel-logo-cache.js'
@@ -66,11 +67,12 @@ liveVolume=Math.max(0,Math.min(100,Math.round(liveVolume/5)*5))
 let lastAudibleVolume=liveVolume>0?liveVolume:70
 let volumeToastTimer=null
 let firstFrameWatchdog=null, stallWatchdog=null, activePlaybackMode='live', firstFrameSeen=false
+const routeFailureGuard=createRouteFailureGuard()
 function clearPlaybackWatchdogs(){clearTimeout(firstFrameWatchdog);clearTimeout(stallWatchdog);firstFrameWatchdog=null;stallWatchdog=null}
 function armPlaybackWatchdogs(video,sessionToken,mode){
  clearPlaybackWatchdogs();firstFrameSeen=false
  const firstFrameLimit=mode==='live'?12000:20000
- firstFrameWatchdog=setTimeout(()=>{if(playbackSession.isCurrent(sessionToken)&&!firstFrameSeen)failCurrentRoute('线路在 '+Math.round(firstFrameLimit/1000)+' 秒内没有呈现首帧。')},firstFrameLimit)
+ firstFrameWatchdog=setTimeout(()=>{if(playbackSession.isCurrent(sessionToken)&&!firstFrameSeen)failCurrentRoute('线路在 '+Math.round(firstFrameLimit/1000)+' 秒内没有呈现首帧。',sessionToken)},firstFrameLimit)
  const markFirstFrame=()=>{
   if(!playbackSession.isCurrent(sessionToken)||firstFrameSeen)return
   firstFrameSeen=true;clearTimeout(firstFrameWatchdog);firstFrameWatchdog=null
@@ -90,7 +92,7 @@ function armPlaybackWatchdogs(video,sessionToken,mode){
   if(!firstFrameSeen||!playbackSession.isCurrent(sessionToken))return
   clearTimeout(stallWatchdog)
   const stallLimit=mode==='live'?10000:15000
-  stallWatchdog=setTimeout(()=>{if(playbackSession.isCurrent(sessionToken)&&video.paused===false&&video.readyState<3)failCurrentRoute('播放停滞超过 '+Math.round(stallLimit/1000)+' 秒，正在恢复线路。')},stallLimit)
+  stallWatchdog=setTimeout(()=>{if(playbackSession.isCurrent(sessionToken)&&video.paused===false&&video.readyState<3)failCurrentRoute('播放停滞超过 '+Math.round(stallLimit/1000)+' 秒，正在恢复线路。',sessionToken)},stallLimit)
  }
 }
 function showBrand(){
@@ -442,7 +444,8 @@ async function loadHlsEngine(){
  if(!hlsModulePromise)hlsModulePromise=import('hls.js').then(module=>module.default).catch(error=>{hlsModulePromise=null;throw error})
  return hlsModulePromise
 }
-function failCurrentRoute(reason){
+function failCurrentRoute(reason,sessionToken){
+ if(!playbackSession.isCurrent(sessionToken)||!routeFailureGuard.claim(sessionToken))return
  if(!currentRoutes[currentRouteIndex])return
  document.documentElement.classList.remove('first-frame-pending','first-frame-confirmed')
  clearPlaybackWatchdogs()
@@ -493,7 +496,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
  const livePlayback=mode==='live'&&currentPage==='电视直播';const v=$('#video');$('#player-overlay').hidden=false;$('#live-playback-dock').hidden=!livePlayback;$('#live-dock-channel').textContent=name;document.documentElement.classList.toggle('live-playback',livePlayback);document.documentElement.classList.remove('live-playback-dock-hidden');videoFitMode='contain';v.style.objectFit=videoFitMode;syncVideoFitControls();document.documentElement.classList.remove('player-chrome-hidden');document.documentElement.classList.remove('first-frame-confirmed');document.documentElement.classList.add('first-frame-pending');showPlayerChrome();showBrand();if(livePlayback){showLiveDock();$('#live-empty').hidden=true;if(window.velaWindow&&!playbackWindowState)playbackWindowState=await window.velaWindow.enterPlayback()}$('#playing-name').textContent=name;$('#player-message').textContent='正在连接线路 '+(currentRouteIndex+1)+'/'+currentRoutes.length+'…'
  if(hls){hls.destroy();hls=null}v.onerror=null;v.onloadeddata=null;v.onplaying=null;v.onwaiting=null;v.pause();v.removeAttribute('src');v.load()
  armPlaybackWatchdogs(v,sessionToken,mode)
- v.onerror=()=>failCurrentRoute('当前线路解码或网络错误。')
+ v.onerror=()=>failCurrentRoute('当前线路解码或网络错误。',sessionToken)
  if(Number(meta.resumePosition)>0)v.addEventListener('loadedmetadata',()=>{if(Number.isFinite(v.duration)&&meta.resumePosition<v.duration-10)v.currentTime=meta.resumePosition},{once:true})
  const nativeHls=v.canPlayType('application/vnd.apple.mpegurl')
  if(nativeHls){v.src=url;v.play().catch(()=>$('#player-message').textContent='请按播放键开始观看');return}
@@ -505,7 +508,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
   hls=new Hls({enableWorker:true,lowLatencyMode:profile.lowLatencyMode,liveSyncDurationCount:profile.liveSyncDurationCount,liveMaxLatencyDurationCount:profile.liveMaxLatencyDurationCount,maxBufferLength:profile.maxBufferLength,maxMaxBufferLength:profile.maxMaxBufferLength,maxBufferSize:profile.targetMiB*1024*1024,backBufferLength:profile.backBufferLength,capLevelToPlayerSize:true})
   hls.loadSource(url);hls.attachMedia(v)
   hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(()=>$('#player-message').textContent='请按播放键开始观看'))
-  hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal)failCurrentRoute('当前线路播放失败。')})
+  hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal&&playbackSession.isCurrent(sessionToken))failCurrentRoute('当前线路播放失败。',sessionToken)})
   $('#player-message').textContent='智能直播缓冲 · '+profile.tier+' 设备档位'
  }else $('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'
 }
