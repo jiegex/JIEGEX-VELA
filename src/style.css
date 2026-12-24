@@ -1578,3 +1578,6 @@ html.live-guide-over-player #live-view{z-index:80!important;pointer-events:none!
  #app > #live-playback-dock #live-dock-channel{max-width:clamp(70px,24vw,130px)!important}
  #app > #live-playback-dock .route-bar{max-width:30vw!important}
 }
+
+/* The two-ID Dock layout rule must never override its native hidden state. */
+#app > #live-playback-dock[hidden]{display:none!important}
