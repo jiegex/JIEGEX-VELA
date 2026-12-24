@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { classifyBoard, classifyUzExtensions, extractCmsCategories, extractCmsEpisodes, parseM3u } from './vod-catalog.js'
+import { classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, parseM3u } from './vod-catalog.js'
 
 test('CMS V10 categories are read from class and class_list',()=>{
   assert.deepEqual(extractCmsCategories({class:[{type_id:1,type_name:'电影'},{type_id:2,type_name:'短剧'}]}),[
@@ -51,4 +51,9 @@ test('UZ compatibility filter isolates JAR, remote JS, auth and cookie entries w
   assert.equal(result.safe.length,1)
   assert.equal(result.blocked.length,5)
   assert.equal(result.safe[0].name,'标准 CMS')
+})
+
+test('built-in sources are listed first without hiding imported sources',()=>{
+  const rows=combineSourceOptions([{id:'builtin-a',builtin:true},{id:'builtin-b',builtin:true}],[{id:'user-a'},{id:'user-b'}])
+  assert.deepEqual(rows.map(row=>row.id),['builtin-a','builtin-b','user-a','user-b'])
 })
