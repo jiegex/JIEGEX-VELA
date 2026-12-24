@@ -40,7 +40,7 @@ try {
     
     await page.addInitScript(() => localStorage.setItem('vela-playback-history', JSON.stringify([{kind:'live',title:'自动化最近常看频道',url:'https://history.fixture.test/live.m3u',updatedAt:Date.now()}])))
     await page.route('https://**/*', route => route.abort())
-    await page.route('http://**/*', route => route.abort())
+    await page.route(/^http:\/\/(?!127\.0\.0\.1(?::4173)?(?:\/|$)).*/, route => route.abort())
     const cmsFixture={class:[{type_id:'1',type_name:'电影'}],list:[{vod_id:'vela-fixture-1',vod_name:'VELA 自动化验收影片',vod_year:'2026',vod_pic:'https://poster.fixture.test/poster.svg',vod_play_url:'第一集$https://media.fixture.test/demo.m3u8'}]}
     await page.route(/^https?:\/\/(caiji\.dyttzyapi\.com|360zy\.com|cj\.ffzyapi\.com|cj\.lziapi\.com)\//,route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(cmsFixture)}))
     await page.route('https://poster.fixture.test/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#183247"/><text x="150" y="220" fill="#fff" text-anchor="middle" font-size="22">VELA QA</text></svg>'}))
