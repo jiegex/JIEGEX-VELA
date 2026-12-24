@@ -1,5 +1,5 @@
 import { fetchTextCached } from './source-cache.js'
-import sourceCatalog from '../sources/vod.json'
+import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 
 const STORE_KEY = 'vela-vod-local-sources'
 // Only sample-verified, cookie-free media endpoints become built-in defaults.
