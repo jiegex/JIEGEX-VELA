@@ -40,7 +40,7 @@ export function classifySourceHealth(record = {}) {
   if (record.samplePlaybackStatus === 'first-frame-verified' && record.firstFrameStatus === 'verified') return SOURCE_HEALTH.VERIFIED_FIRST_FRAME;
   if (record.mediaSampleStatus === 'byte-range-readable') return SOURCE_HEALTH.MEDIA_SAMPLE_READABLE;
   if (record.status === 'online' && Number(record.candidateSites || 0) === 0) return SOURCE_HEALTH.CONFIG_REACHABLE;
-  if (record.status === 'unavailable' || record.status === 'offline' || Number(record.httpStatus || 0) === 0) return SOURCE_HEALTH.UNREACHABLE;
+  if (record.status === 'unavailable' || record.status === 'offline' || (record.httpStatus !== undefined && record.httpStatus !== null && Number(record.httpStatus) === 0)) return SOURCE_HEALTH.UNREACHABLE;
   return SOURCE_HEALTH.CANDIDATE;
 }
 /** Uses only locally available transport/operator labels. Never resolves an IP. */
