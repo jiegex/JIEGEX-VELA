@@ -90,6 +90,7 @@ try {
         assert.ok(await page.locator('#live-guide').isVisible(),'Moving to the left edge must reveal the live guide over playback')
         assert.ok(await page.locator('html').evaluate(el=>el.classList.contains('live-guide-over-player')),'Live guide must enter the playback overlay layer')
         await page.screenshot({path:`${output}/${viewport.name}-live-fullscreen.png`,fullPage:true})
+        await page.mouse.move(viewport.width/2,viewport.height/2)
         await page.locator('#close-player').click()
         await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
       }
@@ -139,6 +140,7 @@ try {
         assert.ok(await page.locator('#player-overlay').isVisible(),'Clicking a VOD poster must enter the unified player')
         assert.ok((await page.locator('#playing-name').innerText()).includes('VELA 自动化验收影片'),'VOD poster must start the selected title')
         await page.screenshot({path:`${output}/${viewport.name}-vod-playback.png`,fullPage:true})
+        await page.mouse.move(viewport.width/2,viewport.height/2)
         await page.locator('#close-player').click()
         await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
       }
