@@ -4,6 +4,19 @@ on:
   workflow_dispatch:
   push:
     branches: [main, feat/native-dual-platform-foundation, feat/qr-source-transfer, feat/smart-buffer-first-frame, fix/vod-load-and-cinematic-navigation, fix/real-vod-only-and-working-menus]
+    paths:
+      - 'src/**'
+      - 'sources/vod.json'
+      - 'public/index.html'
+      - 'public/brand/**'
+      - 'public/assets/**'
+      - 'electron/**'
+      - 'scripts/windows*'
+      - 'scripts/generate_windows_icon.py'
+      - 'scripts/test_windows_icon.py'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/windows-desktop.yml'
   pull_request:
     branches: [main]
 
