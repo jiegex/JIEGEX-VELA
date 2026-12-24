@@ -433,7 +433,7 @@ def build() -> dict[str, Any]:
             "samplePlaybackStatus": "not-tested",
             "mediaSampleStatus": "byte-range-readable" if sites else "not-tested",
             "firstFrameStatus": "not-tested",
-            "disabled_by_default": bool(excluded_sources and not sites),
+            "disabled_by_default": True,
             "requires_spider_jar": bool(excluded_sources and not candidates),
             "excludedSources": excluded_sources,
             "httpStatus": status or None,
