@@ -40,7 +40,7 @@ function oauthError(message, status) {
 
 function oauthJson(response) {
   const headers = new Headers(CORS);
-  headers.set("Content-Type", "application/json; charset=utf-8");
+  headers.set("Content-Type");
   headers.set("Cache-Control", "no-store, private");
   headers.set("Pragma", "no-cache");
   headers.set("X-Content-Type-Options", "nosniff");
@@ -103,10 +103,10 @@ async function handleVodSource(request, url, sourceId) {
     });
     if (!upstream.ok) return vodProxyError("VOD source temporarily unavailable", 502, { upstreamStatus: upstream.status });
     const body = await upstream.text();
-    if (body.length > 2_500_000) return vodProxyError("VOD source response is too large", 502, "application/json; charset=utf-8");
+    if (body.length > 2_500_000) return vodProxyError("VOD source response is too large", 502);
     let parsed;
-    try { parsed = JSON.parse(body); } catch { return vodProxyError("VOD source returned invalid JSON", 502, "application/json; charset=utf-8"); }
-    if (!parsed || typeof parsed !== "object") return vodProxyError("VOD source returned invalid data", 502, "application/json; charset=utf-8");
+    try { parsed = JSON.parse(body); } catch { return vodProxyError("VOD source returned invalid JSON", 502); }
+    if (!parsed || typeof parsed !== "object") return vodProxyError("VOD source returned invalid data", 502);
     const headers = new Headers({
       ...CORS,
       "Content-Type": "application/json; charset=utf-8",
@@ -288,10 +288,10 @@ export default {
           method: request.method,
           headers: request.headers,
         }));
-        if (!response.ok) return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", response.status, "application/json; charset=utf-8");
-        return withHeaders(response, "application/json; charset=utf-8");
+        if (!response.ok) return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", response.status);
+        return withHeaders(response);
       } catch {
-        return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", 404, "application/json; charset=utf-8");
+        return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", 404);
       }
     }
 
