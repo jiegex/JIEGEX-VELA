@@ -877,3 +877,5 @@ body{color:#203b49!important;background:radial-gradient(ellipse at 78% 4%,#fff 0
 .settings-entry{color:#45656e!important;border-color:rgba(48,91,106,.2)!important;background:rgba(255,255,255,.7)!important}
 @media(max-width:900px){.topbar{gap:14px}.brand{min-width:100px}.nav{gap:12px;overflow-x:auto}.nav-item{font-size:12px}.search{width:150px}.floating-dock{gap:2px;padding:8px}.floating-dock button{min-width:72px;padding:8px 7px}.floating-dock button b{font-size:10px}}
 @media(max-width:620px){.shell{padding:0 18px}.topbar{min-height:70px;flex-wrap:wrap;padding:10px 0}.nav{order:3;flex-basis:100%;justify-content:space-between}.search{margin-left:auto}.extension-grid{grid-template-columns:1fr}.floating-dock{max-width:calc(100vw - 18px);overflow-x:auto}.floating-dock button{min-width:66px}}
+
+.nav-item{display:inline-flex;align-items:center;gap:8px}.nav-icon{width:20px;height:20px;display:grid;place-items:center;border:1px solid currentColor;border-radius:6px;font-size:12px;line-height:1;opacity:.82;flex:0 0 20px}.nav-item.active .nav-icon{border-color:#cda56d;color:#a77c43}
