@@ -180,6 +180,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const host = url.hostname.toLowerCase();
+    // Allow the same restricted VELA routes on Cloudflare's branch/unique preview hosts.
+    // OAuth remains production-host-only below.
+    const isVelaHost = host === "vela.jiegex.workers.dev" || host.endsWith("-vela.jiegex.workers.dev");
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (host === "vela.jiegex.workers.dev" && url.pathname.startsWith("/oauth/google/")) {
@@ -189,13 +192,12 @@ export default {
       return textError("Method Not Allowed", 405);
     }
 
-    if (host === "vela.jiegex.workers.dev" && url.pathname.startsWith("/vod-source/")) {
+    if (isVelaHost && url.pathname.startsWith("/vod-source/")) {
       const sourceId = url.pathname.split("/")[2] || "";
       return handleVodSource(request, url, sourceId);
     }
 
     const isTvHost = host === "velatv.jiegex.workers.dev";
-    const isVelaHost = host === "vela.jiegex.workers.dev";
 
     if (isTvHost) {
       const livePaths = new Set(["/live.m3u", "/JIEGEX-IPTV.m3u"]);
