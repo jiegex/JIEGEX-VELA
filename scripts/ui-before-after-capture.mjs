@@ -39,12 +39,25 @@ async function capture(side,base,viewport,pageName){
   await page.locator('.floating-dock [data-home-page="体育赛事"]').click()
   await page.locator('#live-guide').waitFor({state:'visible',timeout:7000})
   await page.locator('.channel-card').first().waitFor({state:'visible',timeout:7000})
- }else if(pageName==='vod'||pageName==='vod-detail'){
+ }else if(['vod','vod-detail','vod-playback','vod-playback-failure'].includes(pageName)){
   await page.locator('.floating-dock [data-home-page="影视点播"]').click()
   await page.locator('.vod-card').first().waitFor({state:'visible',timeout:12000})
-  if(pageName==='vod-detail'){
+  if(['vod-detail','vod-playback','vod-playback-failure'].includes(pageName)){
    await page.locator('.vod-card').first().click()
    await page.locator('.vod-detail-overlay').waitFor({state:'visible',timeout:5000})
+  }
+  if(pageName==='vod-playback'||pageName==='vod-playback-failure'){
+   await page.locator('.vod-detail-play').click()
+   await page.locator('#player-overlay').waitFor({state:'visible',timeout:5000})
+   if(pageName==='vod-playback-failure'){
+    const dispatchError=()=>{const video=document.querySelector('#video');Object.defineProperty(video,'error',{configurable:true,value:{code:2,message:'Network access blocked'}});video.dispatchEvent(new Event('error'))}
+    await page.evaluate(dispatchError)
+    if(side==='after'){
+     await page.waitForFunction(()=>document.querySelector('#route-summary')?.textContent.includes('2/2'),null,{timeout:2500})
+     await page.evaluate(dispatchError)
+     await page.locator('#player-message.is-error').waitFor({state:'visible',timeout:3000})
+    }else await page.waitForTimeout(250)
+   }
   }
  }
  const file=viewport.name+'-'+pageName+'-'+side+'.png'
@@ -54,14 +67,18 @@ async function capture(side,base,viewport,pageName){
   liveSidebarWidth:document.querySelector('#live-sidebar')?.getBoundingClientRect().width||0,
   sportsSidebarDisplay:getComputedStyle(document.querySelector('#live-sidebar')||document.body).display,
   sportsCardHeight:document.querySelector('.channel-card')?.getBoundingClientRect().height||0,
-  posterWallPadding:parseFloat(getComputedStyle(document.querySelector('.daily-catalog-wall')||document.body).paddingBottom)||0
+  posterWallPadding:parseFloat(getComputedStyle(document.querySelector('.daily-catalog-wall')||document.body).paddingBottom)||0,
+  playbackMessageVisible:!!document.querySelector('#player-message')&&getComputedStyle(document.querySelector('#player-message')).display!=='none'&&document.querySelector('#player-message').getBoundingClientRect().width>0,
+  playbackMessage:document.querySelector('#player-message')?.textContent||'',
+  playbackStatus:document.querySelector('#live-playback-dock .live-status')?.textContent||'',
+  routeSummary:document.querySelector('#route-summary')?.textContent||''
  }))
  await page.close()
  return {file,metrics}
 }
 try{
  for(const viewport of viewports){
-  for(const pageName of ['home','live','sports','vod','vod-detail']){
+  for(const pageName of ['home','live','sports','vod','vod-detail','vod-playback','vod-playback-failure']){
    const before=await capture('before',baselineUrl,viewport,pageName)
    const after=await capture('after',candidateUrl,viewport,pageName)
    captures.push({viewport:viewport.name,page:pageName,before,after})
