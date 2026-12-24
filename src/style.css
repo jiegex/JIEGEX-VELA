@@ -1691,3 +1691,176 @@ html.theme-dark .brand-logo-ink{display:none!important}
   .brand-logo-ink{width:100%!important;height:100%!important}
   .hero h1{font-size:clamp(36px,8.5vw,54px)!important}
 }
+
+
+/* VELA unified sail sidebar — calm Apple-like proportions, original champagne convex rail.
+   Shared by live TV and sports; system fonts only, no proprietary font assets. */
+#live-view .live-guide,
+#live-view.sports-view .live-guide{
+  --rail-ink:#1d3b46;
+  --rail-muted:#71868b;
+  --rail-line:rgba(47,83,91,.13);
+  --rail-gold:#cda56d;
+  position:absolute!important;
+  top:clamp(64px,7.2vh,82px)!important;
+  right:auto!important;
+  bottom:clamp(78px,9vh,104px)!important;
+  left:0!important;
+  width:clamp(420px,38vw,720px)!important;
+  min-width:0!important;
+  max-width:min(720px,76vw)!important;
+  height:auto!important;
+  max-height:none!important;
+  padding:22px 22px 18px 26px!important;
+  overflow:visible!important;
+  border:0!important;
+  border-radius:0 22px 22px 0!important;
+  background:linear-gradient(112deg,rgba(250,253,252,.985),rgba(239,247,246,.97))!important;
+  color:var(--rail-ink)!important;
+  box-shadow:12px 12px 38px rgba(38,72,78,.105),inset 0 1px rgba(255,255,255,.9)!important;
+  -webkit-backdrop-filter:blur(28px) saturate(1.12)!important;
+  backdrop-filter:blur(28px) saturate(1.12)!important;
+}
+#live-view .live-guide-head{
+  height:54px!important;
+  margin:0 0 15px!important;
+  padding:0 2px 12px 0!important;
+  border-bottom:1px solid var(--rail-line)!important;
+  gap:12px!important;
+}
+#live-view .live-guide-head b{font-size:clamp(17px,1.05vw,20px)!important;font-weight:650!important;letter-spacing:.015em!important;color:#1d3b46!important}
+#live-view .live-guide-head span{font-size:11px!important;color:var(--rail-muted)!important}
+#live-view #refresh-live{width:36px!important;height:36px!important;flex:0 0 36px!important;border:1px solid rgba(57,99,108,.2)!important;background:rgba(255,255,255,.78)!important;color:#416a74!important;box-shadow:0 2px 7px rgba(38,72,78,.06)!important}
+#live-view .live-layout{
+  display:grid!important;
+  grid-template-columns:minmax(116px,25%) minmax(0,1fr)!important;
+  gap:16px!important;
+  height:calc(100% - 69px)!important;
+  max-height:none!important;
+  min-height:0!important;
+  overflow:hidden!important;
+  align-items:stretch!important;
+}
+#live-view #live-sidebar{
+  min-width:0!important;
+  padding:5px 10px 8px 0!important;
+  border:0!important;
+  border-right:1px solid var(--rail-line)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain!important;
+  scrollbar-width:thin;
+  scrollbar-color:rgba(104,137,141,.25) transparent;
+}
+#live-view #group-list{display:flex!important;flex-direction:column!important;gap:5px!important;min-width:0!important}
+#live-view .group-button{
+  width:100%!important;min-width:0!important;min-height:42px!important;
+  display:flex!important;align-items:center!important;justify-content:space-between!important;
+  gap:8px!important;padding:9px 10px!important;
+  border:1px solid transparent!important;border-radius:9px!important;
+  background:transparent!important;color:#627b82!important;
+  font-size:clamp(12px,.78vw,14px)!important;font-weight:520!important;line-height:1.25!important;
+  text-align:left!important;white-space:normal!important;
+  transition:background .18s ease,color .18s ease,border-color .18s ease,transform .18s ease!important;
+}
+#live-view .group-button small{flex:0 0 auto;margin-left:auto;color:#8da0a3!important;font-size:10px!important;font-variant-numeric:tabular-nums!important}
+#live-view .group-button:hover{background:rgba(255,255,255,.72)!important;color:#294e59!important}
+#live-view .group-button.selected{
+  background:rgba(255,255,255,.94)!important;color:#173f4b!important;
+  border-color:rgba(205,165,109,.46)!important;
+  box-shadow:0 2px 9px rgba(39,75,82,.07),inset 2px 0 #cda56d!important;
+  font-weight:680!important;
+}
+#live-view .group-button:focus-visible,
+#live-view .channel-play:focus-visible,
+#live-view .favorite-toggle:focus-visible{
+  outline:2px solid #5b929c!important;outline-offset:2px!important;
+  box-shadow:0 0 0 4px rgba(91,146,156,.16)!important;
+  transform:scale(1.015)!important;
+}
+#live-view .live-channels{
+  min-width:0!important;height:100%!important;max-height:none!important;
+  padding:2px 4px 8px 0!important;overflow-x:hidden!important;overflow-y:auto!important;
+  overscroll-behavior:contain!important;scrollbar-width:thin;
+  scrollbar-color:rgba(104,137,141,.25) transparent;
+}
+#live-view .channel-heading{margin:1px 0 11px!important;min-height:28px!important;gap:8px!important}
+#live-view .channel-heading h3{font-size:clamp(13px,.9vw,16px)!important;font-weight:650!important;color:#294b55!important;letter-spacing:.01em!important}
+#live-view .channel-heading span{font-size:10px!important;color:#84979a!important;white-space:nowrap!important}
+#live-view .channel-grid,
+#live-view.sports-view .channel-grid{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  align-items:stretch!important;gap:7px!important;max-height:none!important;overflow:visible!important;
+}
+#live-view .channel-card,
+#live-view.sports-view .channel-card{
+  position:relative!important;display:flex!important;align-items:center!important;
+  width:100%!important;min-width:0!important;min-height:54px!important;height:auto!important;
+  aspect-ratio:auto!important;gap:3px!important;padding:3px 5px!important;
+  border:1px solid rgba(57,94,101,.09)!important;border-radius:10px!important;
+  background:rgba(255,255,255,.62)!important;overflow:hidden!important;
+  box-shadow:0 1px 4px rgba(38,72,78,.035)!important;
+  transition:background .18s ease,border-color .18s ease,box-shadow .18s ease!important;
+}
+#live-view .channel-card:hover,
+#live-view.sports-view .channel-card:hover{
+  background:rgba(255,255,255,.96)!important;border-color:rgba(205,165,109,.48)!important;
+  box-shadow:0 3px 10px rgba(38,72,78,.075)!important;
+}
+#live-view .channel-play,
+#live-view.sports-view .channel-play{
+  display:flex!important;align-items:center!important;min-width:0!important;min-height:46px!important;
+  height:auto!important;flex:1 1 auto!important;width:auto!important;gap:7px!important;
+  padding:3px 4px!important;border:0!important;border-radius:7px!important;
+  background:transparent!important;color:#294b55!important;text-align:left!important;
+}
+#live-view .channel-logo,
+#live-view.sports-view .channel-logo{
+  width:32px!important;height:32px!important;flex:0 0 32px!important;
+  border-radius:7px!important;background:#e9f1f0!important;color:#557d84!important;
+}
+#live-view .channel-play b,
+#live-view.sports-view .channel-play b{
+  min-width:0!important;max-width:none!important;flex:1 1 auto!important;
+  overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+  color:#294b55!important;font-size:clamp(11px,.72vw,13px)!important;font-weight:620!important;
+}
+#live-view .channel-play .route-count{flex:0 0 auto!important;margin:0!important;padding:2px 5px!important;font-size:9px!important}
+#live-view .channel-play i{flex:0 0 auto!important;margin:0!important;color:#79979a!important;font-size:10px!important}
+#live-view .favorite-toggle{position:static!important;flex:0 0 25px!important;width:25px!important;height:30px!important;margin:0!important;border:0!important;border-radius:7px!important;background:transparent!important;color:#a18a66!important;font-size:15px!important}
+#live-view .favorite-toggle:hover{background:rgba(205,165,109,.12)!important;color:#8c6838!important}
+#live-view .source-note{margin:12px 0 0!important;padding:9px 2px 0!important;border-top:1px solid var(--rail-line)!important;color:#829699!important;font-size:9px!important;line-height:1.5!important}
+#live-view .live-guide-edge{
+  top:0!important;right:-1px!important;width:40px!important;height:100%!important;
+  overflow:visible!important;pointer-events:none!important;
+}
+#live-view .live-guide-edge .sail-fill{
+  fill:rgba(239,247,246,.985)!important;stroke:none!important;
+}
+#live-view .live-guide-edge .sail-edge{
+  fill:none!important;stroke:#cda56d!important;stroke-width:1px!important;
+  opacity:.98!important;vector-effect:non-scaling-stroke!important;
+}
+#live-view .live-guide-edge .sail-glow{display:none!important}
+@media(max-width:900px){
+  #live-view .live-guide,#live-view.sports-view .live-guide{
+    top:66px!important;bottom:clamp(72px,9vh,88px)!important;
+    width:min(76vw,620px)!important;max-width:76vw!important;
+    padding:17px 17px 14px 19px!important;
+  }
+  #live-view .live-layout{grid-template-columns:minmax(104px,27%) minmax(0,1fr)!important;gap:11px!important}
+  #live-view .group-button{min-height:39px!important;padding:8px 8px!important}
+  #live-view .channel-grid,#live-view.sports-view .channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+}
+@media(max-width:600px){
+  #live-view .live-guide,#live-view.sports-view .live-guide{
+    top:62px!important;bottom:76px!important;width:min(92vw,480px)!important;max-width:92vw!important;
+    padding:13px 13px 12px 15px!important;
+  }
+  #live-view .live-layout{grid-template-columns:minmax(92px,28%) minmax(0,1fr)!important;gap:8px!important}
+  #live-view .channel-grid,#live-view.sports-view .channel-grid{grid-template-columns:minmax(0,1fr)!important}
+  #live-view .channel-logo,#live-view.sports-view .channel-logo{width:29px!important;height:29px!important;flex-basis:29px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #live-view .group-button,#live-view .channel-card,#live-view .channel-play{transition:none!important}
+}
