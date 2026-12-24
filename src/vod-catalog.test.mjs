@@ -33,10 +33,12 @@ test('source board classification follows real category metadata before source l
   assert.equal(classifyBoard('标准 CMS 源'),'影视点播')
 })
 
-test('built-in source catalogue only admits sample-verified cookie-free APIs', async()=>{
+test('built-in source catalogue only admits real first-frame-verified cookie-free APIs', async()=>{
   const source=await import('./vod-catalog.js')
   assert.equal(typeof source.mountVodCatalog,'function')
-  assert.ok(Array.isArray(source.BUILTIN_DEFAULT_SOURCES)); assert.ok(source.BUILTIN_DEFAULT_SOURCES.every(row=>row.builtin===true&&row.type==='cms'&&(row.api.startsWith('http://')||row.api.startsWith('https://'))))
+  assert.ok(Array.isArray(source.BUILTIN_DEFAULT_SOURCES));
+  assert.ok(source.BUILTIN_DEFAULT_SOURCES.every(row=>row.builtin===true&&row.type==='cms'&&(row.api.startsWith('http://')||row.api.startsWith('https://'))));
+  assert.equal(source.BUILTIN_DEFAULT_SOURCES.length, 0, 'byte-range checks alone must not become default playable sources')
 })
 
 test('UZ compatibility filter isolates JAR, remote JS, auth and cookie entries without executing them',()=>{

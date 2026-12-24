@@ -275,6 +275,60 @@ object SourceHttp {
 data class VerifiedCmsSource(val name: String, val api: String)
 
 object VodManifestParser {
+    fun healthSummary(json: String): List<String> {
+        val root = JSONObject(json)
+        val lines = mutableListOf<String>()
+        val environment = root.optJSONObject("probeEnvironment")
+        if (environment != null) lines += "探测环境：托管运行器（地区未假定）；未执行真实播放器首帧测试。"
+        val providers = root.optJSONArray("providers")
+        if (providers != null) for (index in 0 until providers.length()) {
+            val provider = providers.optJSONObject(index) ?: continue
+            val name = provider.optString("name").ifBlank { "未命名来源" }
+            val config = provider.optString("configStatus", provider.optString("status", "unknown"))
+            val sample = provider.optString("samplePlaybackStatus", "not-tested")
+            val firstFrame = provider.optString("firstFrameStatus", "not-tested")
+            val candidates = provider.optInt("candidateSites", 0)
+            val readable = provider.optInt("mediaReadableSites", provider.optInt("cookieFreeSites", 0))
+            val verified = provider.optInt("verifiedSites", 0)
+            val stage = when {
+                provider.optBoolean("requires_spider_jar") -> "依赖未启用的本地插件"
+                config == "unreachable" -> "接口不可访问"
+                verified > 0 && sample == "first-frame-verified" && firstFrame == "verified" -> "真实首帧已验证"
+                readable > 0 -> "媒体字节样本可读，真实首帧待测"
+                config == "reachable" -> "接口可访问，媒体与首帧待验证"
+                else -> "候选待测"
+            }
+            lines += name + " · " + stage + " · 候选 " + candidates + " / 分类可读 " + provider.optInt("categoryReadableSites", 0) + " / 详情可读 " + provider.optInt("detailReadableSites", 0) + " / 播放地址 " + provider.optInt("playbackUrlSites", 0) + " / 字节样本 " + readable + " / 首帧 " + verified
+            val pool = provider.optJSONArray("candidatePool")
+            if (pool != null) for (candidateIndex in 0 until minOf(pool.length(), 5)) {
+                val candidate = pool.optJSONObject(candidateIndex) ?: continue
+                val candidateName = candidate.optString("name").ifBlank { "未命名候选" }
+                val verification = candidate.optString("verificationStatus", "not-tested")
+                val categoryStatus = candidate.optString("categoryStatus", "not-tested")
+                val detailStatus = candidate.optString("detailStatus", "not-tested")
+                val urlStatus = candidate.optString("playbackUrlStatus", "not-tested")
+                val candidateStage = when (verification) {
+                    "sample-verified", "first-frame-verified" -> "真实首帧已验证"
+                    "media-sample-readable" -> "媒体字节样本可读，真实首帧待测"
+                    "detail-unavailable-or-invalid", "detail-empty" -> "详情接口待验证"
+                    "detail-has-no-playback-url" -> "未返回播放地址"
+                    "list-unavailable-or-invalid", "list-empty" -> "分类列表待验证"
+                    "not-tested" -> "候选尚未探测"
+                    else -> "候选待核验"
+                }
+                lines += "  · " + candidateName + "： " + candidateStage + "（分类 " + categoryStatus + " / 详情 " + detailStatus + " / 播放地址 " + urlStatus + "）"
+            }
+        }
+        val public = root.optJSONArray("publicCmsApis")
+        if (public != null) for (index in 0 until public.length()) {
+            val item = public.optJSONObject(index) ?: continue
+            val name = item.optString("name").ifBlank { "公开 CMS" }
+            val stage = if (item.optString("samplePlaybackStatus") == "first-frame-verified" && item.optString("firstFrameStatus") == "verified") "真实首帧已验证" else if (item.optString("mediaSampleStatus") == "byte-range-readable") "媒体字节样本可读，真实首帧待测" else "分类 / 详情 / 媒体待验证"
+            lines += name + " · " + stage
+        }
+        return lines
+    }
+
     fun parse(json: String): List<VerifiedCmsSource> {
         val root = JSONObject(json)
         val found = linkedMapOf<String, VerifiedCmsSource>()
@@ -285,7 +339,8 @@ object VodManifestParser {
                 val api = site.optString("api").trim()
                 val status = site.optString("status")
                 val playback = site.optString("samplePlaybackStatus")
-                if (status != "online" || playback != "sample-verified") continue
+                val firstFrame = site.optString("firstFrameStatus")
+                if (status != "online" || playback != "first-frame-verified" || firstFrame != "verified") continue
                 if (!api.startsWith("https://", true) && !api.startsWith("http://", true)) continue
                 val name = site.optString("name").ifBlank { providerName.ifBlank { "公开 CMS" } }
                 found.putIfAbsent(api, VerifiedCmsSource(name, api))

@@ -57,6 +57,7 @@ class MainActivity : Activity() {
 
     private val handler = Handler(Looper.getMainLooper())
     private val sourceManager by lazy { SourceManager(this) }
+    private val routePreferenceStore by lazy { RoutePreferenceStore(this) }
     private val watchHistory by lazy { WatchHistory(this) }
     private val episodeSkipStore by lazy { EpisodeSkipStore(this) }
     private val danmakuStore by lazy { DanmakuStore(this) }
@@ -102,6 +103,16 @@ class MainActivity : Activity() {
     private var activeSessionId: String? = null
     private var sessionGeneration = 0L
     private var routeIndex = 0
+    private var activeRouteChannelId = ""
+    private var activeSessionTitle = ""
+    private var manualRouteSelectedForSession = false
+    private var pendingZapTask: Runnable? = null
+    private var pendingZapIndex = -1
+    private var pendingChannelZapTask: Runnable? = null
+    private var pendingChannelZapEntry: LiveChannelEntry? = null
+    private var initialLiveAutostartDone = false
+    private var autoStartInProgress = false
+    private val autoStartFallbackQueue = mutableListOf<LiveChannelEntry>()
     private var routes: List<String> = emptyList()
     private var routeMetadata: List<ParsedRoute> = emptyList()
     private var httpDataSourceFactory: OkHttpDataSource.Factory? = null
@@ -493,18 +504,18 @@ class MainActivity : Activity() {
 
     private fun beginPlayback(connectingTitle: String? = null) {
         playbackRequestLabel = connectingTitle?.takeIf { it.isNotBlank() }
-        val parsed = routeInput.text.toString()
+        val parsedInput = routeInput.text.toString()
             .lineSequence()
             .map { it.trim() }
             .filter { it.startsWith("https://") || it.startsWith("http://") }
             .distinct()
             .toList()
-        if (parsed.isEmpty()) {
+        if (parsedInput.isEmpty()) {
             updateStatus("请先输入至少一条 http(s) 播放地址")
             routeInput.requestFocus()
             return
         }
-        val blockedHttp = parsed.firstOrNull { !NetworkCompat.isUrlAllowed(it, currentSourceId) }
+        val blockedHttp = parsedInput.firstOrNull { !NetworkCompat.isUrlAllowed(it, currentSourceId) }
         if (blockedHttp != null) {
             updateStatus("安全策略已阻止未获逐源授权的公网或私网明文 HTTP 地址")
             routeInput.requestFocus()
@@ -515,13 +526,31 @@ class MainActivity : Activity() {
         enterFullscreenPlayback()
         videoContainer.post { videoContainer.requestFocus() }
 
-        if (routeMetadata.size != parsed.size || routeMetadata.map { it.url } != parsed) {
+        if (routeMetadata.size != parsedInput.size || routeMetadata.map { it.url } != parsedInput) {
             val ua = userAgentInput.text.toString().trim().ifBlank { null }
             val ref = refererInput.text.toString().trim().ifBlank { null }
-            routeMetadata = parsed.map { ParsedRoute(it, ua, ref) }
+            routeMetadata = parsedInput.map { ParsedRoute(it, ua, ref) }
         }
 
+        activeRouteChannelId = currentPlaybackTitle.ifBlank { playbackRequestLabel.orEmpty() }
+            .ifBlank { "direct-" + parsedInput.first() }
+        val orderedUrls = routePreferenceStore.orderRoutes(activeRouteChannelId, parsedInput)
+        if (orderedUrls.isEmpty()) {
+            invalidateSession()
+            releasePlayerOnly()
+            updatePlaybackState(PlaybackUiState.FAILED)
+            updateStatus("当前频道的线路均已被本机标记为错流；可在播放菜单中撤销拉黑")
+            routeInput.requestFocus()
+            return
+        }
+        val metadataByUrl = routeMetadata.associateBy { it.url }
+        routeMetadata = orderedUrls.mapNotNull { metadataByUrl[it] }
+        val parsed = routeMetadata.map { it.url }
+        manualRouteSelectedForSession = false
+        activeSessionTitle = currentPlaybackTitle.ifBlank { playbackRequestLabel.orEmpty() }
+
         invalidateSession()
+        releasePlayerOnly()
         val generation = sessionGeneration
         activeSessionId = UUID.randomUUID().toString()
         sessionStartedAtMs = System.currentTimeMillis()
@@ -592,6 +621,12 @@ class MainActivity : Activity() {
             override fun onRenderedFirstFrame() {
                 if (generation != sessionGeneration || activeSessionId == null) return
                 firstFrameRendered = true
+                routes.getOrNull(routeIndex)?.let { route -> routePreferenceStore.rememberSuccess(activeRouteChannelId, route, manualRouteSelectedForSession) }
+                if (livePlaybackSession) {
+                    recordSuccessfulLiveChannel(activeSessionTitle)
+                    autoStartInProgress = false
+                    autoStartFallbackQueue.clear()
+                } else currentSourceId?.let { sourceId -> getSharedPreferences("vela_vod_preferences", MODE_PRIVATE).edit().putString("preferred_source_id", sourceId).apply() }
                 updatePlaybackState(PlaybackUiState.PLAYING)
                 if (pendingResumePositionMs > 0L) { exo.seekTo(pendingResumePositionMs); pendingResumePositionMs = 0L }
                 cancelFirstFrameTimeout()
@@ -639,6 +674,16 @@ class MainActivity : Activity() {
         stopMpvFallback()
         if (routeIndex !in routes.indices) {
             updatePlaybackState(PlaybackUiState.FAILED)
+            if (livePlaybackSession && autoStartInProgress && autoStartFallbackQueue.isNotEmpty()) {
+                val fallback = autoStartFallbackQueue.removeAt(0)
+                updateStatus("首选频道未能显示首帧，自动回退到：" + fallback.channel.name)
+                releasePlayerOnly()
+                activeSessionId = null
+                playLiveChannel(fallback.channel, fallback.sourceId, isAutoStartFallback = true)
+                return
+            }
+            autoStartInProgress = false
+            autoStartFallbackQueue.clear()
             updateStatus("所有线路均未能播放，请检查源地址或网络")
             releasePlayerOnly()
             activeSessionId = null
@@ -723,6 +768,12 @@ class MainActivity : Activity() {
             onVideoReady = {
                 if (generation == sessionGeneration && activeSessionId != null && usingMpvFallback) {
                     firstFrameRendered = true
+                    routes.getOrNull(routeIndex)?.let { route -> routePreferenceStore.rememberSuccess(activeRouteChannelId, route, manualRouteSelectedForSession) }
+                    if (livePlaybackSession) {
+                        recordSuccessfulLiveChannel(currentPlaybackTitle)
+                        autoStartInProgress = false
+                        autoStartFallbackQueue.clear()
+                    } else currentSourceId?.let { sourceId -> getSharedPreferences("vela_vod_preferences", MODE_PRIVATE).edit().putString("preferred_source_id", sourceId).apply() }
                     updatePlaybackState(PlaybackUiState.PLAYING)
                     if (pendingResumePositionMs > 0L) { mpvFallbackView?.seekTo(pendingResumePositionMs); pendingResumePositionMs = 0L }
                     mpvFallbackTimeout?.let(handler::removeCallbacks)
@@ -800,6 +851,7 @@ class MainActivity : Activity() {
     private fun selectPlaybackRoute(index: Int, reason: String) {
         if (activeSessionId == null || index !in routes.indices || index == routeIndex) return
         routeIndex = index
+        manualRouteSelectedForSession = true
         routeList.setSelection(index)
         diagnostics.log(activeSessionId!!, "ROUTE_MANUAL_SELECT", "$reason -> ${index + 1}")
         startRoute(sessionGeneration)
@@ -1016,8 +1068,8 @@ class MainActivity : Activity() {
 
     private fun showPlaybackMenu() {
         if (activeSessionId == null) return
-        val items = mutableListOf("选择播放线路")
-        val actions = mutableListOf<() -> Unit>({ showRoutePicker() })
+        val items = mutableListOf("选择播放线路", "将当前线路标记为错流", "撤销当前频道的线路拉黑")
+        val actions = mutableListOf<() -> Unit>({ showRoutePicker() }, { blockCurrentRoute() }, { showBlockedRouteManager() })
         if (currentEpisodeIndex > 0) {
             items += "设为片头结束点"; actions += { setCurrentIntroMarker() }
             items += "设为片尾开始点"; actions += { setCurrentOutroMarker() }
@@ -1034,6 +1086,48 @@ class MainActivity : Activity() {
             .show().also { styleDialog(it) }
     }
 
+    private fun blockCurrentRoute() {
+        val route = routes.getOrNull(routeIndex) ?: return
+        if (activeRouteChannelId.isBlank()) return
+        routePreferenceStore.blockRoute(activeRouteChannelId, route, "用户确认该频道线路为错流")
+        activeSessionId?.let { diagnostics.log(it, "ROUTE_BLOCKED", routePreferenceStore.routeHashForDisplay(route).take(16)) }
+        pendingResumePositionMs = player?.currentPosition?.coerceAtLeast(0L) ?: 0L
+        manualRouteSelectedForSession = false
+        val metadataByUrl = routeMetadata.associateBy { it.url }
+        val remaining = routePreferenceStore.orderRoutes(activeRouteChannelId, routes)
+        if (remaining.isNotEmpty()) {
+            routes = remaining
+            routeMetadata = remaining.mapNotNull { metadataByUrl[it] }
+            routeIndex = 0
+            routeList.adapter = remoteListAdapter(routeMetadata.mapIndexed { index, item ->
+                "线路" + (index + 1) + "  " + item.url.take(42)
+            })
+            startRoute(sessionGeneration)
+        } else {
+            Toast.makeText(this, "已按当前频道 + 当前线路精准拉黑；可随时撤销。当前画面继续播放。", Toast.LENGTH_LONG).show()
+        }
+    }
+
+    private fun showBlockedRouteManager() {
+        if (activeRouteChannelId.isBlank()) return
+        val records = routePreferenceStore.blockedRoutes(activeRouteChannelId)
+        if (records.isEmpty()) {
+            Toast.makeText(this, "当前频道没有已拉黑线路", Toast.LENGTH_SHORT).show()
+            return
+        }
+        val labels = records.mapIndexed { index, record ->
+            (index + 1).toString() + ". " + record.routeHash.take(12) + " · " + record.reason
+        }.toTypedArray()
+        AlertDialog.Builder(this).setTitle("撤销当前频道的错流拉黑")
+            .setItems(labels) { _, which ->
+                records.getOrNull(which)?.let { record ->
+                    if (routePreferenceStore.unblockRoute(activeRouteChannelId, record.routeHash)) {
+                        Toast.makeText(this, "已撤销该线路拉黑；下次播放可重新尝试", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            }.setNegativeButton("关闭", null).show().also { styleDialog(it) }
+    }
+
     private fun showRoutePicker() {
         if (activeSessionId == null || routes.isEmpty()) return
         AlertDialog.Builder(this)
@@ -1046,6 +1140,21 @@ class MainActivity : Activity() {
             }
             .setNegativeButton("关闭", null)
             .show().also { styleDialog(it) }
+    }
+
+    private fun queueRemoteRouteStep() {
+        if (routes.size < 2 || activeSessionId == null) return
+        val base = if (pendingZapIndex >= 0) pendingZapIndex else routeIndex
+        pendingZapIndex = (base + 1) % routes.size
+        pendingZapTask?.let(handler::removeCallbacks)
+        val task = Runnable {
+            val target = pendingZapIndex
+            pendingZapTask = null
+            pendingZapIndex = -1
+            if (target in routes.indices) selectPlaybackRoute(target, "遥控器连按停顿后切换")
+        }
+        pendingZapTask = task
+        handler.postDelayed(task, 120L)
     }
 
     private fun switchToNextRoute(generation: Long, reason: String) {
@@ -1107,6 +1216,12 @@ class MainActivity : Activity() {
     }
 
     private fun invalidateSession() {
+        pendingChannelZapTask?.let(handler::removeCallbacks)
+        pendingChannelZapTask = null
+        pendingChannelZapEntry = null
+        pendingZapTask?.let(handler::removeCallbacks)
+        pendingZapTask = null
+        pendingZapIndex = -1
         sessionGeneration += 1
         activeSessionId = null
         cancelFirstFrameTimeout()
@@ -1177,8 +1292,8 @@ class MainActivity : Activity() {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
     
             val controls = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER
+                orientation = LinearLayout.VERTICAL
+                gravity = Gravity.CENTER_HORIZONTAL
                 setPadding(dp(8), dp(5), dp(8), dp(5))
                 background = GradientDrawable(
                     GradientDrawable.Orientation.TOP_BOTTOM,
@@ -1189,6 +1304,35 @@ class MainActivity : Activity() {
                 }
                 elevation = dp(12).toFloat()
             }
+            val moduleDock = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+            }
+            val actionRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+            }
+            controls.addView(moduleDock)
+            controls.addView(actionRow)
+            fun module(title: String, action: () -> Unit) {
+                val button = Button(this).apply {
+                    text = title
+                    isAllCaps = false
+                    textSize = 11f
+                    minHeight = dp(36)
+                    setPadding(dp(8), 0, dp(8), 0)
+                    setTextColor(Color.WHITE)
+                    setOnClickListener { resetPlaybackControlsTimer(); action() }
+                }
+                moduleDock.addView(button, LinearLayout.LayoutParams(0, dp(38), 1f).apply {
+                    marginStart = dp(3); marginEnd = dp(3)
+                })
+            }
+            module("电视直播") { showLiveDrawer() }
+            module("体育赛事") { showLiveDrawer("⚽ 赛事直播") }
+            module("影视点播") { showCmsSourcePicker("电影") }
+            module("家庭云港") { showSourceManager() }
+
             fun control(title: String, action: () -> Unit): Button {
                 val button = Button(this).apply {
                     text = title
@@ -1206,7 +1350,7 @@ class MainActivity : Activity() {
                         false
                     }
                 }
-                controls.addView(button, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)).apply {
+                actionRow.addView(button, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(42)).apply {
                     marginStart = dp(3); marginEnd = dp(3)
                 })
                 return button
@@ -1459,7 +1603,7 @@ class MainActivity : Activity() {
                 actionButton(if (source.kind == "WEBDAV") "浏览网盘" else if (source.kind == "VOD_MANIFEST") "浏览影视目录" else "立即加载 / 切换") {
                     if (source.kind == "WEBDAV") browseWebDav(source, source.config.optString("url"))
                     else if (source.kind == "M3U") loadLiveSource(source, onlyThisSource = source.id == "vela-default-velatv-sports")
-                    else if (source.kind == "VOD_MANIFEST") showVodManifest(source)
+                    else if (source.kind == "VOD_MANIFEST") showVodManifest(source, "影视点播")
                     else showCmsBrowser(source)
                 }
                 actionButton(if (source.kind == "WEBDAV") "刷新目录" else "刷新") {
@@ -1627,7 +1771,7 @@ class MainActivity : Activity() {
                     val selectedChannel = rows.indexOfFirst { it.channel.name == previousChannelName }
                     channelList.setSelection(selectedChannel.coerceAtLeast(0))
                     channelList.setOnItemClickListener { _, _, index, _ ->
-                        rows.getOrNull(index)?.let { playLiveChannel(it.channel, it.sourceId) }
+                        rows.getOrNull(index)?.let { queueLiveChannelZap(it) }
                     }
                 }
                 groupList.setOnItemClickListener { _, _, position, _ -> showGroup(position) }
@@ -1652,6 +1796,22 @@ class MainActivity : Activity() {
                     getSharedPreferences("vela_settings", MODE_PRIVATE).edit().putString("live_last_refresh", refreshedAt).apply()
                     Toast.makeText(this, summary, Toast.LENGTH_LONG).show()
                     if (failures.isNotEmpty()) Toast.makeText(this, failures.joinToString("\n"), Toast.LENGTH_LONG).show()
+                    if (!initialLiveAutostartDone && activeSessionId == null && aggregated.isNotEmpty()) {
+                        initialLiveAutostartDone = true
+                        val lastSuccessful = getSharedPreferences("vela_recent_live_channels", MODE_PRIVATE)
+                            .getString("last_successful_channel", null)
+                        val target = aggregated.firstOrNull { it.channel.name == lastSuccessful && it.channel.routes.isNotEmpty() }
+                            ?: aggregated.firstOrNull { normalizeChannelMatchKey(it.channel.name).startsWith(normalizeChannelMatchKey("CCTV-1")) && it.channel.routes.isNotEmpty() }
+                            ?: aggregated.firstOrNull { it.channel.routes.isNotEmpty() }
+                        target?.let { entry ->
+                            autoStartFallbackQueue.clear()
+                            autoStartFallbackQueue.addAll(aggregated.filter {
+                                normalizeChannelMatchKey(it.channel.name) != normalizeChannelMatchKey(entry.channel.name) && it.channel.routes.isNotEmpty()
+                            }.sortedByDescending { it.channel.routes.any { route -> route.latencyMs != null } })
+                            autoStartInProgress = true
+                            handler.post { if (activeSessionId == null && !isFinishing) playLiveChannel(entry.channel, entry.sourceId, isAutoStartFallback = true) }
+                        }
+                    }
                 }
             }
         }
@@ -1668,7 +1828,7 @@ class MainActivity : Activity() {
             return listOf(".m3u8", ".mp4", ".flv", ".ts", ".m4v", ".mpd", ".mov", ".mkv").any { path.endsWith(it) }
     }
 
-    private fun showLiveDrawer() {
+    private fun showLiveDrawer(preferredGroup: String? = null) {
         if (isFinishing) return
         if (loadedLiveChannels.isEmpty()) {
             Toast.makeText(this, "正在读取真实频道列表，请稍后重试", Toast.LENGTH_SHORT).show()
@@ -1682,7 +1842,7 @@ class MainActivity : Activity() {
             setPadding(dp(10), dp(12), dp(10), dp(12))
             background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
         }
-        panel.addView(label("电视直播", 18, Color.rgb(36, 62, 68)).apply {
+        panel.addView(label(if (preferredGroup == "⚽ 赛事直播") "体育赛事" else "电视直播", 18, Color.rgb(36, 62, 68)).apply {
             setPadding(dp(6), dp(4), 0, dp(10))
         })
         val columns = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -1715,7 +1875,7 @@ class MainActivity : Activity() {
             channelsView.setOnItemClickListener { _, _, index, _ ->
                 rows.getOrNull(index)?.let { entry ->
                     liveDrawerDialog?.dismiss()
-                    playLiveChannel(entry.channel, entry.sourceId)
+                    queueLiveChannelZap(entry)
                 }
             }
             channelsView.setOnItemSelectedListener(object : android.widget.AdapterView.OnItemSelectedListener {
@@ -1779,8 +1939,9 @@ class MainActivity : Activity() {
                 false
             }
         }
-        groupsView.setSelection(0)
-        showGroup(0)
+        val initialGroup = groups.indexOf(preferredGroup).takeIf { it >= 0 } ?: 0
+        groupsView.setSelection(initialGroup)
+        showGroup(initialGroup)
         groupsView.requestFocus()
         resetDrawerHideTimer()
         styleRemoteControls(dialog.window?.decorView)
@@ -1821,6 +1982,11 @@ class MainActivity : Activity() {
             .setDuration(220L)
             .withEndAction { if (liveDrawerDialog === dialog) dialog.dismiss() }
             .start()
+    }
+
+    private fun recordSuccessfulLiveChannel(name: String) {
+        if (name.isBlank()) return
+        getSharedPreferences("vela_recent_live_channels", MODE_PRIVATE).edit().putString("last_successful_channel", name).apply()
     }
 
     private fun recordRecentLiveChannel(name: String) {
@@ -1913,7 +2079,24 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun playLiveChannel(channel: ParsedChannel, sourceId: String? = null) {
+    private fun queueLiveChannelZap(entry: LiveChannelEntry) {
+        pendingChannelZapTask?.let(handler::removeCallbacks)
+        pendingChannelZapEntry = entry
+        val task = Runnable {
+            val selected = pendingChannelZapEntry
+            pendingChannelZapTask = null
+            pendingChannelZapEntry = null
+            if (selected != null && !isFinishing) playLiveChannel(selected.channel, selected.sourceId)
+        }
+        pendingChannelZapTask = task
+        handler.postDelayed(task, 120L)
+    }
+
+    private fun playLiveChannel(channel: ParsedChannel, sourceId: String? = null, isAutoStartFallback: Boolean = false) {
+        if (!isAutoStartFallback) {
+            autoStartInProgress = false
+            autoStartFallbackQueue.clear()
+        }
         if (channel.routes.isEmpty()) return
         routeMetadata = channel.routes
         routeInput.setText(channel.routes.joinToString("\n") { it.url })
@@ -2675,48 +2858,44 @@ class MainActivity : Activity() {
     private fun showCmsSourcePicker(category: String) {
         val sources = sourceManager.all().filter { it.enabled && it.kind == "CMS_JSON" }
         if (sources.isEmpty()) {
-            Toast.makeText(this, "请先在源管理中添加 CMS JSON 点播源", Toast.LENGTH_LONG).show()
-            showSourceManager()
+            val manifest = sourceManager.all().firstOrNull { it.enabled && it.kind == "VOD_MANIFEST" }
+            if (manifest != null) showVodManifest(manifest, category)
+            else {
+                Toast.makeText(this, "目前没有可用的默认点播源；可在源管理中添加自己的 CMS 源", Toast.LENGTH_LONG).show()
+                showSourceManager()
+            }
             return
         }
-        if (sources.size == 1) {
-            showCmsBrowser(sources.first())
-            return
-        }
-        AlertDialog.Builder(this).setTitle("$category · 选择点播源")
-            .setItems(sources.map { it.name }.toTypedArray()) { _, index -> showCmsBrowser(sources[index]) }
-            .setNegativeButton("关闭", null).show().also { styleDialog(it) }
+        val rememberedId = getSharedPreferences("vela_vod_preferences", MODE_PRIVATE).getString("preferred_source_id", null)
+        val preferred = sources.firstOrNull { it.id == rememberedId } ?: sources.first()
+        // Reuse the last successful source; do not ask the user to choose a source on every entry.
+        showCmsBrowser(preferred)
     }
 
-    private fun showVodManifest(source: VelaSource) {
+    private fun showVodManifest(source: VelaSource, category: String) {
         io.execute {
-            val result = runCatching {
-                VodManifestParser.parse(SourceHttp.get(source.config.getString("url"), sourceId = source.id))
-            }
+            val result = runCatching { SourceHttp.get(source.config.getString("url"), sourceId = source.id) }
             runOnUiThread {
-                result.onSuccess { providers ->
+                result.onSuccess { manifestJson ->
+                    val providers = VodManifestParser.parse(manifestJson)
+                    val health = VodManifestParser.healthSummary(manifestJson)
                     if (providers.isEmpty()) {
-                        Toast.makeText(this, "VELA 内置免 JAR 且实测可播默认点播源：0 条。请添加本机自导源。", Toast.LENGTH_LONG).show()
-                        showSourceManager()
-                    } else {
-                        AlertDialog.Builder(this).setTitle("已验证可播影视源 · ${providers.size}")
-                            .setItems(providers.map { it.name }.toTypedArray()) { _, index ->
-                                val provider = providers[index]
-                                showCmsBrowser(source.copy(
-                                    name = provider.name,
-                                    kind = "CMS_JSON",
-                                    config = JSONObject().put("url", provider.api)
-                                ))
-                            }.setPositiveButton("添加自定义 CMS 源") { _, _ -> showAddSourceDialog("CMS_JSON") }
+                        val detail = if (health.isEmpty()) "当前清单没有真实首帧验证通过的默认线路。" else health.joinToString("\n")
+                        AlertDialog.Builder(this).setTitle("来源健康度 · 暂无默认可播源")
+                            .setMessage(detail + "\n\n接口可访问不等于媒体可播放；未验证的候选源不会自动启用。")
+                            .setPositiveButton("添加本机源") { _, _ -> showSourceManager() }
                             .setNegativeButton("关闭", null).show().also { styleDialog(it) }
+                    } else {
+                        val provider = providers.first()
+                        Toast.makeText(this, "已自动选择真实首帧验证线路：" + provider.name, Toast.LENGTH_SHORT).show()
+                        showCmsBrowser(source.copy(name = provider.name, kind = "CMS_JSON", config = JSONObject().put("url", provider.api)))
                     }
-                }.onFailure {
-                    Toast.makeText(this, "影视源清单读取失败：${it.message}", Toast.LENGTH_LONG).show()
+                }.onFailure { error ->
+                    Toast.makeText(this, "影视源清单读取失败：" + (error.message ?: "未知错误"), Toast.LENGTH_LONG).show()
                 }
             }
         }
     }
-
     private fun showCmsBrowser(source: VelaSource) {
         val baseUrl = source.config.optString("url")
         AlertDialog.Builder(this).setTitle("${source.name} · CMS JSON")
@@ -3099,7 +3278,7 @@ class MainActivity : Activity() {
                     }
                     KeyEvent.KEYCODE_DPAD_RIGHT -> {
                         if (routes.size > 1) {
-                            selectPlaybackRoute((routeIndex + 1) % routes.size, "遥控器右键切换线路")
+                            queueRemoteRouteStep()
                             return true
                         }
                     }

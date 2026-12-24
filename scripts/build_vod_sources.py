@@ -7,6 +7,7 @@ remote JavaScript, JARs, Python, shell commands, or parser extensions.
 from __future__ import annotations
 
 import json
+import ipaddress
 from concurrent.futures import ThreadPoolExecutor
 import os
 import re
@@ -124,10 +125,29 @@ def is_safe_public_api_url(value: Any, base_url: str = "") -> bool:
     if not is_http_url(value, base_url):
         return False
     parsed = urllib.parse.urlsplit(urllib.parse.urljoin(base_url, str(value).strip()))
-    if parsed.username or parsed.password:
+    if parsed.username or parsed.password or not parsed.hostname:
         return False
+    host = parsed.hostname.rstrip(".").lower()
+    if host in {"localhost", "localhost.localdomain"} or host.endswith((".localhost", ".local", ".internal", ".lan", ".home.arpa")):
+        return False
+    try:
+        address = ipaddress.ip_address(host)
+        if not address.is_global:
+            return False
+    except ValueError:
+        pass
     sensitive = {"token", "access_token", "auth", "key", "api_key", "apikey", "password", "pwd", "cookie", "session"}
     return not any(key.lower() in sensitive for key, _ in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True))
+
+
+class SafePublicRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not is_safe_public_api_url(newurl):
+            raise urllib.error.URLError("redirect target is not a public HTTP(S) URL")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+SAFE_PUBLIC_OPENER = urllib.request.build_opener(SafePublicRedirectHandler)
 
 
 def normalize_site(item: Any, base_url: str) -> dict[str, Any] | None:
@@ -203,8 +223,10 @@ def collect_sites(payload: Any, base_url: str) -> list[dict[str, Any]]:
 def fetch(url: str) -> tuple[int, str, Any, int]:
     started = time.monotonic()
     request = urllib.request.Request(url, headers=HEADERS)
+    if not is_safe_public_api_url(url):
+        return 0, "", None, 0
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        with SAFE_PUBLIC_OPENER.open(request, timeout=TIMEOUT) as response:
             status = int(response.status)
             content_type = response.headers.get("Content-Type", "")
             body = response.read(MAX_BYTES + 1)
@@ -235,35 +257,94 @@ def extract_cms_play_urls(rows: list[dict[str, Any]]) -> list[str]:
     return candidates
 
 
-def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any] | None, int]:
-    """Only admit a CMS source after a real sample stream passes a byte probe."""
+def cms_category_rows(payload: Any) -> list[dict[str, Any]]:
+    if not isinstance(payload, dict):
+        return []
+    data = payload.get("data") if isinstance(payload.get("data"), dict) else {}
+    for value in (payload.get("class"), payload.get("class_list"), data.get("class"), data.get("class_list"), payload.get("categories")):
+        if isinstance(value, list):
+            return [row for row in value if isinstance(row, dict)]
+        if isinstance(value, dict) and isinstance(value.get("list"), list):
+            return [row for row in value["list"] if isinstance(row, dict)]
+    return []
+
+
+def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any], int]:
+    """Keep every safe candidate and record exactly how far verification progressed."""
     api = site["api"]
     started = time.monotonic()
+    checked = dict(site)
+    checked.update({
+        "status": "candidate",
+        "configStatus": "unverified",
+        "samplePlaybackStatus": "not-tested",
+        "mediaSampleStatus": "not-tested",
+        "firstFrameStatus": "not-tested",
+        "verificationStatus": "candidate-unverified",
+        "categoryStatus": "not-tested",
+        "categoryCount": 0,
+        "detailStatus": "not-tested",
+        "playbackUrlStatus": "not-tested",
+        "httpStatus": None,
+        "samplePlaybackChecks": [],
+    })
     status, content_type, payload, elapsed = fetch(cms_api_url(api, ac="list"))
+    checked["httpStatus"] = status or None
+    checked["contentType"] = content_type[:100]
+    checked["responseMs"] = elapsed
+    checked["configStatus"] = "reachable" if 200 <= status < 400 else "unreachable"
+    if not (200 <= status < 300 and isinstance(payload, dict)):
+        checked["verificationStatus"] = "list-unavailable-or-invalid"
+        return checked, elapsed
+
+    categories = cms_category_rows(payload)
+    checked["categoryCount"] = len(categories)
+    checked["categoryStatus"] = "readable" if categories else "not-exposed"
     rows = cms_rows(payload)
-    if not (200 <= status < 300 and isinstance(payload, dict) and rows):
-        return None, elapsed
+    if not rows:
+        checked["verificationStatus"] = "list-empty"
+        return checked, elapsed
     vod_id = str(rows[0].get("vod_id") or rows[0].get("id") or "").strip()
     if not vod_id:
-        return None, elapsed
+        checked["verificationStatus"] = "sample-missing-vod-id"
+        return checked, elapsed
+
     detail_status, _, detail_payload, detail_elapsed = fetch(cms_api_url(api, ac="detail", ids=vod_id))
+    if not (200 <= detail_status < 300 and isinstance(detail_payload, dict)):
+        checked["detailStatus"] = "unavailable"
+        checked["verificationStatus"] = "detail-unavailable-or-invalid"
+        checked["responseMs"] = elapsed + detail_elapsed
+        return checked, elapsed + detail_elapsed
     detail_rows = cms_rows(detail_payload)
-    if not (200 <= detail_status < 300 and detail_rows):
-        return None, elapsed + detail_elapsed
+    if not detail_rows:
+        checked["detailStatus"] = "empty"
+        checked["verificationStatus"] = "detail-empty"
+        checked["responseMs"] = elapsed + detail_elapsed
+        return checked, elapsed + detail_elapsed
+
+    checked["detailStatus"] = "readable"
     candidates = extract_cms_play_urls(detail_rows)
+    checked["playbackUrlStatus"] = "present" if candidates else "absent"
     if not candidates:
-        return None, elapsed + detail_elapsed
+        checked["verificationStatus"] = "detail-has-no-playback-url"
+        checked["responseMs"] = elapsed + detail_elapsed
+        return checked, elapsed + detail_elapsed
+
     checks = [probe_media_url(url) for url in candidates[:3]]
-    verified = [check for check in checks if check.get("verified")]
     total_ms = int((time.monotonic() - started) * 1000)
-    if not verified:
-        return None, total_ms
-    checked = dict(site)
-    checked["status"] = "online"
-    checked["responseMs"] = total_ms
-    checked["samplePlaybackStatus"] = "sample-verified"
     checked["samplePlaybackChecks"] = checks
+    checked["responseMs"] = total_ms
     checked["sampleTitle"] = str(detail_rows[0].get("vod_name") or "")[:120]
+    if any(check.get("verified") for check in checks):
+        checked["status"] = "online"
+        checked["mediaSampleStatus"] = "byte-range-readable"
+        checked["verificationStatus"] = "media-sample-readable"
+        # A byte-range probe is not a decoder/first-frame test. Never promote it to playable.
+        checked["samplePlaybackStatus"] = "not-tested"
+        checked["firstFrameStatus"] = "not-tested"
+    else:
+        checked["mediaSampleStatus"] = "not-readable"
+        checked["verificationStatus"] = "media-sample-not-readable"
     return checked, total_ms
 
 
@@ -289,9 +370,11 @@ def cms_rows(payload: Any) -> list[dict[str, Any]]:
 def probe_media_url(url: str) -> dict[str, Any]:
     """Probe a small byte range; this is a sample check, never a guarantee for every title."""
     started = time.monotonic()
+    if not is_safe_public_api_url(url):
+        return {"url": url, "httpStatus": 0, "verified": False, "error": "non-public URL blocked"}
     request = urllib.request.Request(url, headers={**HEADERS, "Range": "bytes=0-4095"}, method="GET")
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        with SAFE_PUBLIC_OPENER.open(request, timeout=TIMEOUT) as response:
             status = int(response.status)
             content_type = response.headers.get("Content-Type", "").lower()
             sample = response.read(4096)
@@ -317,7 +400,7 @@ def probe_public_cms(entry: Any) -> dict[str, Any] | None:
     name = str(entry.get("name") or "").strip()[:100]
     api = str(entry.get("api") or "").strip()
     parsed = urllib.parse.urlsplit(api)
-    if not name or parsed.scheme not in ("http", "https") or not parsed.netloc:
+    if not name or not is_safe_public_api_url(api):
         return None
     if parsed.username or parsed.password or parsed.fragment:
         return None
@@ -330,8 +413,12 @@ def probe_public_cms(entry: Any) -> dict[str, Any] | None:
         "status": "online" if 200 <= status < 400 and isinstance(payload, (dict, list)) else "unavailable",
         "httpStatus": status or None, "responseMs": elapsed, "contentType": content_type[:100],
         "cookieFree": True, "protocol": "MacCMS JSON API",
-        "samplePlaybackStatus": "unverified", "samplePlaybackChecks": [],
+        "categoryStatus": "not-tested", "categoryCount": 0, "detailStatus": "not-tested", "playbackUrlStatus": "not-tested",
+        "samplePlaybackStatus": "not-tested", "mediaSampleStatus": "not-tested", "firstFrameStatus": "not-tested", "samplePlaybackChecks": [],
     }
+    categories = cms_category_rows(payload)
+    record["categoryCount"] = len(categories)
+    record["categoryStatus"] = "readable" if categories else "not-exposed"
     if not rows:
         record["note"] = "API list returned no sample items; playback has not been verified."
         return record
@@ -342,13 +429,19 @@ def probe_public_cms(entry: Any) -> dict[str, Any] | None:
     detail_status, _, detail_payload, _ = fetch(cms_api_url(api, ac="detail", ids=vod_id))
     detail_rows = cms_rows(detail_payload)
     if not (200 <= detail_status < 400 and detail_rows):
+        record["detailStatus"] = "unavailable"
         record["note"] = "API list works, but detail endpoint could not be verified."
         return record
+    record["detailStatus"] = "readable"
     play_data = str(detail_rows[0].get("vod_play_url") or "")
     candidates = extract_cms_play_urls(detail_rows)
+    record["playbackUrlStatus"] = "present" if candidates else "absent"
     checks = [probe_media_url(url) for url in candidates[:3]]
     record["samplePlaybackChecks"] = checks
-    record["samplePlaybackStatus"] = "sample-verified" if any(c.get("verified") for c in checks) else "not-verified"
+    record["mediaSampleStatus"] = "byte-range-readable" if any(c.get("verified") for c in checks) else "not-readable"
+    record["samplePlaybackStatus"] = "not-tested"
+    record["firstFrameStatus"] = "not-tested"
+    record["verificationStatus"] = "media-sample-readable" if record["mediaSampleStatus"] == "byte-range-readable" else "media-sample-not-readable"
     record["note"] = "Only sampled media URLs were probed; this does not guarantee every title or device can play."
     return record
 
@@ -375,35 +468,57 @@ def build() -> dict[str, Any]:
         status, content_type, payload, elapsed = fetch(url)
         candidates = collect_sites(payload, url) if payload is not None else []
         excluded_sources = collect_excluded_sources(payload) if payload is not None else []
-        # Probe up to 50 standard CMS APIs concurrently; configuration reachability alone is not enough.
+        # Probe up to 50 standard CMS APIs; retain unverified candidates separately from playable defaults.
         with ThreadPoolExecutor(max_workers=8) as pool:
             probed = list(pool.map(probe_cms_site, candidates[:50]))
-        sites = [site for site, _ in probed if site is not None]
+        candidate_records = [site for site, _ in probed]
+        sites = [site for site in candidate_records if site.get("mediaSampleStatus") == "byte-range-readable"]
+        untested = [
+            {**site, "status": "candidate", "configStatus": "not-tested",
+             "samplePlaybackStatus": "not-tested", "mediaSampleStatus": "not-tested", "firstFrameStatus": "not-tested", "verificationStatus": "not-tested",
+             "disabled_by_default": True}
+            for site in candidates[len(probed):]
+        ]
         record: dict[str, Any] = {
             "name": name,
             "configUrl": url,
-            "status": ("requires_spider_jar" if excluded_sources and not sites
+            "status": ("requires_spider_jar" if excluded_sources and not candidates
                        else "online" if 200 <= status < 400 else "unavailable"),
-            "disabled_by_default": bool(excluded_sources and not sites),
-            "requires_spider_jar": bool(excluded_sources and not sites),
+            "configStatus": "reachable" if 200 <= status < 400 else "unreachable",
+            "samplePlaybackStatus": "not-tested",
+            "mediaSampleStatus": "byte-range-readable" if sites else "not-tested",
+            "firstFrameStatus": "not-tested",
+            "disabled_by_default": True,
+            "requires_spider_jar": bool(excluded_sources and not candidates),
             "excludedSources": excluded_sources,
             "httpStatus": status or None,
             "responseMs": elapsed,
             "contentType": content_type[:100],
             "candidateSites": len(candidates),
             "testedSites": len(probed),
-            "deadSites": sum(1 for site, _ in probed if site is None),
-            "untestedSites": max(0, len(candidates) - len(probed)),
+            "verifiedSites": 0,
+            "mediaReadableSites": len(sites),
+            "categoryReadableSites": sum(1 for site in candidate_records if site.get("categoryStatus") == "readable"),
+            "detailReadableSites": sum(1 for site in candidate_records if site.get("detailStatus") == "readable"),
+            "playbackUrlSites": sum(1 for site in candidate_records if site.get("playbackUrlStatus") == "present"),
+            "unverifiedSites": sum(1 for site in candidate_records if site.get("mediaSampleStatus") != "byte-range-readable"),
+            "interfaceUnreachableSites": sum(1 for site in candidate_records if site.get("configStatus") == "unreachable"),
+            "deadSites": None,
+            "untestedSites": len(untested),
             "cookieFreeSites": len(sites),
             "excludedPluginOrCookieSources": count_excluded_plugins(payload),
+            "candidatePool": candidate_records + untested,
             "sites": sites,
         }
-        # Retain last-known-good metadata when an upstream is temporarily down.
+        # Preserve stale last-known-good records for inspection, but never promote them as current defaults.
         if status == 0:
             old = next((p for p in previous.get("providers", []) if p.get("configUrl") == url), None)
             if old and old.get("sites"):
-                record["sites"] = old["sites"]
-                record["cookieFreeSites"] = len(old["sites"])
+                record["lastKnownGoodSites"] = [
+                    {**site, "status": "stale", "samplePlaybackStatus": "not-tested", "mediaSampleStatus": "stale-last-known-good",
+                     "firstFrameStatus": "not-tested", "verificationStatus": "stale-last-known-good", "disabled_by_default": True}
+                    for site in old["sites"]
+                ]
                 record["lastKnownGood"] = True
         providers.append(record)
 
@@ -412,6 +527,12 @@ def build() -> dict[str, Any]:
     return {
         "schemaVersion": 1,
         "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "probeEnvironment": {
+            "kind": "github-hosted-runner",
+            "region": "not-assumed",
+            "firstFrameTesting": "not-performed; requires real player/device verification",
+            "networkIdentity": "not-collected",
+        },
         "policy": {
             "defaultMode": "smart",
             "cookieRequiredSources": "excluded",
@@ -427,6 +548,7 @@ if __name__ == "__main__":
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     document = build()
     OUTPUT.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    total = sum(provider["cookieFreeSites"] for provider in document["providers"])
-    online = sum(provider["status"] == "online" for provider in document["providers"])
-    print(f"providers online={online}/{len(PROVIDERS)}, cookie-free sites={total}")
+    total = sum(provider["mediaReadableSites"] for provider in document["providers"])
+    reachable = sum(provider["configStatus"] == "reachable" for provider in document["providers"])
+    candidates = sum(provider["candidateSites"] for provider in document["providers"])
+    print(f"provider configs reachable={reachable}/{len(PROVIDERS)}, candidates={candidates}, media byte-samples readable={total}, real first-frames verified=0")

@@ -2,11 +2,11 @@ import { fetchTextCached } from './source-cache.js'
 import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 
 const STORE_KEY = 'vela-vod-local-sources'
-// Only sample-verified, cookie-free media endpoints become built-in defaults.
+// Only sources with an explicit real-device first-frame verification become built-in defaults.
 const verifiedBuiltinRows = [
   ...(sourceCatalog.publicCmsApis || []),
   ...(sourceCatalog.providers || []).flatMap(provider => (provider.sites || []).map(site => ({ ...site, name: site.name + ' · ' + provider.name }))),
-].filter(source => source.samplePlaybackStatus === 'sample-verified' && source.api && source.cookieFree === true)
+].filter(source => source.samplePlaybackStatus === 'first-frame-verified' && source.firstFrameStatus === 'verified' && source.api && source.cookieFree === true)
 export const BUILTIN_DEFAULT_SOURCES = verifiedBuiltinRows.map(source => ({
   id: 'builtin-' + source.api,
   type: 'cms',

@@ -1,0 +1,64 @@
+name: VELA candidate source health audit
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/build_vod_sources.py"
+      - "scripts/test_vod_source_health.py"
+      - "sources/**"
+      - ".github/workflows/source-health-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vela-source-health-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run safe public candidate probes
+        run: python3 scripts/build_vod_sources.py
+      - name: Validate truthful health stages
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          data = json.loads(Path("sources/vod.json").read_text(encoding="utf-8"))
+          assert data["probeEnvironment"]["region"] == "not-assumed"
+          assert data["probeEnvironment"]["firstFrameTesting"].startswith("not-performed")
+          for provider in data["providers"]:
+              assert provider["verifiedSites"] == 0, "byte probes must not count as first-frame verification"
+              assert provider["samplePlaybackStatus"] == "not-tested"
+              assert provider["firstFrameStatus"] == "not-tested"
+              assert provider["deadSites"] is None
+              for candidate in provider["candidatePool"]:
+                  assert candidate["samplePlaybackStatus"] == "not-tested"
+                  assert candidate["firstFrameStatus"] == "not-tested"
+          print({
+              "provider_configs_reachable": sum(p["configStatus"] == "reachable" for p in data["providers"]),
+              "candidate_sites": sum(p["candidateSites"] for p in data["providers"]),
+              "categories_readable": sum(p["categoryReadableSites"] for p in data["providers"]),
+              "details_readable": sum(p["detailReadableSites"] for p in data["providers"]),
+              "playback_urls_found": sum(p["playbackUrlSites"] for p in data["providers"]),
+              "media_byte_samples_readable": sum(p["mediaReadableSites"] for p in data["providers"]),
+              "real_first_frames_verified": 0,
+              "region": data["probeEnvironment"]["region"],
+          })
+          PY
+      - name: Upload candidate health report (not a default-source promotion)
+        uses: actions/upload-artifact@v4
+        with:
+          name: vela-vod-source-health-candidates
+          path: sources/vod.json
+          if-no-files-found: error
+          retention-days: 14
