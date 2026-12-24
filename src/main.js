@@ -168,6 +168,7 @@ async function page(p){
  if(p==='影视点播')p='电影';if(p==='家庭云盘'||p==='本地与 NAS'||p==='家庭云港')p='我的网盘'
  if(p!==currentPage&&!$('#player-overlay').hidden)await close()
  currentPage=p
+ $('#live-view').classList.toggle('sports-view',p==='体育赛事')
  const liveGuideTitle=$('#live-guide .live-guide-brand b');if(liveGuideTitle)liveGuideTitle.textContent=p==='体育赛事'?'体育赛事':'电视直播'
  const homeShelf=$('#home-resume-shelf');if(homeShelf&&p!=='首页'){homeShelf.hidden=true;homeShelf.innerHTML=''}
  document.documentElement.classList.toggle('secondary-page',p!=='首页')

@@ -1826,7 +1826,7 @@ html.playback-active.player-main-dock-visible #app > #live-playback-dock{bottom:
 /* Live drawer: remove repeated sports categories and tighten the channel rail. */
 #live-view:not(.sports-view) .live-guide{width:min(468px,91vw)!important;max-width:91vw!important}
 #live-view:not(.sports-view) .live-layout{grid-template-columns:104px minmax(0,1fr)!important;gap:10px!important}
-#live-view:not(.sports-view) #live-sidebar{padding-right:7px!important}
+#live-view:not(.sports-view) #live-sidebar{padding-right:7px!important;border-right:1px solid rgba(47,87,98,.14)!important}
 #live-view:not(.sports-view) #group-list{display:flex!important;flex-direction:column!important;gap:6px!important}
 #live-view:not(.sports-view) .group-button{min-height:40px!important;padding:9px 8px!important;font-size:13px!important}
 #live-view:not(.sports-view) .live-guide-brand img{display:none!important}
