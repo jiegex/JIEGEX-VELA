@@ -2974,6 +2974,17 @@ class MainActivity : Activity() {
         if (::status.isInitialized) status.text = message
     }
 
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) window.decorView.post {
+            if (currentFocus == null && focusCoordinator.modalDepth == 0) {
+                val region = if (activeSessionId != null) "playback" else "main"
+                val fallback = if (activeSessionId != null) videoContainer else shellDock?.getChildAt(0)
+                focusCoordinator.restore(region, fallback)
+            }
+        }
+    }
+
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
         if (activeSessionId == null) revealDock()
         if (activeSessionId != null) {
@@ -3117,21 +3128,21 @@ class MainActivity : Activity() {
             root.isFocusable = true
             root.isFocusableInTouchMode = true
             root.setOnFocusChangeListener { view, focused ->
-                if (focused) focusCoordinator.remember(view, if (activeSessionId != null) "playback" else "main")
+                if (focused && view.rootView === window.decorView) focusCoordinator.remember(view, if (activeSessionId != null) "playback" else "main")
                 view.background = GradientDrawable(
                     if (focused) GradientDrawable.Orientation.TOP_BOTTOM else GradientDrawable.Orientation.LEFT_RIGHT,
                     if (focused) intArrayOf(Color.rgb(255, 248, 234), Color.rgb(244, 235, 216))
-                    else intArrayOf(Color.rgb(38, 53, 59), Color.rgb(38, 53, 59))
+                    else intArrayOf(Color.rgb(245, 249, 248), Color.rgb(245, 249, 248))
                 ).apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = dp(9).toFloat()
                     setStroke(dp(if (focused) 3 else 1),
-                        if (focused) Color.rgb(229, 195, 143) else Color.rgb(104, 124, 128))
+                        if (focused) Color.rgb(229, 195, 143) else Color.rgb(205, 219, 217))
                 }
                 view.animate().scaleX(if (focused) 1.04f else 1f).scaleY(if (focused) 1.04f else 1f)
                     .setDuration(140L).start()
                 view.elevation = dp(if (focused) 12 else 1).toFloat()
-                if (view is TextView) view.setTextColor(if (focused) Color.rgb(48, 62, 66) else Color.WHITE)
+                if (view is TextView) view.setTextColor(Color.rgb(48, 62, 66))
                 if (focused && playbackControls?.visibility == View.VISIBLE) {
                     resetPlaybackControlsTimer()
                 }
