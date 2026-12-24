@@ -304,6 +304,8 @@ test("VELA VOD candidate proxy maps only the audited source IDs and adds CORS", 
   globalThis.fetch=async(url,init)=>{
     assert.equal(url,"https://360zy.com/api.php/seaxml/vod/?ac=list&pg=1");
     assert.equal(init.redirect,"error");
+    assert.equal(init.headers["User-Agent"],"VELA/0.2.0 (+https://vela.jiegex.workers.dev)");
+    assert.equal(init.headers.Referer,"https://360zy.com/");
     return Response.json({class:[{type_id:"1",type_name:"电影"}],list:[]});
   };
   const response=await worker.fetch(new Request("https://vela.jiegex.workers.dev/vod-source/360?ac=list&pg=1"),{ASSETS:{fetch:async()=>new Response()}});
