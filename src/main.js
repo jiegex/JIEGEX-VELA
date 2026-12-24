@@ -1,7 +1,7 @@
 import './style.css'
 import './styles/design-system.css'
 import { attachActivityListeners } from './input-events.js'
-import { RoutePreferenceStore, networkBucket, classifyAdEvidence, classifySourceHealth } from './playback-policy.js'
+import { RoutePreferenceStore, networkBucket, classifyAdEvidence, classifySourceHealth, routeSafetyPenalty, createRouteRecovery } from './playback-policy.js'
 import { createPlaybackSessionGuard } from './playback-session.js'
 import { createRouteFailureGuard } from './route-failover.js'
 let vodCatalogModulePromise
@@ -66,7 +66,7 @@ app.innerHTML = `
 const playbackDockNode=app.querySelector('#live-playback-dock')
 if(playbackDockNode)app.appendChild(playbackDockNode)
 const $ = s => document.querySelector(s)
-let channels=[], selectedGroup='央视频道', hls=null, hlsModulePromise=null, currentRoutes=[], currentRouteIndex=0, routeLatencies=new Map(), autoRoute=localStorage.getItem('vela-auto-route')!=='manual', currentPage='首页', loadedFeedMode=null, primaryRouteRecheckTimer=null
+let channels=[], selectedGroup='央视频道', hls=null, hlsModulePromise=null, currentRoutes=[], currentRouteIndex=0, routeLatencies=new Map(), autoRoute=localStorage.getItem('vela-auto-route')!=='manual', currentPage='首页', loadedFeedMode=null, primaryRouteRecheckTimer=null, primaryRouteRecoveryProbeCount=0, routeRecoverySessionId=0
 let liveAutoStartPending=false
 let brandTimer=null
 let chromeIdleTimer=null
@@ -80,6 +80,7 @@ let lastAudibleVolume=liveVolume>0?liveVolume:70
 let volumeToastTimer=null
 let firstFrameWatchdog=null, stallWatchdog=null, activePlaybackMode='live', firstFrameSeen=false
 const routeFailureGuard=createRouteFailureGuard()
+const routeRecovery=createRouteRecovery({cooldownMs:90_000})
 const currentNetworkBucket=networkBucket({transport:navigator.connection?.type||'general/unknown'})
 const routePreferenceStore=new RoutePreferenceStore({storage:localStorage,bucket:currentNetworkBucket})
 let zapTargetIndex=null,zapCommitTimer=null,zapToastTimer=null
@@ -111,11 +112,11 @@ function clearPlaybackWatchdogs(){clearTimeout(firstFrameWatchdog);clearTimeout(
 function armPlaybackWatchdogs(video,sessionToken,mode){
  clearPlaybackWatchdogs();firstFrameSeen=false
  const firstFrameLimit=mode==='live'?12000:20000
- firstFrameWatchdog=setTimeout(()=>{if(playbackSession.isCurrent(sessionToken)&&!firstFrameSeen)failCurrentRoute('线路在 '+Math.round(firstFrameLimit/1000)+' 秒内没有呈现首帧。',sessionToken)},firstFrameLimit)
+ firstFrameWatchdog=setTimeout(()=>{if(playbackSession.isCurrent(sessionToken)&&!firstFrameSeen)failCurrentRoute('线路在 '+Math.round(firstFrameLimit/1000)+' 秒内没有呈现首帧。',sessionToken,'first-frame-timeout')},firstFrameLimit)
  const markFirstFrame=()=>{
   if(!playbackSession.isCurrent(sessionToken)||firstFrameSeen)return
-  firstFrameSeen=true;clearTimeout(firstFrameWatchdog);firstFrameWatchdog=null
-  if(activePlaybackMode==='live'&&currentPlaybackMeta?.title&&currentRoutes[currentRouteIndex])routePreferenceStore.rememberSuccess(currentPlaybackMeta.title,currentRoutes[currentRouteIndex],{bucket:currentNetworkBucket})
+  firstFrameSeen=true;clearTimeout(firstFrameWatchdog);firstFrameWatchdog=null;routeRecovery.reportStable({at:Date.now()})
+  if(currentPlaybackMeta?.title&&currentRoutes[currentRouteIndex])routePreferenceStore.rememberSuccess(currentPlaybackMeta.title,currentRoutes[currentRouteIndex],{bucket:currentNetworkBucket})
   document.documentElement.classList.remove('first-frame-pending')
   document.documentElement.classList.add('first-frame-confirmed')
   setTimeout(()=>document.documentElement.classList.remove('first-frame-confirmed'),520)
@@ -520,12 +521,15 @@ async function loadHlsEngine(){
  if(!hlsModulePromise)hlsModulePromise=import('hls.js').then(module=>module.default).catch(error=>{hlsModulePromise=null;throw error})
  return hlsModulePromise
 }
-function failCurrentRoute(reason,sessionToken){
+function failCurrentRoute(reason,sessionToken,kind='decoder-error'){
  if(!playbackSession.isCurrent(sessionToken)||!routeFailureGuard.claim(sessionToken))return
  if(!currentRoutes[currentRouteIndex])return
+ const failedRoute=currentRoutes[currentRouteIndex]
+ const recovery=routeRecovery.reportFailure({sessionId:routeRecoverySessionId,routeId:failedRoute,kind})
+ if(!recovery.advance){$('#player-message').textContent=reason+' 已保留你选择的线路；可手动切换或重试。';if(activePlaybackMode==='vod'){$('#retry-playback').hidden=false;$('#back-to-vod-detail').hidden=false}return}
  document.documentElement.classList.remove('first-frame-pending','first-frame-confirmed')
  clearPlaybackWatchdogs()
- routeLatencies.set(currentRoutes[currentRouteIndex],Number.MAX_SAFE_INTEGER)
+ routeLatencies.set(failedRoute,Number.MAX_SAFE_INTEGER)
  if(currentRouteIndex+1<currentRoutes.length){
   const next=currentRouteIndex+1
   $('#player-message').textContent=reason+' 正在自动切换到第 '+(next+1)+' 条线路…'
@@ -541,14 +545,16 @@ function formatRouteLatency(value){
 function renderRouteBar(){
  const bar=$('#route-bar');if(!bar)return
  const channel=$('#playing-name').textContent,total=currentRoutes.length||1,shown=Math.min(currentRouteIndex+1,total)
- const options=currentRoutes.map((route,i)=>'<div class="route-option-row"><button class="route-chip '+(i===currentRouteIndex?'active':'')+'" data-route="'+i+'">线路 '+(i+1)+'</button><small>'+(i===currentRouteIndex?'正在使用':'可切换线路')+'</small><button type="button" data-block-route="'+i+'">暂不使用</button></div>').join('')
+ const options=currentRoutes.map((route,i)=>'<div class="route-option-row"><button class="route-chip '+(i===currentRouteIndex?'active':'')+'" data-route="'+i+'">线路 '+(i+1)+'</button><small>'+(i===currentRouteIndex?'正在使用':'可切换线路')+'</small><button type="button" data-route-feedback-toggle="'+i+'">反馈问题</button><button type="button" data-block-route="'+i+'">暂不使用</button><div class="route-feedback-menu" data-route-feedback-menu="'+i+'" hidden><button type="button" data-route-report="'+i+'" data-report="suspectedAd">广告 / 贴片</button><button type="button" data-route-report="'+i+'" data-report="inappropriatePromotion">不当推广</button><button type="button" data-route-report="'+i+'" data-report="watermark">固定水印</button><button type="button" data-route-report="'+i+'" data-report="playbackAnomaly">播放异常</button></div></div>').join('')
  const blocked=routePreferenceStore.blockedRoutes().filter(item=>item.channelId===channel).map(item=>'<div class="route-option-row blocked"><small>暂不使用的线路</small><button type="button" data-restore-route="'+escapeHtml(item.routeId)+'">恢复</button></div>').join('')
  bar.innerHTML='<button class="route-summary" id="route-summary" type="button" aria-expanded="false">线路 '+shown+'/'+total+' ▾</button><div class="route-options" id="route-options" hidden>'+options+blocked+'</div><button class="route-mode" id="route-mode" type="button">'+(autoRoute?'自动':'手动')+'</button>'
  bar.querySelectorAll('[data-route]').forEach(button=>button.addEventListener('click',()=>{autoRoute=false;const route=currentRoutes[Number(button.dataset.route)];routePreferenceStore.rememberSuccess(channel,route,{manual:true,bucket:currentNetworkBucket});$('#route-options').hidden=true;bar.classList.remove('route-menu-open');play(route,channel,currentRoutes,activePlaybackMode)}))
+ bar.querySelectorAll('[data-route-feedback-toggle]').forEach(button=>button.addEventListener('click',()=>{const index=button.dataset.routeFeedbackToggle,menu=bar.querySelector('[data-route-feedback-menu="'+index+'"]');if(menu)menu.hidden=!menu.hidden}))
+ bar.querySelectorAll('[data-route-report]').forEach(button=>button.addEventListener('click',()=>{const route=currentRoutes[Number(button.dataset.routeReport)],report=button.dataset.report,patches={suspectedAd:{suspectedAd:true,userReportedIssue:'suspected-ad'},inappropriatePromotion:{reportedInappropriatePromotion:true,userReportedIssue:'inappropriate-promotion'},watermark:{reportedWatermark:true,userReportedIssue:'watermark'},playbackAnomaly:{reportedPlaybackAnomaly:true,userReportedIssue:'playback-anomaly'}};if(!route||!patches[report])return;saveSafety(channel,route,patches[report]);renderRouteBar();$('#player-message').textContent='感谢反馈。已降低这条线路的优先级，只影响当前频道；疑似广告不会被自动跳过。'}))
  bar.querySelectorAll('[data-block-route]').forEach(button=>button.addEventListener('click',()=>blockRouteForCurrentChannel(channel,currentRoutes[Number(button.dataset.blockRoute)])))
  bar.querySelectorAll('[data-restore-route]').forEach(button=>button.addEventListener('click',()=>restoreRouteForCurrentChannel(channel,button.dataset.restoreRoute)))
  $('#route-summary').addEventListener('click',()=>{const menu=$('#route-options'),open=menu.hidden;menu.hidden=!open;bar.classList.toggle('route-menu-open',open);$('#route-summary').setAttribute('aria-expanded',String(open));showPlayerChrome()})
- $('#route-mode').addEventListener('click',async()=>{autoRoute=!autoRoute;if(autoRoute&&currentRoutes.length>1){const candidates=[...currentRoutes];await Promise.all(candidates.map(async route=>{if(!routeLatencies.has(route)){const latency=await probeRoute(route);if(latency!==null)routeLatencies.set(route,latency)}}));if(!$('#player-overlay').hidden&&autoRoute){const best=[...candidates].sort((x,y)=>(routeLatencies.get(x)??Number.MAX_SAFE_INTEGER)-(routeLatencies.get(y)??Number.MAX_SAFE_INTEGER))[0];renderRouteBar();if(best&&best!==currentRoutes[currentRouteIndex]){play(best,channel,currentRoutes,activePlaybackMode);return}}}renderRouteBar()})
+ $('#route-mode').addEventListener('click',async()=>{autoRoute=!autoRoute;if(autoRoute&&currentRoutes.length>1){const candidates=[...currentRoutes];await Promise.all(candidates.map(async route=>{if(!routeLatencies.has(route)){const latency=await probeRoute(route);if(latency!==null)routeLatencies.set(route,latency)}}));if(!$('#player-overlay').hidden&&autoRoute){const best=[...candidates].sort((x,y)=>routeSafetyPenalty(safetyFor(channel,x))-routeSafetyPenalty(safetyFor(channel,y))||(routeLatencies.get(x)??Number.MAX_SAFE_INTEGER)-(routeLatencies.get(y)??Number.MAX_SAFE_INTEGER))[0];renderRouteBar();if(best&&best!==currentRoutes[currentRouteIndex]){play(best,channel,currentRoutes,activePlaybackMode);return}}}renderRouteBar()})
 }
 async function probeRoute(url){
  const start=performance.now()
@@ -556,32 +562,38 @@ async function probeRoute(url){
 }
 async function play(url,name,routes=[url],mode='live',meta={}){
  if(!Object.keys(meta).length&&currentPlaybackMeta&&currentPlaybackMeta.kind===(mode==='live'?'live':'vod'))meta=currentPlaybackMeta
- currentPlaybackMeta={kind:mode==='live'?'live':'vod',title:mode==='live'?String(name||''):String(meta.title||name||''),url:String(url),poster:meta.poster||'',year:meta.year||'',episode:meta.episode||'',episodes:Array.isArray(meta.episodes)?meta.episodes.slice(0,80):[],adSegments:Array.isArray(meta.adSegments)?meta.adSegments.filter(item=>item&&Number.isFinite(item.start)&&Number.isFinite(item.end)&&item.end>item.start).slice(0,100):[],source:meta.source||'',resumePosition:Number(meta.resumePosition)||0,duration:0,position:0,updatedAt:Date.now()}
+ const forcePrimaryRoute=meta.forcePrimaryRoute===true
+ const primaryRouteId=Array.isArray(routes)&&routes.includes(meta.primaryRouteId)?meta.primaryRouteId:(routes?.[0]||url)
+ currentPlaybackMeta={kind:mode==='live'?'live':'vod',title:mode==='live'?String(name||''):String(meta.title||name||''),url:String(url),primaryRouteId,poster:meta.poster||'',year:meta.year||'',episode:meta.episode||'',episodes:Array.isArray(meta.episodes)?meta.episodes.slice(0,80):[],adSegments:Array.isArray(meta.adSegments)?meta.adSegments.filter(item=>item&&Number.isFinite(item.start)&&Number.isFinite(item.end)&&item.end>item.start).slice(0,100):[],source:meta.source||'',resumePosition:Number(meta.resumePosition)||0,duration:0,position:0,updatedAt:Date.now()}
  clearPlaybackWatchdogs()
  activePlaybackMode=mode
  const sessionToken=playbackSession.begin()
+ routeRecoverySessionId=routeRecovery.begin(primaryRouteId)
+ primaryRouteRecoveryProbeCount=0
  clearInterval(primaryRouteRecheckTimer);primaryRouteRecheckTimer=null
- currentRoutes=routePreferenceStore.orderRoutes(name,routes.length?routes:[url],{bucket:currentNetworkBucket,manualRouteId:autoRoute?null:url})
- if(autoRoute)currentRoutes.sort((a,b)=>Number(Boolean(safetyFor(name,a).suspectedAd))-Number(Boolean(safetyFor(name,b).suspectedAd)))
+ currentRoutes=routePreferenceStore.orderRoutes(name,routes.length?routes:[url],{bucket:currentNetworkBucket,manualRouteId:forcePrimaryRoute?primaryRouteId:(autoRoute?null:url)})
+ if(autoRoute)currentRoutes.sort((a,b)=>routeSafetyPenalty(safetyFor(name,a))-routeSafetyPenalty(safetyFor(name,b))||(routeLatencies.get(a)??Number.MAX_SAFE_INTEGER)-(routeLatencies.get(b)??Number.MAX_SAFE_INTEGER))
  if(!currentRoutes.length){$('#player-message').textContent='该频道的线路均已被本机精准屏蔽；可在线路菜单撤销屏蔽。';return}
  const rememberedRoute=routePreferenceStore.preferredRoute(name,{bucket:currentNetworkBucket})
- if(autoRoute&&rememberedRoute&&currentRoutes.includes(rememberedRoute))url=rememberedRoute
+ if(autoRoute&&!forcePrimaryRoute&&rememberedRoute&&currentRoutes.includes(rememberedRoute))url=rememberedRoute
+ if(forcePrimaryRoute)url=primaryRouteId
  if(!currentRoutes.includes(url))url=currentRoutes[0]
- currentRouteIndex=Math.max(0,currentRoutes.indexOf(url));renderRouteBar()
- // Recheck the preferred route quietly while a backup is playing; never interrupt the active picture.
- const preferredRoute=currentRoutes[0]
- if(preferredRoute&&currentRoutes.length>1)primaryRouteRecheckTimer=setInterval(async()=>{
+ currentRouteIndex=Math.max(0,currentRoutes.indexOf(url));routeRecovery.activate(url);if(!autoRoute||routePreferenceStore.isManuallyPinned(name,{bucket:currentNetworkBucket}))routeRecovery.selectManually(url);renderRouteBar()
+ // After a backup has played steadily, probe the original primary twice before trying a position-preserving recovery.
+ if(primaryRouteId&&currentRoutes.includes(primaryRouteId)&&currentRoutes.length>1&&url!==primaryRouteId&&autoRoute&&!routePreferenceStore.isManuallyPinned(name,{bucket:currentNetworkBucket})&&routeSafetyPenalty(safetyFor(name,primaryRouteId))===0)primaryRouteRecheckTimer=setInterval(async()=>{
+  if(!playbackSession.isCurrent(sessionToken)||!autoRoute||routePreferenceStore.isManuallyPinned(name,{bucket:currentNetworkBucket})||!routeRecovery.canProbePrimary())return
+  const latency=await probeRoute(primaryRouteId)
   if(!playbackSession.isCurrent(sessionToken))return
-  const latency=await probeRoute(preferredRoute)
-  if(!playbackSession.isCurrent(sessionToken))return
-  routeLatencies.set(preferredRoute,latency===null?Number.MAX_SAFE_INTEGER:latency)
+  if(latency===null){primaryRouteRecoveryProbeCount=0;routeLatencies.set(primaryRouteId,Number.MAX_SAFE_INTEGER);renderRouteBar();return}
+  routeLatencies.set(primaryRouteId,latency);primaryRouteRecoveryProbeCount++
+  if(primaryRouteRecoveryProbeCount>=2&&!$('#video').paused&&$('#video').readyState>=2){const position=mode==='vod'?(Number($('#video').currentTime)||0):0;const recoveryMeta={...currentPlaybackMeta,resumePosition:position,forcePrimaryRoute:true};primaryRouteRecoveryProbeCount=0;play(primaryRouteId,name,currentRoutes,mode,recoveryMeta);return}
   renderRouteBar()
- },60000)
+ },30000)
  const routesForProbe=[...currentRoutes]
  if(autoRoute&&routesForProbe.length>1){
   Promise.all(routesForProbe.map(async route=>{if(!routeLatencies.has(route)){const ms=await probeRoute(route);if(ms!==null)routeLatencies.set(route,ms)}})).then(()=>{
    if(!playbackSession.isCurrent(sessionToken))return
-   routesForProbe.sort((a,b)=>(routeLatencies.get(a)??99999)-(routeLatencies.get(b)??99999))
+   routesForProbe.sort((a,b)=>routeSafetyPenalty(safetyFor(name,a))-routeSafetyPenalty(safetyFor(name,b))||(routeLatencies.get(a)??99999)-(routeLatencies.get(b)??99999))
    currentRoutes=routesForProbe
    const best=currentRoutes[0];currentRouteIndex=currentRoutes.indexOf(url);renderRouteBar()
    if(autoRoute&&best&&best!==url&&$('#player-overlay').hidden===false)play(best,name,currentRoutes,mode)
