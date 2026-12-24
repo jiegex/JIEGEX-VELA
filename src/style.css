@@ -937,7 +937,7 @@ body{color:#203b49!important;background:radial-gradient(ellipse at 78% 4%,#fff 0
 }
 #live-view .channel-card{
  width:max-content!important;
- min-width:224px!important;
+ min-width:0!important;
  max-width:100%!important;
  flex:0 0 auto!important;
  justify-content:flex-start!important;
@@ -1009,6 +1009,6 @@ body{color:#203b49!important;background:radial-gradient(ellipse at 78% 4%,#fff 0
 }
 @media(max-width:760px){
  #live-view .live-guide{top:70px!important;inset:70px auto 0 0!important;bottom:clamp(72px,10vh,92px)!important;padding:13px 10px 14px 12px!important}
- #live-view .channel-card{min-width:210px!important}
+ #live-view .channel-card{min-width:0!important}
  #live-view .channel-play b{max-width:104px!important}
 }
