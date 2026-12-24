@@ -136,3 +136,4 @@ jobs:
             android/app/src/main/native-license/native-source-bundle.tar.gz
             android/app/build/outputs/apk/release/**/*.apk
             android/app/build/outputs/apk/release/**/*.aab
+            android/app/build/outputs/apk/release/SHA256SUMS.txt
