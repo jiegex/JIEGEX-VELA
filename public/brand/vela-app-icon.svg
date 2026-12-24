@@ -1,26 +1,6 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc">
-  <title id="title">VELA App Icon</title>
-  <desc id="desc">Silver-white abstract sail and softly rounded play mark above a clean water reflection, on a deep midnight-blue rounded square.</desc>
-  <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0B192C"/>
-      <stop offset="1" stop-color="#142B47"/>
-    </linearGradient>
-    <linearGradient id="sail" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#FFFFFF"/>
-      <stop offset="0.55" stop-color="#DDE6F0"/>
-      <stop offset="1" stop-color="#9EAFBF"/>
-    </linearGradient>
-    <linearGradient id="play" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#F9FBFF"/>
-      <stop offset="1" stop-color="#B8C7D7"/>
-    </linearGradient>
-  </defs>
-  <rect x="36" y="36" width="928" height="928" rx="214" fill="url(#bg)"/>
-  <path d="M485 166 C365 305 265 489 225 738 C334 680 438 572 485 166 Z" fill="url(#sail)"/>
-  <path d="M526 190 C610 330 693 495 754 704 C659 665 568 564 526 190 Z" fill="#C5D2DF" opacity="0.94"/>
-  <path d="M300 752 C410 720 555 709 700 724 C710 725 712 730 701 735 C575 780 430 795 305 762 C293 759 291 755 300 752 Z" fill="#E8EEF5" stroke="none" opacity="0.92"/>
-  <path d="M490 438 Q490 425 503 432 L640 507 Q654 515 640 524 L503 609 Q490 617 490 603 Z" transform="translate(68.64 62.52) scale(0.88)" fill="url(#play)" opacity="0.98"/>
-  <circle cx="742" cy="280" r="17" fill="#E89B2D"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
+<title id="title">VELA Gold Play A</title><desc id="desc">A warm champagne-gold A-shaped play mark on a deep midnight-blue rounded square.</desc>
+<rect width="1024" height="1024" rx="230" fill="#0B192C"/>
+<path d="M512 184 C536 184 555 199 567 225 L808 758 C820 785 801 812 771 812 L688 812 C669 812 653 801 645 784 L512 489 L379 784 C371 801 355 812 336 812 L253 812 C223 812 204 785 216 758 L457 225 C469 199 488 184 512 184 Z" fill="#E89B2D"/>
+<path d="M446 548 L650 662 L446 776 Z" fill="#0B192C"/>
 </svg>
