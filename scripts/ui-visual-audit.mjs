@@ -161,10 +161,10 @@ try {
         await page.locator('.channel-card').first().waitFor({state:'visible',timeout:5000})
         assert.ok((await page.locator('#group-title').innerText()).includes('赛事'),'Sports page must default to the event category when event channels exist')
         assert.equal(await page.locator('.channel-card .favorite-toggle').count(),await page.locator('.channel-card').count(),'Favorite stars must belong only to real channel cards')
-        sportsFixture='#EXTM3U\n'
+        sportsFixture='#EXTM3U\n#EXTINF:-1 group-title="其他频道",普通频道\nhttps://media.fixture.test/not-sports.m3u8\n'
         await page.locator('#refresh-live').click()
         await page.locator('#channel-grid .channel-empty-state').waitFor({state:'visible',timeout:5000})
-        assert.ok((await page.locator('#channel-grid').innerText()).includes('暂时没有可用赛事频道'),'Sports page must show an honest empty state when no sports channels are returned')
+        assert.ok((await page.locator('#channel-grid').innerText()).includes('暂时没有可用赛事频道'),'Sports page must show an honest empty state when the feed contains no sports-group channels')
         assert.equal(await page.locator('#channel-grid .favorite-toggle').count(),0,'Empty sports state must not leave orphan favorite stars')
       }
       if (target.name === 'shortdrama') {
