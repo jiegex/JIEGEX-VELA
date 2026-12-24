@@ -300,7 +300,9 @@
         "体育频道"
       ],
       "routePolicy": "merge-deduplicate-all-source-routes",
-      "verification": "playlist-content-pending"
+      "sourcePlaylist": "https://raw.githubusercontent.com/jiegex/jieiptv/main/JIEGEX-IPTV.m3u",
+      "playlistRouteEntries": 2,
+      "verification": "playlist-structure-confirmed; media-stream-unverified"
     },
     {
       "channel": "CCTV-5+",
@@ -309,7 +311,9 @@
         "体育频道"
       ],
       "routePolicy": "merge-deduplicate-all-source-routes",
-      "verification": "playlist-content-pending"
+      "sourcePlaylist": "https://raw.githubusercontent.com/jiegex/jieiptv/main/JIEGEX-IPTV.m3u",
+      "playlistRouteEntries": 3,
+      "verification": "playlist-structure-confirmed; media-stream-unverified"
     }
   ]
 }
