@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 112" role="img" aria-labelledby="title desc">
-<title id="title">VELA</title><desc id="desc">VELA wordmark with a gold play-triangle integrated into the letter A.</desc>
-<defs><linearGradient id="silver" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#dce4e8"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="0.9" y2="1"><stop offset="0" stop-color="#ffe29a"/><stop offset=".55" stop-color="#e8a83e"/><stop offset="1" stop-color="#b97824"/></linearGradient></defs>
-<g fill="url(#silver)" font-family="Montserrat,Avenir Next,Arial,sans-serif" font-size="100" font-weight="650" letter-spacing="2"><text x="0" y="88">VEL</text></g>
-<path d="M322 88 373 14 Q379 5 386 14 L457 88 H429 L380 31 347 88Z" fill="url(#gold)"/>
-<path d="M377 48 Q377 43 383 46 L410 62 Q416 66 410 70 L383 86 Q377 89 377 83Z" fill="#171b1d" opacity=".95"/>
-<path d="M381 50 407 65 381 81Z" fill="url(#gold)"/>
-</svg>
