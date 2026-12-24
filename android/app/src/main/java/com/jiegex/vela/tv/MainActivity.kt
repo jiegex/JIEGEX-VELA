@@ -1083,6 +1083,8 @@ class MainActivity : Activity() {
         val route = routes.getOrNull(routeIndex) ?: return
         if (activeRouteChannelId.isBlank()) return
         routePreferenceStore.blockRoute(activeRouteChannelId, route, "用户确认该频道线路为错流")
+        activeSessionId?.let { diagnostics.log(it, "ROUTE_BLOCKED", routePreferenceStore.routeHashForDisplay(route).take(16)) }
+        pendingResumePositionMs = player?.currentPosition?.coerceAtLeast(0L) ?: 0L
         manualRouteSelectedForSession = false
         val metadataByUrl = routeMetadata.associateBy { it.url }
         val remaining = routePreferenceStore.orderRoutes(activeRouteChannelId, routes)
@@ -2862,7 +2864,7 @@ class MainActivity : Activity() {
                             .setNegativeButton("关闭", null).show().also { styleDialog(it) }
                     } else {
                         val provider = providers.first()
-                        Toast.makeText(this, "已自动选择样本验证线路：" + provider.name, Toast.LENGTH_SHORT).show()
+                        Toast.makeText(this, "已自动选择真实首帧验证线路：" + provider.name, Toast.LENGTH_SHORT).show()
                         showCmsBrowser(source.copy(name = provider.name, kind = "CMS_JSON", config = JSONObject().put("url", provider.api)))
                     }
                 }.onFailure { error ->
