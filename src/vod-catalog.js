@@ -3,9 +3,19 @@ import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 
 const STORE_KEY = 'vela-vod-local-sources'
 // Only sample-verified, cookie-free media endpoints become built-in defaults.
-export const BUILTIN_DEFAULT_SOURCES = (sourceCatalog.publicCmsApis || [])
-  .filter(source => source.samplePlaybackStatus === 'sample-verified' && source.api && source.cookieFree === true)
-  .map(source => ({ id: 'builtin-' + source.api, type: 'cms', name: source.name, api: source.api, board: /短剧/.test(source.name || '') ? '短剧' : '影视点播', boardExplicit: true, builtin: true }))
+const verifiedBuiltinRows = [
+  ...(sourceCatalog.publicCmsApis || []),
+  ...(sourceCatalog.providers || []).flatMap(provider => (provider.sites || []).map(site => ({ ...site, name: site.name + ' · ' + provider.name }))),
+].filter(source => source.samplePlaybackStatus === 'sample-verified' && source.api && source.cookieFree === true)
+export const BUILTIN_DEFAULT_SOURCES = verifiedBuiltinRows.map(source => ({
+  id: 'builtin-' + source.api,
+  type: 'cms',
+  name: source.name,
+  api: source.api,
+  board: /短剧|微短剧/.test(source.name || '') ? '短剧' : '影视点播',
+  boardExplicit: true,
+  builtin: true,
+}))
 const DB_NAME = 'vela-vod-local-index'
 const DB_STORE = 'indexes'
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
