@@ -296,12 +296,15 @@ object VodManifestParser {
                 config == "reachable" -> "接口可访问，媒体与首帧待验证"
                 else -> "候选待测"
             }
-            lines += name + " · " + stage + " · 候选 " + candidates + " / 字节样本可读 " + readable + " / 首帧验证 " + verified
+            lines += name + " · " + stage + " · 候选 " + candidates + " / 分类可读 " + provider.optInt("categoryReadableSites", 0) + " / 详情可读 " + provider.optInt("detailReadableSites", 0) + " / 播放地址 " + provider.optInt("playbackUrlSites", 0) + " / 字节样本 " + readable + " / 首帧 " + verified
             val pool = provider.optJSONArray("candidatePool")
             if (pool != null) for (candidateIndex in 0 until minOf(pool.length(), 5)) {
                 val candidate = pool.optJSONObject(candidateIndex) ?: continue
                 val candidateName = candidate.optString("name").ifBlank { "未命名候选" }
                 val verification = candidate.optString("verificationStatus", "not-tested")
+                val categoryStatus = candidate.optString("categoryStatus", "not-tested")
+                val detailStatus = candidate.optString("detailStatus", "not-tested")
+                val urlStatus = candidate.optString("playbackUrlStatus", "not-tested")
                 val candidateStage = when (verification) {
                     "sample-verified", "first-frame-verified" -> "真实首帧已验证"
                     "media-sample-readable" -> "媒体字节样本可读，真实首帧待测"
@@ -311,7 +314,7 @@ object VodManifestParser {
                     "not-tested" -> "候选尚未探测"
                     else -> "候选待核验"
                 }
-                lines += "  · " + candidateName + "： " + candidateStage
+                lines += "  · " + candidateName + "： " + candidateStage + "（分类 " + categoryStatus + " / 详情 " + detailStatus + " / 播放地址 " + urlStatus + "）"
             }
         }
         val public = root.optJSONArray("publicCmsApis")
