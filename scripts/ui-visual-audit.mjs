@@ -48,7 +48,7 @@ try {
     await page.route('http://127.0.0.1:4173/vod-source/360**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/360.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
     await page.route('http://127.0.0.1:4173/vod-source/quantum**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/quantum.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
     const liveFixture='#EXTM3U\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live.m3u8\n'
-    const sportsFixture='#EXTM3U\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live.m3u8\n'
+    const sportsFixture='#EXTM3U\n'
     await page.route('https://velatv.jiegex.workers.dev/live.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:liveFixture}))
     await page.route('https://velatv.jiegex.workers.dev/sports.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:sportsFixture}))
     await page.route('https://poster.fixture.test/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#183247"/><text x="150" y="220" fill="#fff" text-anchor="middle" font-size="22">VELA QA</text></svg>'}))
