@@ -10,7 +10,7 @@ const verifiedBuiltinRows = [
 export const BUILTIN_DEFAULT_SOURCES = verifiedBuiltinRows.map(source => ({id:'builtin-'+source.api,type:'cms',name:source.name,api:source.api,board:/短剧|微短剧/.test(source.name||'')?'短剧':'影视点播',boardExplicit:true,builtin:true}))
 // Interface-audited candidates are browseable; their first frame is not verified.
 const browseCandidateRows=(sourceCatalog.providers||[]).flatMap(provider=>(provider.candidatePool||[]).map(site=>({...site,name:site.name+' · '+provider.name})))
-export const BUILTIN_BROWSE_SOURCES=browseCandidateRows.filter(source=>source.api&&new URL(source.api).protocol==='https:'&&['360zy.com','cj.lziapi.com'].includes(new URL(source.api).hostname)&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.status==='candidate').map(source=>({id:'browse-'+source.api,type:'cms',name:source.name,api:new URL('/vod-source/'+(new URL(source.api).hostname==='360zy.com'?'360':'quantum'),window.location.origin).href,upstreamApi:source.api,board:'影视点播',boardExplicit:true,builtin:true,browseOnly:true,firstFrameStatus:'pending-local-device'}))
+export const BUILTIN_BROWSE_SOURCES=browseCandidateRows.filter(source=>source.api&&new URL(source.api).protocol==='https:'&&['360zy.com','cj.lziapi.com'].includes(new URL(source.api).hostname)&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.status==='candidate').map(source=>({id:'browse-'+source.api,type:'cms',name:source.name,api:'/vod-source/'+(new URL(source.api).hostname==='360zy.com'?'360':'quantum'),upstreamApi:source.api,board:'影视点播',boardExplicit:true,builtin:true,browseOnly:true,firstFrameStatus:'pending-local-device'}))
 export function combineSourceOptions(builtins=[], imported=[]) {
   return [...builtins, ...imported]
 }
@@ -142,7 +142,7 @@ export function extractCmsEpisodes(payload) {
   return [...new Map(episodes.map(x=>[x.url,x])).values()]
 }
 function cmsApiUrl(api,params={}) {
-  const url = new URL(api)
+  const url = new URL(api, window.location.origin)
   Object.entries(params).forEach(([key,value])=>url.searchParams.set(key,String(value)))
   return url.href
 }
