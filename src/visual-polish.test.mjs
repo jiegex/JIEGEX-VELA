@@ -21,3 +21,93 @@ test('VOD discovery controls and empty-source guidance use customer-facing contr
   assert.match(catalog, /待本机首帧验证/)
   assert.doesNotMatch(catalog, /内置免 JAR、免 Cookie.*HTTP 状态：未测/)
 })
+
+
+test('sports page exposes football, basketball and other events as audience-first categories', async () => {
+  const shell = await read('./main.js')
+  assert.match(shell, /const sportsGroups =/)
+  assert.match(shell, /sportsCategory\(c\)===selectedGroup/)
+  assert.match(shell, /'🏅 体育频道'/)
+  assert.match(shell, /'⚽ 赛事直播'/)
+})
+
+test('playback main Dock is hidden until Back reveals it and posters clear the Dock', async () => {
+  const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
+  assert.match(shell, /player-main-dock-visible/)
+  assert.match(styles, /html\.playback-active #app > \.floating-dock\{display:none!important/)
+  assert.match(styles, /#catalog-view\{padding-bottom:calc\(190px/)
+})
+
+test('source import keeps one file picker and only two footer actions', async () => {
+  const catalog = await read('./vod-catalog.js')
+  assert.match(catalog, /data-vod-open-file aria-label/)
+  assert.match(catalog, /id="vod-source-file" type="file"[^>]*hidden/)
+  assert.match(catalog, /data-vod-open-qr>手机扫码传源/)
+  assert.match(catalog, /data-vod-save-source>保存并读取分类/)
+})
+
+test('poster cards open the detail page before playback', async () => {
+  const catalog = await read('./vod-catalog.js')
+  assert.match(catalog, /if\(card\)\{const item=activeItems\[Number\(card\.dataset\.vodItem\)\];if\(item\)openEpisodePicker\(root,item\)/)
+  assert.match(catalog, /vod-detail-description/)
+  assert.match(catalog, /vod-detail-route-track/)
+})
+
+test('customer playback controls do not expose internal ad-risk vocabulary and offer retry/detail return', async () => {
+  const shell = await read('./main.js')
+  assert.match(shell, /retry-playback/)
+  assert.match(shell, /back-to-vod-detail/)
+  assert.doesNotMatch(shell, /data-risk-route/)
+  assert.doesNotMatch(shell, /确认独立广告切片/)
+})
+
+test('sports zapping follows the selected football or basketball shelf', async () => {
+  const shell = await read('./main.js')
+  assert.match(shell, /currentPage==='体育赛事'\?sportsCategory\(channel\)===selectedGroup/)
+})
+
+test('VOD source failover keeps the current position and retries equivalent episodes across sources', async () => {
+  const [shell, catalog] = await Promise.all([read('./main.js'), read('./vod-catalog.js')])
+  assert.match(shell, /const resumePosition=activePlaybackMode==='vod'\?/)
+  assert.match(catalog, /const routes=episodes\.filter\(candidate=>String\(candidate\.name\|\|'\'\)\.split\(' · '\)\.at\(-1\)\.trim\(\)===episodeLabel\)/)
+})
+
+test('revealing the playback main Dock preserves a separate control lane', async () => {
+  const styles = await read('./style.css')
+  assert.match(styles, /html\.playback-active\.player-main-dock-visible #app > #live-playback-dock\{bottom:calc\(140px/)
+})
+
+test('one Back press reveals the playback main Dock; duplicate live brand is hidden only during playback', async () => {
+  const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
+  assert.match(shell, /if\(!document\.documentElement\.classList\.contains\('player-main-dock-visible'\)\)\{document\.documentElement\.classList\.add\('player-main-dock-visible'\);showPlayerChrome\(\);return\}if\(document\.documentElement\.classList\.contains\('player-chrome-hidden'\)\)/)
+  assert.match(styles, /html\.live-playback #live-view \.live-guide-head \.live-guide-brand img\{display:none!important/)
+  assert.doesNotMatch(styles, /(?:^|\n)#live-view \.live-guide-head \.live-guide-brand img\{display:none!important/)
+})
+
+test('shared route policy ranks dirty sources, exposes plain-language feedback and restores a recovered primary', async () => {
+  const shell = await read('./main.js')
+  assert.match(shell, /routeSafetyPenalty\(safetyFor\(name,a\)\)/)
+  assert.match(shell, /data-route-feedback-toggle/)
+  assert.match(shell, /data-report="suspectedAd"/)
+  assert.match(shell, /疑似广告不会被自动跳过/)
+  assert.match(shell, /routeRecovery\.canProbePrimary\(\)/)
+  assert.match(shell, /forcePrimaryRoute:true/)
+  assert.match(shell, /routePreferenceStore\.isManuallyPinned/)
+})
+
+test('shared route policy ranks dirty sources, exposes plain-language feedback and restores a recovered primary', async () => {
+  const shell = await read('./main.js')
+  assert.match(shell, /routeSafetyPenalty\(safetyFor\(name,a\)\)/)
+  assert.match(shell, /data-route-feedback-toggle/)
+  assert.match(shell, /data-report="suspectedAd"/)
+  assert.match(shell, /疑似广告不会被自动跳过/)
+  assert.match(shell, /routeRecovery\.canProbePrimary\(\)/)
+  assert.match(shell, /forcePrimaryRoute:true/)
+  assert.match(shell, /routePreferenceStore\.isManuallyPinned/)
+})
+
+test('each playback session binds primary recovery to that session primary route', async () => {
+  const shell = await read('./main.js')
+  assert.match(shell, /routeRecovery=createRouteRecovery\(\{primaryRouteId,cooldownMs:90_000\}\)/)
+  assert.match(shell, /routeRecoverySessionId=routeRecovery\.begin\(primaryRouteId\)/)
+})

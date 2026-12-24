@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PLAYBACK_DOCK_MODULES, classifyAdEvidence, classifySourceHealth, SOURCE_HEALTH, networkBucket, routeIdentity, RoutePreferenceStore, createRouteRecovery, createRemoteInteractionController } from './playback-policy.js';
+import { PLAYBACK_DOCK_MODULES, classifyAdEvidence, classifySourceHealth, SOURCE_HEALTH, networkBucket, routeIdentity, RoutePreferenceStore, routeSafetyPenalty, createRouteRecovery, createRemoteInteractionController } from './playback-policy.js';
 function memoryStorage() {
   const data = new Map();
   return { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value), data };
@@ -24,6 +24,16 @@ test('source health distinguishes config reachability from sample playback', () 
   assert.equal(classifySourceHealth({ risk: { hardcodedWatermark: true } }), SOURCE_HEALTH.HARDCODED_WATERMARK);
   assert.equal(classifySourceHealth({ risk: { playbackAnomaly: true } }), SOURCE_HEALTH.PLAYBACK_ANOMALY);
 });
+test('route safety penalty down-ranks suspected and confirmed dirty sources without skipping content', () => {
+  assert.equal(routeSafetyPenalty({}), 0);
+  assert.equal(routeSafetyPenalty({suspectedAd:true}), 1);
+  assert.equal(routeSafetyPenalty({reportedWatermark:true}), 1);
+  assert.equal(routeSafetyPenalty({reportedInappropriatePromotion:true}), 1);
+  assert.equal(routeSafetyPenalty({confirmedGambling:true}), 3);
+  assert.equal(routeSafetyPenalty({hardcodedWatermark:true}), 3);
+  assert.equal(routeSafetyPenalty({playbackAnomaly:true}), 3);
+});
+
 test('unknown network uses a generic local bucket without IP geolocation', () => {
   assert.equal(networkBucket({}), 'general/unknown');
   assert.equal(networkBucket({ transport: 'other' }), 'general/unknown');

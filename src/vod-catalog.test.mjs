@@ -48,13 +48,13 @@ test('source health panel separates readable bytes from real first-frame verific
       }]
     }]
   })
-  assert.match(html,/来源健康度/)
-  assert.match(html,/公开 CMS 候选 1/)
-  assert.match(html,/媒体字节样本可读，真实首帧待测/)
-  assert.match(html,/首帧验证：0/)
-  assert.match(html,/地区未假定/)
-  assert.match(html,/未采集网络身份/)
-  assert.doesNotMatch(html,/真实首帧已验证/)
+  assert.match(html,/播放来源说明/)
+  assert.match(html,/公开候选来源 1/)
+  assert.match(html,/播放待确认/)
+  assert.match(html,/已确认可播放 0/)
+  assert.match(html,/已经确认可播放的来源/)
+  assert.doesNotMatch(html,/地区未假定|未采集网络身份/)
+  assert.doesNotMatch(html,/真实首帧|媒体字节样本|分类可读|详情可读|首帧验证/)
 })
 
 test('built-in source catalogue only admits real first-frame-verified cookie-free APIs', async()=>{
