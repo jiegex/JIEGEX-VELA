@@ -88,11 +88,6 @@ export class RoutePreferenceStore {
     const id = routeIdentity(channelId, routeId), safeReason = cleanId(reason);
     if (!safeReason) throw new TypeError('拉黑原因不能为空');
     this.state.blocked[id] = { channelId: cleanId(channelId), routeId: cleanId(routeId), reason: safeReason, at: Math.max(0, Number(at) || 0) };
-    for (const [key, value] of Object.entries(this.state.preferences)) {
-      if (value?.routeId === cleanId(routeId)) {
-        try { const [savedChannel] = JSON.parse(key); if (savedChannel === cleanId(channelId)) delete this.state.preferences[key]; } catch {}
-      }
-    }
     this.persist(); return true;
   }
   unblockRoute(channelId, routeId) {
