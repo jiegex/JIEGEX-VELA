@@ -12,6 +12,32 @@ on:
     branches: [main]
 
 jobs:
+  android-changes:
+    if: github.event_name != 'workflow_dispatch'
+    name: Detect Android build inputs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      android: ${{ steps.filter.outputs.android }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            android:
+              - 'android/**'
+              - 'gradle/**'
+              - 'build.gradle'
+              - 'settings.gradle'
+              - 'gradle.properties'
+              - 'scripts/build_lgpl_native.sh'
+              - 'scripts/patch_mpv_ffmpeg8.py'
+              - '.github/workflows/quality-and-android.yml'
+
   contracts:
     name: Shared contract boundary tests
     runs-on: ubuntu-latest
@@ -38,7 +64,8 @@ jobs:
         run: test -s dist/index.html
 
   android-tv:
-    if: github.head_ref != 'fix/vela-910-web-ux-quality-gates' && !contains(github.event.head_commit.message, '[web-only]')
+    needs: android-changes
+    if: always() && (github.event_name == 'workflow_dispatch' || needs.android-changes.outputs.android == 'true')
     name: Android TV debug APK
     runs-on: ubuntu-latest
     steps:
