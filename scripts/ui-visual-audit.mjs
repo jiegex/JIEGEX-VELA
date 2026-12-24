@@ -44,7 +44,7 @@ try {
     await page.addInitScript(() => {localStorage.setItem('vela-playback-history', JSON.stringify([{kind:'live',title:'CCTV-1',url:'https://history.fixture.test/live.m3u',updatedAt:Date.now()}]));window.addEventListener('vela:play-vod',event=>{window.__velaPlayVodEvent=event.detail})})
     await page.route('https://**/*', route => route.abort())
     await page.route(/^http:\/\/(?!127\.0\.0\.1(?::4173)?(?:\/|$)).*/, route => route.abort())
-    const cmsFixture={class:[{type_id:'1',type_name:'电影'}],list:[{vod_id:'vela-fixture-1',vod_name:'VELA 自动化验收影片',vod_year:'2026',vod_pic:'https://poster.fixture.test/poster.svg',vod_content:'这是一段自动化验收简介。',vod_director:'验收导演',vod_actor:'验收演员',vod_play_url:'第一集$https://media.fixture.test/demo.m3u8'}]}
+    const cmsFixture={class:[{type_id:'1',type_name:'电影'}],list:[{vod_id:'vela-fixture-1',vod_name:'VELA 自动化验收影片',vod_year:'2026',vod_pic:'https://poster.fixture.test/poster.svg',vod_pic_slide:'https://poster.fixture.test/backdrop.svg',vod_actor_pic:'https://poster.fixture.test/actor.svg',vod_content:'这是一段自动化验收简介。',vod_director:'验收导演',vod_actor:'验收演员',vod_play_url:'第一集$https://media.fixture.test/demo.m3u8'}]}
     await page.route('http://127.0.0.1:4173/vod-source/360**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/360.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
     await page.route('http://127.0.0.1:4173/vod-source/quantum**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/quantum.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
     const liveFixture='#EXTM3U\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live.m3u8\n'
@@ -262,6 +262,8 @@ try {
         await page.locator('.vod-detail-overlay').waitFor({state:'visible',timeout:3000})
         assert.ok((await page.locator('.vod-detail-panel').innerText()).includes('这是一段自动化验收简介'),'VOD detail must show source-provided synopsis')
         assert.ok((await page.locator('.vod-detail-cast').innerText()).includes('验收演员'),'VOD detail must show source-provided cast with avatar fallback')
+        assert.ok(await page.locator('.vod-detail-cast img').count()>0,'VOD detail must use a real source-provided actor image when available')
+        assert.ok((await page.locator('.vod-detail-backdrop-image').getAttribute('src')).endsWith('backdrop.svg'),'VOD detail must prefer a wide still over a poster when the source provides one')
         assert.equal(await page.locator('.vod-detail-route-track').evaluate(el=>getComputedStyle(el).flexDirection),'row','VOD sources must be arranged in a horizontal selectable rail')
         await page.screenshot({path:`${output}/${viewport.name}-vod-detail.png`,fullPage:true})
         await page.evaluate(()=>window.addEventListener('vela:play-vod',event=>{window.__velaPlayVodEvent=event.detail},{once:true}))

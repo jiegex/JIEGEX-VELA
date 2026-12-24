@@ -1796,3 +1796,6 @@ html.playback-active.player-main-dock-visible #app > #live-playback-dock{bottom:
 #app > #live-playback-dock .route-feedback-menu button{min-height:28px;padding:0 9px;border:1px solid rgba(201,154,89,.26);border-radius:8px;background:rgba(255,255,255,.86);color:#315766;font-size:10px;white-space:nowrap}
 #app > #live-playback-dock .route-option-row{flex-wrap:wrap;align-items:center;gap:6px}
 #app > #live-playback-dock .route-option-row [data-route-feedback-toggle],#app > #live-playback-dock .route-option-row [data-block-route]{min-height:27px;padding:0 8px;font-size:10px}
+
+#catalog-content .vod-detail-cast img{display:block;width:25px;height:25px;flex:0 0 25px;object-fit:cover;border-radius:50%;border:1px solid rgba(231,199,139,.42);background:#233b4c}
+#catalog-content .vod-detail-backdrop-image{width:100%;height:100%;object-fit:cover;object-position:center 35%}
