@@ -10,7 +10,7 @@
     "build": "npm run build:web",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test shared-contracts/test/*.test.mjs src/*.test.mjs",
-    "build:windows": "vite build --base=./ && electron-builder --win --x64 --dir --publish never"
+    "build:windows": "python scripts/generate_windows_icon.py && vite build --base=./ && electron-builder --win --x64 --dir --publish never"
   },
   "dependencies": {
     "hls.js": "^1.6.15",
@@ -35,6 +35,7 @@
     ],
     "asar": true,
     "win": {
+      "icon": "build/icon.ico",
       "target": [
         {
           "target": "portable",

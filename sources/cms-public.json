@@ -10,7 +10,9 @@
       "requiresSpiderJar": false,
       "requiresRemoteJs": false,
       "verification": "pending-sample-check",
-      "enabledByDefault": false
+      "enabledByDefault": false,
+      "probeStatus": "not-verified-by-current-public-web-fetcher",
+      "mediaStreamProbe": "not-performed"
     },
     {
       "name": "魔都",
@@ -20,7 +22,9 @@
       "requiresSpiderJar": false,
       "requiresRemoteJs": false,
       "verification": "pending-sample-check",
-      "enabledByDefault": false
+      "enabledByDefault": false,
+      "probeStatus": "not-verified-by-current-public-web-fetcher",
+      "mediaStreamProbe": "not-performed"
     },
     {
       "name": "如意",
@@ -30,7 +34,9 @@
       "requiresSpiderJar": false,
       "requiresRemoteJs": false,
       "verification": "pending-sample-check",
-      "enabledByDefault": false
+      "enabledByDefault": false,
+      "probeStatus": "not-verified-by-current-public-web-fetcher",
+      "mediaStreamProbe": "not-performed"
     },
     {
       "name": "360zy",
@@ -40,7 +46,9 @@
       "requiresSpiderJar": false,
       "requiresRemoteJs": false,
       "verification": "pending-sample-check",
-      "enabledByDefault": false
+      "enabledByDefault": false,
+      "probeStatus": "not-verified-by-current-public-web-fetcher",
+      "mediaStreamProbe": "not-performed"
     },
     {
       "name": "CK",
@@ -50,7 +58,9 @@
       "requiresSpiderJar": false,
       "requiresRemoteJs": false,
       "verification": "pending-sample-check",
-      "enabledByDefault": false
+      "enabledByDefault": false,
+      "probeStatus": "not-verified-by-current-public-web-fetcher",
+      "mediaStreamProbe": "not-performed"
     },
     {
       "name": "厂长",
@@ -60,7 +70,9 @@
       "requiresSpiderJar": false,
       "requiresRemoteJs": false,
       "verification": "pending-sample-check",
-      "enabledByDefault": false
+      "enabledByDefault": false,
+      "probeStatus": "not-verified-by-current-public-web-fetcher",
+      "mediaStreamProbe": "not-performed"
     },
     {
       "name": "DD",
@@ -70,7 +82,9 @@
       "requiresSpiderJar": false,
       "requiresRemoteJs": false,
       "verification": "pending-sample-check",
-      "enabledByDefault": false
+      "enabledByDefault": false,
+      "probeStatus": "not-verified-by-current-public-web-fetcher",
+      "mediaStreamProbe": "not-performed"
     },
     {
       "name": "魔都备用",
@@ -80,7 +94,16 @@
       "requiresSpiderJar": false,
       "requiresRemoteJs": false,
       "verification": "pending-sample-check",
-      "enabledByDefault": false
+      "enabledByDefault": false,
+      "probeStatus": "not-verified-by-current-public-web-fetcher",
+      "mediaStreamProbe": "not-performed"
     }
-  ]
+  ],
+  "probeSummary": {
+    "observedAt": "2026-12-24",
+    "method": "direct public-web fetch attempt for sample list endpoints",
+    "accessibleEndpoints": 0,
+    "interpretation": "The current browser fetch tool could not retrieve these endpoints; this is an environment/tool limitation, not proof that the providers are offline.",
+    "mediaStreamPlaybackVerified": 0
+  }
 }

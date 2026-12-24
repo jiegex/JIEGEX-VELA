@@ -7,6 +7,7 @@ const vod = await readFile(new URL("./vod-catalog.js", import.meta.url), "utf8")
 const style = await readFile(new URL("./style.css", import.meta.url), "utf8");
 const android = await readFile(new URL("../android/app/src/main/java/com/jiegex/vela/tv/MainActivity.kt", import.meta.url), "utf8");
 const velaBrand = await readFile(new URL("../public/brand/vela-app-icon.svg", import.meta.url), "utf8");
+const velaWordmark = await readFile(new URL("../public/brand/vela-wordmark.webp", import.meta.url));
 
 const groups = ["央视频道", "卫视频道", "国际频道", "体育频道", "赛事"];
 
@@ -43,11 +44,13 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
 
 test("the approved VELA sail brand is retained while live playback stays watermark-free", () => {
   assert.doesNotMatch(web, /JGX-night\.png/);
-  assert.match(web, /src="\.\/brand\/vela-app-icon\.svg"/);
+  assert.match(web, /src="\.\/brand\/vela-wordmark\.webp"/);
+  assert.match(web, /alt="VELA"/);
   assert.match(style, /#live-view \.channel-grid\{[^}]*grid-template-columns:minmax\(0,1fr\)!important/);
   assert.match(style, /#live-view \.channel-play b\{[^}]*white-space:nowrap/);
   assert.match(style, /object-fit:contain/);
-  assert.match(web, /class="brand-name">VELA<\/span>/);
+  assert.equal(velaWordmark.subarray(0, 4).toString("ascii"), "RIFF");
+  assert.equal(velaWordmark.subarray(8, 12).toString("ascii"), "WEBP");
   assert.match(velaBrand, /<svg[^>]*viewBox="0 0 1000 1000"/);
   assert.match(velaBrand, /#0B192C/);
   assert.doesNotMatch(web, /class="live-watermark"/);
@@ -57,6 +60,32 @@ test("the approved VELA sail brand is retained while live playback stays waterma
   assert.doesNotMatch(android, /jiegex-watermark|R\.drawable\.jiegex_watermark/);
   assert.match(android, /R\.drawable\.jiegex_logo/);
   assert.doesNotMatch(web, /<span class="brand-mark">V<\/span>/);
+});
+
+test("four primary destinations and the Family Cloud Harbor label stay consistent", () => {
+  assert.ok(web.includes("const pages = [['电视直播','◫'],['体育赛事','◎'],['影视点播','▱'],['家庭云港','▣']]"));
+  assert.ok(web.includes('data-home-page="家庭云港"><span>▥</span><b>家庭云港</b>'));
+  assert.ok(web.includes('data-extension-page="YouTube"'));
+  assert.ok(web.includes('data-extension-page="KTV"'));
+  assert.ok(web.includes('data-catalog-subcategory="短剧"'));
+  assert.ok(web.includes('data-catalog-subcategory="戏曲"'));
+});
+
+test("live entry resumes the last local channel and falls back to CCTV-1", () => {
+  assert.ok(web.includes("liveAutoStartPending=true;loadLive(false,false);openLiveGuide()"));
+  assert.ok(web.includes("const lastLive=history.find(row=>row.kind==='live'&&row.title)"));
+  assert.ok(web.includes("const remembered=lastLive?channels.find(channel=>channel.name===lastLive.title):null"));
+  assert.ok(web.includes("const cctvOne=channels.find(channel=>/^CCTV-1$/i.test(channel.name))"));
+  assert.ok(web.includes("maybeStartDefaultLive();return"));
+});
+
+test("live guide compact rows and refresh affordance remain crisp on the sea-mist surface", () => {
+  assert.ok(style.includes("width:max-content!important;"));
+  assert.ok(style.includes("min-width:0!important;"));
+  assert.ok(style.includes("#live-view #refresh-live{"));
+  assert.ok(style.includes("color:#285d6d!important;"));
+  assert.ok(style.includes("top:70px!important;"));
+  assert.ok(style.includes("stroke-width:1px!important;"));
 });
 
 test("VOD catalogue disables JAR-backed guards and rechecks legacy source candidates", async () => {

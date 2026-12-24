@@ -822,3 +822,872 @@ html.live-playback,html.live-playback body{background:#000!important;color:#fff!
 #catalog-content .vod-source-actions button{background:rgba(255,255,255,.98)!important;border:1px solid rgba(48,91,106,.68)!important;color:#173f50!important;font-weight:650!important;text-shadow:none!important;box-shadow:0 3px 10px rgba(35,76,88,.09)!important}
 #catalog-content .vod-source-actions button:first-child{background:linear-gradient(125deg,#286b78,#397f89)!important;border-color:#245d69!important;color:#fff!important}
 #catalog-content .vod-source-actions button:hover,#catalog-content .vod-source-actions button:focus-visible{border-color:#174f61!important;box-shadow:0 5px 14px rgba(35,76,88,.16)!important}
+
+
+/* VELA Sea-mist / warm champagne presentation layer. Playback overlay keeps its own pure-dark surface. */
+:root{color:#203b49!important;background:#f2f6f6!important}
+body{color:#203b49!important;background:radial-gradient(ellipse at 78% 4%,#fff 0,transparent 42%),linear-gradient(145deg,#f7f9f8,#edf3f3)!important}
+.shell{color:#203b49}
+.topbar{border-bottom-color:rgba(42,82,91,.16)!important}
+.nav-item{color:#6c838a!important}.nav-item:hover,.nav-item.active{color:#173c49!important}
+.nav-item.active:after{background:#cda56d!important}
+.search{border-color:rgba(45,83,92,.2)!important;background:rgba(255,255,255,.72)!important;color:#50707a!important}
+.search input{color:#203b49!important}.search input::placeholder{color:#80959a!important}.search kbd{border-color:#9eb2b6!important;color:#627d85!important}
+.brand-name{color:#1d3d49!important}
+.hero{border-bottom-color:rgba(42,82,91,.14)!important}
+.hero-copy h1{color:#183744!important}.hero-copy h1 em{color:#648e98!important}
+.hero-note,.eyebrow{color:#6f878d!important}
+.orb{background:radial-gradient(circle at 34% 28%,#dce9e8 0,#9bb9b9 28%,#557c83 62%,#294b56 78%)!important;box-shadow:inset -24px -18px 45px #183c4640,0 22px 60px #54727a26!important}
+.hero-art span{color:#ffffff80!important}
+.discover{background:linear-gradient(125deg,#477f8c,#679ba0)!important;border-color:#477f8c!important;color:#fff!important}
+.quick-card,.channel-card,.empty-catalog{background:rgba(255,255,255,.76)!important;border-color:rgba(47,89,98,.16)!important;color:#203b49!important;box-shadow:0 8px 24px rgba(41,77,84,.055)!important}
+.quick-card small,.channel-heading span,.source-note{color:#71878c!important}
+.quick-card:hover,.channel-card:hover{background:#fff!important;border-color:#b99663!important}
+.group-button{color:#4d6972!important;background:rgba(255,255,255,.62)!important}
+.group-button:hover,.group-button.selected{color:#1e4652!important;background:#fff!important;border-color:#cda56d!important}
+.channel-logo{background:#e8f0ef!important;color:#527b83!important}
+.channel-card b{color:#244550!important}.channel-card i{color:#598a91!important}
+.live-guide{background:rgba(247,250,249,.96)!important;border-right-color:rgba(65,103,108,.18)!important;box-shadow:18px 0 60px rgba(34,67,74,.12)!important;color:#203b49!important}
+.live-guide-head{border-bottom-color:rgba(55,91,98,.15)!important}
+.live-guide-head span{color:#71868b!important}
+#live-view .live-guide-edge path{fill:rgba(247,250,249,.96)!important;stroke:rgba(205,165,109,.55)!important;stroke-width:1!important}
+#live-view .live-guide-edge .sail-fill{fill:rgba(247,250,249,.96)!important}
+#live-view .live-guide-edge .sail-edge{fill:none!important;stroke:#cda56d!important;stroke-width:1px!important;opacity:1!important;vector-effect:non-scaling-stroke!important}
+#live-view .live-guide-edge .sail-glow{fill:none!important;stroke:#cda56d!important;stroke-width:2px!important;opacity:.10!important;filter:url(#sail-glow);vector-effect:non-scaling-stroke!important}
+.floating-dock{background:rgba(255,255,255,.88)!important;border-color:rgba(52,89,98,.18)!important;box-shadow:0 12px 40px rgba(40,75,82,.16)!important}
+.floating-dock button{color:#345762!important}.floating-dock button:hover,.floating-dock button:focus-visible{background:#e9f1f0!important;color:#173d49!important}
+.subpage-title,.catalog-page-heading h2{color:#1e424e!important}
+.catalog-status{color:#687f86!important}
+#catalog-content .vod-source-toolbar,#catalog-content .vod-category-menu{color:#254853}
+#catalog-content .vod-card{background:rgba(255,255,255,.92)!important;border-color:rgba(50,90,99,.15)!important;color:#244650!important;box-shadow:0 7px 20px rgba(39,76,83,.07)!important}
+#catalog-content .vod-card:hover{border-color:#cda56d!important;background:#fff!important}
+#catalog-content .vod-poster{background:linear-gradient(145deg,#e3eded,#c8d9d8)!important}
+#catalog-content .vod-card small,#catalog-content .vod-card i{color:#71878b!important}
+#catalog-content .vod-category-menu button{color:#526f77!important;background:rgba(255,255,255,.7)!important;border-color:rgba(48,91,106,.18)!important}
+#catalog-content .vod-category-menu button.active{background:#e7f0ef!important;color:#244d58!important;border-color:#cda56d!important}
+#catalog-content .vod-compat-notice{margin:10px 0;padding:10px 14px;border:1px solid rgba(205,165,109,.52);border-radius:10px;background:rgba(255,250,240,.86);color:#715a38;font-size:12px}
+.catalog-page-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.catalog-subnav{display:flex;gap:8px;align-items:center}
+.catalog-subnav button{border:1px solid rgba(48,91,106,.2);border-radius:18px;padding:8px 14px;background:rgba(255,255,255,.76);color:#45646e;font-size:12px}
+.catalog-subnav button:hover,.catalog-subnav button:focus-visible{border-color:#cda56d;background:#fff;color:#1d4652}
+.extension-grid{display:grid;grid-template-columns:repeat(2,minmax(180px,280px));gap:14px;margin-top:24px}
+.extension-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:22px;border:1px solid rgba(48,91,106,.17);border-radius:16px;background:rgba(255,255,255,.82);color:#254a55;text-align:left;box-shadow:0 8px 24px rgba(39,76,83,.06)}
+.extension-grid button:hover{border-color:#cda56d;background:#fff;transform:translateY(-2px)}
+.extension-grid button span{font-size:24px;color:#648e98}.extension-grid button b{font-size:15px}.extension-grid button small{font-size:11px;color:#73878c}
+.settings-entry{color:#45656e!important;border-color:rgba(48,91,106,.2)!important;background:rgba(255,255,255,.7)!important}
+@media(max-width:900px){.topbar{gap:14px}.brand{min-width:100px}.nav{gap:12px;overflow-x:auto}.nav-item{font-size:12px}.search{width:150px}.floating-dock{gap:2px;padding:8px}.floating-dock button{min-width:72px;padding:8px 7px}.floating-dock button b{font-size:10px}}
+@media(max-width:620px){.shell{padding:0 18px}.topbar{min-height:70px;flex-wrap:wrap;padding:10px 0}.nav{order:3;flex-basis:100%;justify-content:space-between}.search{margin-left:auto}.extension-grid{grid-template-columns:1fr}.floating-dock{max-width:calc(100vw - 18px);overflow-x:auto}.floating-dock button{min-width:66px}}
+
+.nav-item{display:inline-flex;align-items:center;gap:8px}.nav-icon{width:20px;height:20px;display:grid;place-items:center;border:1px solid currentColor;border-radius:6px;font-size:12px;line-height:1;opacity:.82;flex:0 0 20px}.nav-item.active .nav-icon{border-color:#cda56d;color:#a77c43}
+
+.settings-hub-title{margin:26px 0 12px;color:#42636d;font-size:13px;font-weight:650;letter-spacing:.08em}
+#more-view .extension-grid button#source-settings{border-color:rgba(205,165,109,.48);background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(250,246,237,.9))}
+
+
+/* Approved VELA wordmark lockup and four-destination primary dock. */
+.brand{gap:0!important;min-width:0!important}
+.brand-logo{width:clamp(112px,10vw,154px)!important;height:42px!important;object-fit:contain!important;object-position:left center!important;opacity:1!important}
+.floating-dock{grid-template-columns:repeat(4,minmax(0,1fr))!important;justify-content:center!important}
+.floating-dock button{min-width:clamp(112px,13vw,176px)!important;flex:1 1 0!important}
+@media(max-width:620px){.brand-logo{width:116px!important;height:36px!important}.floating-dock{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;overflow:visible!important}.floating-dock button{min-width:0!important;padding:8px 5px!important}}
+
+.settings-panel{display:flex;flex-wrap:wrap;align-items:end;gap:16px;max-width:820px;padding:18px 20px;border:1px solid rgba(48,91,106,.17);border-radius:16px;background:rgba(255,255,255,.78);box-shadow:0 8px 24px rgba(39,76,83,.05)}
+.settings-panel label{display:grid;gap:7px;min-width:220px;color:#496872;font-size:12px}
+.settings-panel select{min-height:40px;padding:8px 12px;border:1px solid rgba(48,91,106,.25);border-radius:10px;background:#fff;color:#234b57}
+.settings-panel p{flex-basis:100%;margin:0;color:#75898e;font-size:11px;line-height:1.7}
+
+
+/* PR #50 final live-guide refinement: compact channel rows, crisp refresh, lower sail panel. */
+#live-view .live-guide{
+ top:70px!important;
+ inset:70px auto 0 0!important;
+ bottom:0!important;
+ height:auto!important;
+ padding:15px 13px 18px 15px!important;
+}
+#live-view .live-guide-edge{
+ top:0!important;
+ right:-31px!important;
+ width:32px!important;
+ height:100%!important;
+ overflow:visible!important;
+}
+#live-view .live-guide-edge .sail-fill{
+ fill:rgba(247,250,249,.97)!important;
+ stroke:none!important;
+}
+#live-view .live-guide-edge .sail-edge{
+ fill:none!important;
+ stroke:#c9a36c!important;
+ stroke-width:1px!important;
+ opacity:.98!important;
+ vector-effect:non-scaling-stroke!important;
+}
+#live-view .live-guide-edge .sail-glow{
+ fill:none!important;
+ stroke:#c9a36c!important;
+ stroke-width:2px!important;
+ opacity:.09!important;
+ filter:url(#sail-glow);
+ vector-effect:non-scaling-stroke!important;
+}
+#live-view .channel-grid{
+ align-items:flex-start!important;
+ gap:6px!important;
+}
+#live-view .channel-card{
+ width:max-content!important;
+ min-width:0!important;
+ max-width:100%!important;
+ flex:0 0 auto!important;
+ justify-content:flex-start!important;
+ gap:7px!important;
+ padding:3px 7px 3px 4px!important;
+}
+#live-view .channel-play{
+ flex:0 1 auto!important;
+ width:auto!important;
+ min-width:0!important;
+ gap:7px!important;
+}
+#live-view .channel-play .channel-logo{
+ flex:0 0 32px!important;
+ width:32px!important;
+ height:32px!important;
+}
+#live-view .channel-play b{
+ flex:0 1 auto!important;
+ max-width:116px!important;
+ overflow:hidden!important;
+ text-overflow:ellipsis!important;
+}
+#live-view .channel-play .route-count{
+ margin-left:0!important;
+ padding:2px 6px!important;
+ font-size:10px!important;
+}
+#live-view .channel-play i{
+ margin:0 1px!important;
+}
+#live-view .favorite-toggle{
+ flex:0 0 24px!important;
+ width:24px!important;
+ height:28px!important;
+ margin-left:0!important;
+}
+#live-view #refresh-live{
+ display:grid!important;
+ place-items:center!important;
+ width:34px!important;
+ height:34px!important;
+ border:1px solid rgba(65,112,124,.38)!important;
+ border-radius:50%!important;
+ background:rgba(255,255,255,.94)!important;
+ color:#285d6d!important;
+ font-size:21px!important;
+ font-weight:700!important;
+ line-height:1!important;
+ text-shadow:none!important;
+ box-shadow:0 2px 8px rgba(42,88,100,.12)!important;
+}
+#live-view #refresh-live:hover,#live-view #refresh-live:focus-visible{
+ border-color:#b58e58!important;
+ background:#fff!important;
+ color:#173f4d!important;
+ box-shadow:0 3px 12px rgba(42,88,100,.18)!important;
+}
+#live-view .live-empty{
+ display:none!important;
+ text-shadow:none!important;
+ filter:none!important;
+}
+#live-view #channel-grid>p{
+ color:#68838c!important;
+ text-shadow:none!important;
+ filter:none!important;
+ -webkit-font-smoothing:antialiased!important;
+}
+@media(max-width:760px){
+ #live-view .live-guide{top:70px!important;inset:70px auto 0 0!important;bottom:clamp(72px,10vh,92px)!important;padding:13px 10px 14px 12px!important}
+ #live-view .channel-card{min-width:0!important}
+ #live-view .channel-play b{max-width:104px!important}
+}
+
+
+/* PR #50 readability pass: light sea-mist surfaces, dark high-contrast content. */
+:root{color:#183844!important}
+body,#app,.shell,main{color:#183844}
+p,li,label,dt,dd,.hero-note,.eyebrow,.catalog-status,.source-note,
+.channel-heading span,.quick-card small,.channel-card small,.vod-card small,
+.extension-grid button small,.settings-panel p,footer,footer span,
+.live-guide-head span,.player-message,#player-message,.catalog-empty{
+ color:#405d67!important;
+}
+h1,h2,h3,h4,h5,h6,.hero-copy h1,.hero-copy h1 em,
+.subpage-title,.catalog-page-heading h2,.section-heading h2,
+.channel-heading h3,.quick-card b,.channel-card b,.vod-card b,
+.extension-grid button b,.settings-hub-title,.settings-panel label{
+ color:#173a46!important;
+}
+.hero-note{font-size:clamp(15px,1.15vw,18px)!important;line-height:1.8!important}
+.eyebrow{font-size:12px!important;font-weight:650!important;letter-spacing:.12em!important}
+footer{font-size:11px!important;letter-spacing:.06em!important}
+.quick-card small,.source-note,.catalog-status,.vod-card small,
+.extension-grid button small,.settings-panel p,.player-message,#player-message{
+ font-size:12px!important;line-height:1.55!important
+}
+.nav-item{color:#385761!important;font-weight:650!important}
+.nav-item:hover,.nav-item.active{color:#142f3a!important}
+.nav-icon{color:#285766!important;opacity:1!important;border-color:#66838a!important}
+.nav-item.active .nav-icon{color:#8a622d!important;border-color:#b98d50!important;background:#fffaf1!important}
+.group-button,.catalog-subnav button,#catalog-content .vod-category-menu button,
+.route-chip,.route-mode,.settings-entry{
+ color:#294c57!important;font-weight:650!important;
+ border-color:rgba(43,83,94,.34)!important;
+ background:rgba(255,255,255,.84)!important;
+}
+.group-button small{color:#49656e!important;font-weight:600!important}
+.group-button:hover,.group-button.selected,
+.catalog-subnav button:hover,.catalog-subnav button:focus-visible,
+#catalog-content .vod-category-menu button.active{
+ color:#173a46!important;background:#fff!important;border-color:#b98d50!important
+}
+.quick-card,.channel-card,.empty-catalog,.vod-card,.extension-grid button,
+.settings-panel,.cloud-entry{
+ color:#193d49!important;border-color:rgba(42,83,94,.25)!important
+}
+.quick-card small,.channel-card i,.channel-card b,.route-count,
+.channel-logo,.logo-fallback,.nav-icon,.extension-grid button span{
+ color:#245a69!important
+}
+.route-count{background:#e6f0f0!important;border-color:#78999e!important;font-weight:750!important}
+.channel-logo{background:#e4eeee!important;border:1px solid #b7cccd!important}
+.channel-play i{font-size:17px!important;color:#285d6d!important}
+.favorite-toggle{color:#805b2d!important;background:#fffaf1!important;border-color:#bca274!important}
+.favorite-toggle:hover,.favorite-toggle:focus-visible{color:#5e401d!important;background:#fff3d9!important;border-color:#9c7139!important}
+#live-view #refresh-live{color:#174a59!important;border-color:#668a91!important}
+#live-view #refresh-live svg,#live-view #refresh-live span{color:#174a59!important;opacity:1!important}
+.floating-dock button{color:#234b57!important;font-weight:700!important}
+.floating-dock button:hover,.floating-dock button:focus-visible{color:#143541!important}
+.discover,.load-error button,.catalog-toolbar button,.cms-search button,
+.youtube-search button,.cloud-connect button,.youtube-shortcuts button{
+ color:#fff!important;font-weight:750!important;text-shadow:none!important;
+}
+.search,.search input,.search kbd{color:#234b57!important}
+.search input::placeholder{color:#536e77!important;opacity:1!important}
+.search kbd{border-color:#819ba0!important}
+.settings-panel label,.settings-panel select{color:#234b57!important}
+.settings-panel select{border-color:#78949a!important;font-weight:600!important}
+input,textarea,select{color:#193d49!important}
+input::placeholder,textarea::placeholder{color:#5b737b!important;opacity:1!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:3px solid #a87938!important;outline-offset:3px!important;
+ box-shadow:0 0 0 5px rgba(205,165,109,.30),0 5px 16px rgba(31,65,74,.14)!important;
+ transform:scale(1.025)!important;
+}
+button:focus-visible,.nav-item:focus-visible,.group-button:focus-visible,
+.catalog-subnav button:focus-visible,.floating-dock button:focus-visible{
+ background-color:#fffaf0!important;color:#173a46!important;
+}
+button:disabled{color:#647980!important;opacity:.78!important}
+@media(min-width:1100px){
+ .nav-item{font-size:16px!important}
+ .group-button,.catalog-subnav button{font-size:14px!important}
+ .channel-play b,.channel-card b,.quick-card b{font-size:15px!important}
+ .channel-play .route-count{font-size:12px!important}
+ .section-heading h2,.subpage-title,.catalog-page-heading h2{font-size:26px!important}
+}
+@media(max-width:760px){
+ .nav-item{font-size:14px!important}
+ .group-button,.catalog-subnav button{font-size:13px!important}
+ .source-note,.catalog-status,.quick-card small,.extension-grid button small{font-size:12px!important}
+}
+
+
+/* PR #50: viewport coverage, always-visible VELA mark and living-room typography. */
+html,body,#app{
+ width:100%!important;
+ min-width:320px!important;
+ min-height:100%!important;
+ margin:0!important;
+ background-color:#edf5f6!important;
+}
+html,body{
+ background-image:
+  radial-gradient(ellipse at 78% 4%,rgba(177,218,224,.48),transparent 38%),
+  linear-gradient(145deg,#f6faf9 0%,#e8f1f4 100%)!important;
+ overflow-x:hidden!important;
+}
+#app{overflow-x:clip!important}
+.shell,main{width:100%!important;max-width:none!important;background:transparent!important}
+.hero{
+ width:100%!important;
+ min-width:100%!important;
+ margin-inline:0!important;
+ background:linear-gradient(105deg,#f5faf9 0%,#e9f3f4 48%,#e1eef0 100%)!important;
+}
+.topbar{z-index:30!important}
+.topbar .brand,.brand,.brand-logo{
+ visibility:visible!important;
+}
+.brand{
+ opacity:1!important;
+ pointer-events:auto!important;
+ position:relative!important;
+ z-index:31!important;
+}
+.brand-logo{
+ display:block!important;
+ width:clamp(154px,12vw,184px)!important;
+ height:50px!important;
+ object-fit:contain!important;
+ object-position:left center!important;
+ opacity:1!important;
+ filter:drop-shadow(0 1px 2px rgba(25,58,70,.12))!important;
+}
+.brand-idle .brand,.brand-idle .brand-logo{
+ opacity:1!important;
+ visibility:visible!important;
+ pointer-events:auto!important;
+}
+.hero-art{overflow:visible!important}
+.orb{
+ width:min(31vw,420px)!important;
+ max-width:42vw!important;
+}
+.hero-art span{
+ display:block!important;
+ width:88%!important;
+ max-width:88%!important;
+ overflow:hidden!important;
+ white-space:nowrap!important;
+ text-align:center!important;
+ font-size:clamp(64px,8.2vw,132px)!important;
+ line-height:1!important;
+ letter-spacing:-.045em!important;
+ font-weight:750!important;
+ color:rgba(255,255,255,.78)!important;
+ text-shadow:0 2px 12px rgba(27,69,83,.18)!important;
+ transform:none!important;
+}
+.hero-note{
+ max-width:760px!important;
+ font-size:clamp(20px,1.55vw,28px)!important;
+ line-height:1.65!important;
+ font-weight:650!important;
+ letter-spacing:.025em!important;
+ color:#315866!important;
+ text-shadow:none!important;
+}
+.discover{
+ min-height:58px!important;
+ padding:18px 36px!important;
+ border-radius:12px!important;
+ font-size:clamp(19px,1.25vw,23px)!important;
+ line-height:1.25!important;
+ font-weight:800!important;
+ letter-spacing:.045em!important;
+ color:#fff!important;
+ background:linear-gradient(135deg,#286f82,#367f91)!important;
+ border:1px solid #245f70!important;
+ box-shadow:0 7px 18px rgba(40,100,115,.24)!important;
+ text-shadow:0 1px 1px rgba(0,0,0,.16)!important;
+}
+.floating-dock{
+ min-height:100px!important;
+ width:min(92vw,1120px)!important;
+ max-width:92vw!important;
+ gap:clamp(10px,1.2vw,20px)!important;
+ padding:14px 20px!important;
+ background:rgba(248,252,251,.94)!important;
+ border:1px solid rgba(83,126,135,.42)!important;
+ box-shadow:0 12px 34px rgba(40,78,88,.20)!important;
+ backdrop-filter:blur(22px)!important;
+ -webkit-backdrop-filter:blur(22px)!important;
+}
+.floating-dock button{
+ min-width:0!important;
+ min-height:74px!important;
+ flex:1 1 0!important;
+ padding:10px 8px!important;
+ gap:8px!important;
+ color:#183e4a!important;
+ font-size:18px!important;
+ font-weight:800!important;
+}
+.floating-dock button span{
+ display:inline-flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ min-height:38px!important;
+ font-size:clamp(32px,2.25vw,42px)!important;
+ line-height:1!important;
+ font-weight:900!important;
+ -webkit-text-stroke:.8px currentColor!important;
+ color:#245c6b!important;
+ opacity:1!important;
+}
+.floating-dock button b{
+ font-size:clamp(16px,1.05vw,20px)!important;
+ line-height:1.25!important;
+ font-weight:800!important;
+ letter-spacing:.025em!important;
+ color:#183e4a!important;
+}
+.floating-dock button:hover,.floating-dock button:focus-visible{
+ color:#143744!important;
+ background:#fffaf0!important;
+ border:1px solid #b98d50!important;
+}
+@media(max-width:760px){
+ .brand-logo{width:142px!important;height:44px!important}
+ .hero-art span{font-size:clamp(54px,12vw,88px)!important}
+ .hero-note{font-size:18px!important}
+ .discover{min-height:52px!important;padding:15px 24px!important;font-size:18px!important}
+ .floating-dock{min-height:82px!important;width:calc(100vw - 18px)!important;max-width:calc(100vw - 18px)!important;gap:2px!important;padding:7px!important}
+ .floating-dock button{min-height:64px!important;padding:7px 3px!important;gap:5px!important}
+ .floating-dock button span{min-height:30px!important;font-size:clamp(25px,6vw,32px)!important;-webkit-text-stroke:.6px currentColor!important}
+ .floating-dock button b{font-size:clamp(12px,3.1vw,15px)!important}
+}
+
+
+/* PR #50 visual-system correction: true full-bleed canvas and one VELA brand lockup. */
+:root,html,body{
+ min-height:100%;
+ width:100%;
+ margin:0!important;
+ background-color:#eaf3f4!important;
+ background-image:
+  radial-gradient(ellipse at 76% 6%,rgba(183,218,224,.40),transparent 42%),
+  linear-gradient(145deg,#f7faf9 0%,#edf5f5 48%,#e5eff1 100%)!important;
+ background-attachment:fixed!important;
+}
+body{
+ min-width:320px!important;
+ overflow-x:hidden!important;
+}
+#app{
+ display:block!important;
+ width:100%!important;
+ max-width:none!important;
+ min-height:100vh!important;
+ margin:0!important;
+ overflow-x:clip!important;
+ background:transparent!important;
+}
+#app>.shell,.shell,main{
+ width:100%!important;
+ max-width:none!important;
+ margin-left:0!important;
+ margin-right:0!important;
+ padding-left:0!important;
+ padding-right:0!important;
+ background:transparent!important;
+}
+.hero,.home-spacer{
+ width:100%!important;
+ margin-left:0!important;
+ margin-right:0!important;
+}
+.home-spacer{background:linear-gradient(180deg,#edf5f5,#eaf3f4)!important}
+.topbar{
+ position:absolute!important;
+ top:0!important;
+ left:0!important;
+ right:0!important;
+ width:100%!important;
+ min-height:82px!important;
+ padding:12px clamp(18px,4vw,64px)!important;
+ z-index:120!important;
+ background:linear-gradient(180deg,rgba(238,247,247,.96),rgba(238,247,247,.74) 72%,transparent)!important;
+ border:0!important;
+}
+.brand,.cinema-brand,.ambient-brand,.sports-brand{
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ gap:0!important;
+ min-width:0!important;
+ padding:7px 13px!important;
+ border:1px solid rgba(191,151,91,.62)!important;
+ border-radius:14px!important;
+ background:linear-gradient(135deg,rgba(12,31,48,.94),rgba(22,49,69,.90))!important;
+ box-shadow:0 4px 16px rgba(23,52,67,.20),inset 0 1px 0 rgba(255,255,255,.12)!important;
+ opacity:1!important;
+ visibility:visible!important;
+ pointer-events:auto!important;
+}
+.brand{position:relative!important;z-index:121!important}
+.brand-logo,.cinema-brand img,.ambient-brand img,.sports-brand img{
+ display:block!important;
+ width:clamp(154px,12vw,184px)!important;
+ height:44px!important;
+ max-width:100%!important;
+ object-fit:contain!important;
+ object-position:center!important;
+ opacity:1!important;
+ filter:drop-shadow(0 1px 2px rgba(0,0,0,.24))!important;
+}
+.brand-idle .brand,.brand-idle .cinema-brand,.brand-idle .ambient-brand,.brand-idle .sports-brand,
+.brand-idle .brand-logo,.brand-idle .cinema-brand img,.brand-idle .ambient-brand img,.brand-idle .sports-brand img{
+ opacity:1!important;
+ visibility:visible!important;
+ pointer-events:auto!important;
+}
+.hero-art{overflow:hidden!important}
+.hero-art .orb{
+ width:min(31vw,390px)!important;
+ max-width:calc(100% - 24px)!important;
+ aspect-ratio:1!important;
+}
+.hero-art span{
+ position:relative!important;
+ z-index:1!important;
+ display:block!important;
+ width:min(76%,300px)!important;
+ max-width:calc(min(31vw,390px) * .76)!important;
+ margin:0 auto!important;
+ overflow:hidden!important;
+ white-space:nowrap!important;
+ text-align:center!important;
+ font-size:clamp(56px,7.6vw,108px)!important;
+ line-height:1!important;
+ letter-spacing:-.055em!important;
+ font-weight:750!important;
+ color:rgba(255,255,255,.86)!important;
+ -webkit-text-stroke:.7px rgba(255,255,255,.30)!important;
+ text-shadow:0 2px 10px rgba(0,0,0,.32)!important;
+ transform:none!important;
+}
+.hero-note{
+ max-width:780px!important;
+ font-size:clamp(21px,1.7vw,30px)!important;
+ line-height:1.6!important;
+ font-weight:700!important;
+ color:#244b59!important;
+ letter-spacing:.02em!important;
+ text-shadow:none!important;
+}
+.discover{
+ min-height:62px!important;
+ padding:18px 38px!important;
+ font-size:clamp(20px,1.35vw,24px)!important;
+ line-height:1.25!important;
+ font-weight:850!important;
+ letter-spacing:.04em!important;
+ color:#fff!important;
+ background:linear-gradient(135deg,#1f6376,#2d788b)!important;
+ border:1px solid #1c5668!important;
+ border-radius:13px!important;
+ box-shadow:0 7px 20px rgba(34,91,107,.27)!important;
+ text-shadow:none!important;
+}
+.floating-dock{
+ width:min(94vw,1160px)!important;
+ max-width:94vw!important;
+ min-height:106px!important;
+ padding:14px 20px!important;
+ gap:clamp(12px,1.5vw,24px)!important;
+ background:rgba(249,252,251,.97)!important;
+ border:1px solid rgba(73,116,126,.48)!important;
+ box-shadow:0 12px 34px rgba(34,72,83,.22)!important;
+}
+.floating-dock button{
+ min-width:0!important;
+ min-height:78px!important;
+ padding:10px 8px!important;
+ gap:8px!important;
+ color:#173d49!important;
+ font-size:19px!important;
+ font-weight:850!important;
+}
+.floating-dock button svg{
+ display:block!important;
+ width:42px!important;
+ height:42px!important;
+ flex:0 0 42px!important;
+ fill:none!important;
+ stroke:#20596a!important;
+ stroke-width:2.8!important;
+ stroke-linecap:round!important;
+ stroke-linejoin:round!important;
+ opacity:1!important;
+}
+.floating-dock button b{
+ color:#173d49!important;
+ font-size:clamp(17px,1.12vw,21px)!important;
+ line-height:1.25!important;
+ font-weight:850!important;
+ letter-spacing:.025em!important;
+}
+.floating-dock button:hover,.floating-dock button:focus-visible{
+ background:#fff8e9!important;
+ color:#153744!important;
+ border:1px solid #b98d50!important;
+}
+@media(max-width:760px){
+ .topbar{min-height:68px!important;padding:8px 12px!important}
+ .brand,.cinema-brand,.ambient-brand,.sports-brand{padding:5px 8px!important;border-radius:10px!important}
+ .brand-logo,.cinema-brand img,.ambient-brand img,.sports-brand img{width:138px!important;height:38px!important}
+ .hero-art span{width:min(78%,230px)!important;max-width:calc(min(31vw,390px) * .78)!important;font-size:clamp(48px,10vw,78px)!important}
+ .hero-note{font-size:18px!important}
+ .discover{min-height:54px!important;padding:15px 25px!important;font-size:18px!important}
+ .floating-dock{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;min-height:88px!important;padding:7px!important;gap:2px!important}
+ .floating-dock button{min-height:68px!important;padding:7px 2px!important;gap:5px!important}
+ .floating-dock button svg{width:32px!important;height:32px!important;flex-basis:32px!important;stroke-width:3!important}
+ .floating-dock button b{font-size:clamp(12px,3.2vw,15px)!important}
+}
+
+
+/* PR #50 polish round: separate the home action from the floating dock. */
+@media (min-width:761px){
+  .floating-dock{
+    left:auto!important;
+    right:clamp(20px,4vw,64px)!important;
+    transform:none!important;
+    width:min(66vw,900px)!important;
+    max-width:calc(100vw - 430px)!important;
+    gap:clamp(8px,1vw,14px)!important;
+  }
+}
+@media (max-width:760px){
+  .floating-dock{
+    left:50%!important;
+    right:auto!important;
+    transform:translateX(-50%)!important;
+    width:calc(100vw - 20px)!important;
+    max-width:calc(100vw - 20px)!important;
+  }
+  #home-view .discover{margin-bottom:clamp(112px,18vh,148px)!important}
+}
+
+/* Use the supplied lower-half VELA artwork as-is; no hand-drawn SVG letters. */
+.brand-logo{
+  width:clamp(154px,12vw,184px)!important;
+  height:44px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+}
+
+/* Give the two top-right glass controls the same crisp visual weight as the brand plate. */
+.home-tools{gap:12px!important}
+.home-tools .glass-tool{
+  width:46px!important;
+  height:46px!important;
+  border:1.5px solid rgba(54,91,103,.62)!important;
+  background:rgba(250,253,252,.96)!important;
+  color:#173f4d!important;
+  font-family:system-ui,-apple-system,"Segoe UI",sans-serif!important;
+  font-size:21px!important;
+  font-weight:650!important;
+  line-height:1!important;
+  opacity:1!important;
+  box-shadow:0 3px 12px rgba(31,67,78,.16),inset 0 1px 0 rgba(255,255,255,.98)!important;
+  backdrop-filter:blur(12px)!important;
+  -webkit-backdrop-filter:blur(12px)!important;
+}
+.home-tools .glass-tool:hover,.home-tools .glass-tool:focus-visible{
+  border-color:#a98049!important;
+  background:#fff!important;
+  color:#153744!important;
+}
+
+/* Apple TV-inspired type scale: calm hierarchy, comfortable spacing, strong contrast. */
+.hero-copy h1{
+  font-size:clamp(42px,4.6vw,68px)!important;
+  line-height:1.16!important;
+  font-weight:520!important;
+  letter-spacing:-.032em!important;
+}
+.hero-copy h1 em{font-weight:520!important;letter-spacing:-.025em!important}
+.hero-note{
+  font-size:clamp(16px,1.2vw,20px)!important;
+  line-height:1.68!important;
+  font-weight:450!important;
+  letter-spacing:.012em!important;
+  margin-top:20px!important;
+}
+.discover{
+  min-height:52px!important;
+  padding:15px 28px!important;
+  font-size:clamp(16px,1.1vw,18px)!important;
+  line-height:1.25!important;
+  font-weight:650!important;
+  letter-spacing:.012em!important;
+  border-radius:11px!important;
+  box-shadow:0 5px 14px rgba(34,91,107,.18)!important;
+  text-shadow:none!important;
+}
+.floating-dock button{
+  font-size:15px!important;
+  font-weight:600!important;
+}
+.floating-dock button svg{
+  width:34px!important;
+  height:34px!important;
+  flex:0 0 34px!important;
+  stroke-width:2.25!important;
+}
+.floating-dock button b{
+  font-size:clamp(14px,1vw,17px)!important;
+  line-height:1.3!important;
+  font-weight:600!important;
+  letter-spacing:.008em!important;
+}
+.nav-item{font-size:clamp(13px,1vw,15px)!important;font-weight:560!important;letter-spacing:.008em!important}
+.subpage-title,.catalog-page-heading h2,.section-heading h2{
+  font-size:clamp(22px,1.8vw,26px)!important;
+  line-height:1.3!important;
+  font-weight:560!important;
+  letter-spacing:.008em!important;
+}
+.catalog-status,.catalog-note,.source-note,.settings-panel p{
+  font-size:14px!important;
+  line-height:1.65!important;
+}
+
+
+/* PR #50 final polish: clean transparent wordmark and true edge-to-edge live stage. */
+.brand,.cinema-brand,.ambient-brand,.sports-brand{
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+.brand-logo,.cinema-brand img,.ambient-brand img,.sports-brand img{
+ display:block!important;
+ object-fit:contain!important;
+ filter:none!important;
+}
+html.live-playback .topbar{
+ display:none!important;
+}
+#player-overlay,#player-overlay .player-window{
+ position:fixed!important;
+ inset:0!important;
+ width:100vw!important;
+ height:100dvh!important;
+ min-height:100vh!important;
+ max-width:none!important;
+ max-height:none!important;
+ margin:0!important;
+ padding:0!important;
+ overflow:hidden!important;
+ border:0!important;
+ border-radius:0!important;
+ background:#000!important;
+ box-shadow:none!important;
+}
+#player-overlay video{
+ position:absolute!important;
+ inset:0!important;
+ display:block!important;
+ width:100vw!important;
+ height:100dvh!important;
+ max-height:none!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:#000!important;
+}
+html.live-playback #player-overlay .player-top{
+ display:none!important;
+ background:transparent!important;
+}
+#player-overlay .playback-brand{
+ position:absolute;
+ z-index:8;
+ top:clamp(16px,2.8vh,30px);
+ left:clamp(18px,3vw,42px);
+ display:none;
+ width:clamp(132px,12vw,176px);
+ height:46px;
+ align-items:center;
+ justify-content:flex-start;
+ opacity:1;
+ visibility:visible;
+ pointer-events:none;
+ transition:opacity .22s ease,transform .22s ease;
+}
+html.live-playback #player-overlay .playback-brand{display:flex}
+#player-overlay .playback-brand img{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ object-position:left center;
+}
+#player-overlay .playback-brand-base{filter:brightness(0) invert(1)}
+#player-overlay .playback-brand-gold{
+ clip-path:inset(0 0 0 76%);
+ filter:none;
+}
+html.player-chrome-hidden #player-overlay .playback-brand{
+ opacity:0;
+ visibility:hidden;
+ transform:translateY(-5px);
+}
+@media(max-width:620px){
+ #player-overlay .playback-brand{top:14px;left:14px;width:116px;height:38px}
+}
+
+
+/* PR #50: adaptive transparent VELA wordmark + reusable visual tokens. */
+:root{
+  --vela-brand-ink:#183247;
+  --vela-brand-ink-filter:brightness(0) saturate(100%) invert(16%) sepia(19%) saturate(1170%) hue-rotate(157deg) brightness(91%) contrast(92%);
+  --vela-type-display:clamp(42px,5.2vw,76px);
+  --vela-type-section:clamp(21px,1.8vw,26px);
+  --vela-type-body:clamp(14px,.96vw,16px);
+  --vela-type-meta:12px;
+  --vela-track-display:-.032em;
+  --vela-track-ui:.012em;
+  --vela-contrast-strong:#183247;
+  --vela-contrast-body:#526f7c;
+  --vela-contrast-muted:#718993;
+}
+.brand{
+  position:relative!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  isolation:isolate;
+}
+.brand-logo-ink{
+  position:absolute!important;
+  z-index:2;
+  inset:0 auto auto 0;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  object-position:left center!important;
+  filter:var(--vela-brand-ink-filter)!important;
+  clip-path:inset(0 24% 0 0);
+  pointer-events:none;
+}
+/* The default Sea Breeze Mist skin is light: darken only VEL; leave the gold A untouched. */
+:root:not([data-vela-skin="dark"]):not([data-theme="dark"]) .brand-logo-ink{display:block!important}
+:root[data-vela-skin="dark"] .brand-logo-ink,
+:root[data-theme="dark"] .brand-logo-ink,
+:root.theme-dark .brand-logo-ink,
+html.theme-dark .brand-logo-ink{display:none!important}
+/* Mid-tone skins choose a theme-owned ink filter; no plate, outline or shadow is added. */
+:root[data-vela-skin="mid"]{--vela-brand-ink-filter:brightness(0) saturate(100%) invert(13%) sepia(12%) saturate(1000%) hue-rotate(160deg) brightness(112%) contrast(92%)}
+:root[data-vela-skin="dark"]{--vela-contrast-strong:#f2f5f6;--vela-contrast-body:#c3d0d5;--vela-contrast-muted:#91a6ad}
+:root[data-vela-skin="dark"] .brand-logo{filter:none!important}
+.hero h1{font-size:var(--vela-type-display)!important;letter-spacing:var(--vela-track-display)!important;line-height:1.16!important}
+.hero-note{font-size:var(--vela-type-body)!important;line-height:1.75!important}
+.section-heading h2,.subpage-title,.catalog-page-heading h2{font-size:var(--vela-type-section)!important;letter-spacing:var(--vela-track-ui)!important;line-height:1.3!important}
+.channel-heading h3{font-size:clamp(15px,1.1vw,18px)!important;letter-spacing:var(--vela-track-ui)!important}
+.floating-dock button b,.group-button,.route-chip,.route-mode{letter-spacing:var(--vela-track-ui)}
+/* Non-interactive brand and labels stay visually unboxed; only actual controls receive capsules. */
+.brand,.brand-logo,.brand-logo-ink,.hero-copy h1,.hero-note,.section-heading h2,.channel-heading h3{
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+@media(max-width:760px){
+  .brand-logo-ink{width:100%!important;height:100%!important}
+  .hero h1{font-size:clamp(36px,8.5vw,54px)!important}
+}

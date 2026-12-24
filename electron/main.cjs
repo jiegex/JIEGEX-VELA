@@ -395,7 +395,7 @@ ipcMain.handle('vela:restore-window', (event, state) => {
 })
 function openWindow() {
   const window = new BrowserWindow({
-    width:1440,height:900,minWidth:960,minHeight:600,show:false,autoHideMenuBar:true,backgroundColor:'#080d16',title:'VELA',
+    width:1440,height:900,minWidth:960,minHeight:600,show:false,autoHideMenuBar:true,backgroundColor:'#080d16',title:'VELA',icon:path.join(__dirname,'..','build','icon.ico'),
     webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true}
   })
   window.once('ready-to-show',()=>window.show())
