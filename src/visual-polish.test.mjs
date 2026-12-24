@@ -29,7 +29,7 @@ test('sports page exposes a full-width real-channel shelf and truthful categorie
   assert.match(shell, /sportsPage\?isSportsChannel\(c\)&&sportsCategory\(c\)===selectedGroup/)
   assert.match(shell, /sportsOnly\?\[sports,live,/)
   assert.match(shell, /classList\.toggle\('sports-view',p==='体育赛事'\)/)
-  assert.match(sports, /export const sportsGroups =/)
+  assert.match(sports, /export const sportsGroups=/)
   assert.match(sports, /export function isSportsChannel/)
   assert.match(sports, /export function sportsCategory/)
   assert.match(shell, /'🏅 体育频道'/)
