@@ -1557,3 +1557,24 @@ html.live-guide-over-player #live-view{z-index:80!important;pointer-events:none!
 #app > #live-playback-dock .route-bar > #route-summary,
 #app > #live-playback-dock .route-bar > #route-options,
 #app > #live-playback-dock .route-bar > #route-mode{pointer-events:auto!important}
+
+/* Compact horizontal playback Dock: module row and playback controls share one glass surface. */
+#app > #live-playback-dock{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:max-content!important;max-width:calc(100vw - 24px)!important;padding:7px 11px!important;overflow-x:auto!important;overflow-y:hidden!important}
+#app > #live-playback-dock .playback-module-dock{flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:0 8px 0 0!important;border-bottom:0!important;border-right:1px solid rgba(43,80,91,.16)!important}
+#app > #live-playback-dock .playback-module-dock button{min-height:30px!important;padding:5px 8px!important;font-size:11px!important}
+#app > #live-playback-dock .live-status{display:inline-flex!important;align-items:center!important;min-height:26px!important;font-size:10px!important;white-space:nowrap!important}
+#app > #live-playback-dock #live-dock-channel{display:inline-block!important;max-width:150px!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:12px!important}
+#app > #live-playback-dock .route-bar{display:flex!important;flex:0 1 auto!important;width:auto!important;max-width:190px!important;min-width:0!important;overflow:hidden!important;gap:4px!important}
+#app > #live-playback-dock .route-summary,#app > #live-playback-dock .route-mode,#app > #live-playback-dock .route-chip{min-height:28px!important;height:28px!important;padding:0 8px!important;font-size:10px!important;line-height:26px!important;white-space:nowrap!important}
+#app > #live-playback-dock .live-volume-control{display:flex!important;flex:0 0 auto!important;align-items:center!important;gap:4px!important;width:auto!important;min-width:0!important}
+#app > #live-playback-dock #live-volume-slider{width:76px!important;max-width:76px!important}
+#app > #live-playback-dock:not(.volume-expanded):not(.volume-hover) #live-volume-slider{display:none!important}
+#app > #live-playback-dock #player-message{max-width:140px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:10px!important}
+#app > #live-playback-dock #player-message:empty{display:none!important}
+#app > #live-playback-dock #play-toggle,#app > #live-playback-dock #fit-mode-dock,#app > #live-playback-dock #choose-other-channel,#app > #live-playback-dock #live-home-button{flex:0 0 auto!important;min-height:30px!important;height:30px!important;padding:0 8px!important;font-size:10px!important;white-space:nowrap!important}
+@media(max-width:760px){
+ #app > #live-playback-dock{flex-wrap:wrap!important;justify-content:center!important;gap:4px!important;width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;padding:6px 8px!important}
+ #app > #live-playback-dock .playback-module-dock{flex:1 1 100%!important;justify-content:center!important;border-right:0!important;border-bottom:1px solid rgba(43,80,91,.14)!important;padding:0 0 4px!important}
+ #app > #live-playback-dock #live-dock-channel{max-width:clamp(70px,24vw,130px)!important}
+ #app > #live-playback-dock .route-bar{max-width:30vw!important}
+}
