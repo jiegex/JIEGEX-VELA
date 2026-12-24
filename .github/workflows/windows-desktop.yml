@@ -26,7 +26,7 @@ concurrency:
 
 jobs:
   windows-portable:
-    if: github.head_ref != 'fix/vela-910-web-ux-quality-gates'
+    if: github.head_ref != 'fix/vela-910-web-ux-quality-gates' && !contains(github.event.head_commit.message, '[web-only]')
     name: Windows x64 unpack-and-run ZIP build
     runs-on: windows-latest
     timeout-minutes: 30
