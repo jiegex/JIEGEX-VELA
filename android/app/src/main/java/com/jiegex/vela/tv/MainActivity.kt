@@ -77,6 +77,16 @@ class MainActivity : Activity() {
     private var cmsEpisodeListView: ListView? = null
     private var geekPanel: View? = null
     private var geekPanelVisible = false
+    // Engineering-only remote unlock: UP UP DOWN DOWN LEFT RIGHT LEFT RIGHT CENTER.
+    private val engineeringUnlockSequence = intArrayOf(
+        KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_DPAD_UP,
+        KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN,
+        KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT,
+        KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_DPAD_RIGHT,
+        KeyEvent.KEYCODE_DPAD_CENTER
+    )
+    private var engineeringUnlockIndex = 0
+    private var engineeringUnlockLastAtMs = 0L
     private var liveBrowserPanel: View? = null
     private var activeVideoDecoderName = "未知"
     private var bandwidthMeter: DefaultBandwidthMeter? = null
@@ -426,7 +436,6 @@ class MainActivity : Activity() {
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
             letterSpacing = 0.18f
             setPadding(0, 0, dp(18), 0)
-            setOnLongClickListener { toggleGeekPanel(); true }
         })
         header.addView(Button(this).apply {
             text = "⚙"
@@ -961,8 +970,31 @@ class MainActivity : Activity() {
     private fun toggleGeekPanel() {
         geekPanelVisible = !geekPanelVisible
         geekPanel?.visibility = if (geekPanelVisible) View.VISIBLE else View.GONE
-        if (geekPanelVisible) routeList.requestFocus() else videoContainer.requestFocus()
-        Toast.makeText(this, if (geekPanelVisible) "极客参数面板已展开" else "极客参数面板已折叠", Toast.LENGTH_SHORT).show()
+        if (geekPanelVisible) {
+            routeList.requestFocus()
+        } else {
+            val fallback = if (activeSessionId != null) videoContainer else (shellDock as? ViewGroup)?.getChildAt(0)
+            fallback?.requestFocus()
+        }
+        Toast.makeText(this, if (geekPanelVisible) "工程参数面板已展开" else "工程参数面板已折叠", Toast.LENGTH_SHORT).show()
+    }
+
+    private fun handleEngineeringUnlock(keyCode: Int): Boolean {
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now - engineeringUnlockLastAtMs > 5_000L) engineeringUnlockIndex = 0
+        engineeringUnlockLastAtMs = now
+        val expected = engineeringUnlockSequence[engineeringUnlockIndex]
+        if (keyCode == expected) {
+            engineeringUnlockIndex += 1
+            if (engineeringUnlockIndex == engineeringUnlockSequence.size) {
+                engineeringUnlockIndex = 0
+                toggleGeekPanel()
+                return true
+            }
+            return false
+        }
+        engineeringUnlockIndex = if (keyCode == engineeringUnlockSequence[0]) 1 else 0
+        return false
     }
 
     private fun showGeekPanelInfo() {
@@ -2979,6 +3011,9 @@ class MainActivity : Activity() {
     }
 
     override fun onKeyDown(keyCode: Int, event: KeyEvent?): Boolean {
+        if (activeSessionId == null && focusCoordinator.modalDepth == 0 &&
+            (currentFocus == null || currentFocus?.rootView === window.decorView) &&
+            handleEngineeringUnlock(keyCode)) return true
         if (activeSessionId == null) revealDock()
         if (activeSessionId != null) {
             when (keyCode) {
