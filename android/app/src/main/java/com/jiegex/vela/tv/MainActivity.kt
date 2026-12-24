@@ -107,6 +107,7 @@ class MainActivity : Activity() {
     private var manualRouteSelectedForSession = false
     private var pendingZapTask: Runnable? = null
     private var pendingZapIndex = -1
+    private var initialLiveAutostartDone = false
     private var routes: List<String> = emptyList()
     private var routeMetadata: List<ParsedRoute> = emptyList()
     private var httpDataSourceFactory: OkHttpDataSource.Factory? = null
@@ -611,6 +612,8 @@ class MainActivity : Activity() {
                 if (generation != sessionGeneration || activeSessionId == null) return
                 firstFrameRendered = true
                 routes.getOrNull(routeIndex)?.let { route -> routePreferenceStore.rememberSuccess(activeRouteChannelId, route, manualRouteSelectedForSession) }
+                if (livePlaybackSession) recordSuccessfulLiveChannel(currentPlaybackTitle)
+                else currentSourceId?.let { sourceId -> getSharedPreferences("vela_vod_preferences", MODE_PRIVATE).edit().putString("preferred_source_id", sourceId).apply() }
                 updatePlaybackState(PlaybackUiState.PLAYING)
                 if (pendingResumePositionMs > 0L) { exo.seekTo(pendingResumePositionMs); pendingResumePositionMs = 0L }
                 cancelFirstFrameTimeout()
@@ -1932,6 +1935,11 @@ class MainActivity : Activity() {
             .start()
     }
 
+    private fun recordSuccessfulLiveChannel(name: String) {
+        if (name.isBlank()) return
+        getSharedPreferences("vela_recent_live_channels", MODE_PRIVATE).edit().putString("last_successful_channel", name).apply()
+    }
+
     private fun recordRecentLiveChannel(name: String) {
         val prefs = getSharedPreferences("vela_recent_live_channels", MODE_PRIVATE)
         val old = runCatching { org.json.JSONArray(prefs.getString("names", "[]")) }.getOrElse { org.json.JSONArray() }
@@ -2784,48 +2792,44 @@ class MainActivity : Activity() {
     private fun showCmsSourcePicker(category: String) {
         val sources = sourceManager.all().filter { it.enabled && it.kind == "CMS_JSON" }
         if (sources.isEmpty()) {
-            Toast.makeText(this, "请先在源管理中添加 CMS JSON 点播源", Toast.LENGTH_LONG).show()
-            showSourceManager()
+            val manifest = sourceManager.all().firstOrNull { it.enabled && it.kind == "VOD_MANIFEST" }
+            if (manifest != null) showVodManifest(manifest, category)
+            else {
+                Toast.makeText(this, "目前没有可用的默认点播源；可在源管理中添加自己的 CMS 源", Toast.LENGTH_LONG).show()
+                showSourceManager()
+            }
             return
         }
-        if (sources.size == 1) {
-            showCmsBrowser(sources.first())
-            return
-        }
-        AlertDialog.Builder(this).setTitle("$category · 选择点播源")
-            .setItems(sources.map { it.name }.toTypedArray()) { _, index -> showCmsBrowser(sources[index]) }
-            .setNegativeButton("关闭", null).show().also { styleDialog(it) }
+        val rememberedId = getSharedPreferences("vela_vod_preferences", MODE_PRIVATE).getString("preferred_source_id", null)
+        val preferred = sources.firstOrNull { it.id == rememberedId } ?: sources.first()
+        // Reuse the last successful source; do not ask the user to choose a source on every entry.
+        showCmsBrowser(preferred)
     }
 
-    private fun showVodManifest(source: VelaSource) {
+    private fun showVodManifest(source: VelaSource, category: String) {
         io.execute {
-            val result = runCatching {
-                VodManifestParser.parse(SourceHttp.get(source.config.getString("url"), sourceId = source.id))
-            }
+            val result = runCatching { SourceHttp.get(source.config.getString("url"), sourceId = source.id) }
             runOnUiThread {
-                result.onSuccess { providers ->
+                result.onSuccess { manifestJson ->
+                    val providers = VodManifestParser.parse(manifestJson)
+                    val health = VodManifestParser.healthSummary(manifestJson)
                     if (providers.isEmpty()) {
-                        Toast.makeText(this, "VELA 内置免 JAR 且实测可播默认点播源：0 条。请添加本机自导源。", Toast.LENGTH_LONG).show()
-                        showSourceManager()
-                    } else {
-                        AlertDialog.Builder(this).setTitle("已验证可播影视源 · ${providers.size}")
-                            .setItems(providers.map { it.name }.toTypedArray()) { _, index ->
-                                val provider = providers[index]
-                                showCmsBrowser(source.copy(
-                                    name = provider.name,
-                                    kind = "CMS_JSON",
-                                    config = JSONObject().put("url", provider.api)
-                                ))
-                            }.setPositiveButton("添加自定义 CMS 源") { _, _ -> showAddSourceDialog("CMS_JSON") }
+                        val detail = if (health.isEmpty()) "当前清单没有样本验证通过的默认线路。" else health.joinToString("\n")
+                        AlertDialog.Builder(this).setTitle("来源健康度 · 暂无默认可播源")
+                            .setMessage(detail + "\n\n接口可访问不等于媒体可播放；未验证的候选源不会自动启用。")
+                            .setPositiveButton("添加本机源") { _, _ -> showSourceManager() }
                             .setNegativeButton("关闭", null).show().also { styleDialog(it) }
+                    } else {
+                        val provider = providers.first()
+                        Toast.makeText(this, "已自动选择样本验证线路：" + provider.name, Toast.LENGTH_SHORT).show()
+                        showCmsBrowser(source.copy(name = provider.name, kind = "CMS_JSON", config = JSONObject().put("url", provider.api)))
                     }
-                }.onFailure {
-                    Toast.makeText(this, "影视源清单读取失败：${it.message}", Toast.LENGTH_LONG).show()
+                }.onFailure { error ->
+                    Toast.makeText(this, "影视源清单读取失败：" + (error.message ?: "未知错误"), Toast.LENGTH_LONG).show()
                 }
             }
         }
     }
-
     private fun showCmsBrowser(source: VelaSource) {
         val baseUrl = source.config.optString("url")
         AlertDialog.Builder(this).setTitle("${source.name} · CMS JSON")
