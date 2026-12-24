@@ -109,6 +109,7 @@ function zapLiveChannel(direction){
  return true
 }
 function clearPlaybackWatchdogs(){clearTimeout(firstFrameWatchdog);clearTimeout(stallWatchdog);firstFrameWatchdog=null;stallWatchdog=null}
+function waitForManualPlayback(video,sessionToken,mode){clearPlaybackWatchdogs();$('#player-message').textContent='浏览器需要手动启动播放，请按播放键继续。';$('#live-playback-dock .live-status').textContent='● 等待操作';video.addEventListener('play',()=>{if(playbackSession.isCurrent(sessionToken))armPlaybackWatchdogs(video,sessionToken,mode)},{once:true})}
 function armPlaybackWatchdogs(video,sessionToken,mode){
  clearPlaybackWatchdogs();firstFrameSeen=false
  const firstFrameLimit=mode==='live'?12000:10000
@@ -230,7 +231,7 @@ const routeSetting=$('#default-route-mode'),fitSetting=$('#default-fit-mode')
 if(routeSetting){routeSetting.value=autoRoute?'auto':'manual';routeSetting.addEventListener('change',()=>{autoRoute=routeSetting.value==='auto';try{localStorage.setItem('vela-auto-route',autoRoute?'auto':'manual')}catch{}if(!$('#player-overlay').hidden)renderRouteBar()})}
 if(fitSetting){fitSetting.value=videoFitMode;fitSetting.addEventListener('change',()=>{videoFitMode=fitSetting.value==='cover'?'cover':'contain';try{localStorage.setItem('vela-fit-mode',videoFitMode)}catch{}$('#video').style.objectFit=videoFitMode;syncVideoFitControls()})}
 for(const id of ['#fit-mode-top','#fit-mode-dock'])$(id).addEventListener('click',event=>{event.stopPropagation();toggleVideoFit();showPlayerChrome()});
-$('#play-toggle').addEventListener('click',()=>{const video=$('#video');if(video.paused)video.play().catch(()=>{$('#player-message').textContent='请重新按播放键'});else video.pause();showPlayerChrome()});
+$('#play-toggle').addEventListener('click',()=>{const video=$('#video');if(video.paused)video.play().catch(()=>{$('#player-message').textContent='浏览器暂未允许播放，请再按一次播放键';$('#live-playback-dock .live-status').textContent='● 等待操作'});else video.pause();showPlayerChrome()});
 function syncLiveVolumeUi(){const video=$('#video'),button=$('#live-volume-toggle'),slider=$('#live-volume-slider');if(!button||!slider)return;slider.value=String(Math.round(video.volume*100));button.textContent=video.muted?'🔇':video.volume<=.001?'🔈':'🔊';button.setAttribute('aria-label',video.muted?'取消静音':'静音');button.setAttribute('aria-expanded',String($('#live-playback-dock').classList.contains('volume-expanded')));$('#live-volume-value').textContent=(video.muted?'静音 · ':'')+Math.round(video.volume*100)+'%'}
 function showVolumeToast(){const video=$('#video');$('#live-volume-value').textContent=(video.muted?'静音 · ':'音量 ')+Math.round(video.volume*100)+'%';clearTimeout(volumeToastTimer);volumeToastTimer=setTimeout(syncLiveVolumeUi,1100)}
 function setLiveVolume(value){const video=$('#video');const next=Math.max(0,Math.min(100,Math.round(Number(value)/5)*5));video.volume=next/100;if(next>0){lastAudibleVolume=next;video.muted=false}liveVolume=next;try{localStorage.setItem('vela-live-volume',String(next));localStorage.setItem('vela-live-muted',video.muted?'1':'0')}catch{}syncLiveVolumeUi();showVolumeToast()}
@@ -614,7 +615,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
  v.onerror=()=>failCurrentRoute(describeBrowserPlaybackFailure({error:v.error,url,origin:location.origin}),sessionToken,Number(v.error?.code)===2?'http-error':Number(v.error?.code)>=3?'media-error':'decoder-error')
  if(Number(meta.resumePosition)>0)v.addEventListener('loadedmetadata',()=>{if(Number.isFinite(v.duration)&&meta.resumePosition<v.duration-10)v.currentTime=meta.resumePosition},{once:true})
  const nativeHls=v.canPlayType('application/vnd.apple.mpegurl')
- if(nativeHls){v.src=url;v.play().catch(error=>{if(!playbackSession.isCurrent(sessionToken))return;if(error?.name==='NotAllowedError')$('#player-message').textContent='请按播放键开始观看';else failCurrentRoute(describeBrowserPlaybackFailure({error,url,origin:location.origin}),sessionToken)});return}
+ if(nativeHls){v.src=url;v.play().catch(error=>{if(!playbackSession.isCurrent(sessionToken))return;if(error?.name==='NotAllowedError')waitForManualPlayback(v,sessionToken,mode);else failCurrentRoute(describeBrowserPlaybackFailure({error,url,origin:location.origin}),sessionToken)});return}
  let Hls
  try{Hls=await loadHlsEngine()}catch(error){if(playbackSession.isCurrent(sessionToken)){$('#player-message').textContent='浏览器播放器组件加载失败：'+(error?.message||'请稍后重试。');$('#player-message').classList.add('is-error');if(mode==='vod'){$('#retry-playback').hidden=false;$('#back-to-vod-detail').hidden=false}}return}
  if(!playbackSession.isCurrent(sessionToken))return
@@ -622,7 +623,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
   const profile=webPlaybackProfile(mode)
   hls=new Hls({enableWorker:true,lowLatencyMode:profile.lowLatencyMode,liveSyncDurationCount:profile.liveSyncDurationCount,liveMaxLatencyDurationCount:profile.liveMaxLatencyDurationCount,maxBufferLength:profile.maxBufferLength,maxMaxBufferLength:profile.maxMaxBufferLength,maxBufferSize:profile.targetMiB*1024*1024,backBufferLength:profile.backBufferLength,capLevelToPlayerSize:true})
   hls.loadSource(url);hls.attachMedia(v)
-  hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(error=>{if(error?.name==='NotAllowedError')$('#player-message').textContent='请按播放键开始观看';else if(playbackSession.isCurrent(sessionToken))failCurrentRoute(describeBrowserPlaybackFailure({error,url,origin:location.origin}),sessionToken)}))
+  hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(error=>{if(error?.name==='NotAllowedError')waitForManualPlayback(v,sessionToken,mode);else if(playbackSession.isCurrent(sessionToken))failCurrentRoute(describeBrowserPlaybackFailure({error,url,origin:location.origin}),sessionToken)}))
   hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal&&playbackSession.isCurrent(sessionToken)){const reason=describeBrowserPlaybackFailure({error:d.error,url,origin:location.origin,status:d.response?.code||d.networkDetails?.status,details:d.details});failCurrentRoute(reason,sessionToken,d.type==='networkError'?'http-error':d.type==='mediaError'?'media-error':'decoder-error')}})
   $('#player-message').textContent='智能直播缓冲 · '+profile.tier+' 设备档位'
  }else $('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'
