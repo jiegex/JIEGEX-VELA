@@ -1,0 +1,74 @@
+import { chromium } from 'playwright'
+import { spawn } from 'node:child_process'
+import { setTimeout as delay } from 'node:timers/promises'
+import { mkdir, writeFile } from 'node:fs/promises'
+
+const baselineUrl=process.env.VELA_BASELINE_URL||'https://vela.jiegex.workers.dev'
+const candidateUrl='http://127.0.0.1:4174'
+const output='artifacts/ui-comparison'
+await mkdir(output,{recursive:true})
+const server=spawn('npx',['vite','preview','--host','127.0.0.1','--port','4174','--strictPort'],{stdio:'inherit',shell:process.platform==='win32'})
+let ready=false
+for(let i=0;i<45;i++){try{const r=await fetch(candidateUrl);if(r.ok){ready=true;break}}catch{}await delay(1000)}
+if(!ready){server.kill();throw new Error('Candidate preview server did not become ready')}
+const browser=await chromium.launch({headless:true})
+const viewports=[{name:'1920x1080',width:1920,height:1080},{name:'1280x720',width:1280,height:720},{name:'1440x900',width:1440,height:900},{name:'390x844',width:390,height:844}]
+const cmsFixture={class:[{type_id:'1',type_name:'电影'}],list:[{vod_id:'vela-compare-1',vod_name:'VELA 对比验收影片',vod_year:'2026',vod_pic:'https://poster.fixture.test/poster.svg',vod_pic_slide:'https://poster.fixture.test/backdrop.svg',vod_actor_pic:'https://poster.fixture.test/actor.svg',vod_content:'同一份确定性测试简介，用于新旧版本逐页对比。',vod_director:'验收导演',vod_actor:'验收演员',vod_play_url:'第一集$https://media.fixture.test/demo.m3u8'}]}
+const liveFixture='#EXTM3U\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live.m3u8\n#EXTINF:-1 tvg-name="CCTV-5" group-title="央视频道",CCTV-5\nhttps://media.fixture.test/cctv5.m3u8\n'
+const sportsFixture='#EXTM3U\n#EXTINF:-1 group-title="赛事",英超赛事直播\nhttps://media.fixture.test/sports.m3u8\n#EXTINF:-1 group-title="体育频道",NBA赛事直播\nhttps://media.fixture.test/nba.m3u8\n'
+const posterSvg='<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#183247"/><text x="150" y="220" fill="#fff" text-anchor="middle" font-size="22">VELA QA</text></svg>'
+const captures=[]
+async function capture(side,base,viewport,pageName){
+ const page=await browser.newPage({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1})
+ const origin=new URL(base).origin
+ await page.addInitScript(()=>localStorage.setItem('vela-playback-history',JSON.stringify([{kind:'live',title:'CCTV-1',url:'https://history.fixture.test/live.m3u',updatedAt:Date.now()}])))
+ await page.route('https://**/*',route=>{try{if(new URL(route.request().url()).origin===origin)return route.continue()}catch{}return route.abort()})
+ await page.route('http://**/*',route=>{try{if(new URL(route.request().url()).origin===origin)return route.continue()}catch{}return route.abort()})
+ await page.route(origin+'/vod-source/360**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/360.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
+ await page.route(origin+'/vod-source/quantum**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/quantum.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
+ await page.route('https://velatv.jiegex.workers.dev/live.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:liveFixture}))
+ await page.route('https://velatv.jiegex.workers.dev/sports.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:sportsFixture}))
+ await page.route('https://poster.fixture.test/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:posterSvg}))
+ await page.goto(base,{waitUntil:'domcontentloaded'})
+ await page.waitForTimeout(500)
+ if(pageName==='live'){
+  await page.locator('.nav-item[data-page="电视直播"]').click()
+  await page.locator('#live-guide').waitFor({state:'visible',timeout:7000})
+  await page.locator('.channel-card').first().waitFor({state:'visible',timeout:7000})
+ }else if(pageName==='sports'){
+  await page.locator('.nav-item[data-page="体育赛事"]').click()
+  await page.locator('#live-guide').waitFor({state:'visible',timeout:7000})
+  await page.locator('.channel-card').first().waitFor({state:'visible',timeout:7000})
+ }else if(pageName==='vod'||pageName==='vod-detail'){
+  await page.locator('.floating-dock [data-home-page="影视点播"]').click()
+  await page.locator('.vod-card').first().waitFor({state:'visible',timeout:12000})
+  if(pageName==='vod-detail'){
+   await page.locator('.vod-card').first().click()
+   await page.locator('.vod-detail-overlay').waitFor({state:'visible',timeout:5000})
+  }
+ }
+ const file=viewport.name+'-'+pageName+'-'+side+'.png'
+ await page.screenshot({path:output+'/'+file,fullPage:true})
+ const metrics=await page.evaluate(()=>({
+  liveGuideWidth:document.querySelector('#live-guide')?.getBoundingClientRect().width||0,
+  liveSidebarWidth:document.querySelector('#live-sidebar')?.getBoundingClientRect().width||0,
+  sportsSidebarDisplay:getComputedStyle(document.querySelector('#live-sidebar')||document.body).display,
+  sportsCardHeight:document.querySelector('.channel-card')?.getBoundingClientRect().height||0,
+  posterWallPadding:parseFloat(getComputedStyle(document.querySelector('.daily-catalog-wall')||document.body).paddingBottom)||0
+ }))
+ await page.close()
+ return {file,metrics}
+}
+try{
+ for(const viewport of viewports){
+  for(const pageName of ['home','live','sports','vod','vod-detail']){
+   const before=await capture('before',baselineUrl,viewport,pageName)
+   const after=await capture('after',candidateUrl,viewport,pageName)
+   captures.push({viewport:viewport.name,page:pageName,before,after})
+  }
+ }
+}finally{await browser.close();server.kill()}
+const cards=captures.map(item=>'<section><h2>'+item.viewport+' · '+item.page+'</h2><div class="pair"><figure><figcaption>Version 83 · 修改前</figcaption><img src="'+item.before.file+'"></figure><figure><figcaption>PR 候选 · 修改后</figcaption><img src="'+item.after.file+'"></figure></div><pre>'+JSON.stringify({before:item.before.metrics,after:item.after.metrics},null,2)+'</pre></section>').join('')
+const html='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>VELA Version 83 前后逐页对比</title><style>body{margin:0;padding:28px;background:#0b1927;color:#edf4f5;font:14px/1.5 system-ui}h1{font-size:24px}h2{font-size:17px;margin:28px 0 12px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}figure{margin:0;min-width:0}figcaption{padding:8px;color:#e9d4ad}img{display:block;width:100%;height:auto;border:1px solid #476171;border-radius:10px}pre{white-space:pre-wrap;background:#142b3c;padding:12px;border-radius:8px;color:#c8d7dc}@media(max-width:700px){body{padding:12px}.pair{grid-template-columns:1fr}}</style><h1>VELA Version 83 修改前 / PR 候选修改后</h1><p>同一浏览器、同一视口、同一组固定频道与片单数据；逐页并排截图，附页面几何数据。</p>'+cards+'</html>'
+await writeFile(output+'/index.html',html)
+console.log('Version 83 before/after comparison captured: '+captures.length+' page pairs')
