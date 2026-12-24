@@ -2857,7 +2857,7 @@ class MainActivity : Activity() {
                     val providers = VodManifestParser.parse(manifestJson)
                     val health = VodManifestParser.healthSummary(manifestJson)
                     if (providers.isEmpty()) {
-                        val detail = if (health.isEmpty()) "当前清单没有样本验证通过的默认线路。" else health.joinToString("\n")
+                        val detail = if (health.isEmpty()) "当前清单没有真实首帧验证通过的默认线路。" else health.joinToString("\n")
                         AlertDialog.Builder(this).setTitle("来源健康度 · 暂无默认可播源")
                             .setMessage(detail + "\n\n接口可访问不等于媒体可播放；未验证的候选源不会自动启用。")
                             .setPositiveButton("添加本机源") { _, _ -> showSourceManager() }
