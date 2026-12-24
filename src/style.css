@@ -882,3 +882,11 @@ body{color:#203b49!important;background:radial-gradient(ellipse at 78% 4%,#fff 0
 
 .settings-hub-title{margin:26px 0 12px;color:#42636d;font-size:13px;font-weight:650;letter-spacing:.08em}
 #more-view .extension-grid button#source-settings{border-color:rgba(205,165,109,.48);background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(250,246,237,.9))}
+
+
+/* Approved VELA wordmark lockup and four-destination primary dock. */
+.brand{gap:0!important;min-width:0!important}
+.brand-logo{width:clamp(112px,10vw,154px)!important;height:42px!important;object-fit:contain!important;object-position:left center!important;opacity:1!important}
+.floating-dock{grid-template-columns:repeat(4,minmax(0,1fr))!important;justify-content:center!important}
+.floating-dock button{min-width:clamp(112px,13vw,176px)!important;flex:1 1 0!important}
+@media(max-width:620px){.brand-logo{width:116px!important;height:36px!important}.floating-dock{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;overflow:visible!important}.floating-dock button{min-width:0!important;padding:8px 5px!important}}
