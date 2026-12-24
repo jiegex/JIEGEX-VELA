@@ -9,22 +9,24 @@ class SourceHealthStagesTest(unittest.TestCase):
 
     @patch.object(health, "probe_media_url", return_value={"verified": True, "httpStatus": 206})
     @patch.object(health, "fetch")
-    def test_sample_is_promoted_only_after_list_detail_and_media_probe(self, fetch, media):
+    def test_byte_range_probe_is_not_misreported_as_real_playback(self, fetch, media):
         fetch.side_effect = [
             (200, "application/json", {"list": [{"vod_id": "42"}]}, 10),
             (200, "application/json", {"list": [{"vod_name": "Sample", "vod_play_url": "线路$https://media.invalid/a.m3u8"}]}, 12),
         ]
         result, _ = health.probe_cms_site(self.site)
         self.assertEqual(result["configStatus"], "reachable")
-        self.assertEqual(result["samplePlaybackStatus"], "sample-verified")
-        self.assertEqual(result["verificationStatus"], "sample-verified")
+        self.assertEqual(result["samplePlaybackStatus"], "not-tested")
+        self.assertEqual(result["mediaSampleStatus"], "byte-range-readable")
+        self.assertEqual(result["firstFrameStatus"], "not-tested")
+        self.assertEqual(result["verificationStatus"], "media-sample-readable")
         media.assert_called_once()
 
     @patch.object(health, "fetch", return_value=(0, "", None, 5))
     def test_unreachable_interface_remains_a_candidate_not_a_dead_playable_count(self, _fetch):
         result, _ = health.probe_cms_site(self.site)
         self.assertEqual(result["configStatus"], "unreachable")
-        self.assertEqual(result["samplePlaybackStatus"], "unverified")
+        self.assertEqual(result["samplePlaybackStatus"], "not-tested")
         self.assertEqual(result["verificationStatus"], "list-unavailable-or-invalid")
 
     @patch.object(health, "fetch", return_value=(200, "application/json", {"list": []}, 5))
@@ -52,7 +54,7 @@ class SourceHealthStagesTest(unittest.TestCase):
             (200, "application/json", {"list": [{"vod_name": "Sample", "vod_play_url": "线路$https://media.invalid/a.m3u8"}]}, 7),
         ]
         result, _ = health.probe_cms_site(self.site)
-        self.assertEqual(result["verificationStatus"], "media-sample-not-verified")
+        self.assertEqual(result["verificationStatus"], "media-sample-not-readable")
         self.assertEqual(result["samplePlaybackStatus"], "unverified")
 
 
