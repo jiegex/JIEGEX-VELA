@@ -1466,6 +1466,18 @@ class MainActivity : Activity() {
                     if (source.kind == "WEBDAV") browseWebDav(source, source.config.optString("url"))
                     else refreshSource(source)
                 }
+                if (source.kind == "WEBDAV") {
+                    actionButton("清除授权") {
+                        AlertDialog.Builder(this).setTitle("清除 NAS 授权")
+                            .setMessage("将清除该 NAS 地址已保存的凭据及当前会话授权；下次浏览时需要重新输入。")
+                            .setPositiveButton("清除") { _, _ ->
+                                sourceManager.clearWebDavAuthorization(source.id)
+                                Toast.makeText(this, "已清除该 NAS 授权", Toast.LENGTH_SHORT).show()
+                                sourceManagerDialog?.dismiss()
+                                showSourceManager()
+                            }.setNegativeButton("取消", null).show()
+                    }
+                }
                 actionButton("删除") {
                     AlertDialog.Builder(this).setTitle("删除订阅源").setMessage("确定删除「${source.name}」？")
                         .setPositiveButton("删除") { _, _ -> sourceManager.hardDelete(source.id); sourceManagerDialog?.dismiss(); showSourceManager() }
@@ -2335,12 +2347,17 @@ class MainActivity : Activity() {
             setSingleLine(true)
         } else null
         val password = if (kind == "WEBDAV") EditText(this).apply {
-            hint = "密码（使用 Android Keystore 加密保存）"
+            hint = "密码（仅本次会话，除非主动勾选记住）"
             inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
             setSingleLine(true)
         } else null
+        val rememberCredentials = if (kind == "WEBDAV") CheckBox(this).apply {
+            text = "记住此 NAS 凭据（Android Keystore 加密，仅保存于本机）"
+            isChecked = false
+        } else null
         username?.let(box::addView)
         password?.let(box::addView)
+        rememberCredentials?.let(box::addView)
         val title = when (kind) {
             "M3U" -> "导入直播源"
             "CMS_JSON" -> "导入 CMS JSON"
@@ -2355,13 +2372,14 @@ class MainActivity : Activity() {
                             url.text.toString().trim(),
                             username?.text?.toString().orEmpty(),
                             password?.text?.toString().orEmpty(),
-                            allowLanHttp.isChecked
+                            allowLanHttp.isChecked,
+                            rememberCredentials?.isChecked == true
                         )
                     } else {
                         sourceManager.add(name.text.toString(), kind, url.text.toString().trim(), allowLanHttp.isChecked)
                     }
                 }.onSuccess {
-                    Toast.makeText(this, if (kind == "WEBDAV") "网盘挂载已加密保存" else "已添加订阅源", Toast.LENGTH_SHORT).show()
+                    Toast.makeText(this, if (kind == "WEBDAV") if (rememberCredentials?.isChecked == true) "NAS 凭据已使用 Android Keystore 加密保存" else "NAS 凭据仅保留在当前会话" else "已添加订阅源", Toast.LENGTH_SHORT).show()
                     showSourceManager()
                 }.onFailure {
                     Toast.makeText(this, it.message ?: "保存失败", Toast.LENGTH_LONG).show()
@@ -2374,12 +2392,46 @@ class MainActivity : Activity() {
             Toast.makeText(this, "该网盘挂载已停用", Toast.LENGTH_SHORT).show()
             return
         }
-        val username = runCatching {
-            SecureCredentialStore.decrypt(this, source.config.optString("usernameEncrypted"))
-        }.getOrDefault("")
-        val password = runCatching {
-            SecureCredentialStore.decrypt(this, source.config.optString("passwordEncrypted"))
-        }.getOrDefault("")
+        val credentials = sourceManager.webDavCredentials(source)
+        if (credentials != null) {
+            browseWebDavAuthorized(source, folderUrl, credentials.first, credentials.second)
+            return
+        }
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), 0)
+        }
+        val usernameInput = EditText(this).apply { hint = "NAS 用户名（可留空）"; setSingleLine(true) }
+        val passwordInput = EditText(this).apply {
+            hint = "NAS 密码"
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_VARIATION_PASSWORD
+            setSingleLine(true)
+        }
+        val remember = CheckBox(this).apply {
+            text = "记住此 NAS 凭据（Android Keystore 加密）"
+            isChecked = false
+        }
+        box.addView(usernameInput)
+        box.addView(passwordInput)
+        box.addView(remember)
+        AlertDialog.Builder(this).setTitle("重新授权 NAS")
+            .setMessage("凭据未保存或无法解密。请重新输入；不勾选时仅保留在当前应用会话。")
+            .setView(box)
+            .setPositiveButton("连接") { _, _ ->
+                runCatching {
+                    sourceManager.saveWebDavCredentials(
+                        source.id, source.config.optString("url"),
+                        usernameInput.text.toString(), passwordInput.text.toString(), remember.isChecked
+                    )
+                }.onSuccess {
+                    browseWebDavAuthorized(source, folderUrl, usernameInput.text.toString(), passwordInput.text.toString())
+                }.onFailure {
+                    Toast.makeText(this, "NAS 授权保存失败：${it.message}", Toast.LENGTH_LONG).show()
+                }
+            }.setNegativeButton("取消", null).show().also { styleDialog(it) }
+    }
+
+    private fun browseWebDavAuthorized(source: VelaSource, folderUrl: String, username: String, password: String) {
         updateStatus("正在读取网盘目录…")
         io.execute {
             val result = runCatching { WebDavClient.list(folderUrl, username, password, source.id) }
