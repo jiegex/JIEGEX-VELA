@@ -49,9 +49,8 @@ test("the approved VELA sail brand is retained while live playback stays waterma
   assert.match(style, /#live-view \.channel-grid\{[^}]*grid-template-columns:minmax\(0,1fr\)!important/);
   assert.match(style, /#live-view \.channel-play b\{[^}]*white-space:nowrap/);
   assert.match(style, /object-fit:contain/);
-  assert.match(velaWordmark, /<svg[^>]*viewBox="0 0 460 112"/);
-  assert.match(velaWordmark, /<title[^>]*>VELA<\/title>/);
-  assert.match(velaWordmark, /fill="url\(#gold\)"/);
+  assert.equal(velaWordmark.subarray(0, 4).toString("ascii"), "RIFF");
+  assert.equal(velaWordmark.subarray(8, 12).toString("ascii"), "WEBP");
   assert.match(velaBrand, /<svg[^>]*viewBox="0 0 1000 1000"/);
   assert.match(velaBrand, /#0B192C/);
   assert.doesNotMatch(web, /class="live-watermark"/);
