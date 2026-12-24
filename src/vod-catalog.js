@@ -529,6 +529,8 @@ export function mountVodCatalog(category,root) {
     showCatalogChrome(true)
     setStatus('正在读取 '+sources.length+' 个本机来源的真实分类…')
     const loaded=await Promise.allSettled(sources.map(groupsForSource))
+    const sourceFailures=loaded.map((result,index)=>result.status==='rejected'?{source:sources[index],error:result.reason}:null).filter(Boolean)
+    const browserAccessNotice=[...new Set(sourceFailures.filter(item=>item.error?.cause instanceof TypeError).map(item=>describeBrowserFetchFailure(item.error.cause,item.source.api||item.source.url||'',location.origin)))].join('；')
     loaded.forEach((result,index)=>{if(result.status==='fulfilled')groups.push(...result.value);else setStatus(sources[index].name+' 分类读取失败：'+result.reason.message)})
     const pageBoard=category==='影视直播'?'影视直播':category==='短剧'?'短剧':'影视点播'
     groups=groups.filter(group=>group.board===pageBoard)
@@ -568,11 +570,12 @@ export function mountVodCatalog(category,root) {
     if(!groups.length){
       showCatalogChrome(false)
       menu.innerHTML=''
-      content.innerHTML=renderGuide('当前源没有返回可用分类','已保留导入、扫码与搜索入口。请检查源地址、HTTP 状态和 CMS / UZ 配置；不会用公开榜单图片替代真实片单。')
-      setStatus('已读取来源，但没有得到有效分类；未显示虚构内容。')
+      content.innerHTML=renderGuide('当前源没有返回可用分类',browserAccessNotice||'已保留导入、扫码与搜索入口。请检查源地址、HTTP 状态和 CMS / UZ 配置；不会用公开榜单图片替代真实片单。')
+      setStatus(browserAccessNotice?'浏览器无法读取部分来源响应；这不代表媒体地址失效。原生端直连需在目标设备单独验证。':'已读取来源，但没有得到有效分类；未显示虚构内容。')
       return
     }
     selected=groups[0];renderGroups();await selectGroup(selected)
+    if(browserAccessNotice){content.insertAdjacentHTML('afterbegin','<p class="vod-source-access-notice">部分来源无法由浏览器读取（可能是跨域或网络限制），不代表媒体源失效；原生端直连能力需在目标设备单独验证。 '+esc(browserAccessNotice)+'</p>');setStatus('已加载可用来源；另有来源受浏览器访问限制。')}
   }
   async function saveXtream(){
     let baseUrl=httpUrl(root.querySelector('#vod-source-url').value)
