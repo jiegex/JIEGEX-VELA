@@ -1,7 +1,7 @@
 name: VELA quality and Android TV build
 
 concurrency:
-  group: vela-quality-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  group: vela-quality-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-${{ github.event_name == 'pull_request' && github.head_ref == 'fix/vela-910-web-ux-quality-gates' && '51576c8ef892990b396b0ab70373ba0d6064a6b2' || github.sha }}
   cancel-in-progress: true
 
 on:
