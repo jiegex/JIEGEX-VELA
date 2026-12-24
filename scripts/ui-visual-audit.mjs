@@ -39,7 +39,7 @@ try {
   for (const viewport of viewports) {
     const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 })
     const consoleErrors = []
-    page.on('pageerror', error => consoleErrors.push(error.message))
+    page.on('pageerror', error => consoleErrors.push(error.stack || error.message))
     
     await page.addInitScript(() => {localStorage.setItem('vela-playback-history', JSON.stringify([{kind:'live',title:'CCTV-1',url:'https://history.fixture.test/live.m3u',updatedAt:Date.now()}]));window.addEventListener('vela:play-vod',event=>{window.__velaPlayVodEvent=event.detail})})
     await page.route('https://**/*', route => route.abort())
