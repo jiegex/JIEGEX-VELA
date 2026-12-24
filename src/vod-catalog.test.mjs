@@ -36,5 +36,5 @@ test('source board classification follows real category metadata before source l
 test('built-in source catalogue only admits sample-verified cookie-free APIs', async()=>{
   const source=await import('./vod-catalog.js')
   assert.equal(typeof source.mountVodCatalog,'function')
-  assert.ok(Array.isArray(source.BUILTIN_DEFAULT_SOURCES)); assert.ok(source.BUILTIN_DEFAULT_SOURCES.every(row=>row.builtin===true&&row.type==='cms'&&/^https?:\\/\\//.test(row.api)))
+  assert.ok(Array.isArray(source.BUILTIN_DEFAULT_SOURCES)); assert.ok(source.BUILTIN_DEFAULT_SOURCES.every(row=>row.builtin===true&&row.type==='cms'&&(row.api.startsWith('http://')||row.api.startsWith('https://'))))
 })
