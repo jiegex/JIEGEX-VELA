@@ -61,7 +61,6 @@ PROVIDERS = [
     ("小盒子多仓备用", "http://xhztv.top/DC.txt"),
     ("拾光多仓", "http://xmbjm.fh4u.org/dc.txt"),
 ]
-OFFLINE_PROVIDERS = {"饭太硬", "饭太硬备用", "肥猫", "摸鱼儿", "王二小"}
 
 
 def is_spider_guard(item: Any) -> bool:
@@ -373,15 +372,6 @@ def build() -> dict[str, Any]:
 
     providers: list[dict[str, Any]] = []
     for name, url in PROVIDERS:
-        if name in OFFLINE_PROVIDERS:
-            providers.append({
-                "name": name, "configUrl": url, "status": "offline",
-                "disabled_by_default": True, "httpStatus": None,
-                "candidateSites": 0, "testedSites": 0, "deadSites": 0,
-                "untestedSites": 0, "cookieFreeSites": 0,
-                "excludedPluginOrCookieSources": 0, "sites": [],
-            })
-            continue
         status, content_type, payload, elapsed = fetch(url)
         candidates = collect_sites(payload, url) if payload is not None else []
         excluded_sources = collect_excluded_sources(payload) if payload is not None else []
