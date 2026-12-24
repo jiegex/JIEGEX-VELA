@@ -53,23 +53,30 @@ const VOD_UPSTREAMS = Object.freeze({
   "quantum": "https://cj.lziapi.com/api.php/provide/vod/",
 });
 
+function vodProxyError(message, status) {
+  return new Response(JSON.stringify({ error: message }), {
+    status,
+    headers: { ...CORS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
 async function handleVodSource(request, url, sourceId) {
   const upstreamBase = VOD_UPSTREAMS[sourceId];
-  if (!upstreamBase || url.pathname !== "/vod-source/" + sourceId) return textError("VOD source not found", 404);
+  if (!upstreamBase || url.pathname !== "/vod-source/" + sourceId) return vodProxyError("VOD source not found", 404);
   const allowed = new Set(["ac", "pg", "t", "ids", "wd", "h", "year"]);
   for (const key of url.searchParams.keys()) {
-    if (!allowed.has(key)) return textError("Unsupported VOD query parameter", 400);
+    if (!allowed.has(key)) return vodProxyError("Unsupported VOD query parameter", 400);
   }
   const action = url.searchParams.get("ac") || "list";
-  if (!["list", "detail", "search"].includes(action)) return textError("Unsupported VOD action", 400);
+  if (!["list", "detail", "search"].includes(action)) return vodProxyError("Unsupported VOD action", 400);
   const page = url.searchParams.get("pg");
   if (page && (!/^\d{1,4}$/.test(page) || Number(page) < 1 || Number(page) > 1000)) {
-    return textError("Invalid VOD page number", 400);
+    return vodProxyError("Invalid VOD page number", 400);
   }
   for (const key of ["t", "ids", "wd", "h", "year"]) {
     const value = url.searchParams.get(key);
     if (value !== null && (value.length > 128 || /[\u0000-\u001f]/.test(value))) {
-      return textError("Invalid VOD query value", 400);
+      return vodProxyError("Invalid VOD query value", 400);
     }
   }
   const upstreamUrl = new URL(upstreamBase);
@@ -94,12 +101,12 @@ async function handleVodSource(request, url, sourceId) {
       redirect: "error",
       signal: AbortSignal.timeout(15000),
     });
-    if (!upstream.ok) return textError("VOD source temporarily unavailable", 502, "application/json; charset=utf-8");
+    if (!upstream.ok) return vodProxyError("VOD source temporarily unavailable", 502, "application/json; charset=utf-8");
     const body = await upstream.text();
-    if (body.length > 2_500_000) return textError("VOD source response is too large", 502, "application/json; charset=utf-8");
+    if (body.length > 2_500_000) return vodProxyError("VOD source response is too large", 502, "application/json; charset=utf-8");
     let parsed;
-    try { parsed = JSON.parse(body); } catch { return textError("VOD source returned invalid JSON", 502, "application/json; charset=utf-8"); }
-    if (!parsed || typeof parsed !== "object") return textError("VOD source returned invalid data", 502, "application/json; charset=utf-8");
+    try { parsed = JSON.parse(body); } catch { return vodProxyError("VOD source returned invalid JSON", 502, "application/json; charset=utf-8"); }
+    if (!parsed || typeof parsed !== "object") return vodProxyError("VOD source returned invalid data", 502, "application/json; charset=utf-8");
     const headers = new Headers({
       ...CORS,
       "Content-Type": "application/json; charset=utf-8",
@@ -111,7 +118,7 @@ async function handleVodSource(request, url, sourceId) {
     try { await caches.default.put(cacheKey, response.clone()); } catch {}
     return request.method === "HEAD" ? new Response(null, { status: 200, headers }) : response;
   } catch {
-    return textError("VOD source request failed; retry or use another candidate", 502, "application/json; charset=utf-8");
+    return vodProxyError("VOD source request failed; retry or use another candidate", 502, "application/json; charset=utf-8");
   }
 }
 
