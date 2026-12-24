@@ -30,6 +30,8 @@ test('sports page exposes a full-width real-channel shelf and truthful categorie
   assert.match(shell, /sportsOnly\?\[sports,live,/)
   assert.match(shell, /classList\.toggle\('sports-view',p==='体育赛事'\)/)
   assert.match(shell, /const firstFrameLimit=mode==='live'\?12000:10000/)
+  assert.match(shell, /mode==='live'\?'● 正在连接':'● 连接中'/)
+  assert.match(shell, /activePlaybackMode==='live'\?'● 直播中':'● 正在播放'/)
   assert.match(shell, /Number\(v\.error\?\.code\)===2\?'http-error':Number\(v\.error\?\.code\)>=3\?'media-error':'decoder-error'/)
   assert.match(shell, /d\.type==='networkError'\?'http-error':d\.type==='mediaError'\?'media-error':'decoder-error'/)
   assert.match(shell, /正在连接线路 .*等待首帧/)
