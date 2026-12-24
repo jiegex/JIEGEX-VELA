@@ -411,42 +411,30 @@ async function parseAndSaveImport({url='',content='',filename='',name='',forcedT
 export function renderSourceHealthPanel(catalog=sourceCatalog) {
   const providers=Array.isArray(catalog?.providers)?catalog.providers:[]
   const publicApis=Array.isArray(catalog?.publicCmsApis)?catalog.publicCmsApis:[]
-  const reachable=providers.filter(provider=>provider.configStatus==='reachable').length
+  const readyProviders=providers.filter(provider=>provider.firstFrameStatus==='verified'&&provider.samplePlaybackStatus==='first-frame-verified').length
   const candidateCount=providers.reduce((sum,provider)=>sum+Number(provider.candidateSites||0),0)
-  const mediaReadable=providers.reduce((sum,provider)=>sum+Number(provider.mediaReadableSites||0),0)
   const firstFrames=providers.reduce((sum,provider)=>sum+Number(provider.verifiedSites||0),0)
   const stageLabel=provider=>{
-    if(provider.requires_spider_jar)return '依赖本机插件，未启用'
-    if(provider.firstFrameStatus==='verified'&&provider.samplePlaybackStatus==='first-frame-verified')return '真实首帧已验证'
-    if(Number(provider.mediaReadableSites||0)>0)return '媒体字节样本可读，真实首帧待测'
-    if(provider.configStatus==='reachable')return '接口可访问，媒体 / 首帧待验证'
-    return '接口不可访问或尚未验证'
+    if(provider.firstFrameStatus==='verified'&&provider.samplePlaybackStatus==='first-frame-verified')return '已确认可播放'
+    if(provider.requires_spider_jar)return '当前未启用'
+    return '播放待确认'
   }
   const candidateLabel=site=>{
-    const state=site.verificationStatus||'not-tested'
-    if(state==='media-sample-readable')return '媒体字节样本可读，真实首帧待测'
-    if(state==='first-frame-verified'&&site.firstFrameStatus==='verified')return '真实首帧已验证'
-    if(state==='detail-unavailable-or-invalid'||state==='detail-empty')return '详情接口待验证'
-    if(state==='detail-has-no-playback-url')return '未返回播放地址'
-    if(state==='list-unavailable-or-invalid'||state==='list-empty')return '分类列表待验证'
-    if(state==='not-tested'||state==='candidate-unverified')return '候选待测'
-    return '候选待核验'
+    if(site.verificationStatus==='first-frame-verified'&&site.firstFrameStatus==='verified')return '已确认可播放'
+    if(['detail-unavailable-or-invalid','detail-empty','detail-has-no-playback-url','list-unavailable-or-invalid','list-empty'].includes(site.verificationStatus))return '暂不可用'
+    return '播放待确认'
   }
   const providerRows=providers.map(provider=>{
     const pool=Array.isArray(provider.candidatePool)?provider.candidatePool:[]
-    const candidates=pool.map(site=>'<li><b>'+esc(site.name||'未命名候选')+'</b><span>'+esc(candidateLabel(site))+'</span><small>分类：'+esc(site.categoryStatus||'not-tested')+' · 详情：'+esc(site.detailStatus||'not-tested')+' · 播放地址：'+esc(site.playbackUrlStatus||'not-tested')+' · 首帧：'+esc(site.firstFrameStatus||'not-tested')+'</small></li>').join('')
-    return '<li class="vod-health-provider"><div><b>'+esc(provider.name||'未命名来源')+'</b><span>'+esc(stageLabel(provider))+'</span></div><small>接口：'+esc(provider.configStatus||'unknown')+' · 候选：'+Number(provider.candidateSites||0)+' · 分类可读：'+Number(provider.categoryReadableSites||0)+' · 详情可读：'+Number(provider.detailReadableSites||0)+' · 播放地址：'+Number(provider.playbackUrlSites||0)+' · 字节样本：'+Number(provider.mediaReadableSites||0)+' · 首帧验证：'+Number(provider.verifiedSites||0)+'</small>'+(candidates?'<ul class="vod-health-candidates">'+candidates+'</ul>':'')+'</li>'
+    const candidates=pool.map(site=>'<li><b>'+esc(site.name||'未命名来源')+'</b><span>'+esc(candidateLabel(site))+'</span></li>').join('')
+    return '<li class="vod-health-provider"><div><b>'+esc(provider.name||'未命名来源')+'</b><span>'+esc(stageLabel(provider))+'</span></div>'+(candidates?'<ul class="vod-health-candidates">'+candidates+'</ul>':'')+'</li>'
   }).join('')
   const publicRows=publicApis.map(api=>{
-    const label=api.firstFrameStatus==='verified'&&api.samplePlaybackStatus==='first-frame-verified'?'真实首帧已验证':api.mediaSampleStatus==='byte-range-readable'?'媒体字节样本可读，真实首帧待测':'分类 / 详情 / 媒体 / 首帧待验证'
-    return '<li><b>'+esc(api.name||'公开 CMS 候选')+'</b><span>'+esc(label)+'</span><small>分类：'+esc(api.categoryStatus||'not-tested')+' · 详情：'+esc(api.detailStatus||'not-tested')+' · 播放地址：'+esc(api.playbackUrlStatus||'not-tested')+' · 字节样本：'+esc(api.mediaSampleStatus||'not-tested')+' · 首帧：'+esc(api.firstFrameStatus||'not-tested')+'</small></li>'
+    const label=api.firstFrameStatus==='verified'&&api.samplePlaybackStatus==='first-frame-verified'?'已确认可播放':'播放待确认'
+    return '<li><b>'+esc(api.name||'公开候选来源')+'</b><span>'+esc(label)+'</span></li>'
   }).join('')
-  const environment=catalog?.probeEnvironment
-  const environmentLabel=environment
-    ? '探测环境：托管运行器，地区未假定；真实播放器首帧未执行；未采集网络身份。'
-    : '当前没有可用的探测环境记录。'
-  const rows=providerRows||'<li>暂无来源记录。</li>'
-  return '<details class="vod-source-health"><summary><span>来源健康度</span><small>配置可访问 '+reachable+'/'+providers.length+' · 站点候选 '+candidateCount+' · 公开 CMS 候选 '+publicApis.length+' · 字节样本可读 '+mediaReadable+' · 真实首帧 '+firstFrames+'</small></summary><div class="vod-source-health-body"><p>'+esc(environmentLabel)+'</p><p>接口可访问不等于媒体可播放；字节范围可读不等于播放器首帧成功。未经真实首帧验证的来源不会进入默认自动播放列表。</p><ul class="vod-health-providers">'+rows+'</ul>'+(publicRows?'<h4>公开 CMS 候选</h4><ul class="vod-health-public">'+publicRows+'</ul>':'')+'</div></details>'
+  const pending=Math.max(0,candidateCount-firstFrames)
+  return '<details class="vod-source-health"><summary><span>播放来源说明</span><small>已确认可播放 '+firstFrames+' · 待确认候选 '+pending+' · 公开候选来源 '+publicApis.length+'</small></summary><div class="vod-source-health-body"><p>VELA 会优先尝试已经确认可播放的来源；遇到播放失败会自动尝试其他可用线路。尚未完成实际播放验证的来源不会被当成已验证。</p><ul class="vod-health-providers">'+(providerRows||'<li>暂无来源记录。</li>')+'</ul>'+(publicRows?'<h4>其他候选来源</h4><ul class="vod-health-public">'+publicRows+'</ul>':'')+'</div></details>'
 }
 
 export function mountVodCatalog(category,root) {

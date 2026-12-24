@@ -1723,7 +1723,7 @@ html.live-playback #app > .floating-dock{display:flex!important;visibility:visib
 
 
 /* VELA Web polish: sports is a distinct page with three audience-first categories. */
-#live-view.sports-view .live-guide{width:clamp(420px,42vw,720px)!important}
+#live-view.sports-view .live-guide{width:clamp(320px,42vw,720px)!important}
 #live-view.sports-view .live-guide-head .live-guide-brand b{font-size:15px!important;letter-spacing:.02em!important}
 #live-view.sports-view #group-list{gap:7px!important}
 #live-view.sports-view .group-button{min-height:44px!important;font-size:13px!important;font-weight:650!important}
