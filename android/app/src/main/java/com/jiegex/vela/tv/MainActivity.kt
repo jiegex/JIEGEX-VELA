@@ -1623,12 +1623,7 @@ class MainActivity : Activity() {
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(10), dp(12), dp(10), dp(12))
-            background = GradientDrawable().apply {
-                shape = GradientDrawable.RECTANGLE
-                cornerRadius = dp(18).toFloat()
-                setColor(Color.argb(224, 18, 31, 39))
-                setStroke(dp(1), Color.argb(70, 228, 207, 169))
-            }
+            background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
         }
         panel.addView(label("电视直播", 18, Color.WHITE).apply {
             setPadding(dp(6), dp(4), 0, dp(10))
@@ -1693,12 +1688,10 @@ class MainActivity : Activity() {
             }
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
         })
-        val drawerFrame = FrameLayout(this).apply {
+        val drawerFrame = LiveDrawerFrame(this).apply {
             clipChildren = false
             clipToPadding = false
             addView(panel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-            addView(View(this@MainActivity).apply { setBackgroundColor(Color.rgb(229, 195, 143)) },
-                FrameLayout.LayoutParams(1, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END).apply { rightMargin = -1 })
         }
         val dialog = AlertDialog.Builder(this).setView(drawerFrame).create()
         liveDrawerDialog = dialog
