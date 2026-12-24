@@ -172,7 +172,7 @@ try {
         await page.locator('#live-guide').waitFor({state:'visible',timeout:3000})
         await page.locator('.channel-card').first().waitFor({state:'visible',timeout:5000})
         assert.ok((await page.locator('#group-title').innerText()).includes('足球'),'Sports page must default to the football category when football channels exist')
-        assert.deepEqual((await page.locator('#group-list .group-button').allTextContents()).map(value=>value.replace(/\\s+\\d+$/,'').trim()),['⚽ 足球','🏀 篮球','🏅 其他赛事'],'Sports page must expose three independent audience categories')
+        assert.deepEqual((await page.locator('#group-list .group-button').allTextContents()).map(value=>value.replace(/\s+\d+$/,'').trim()),['⚽ 足球','🏀 篮球','🏅 其他赛事'],'Sports page must expose three independent audience categories')
         assert.equal(await page.locator('.channel-card .favorite-toggle').count(),await page.locator('.channel-card').count(),'Favorite stars must belong only to real channel cards')
         sportsFixture='#EXTM3U\n'
         const emptySportsPage=await browser.newPage({viewport:{width:viewport.width,height:viewport.height},deviceScaleFactor:1})
