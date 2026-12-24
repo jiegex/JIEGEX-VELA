@@ -13,7 +13,8 @@ test('ad guard skips only a confirmed independent ad segment', () => {
 });
 test('source health distinguishes config reachability from sample playback', () => {
   assert.equal(classifySourceHealth({ status: 'online', candidateSites: 0 }), SOURCE_HEALTH.CONFIG_REACHABLE);
-  assert.equal(classifySourceHealth({ status: 'online', samplePlaybackStatus: 'sample-verified' }), SOURCE_HEALTH.CANDIDATE);
+  assert.equal(classifySourceHealth({ status: 'online', samplePlaybackStatus: 'sample-verified' }), SOURCE_HEALTH.CONFIG_REACHABLE);
+  assert.equal(classifySourceHealth({ status: 'online', candidateSites: 2, samplePlaybackStatus: 'not-tested' }), SOURCE_HEALTH.CANDIDATE);
   assert.equal(classifySourceHealth({ status: 'online', mediaSampleStatus: 'byte-range-readable' }), SOURCE_HEALTH.MEDIA_SAMPLE_READABLE);
   assert.equal(classifySourceHealth({ status: 'online', samplePlaybackStatus: 'first-frame-verified', firstFrameStatus: 'verified' }), SOURCE_HEALTH.VERIFIED_FIRST_FRAME);
   assert.equal(classifySourceHealth({ status: 'requires_spider_jar' }), SOURCE_HEALTH.REQUIRES_PLUGIN);
