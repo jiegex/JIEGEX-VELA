@@ -278,6 +278,8 @@ object VodManifestParser {
     fun healthSummary(json: String): List<String> {
         val root = JSONObject(json)
         val lines = mutableListOf<String>()
+        val environment = root.optJSONObject("probeEnvironment")
+        if (environment != null) lines += "探测环境：托管运行器（地区未假定）；未执行真实播放器首帧测试。"
         val providers = root.optJSONArray("providers")
         if (providers != null) for (index in 0 until providers.length()) {
             val provider = providers.optJSONObject(index) ?: continue
