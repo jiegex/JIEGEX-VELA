@@ -1,0 +1,75 @@
+/* VELA shared design tokens and responsive catalog rules.
+   This file is the canonical source for cross-device type, spacing and component scale. */
+:root{
+  --vela-ink:#183744;
+  --vela-ink-strong:#102f3c;
+  --vela-muted:#627b83;
+  --vela-mist:#f0f6f5;
+  --vela-glass:rgba(247,251,250,.82);
+  --vela-champagne:#cda56d;
+  --vela-line:rgba(35,75,84,.16);
+  --vela-radius-control:14px;
+  --vela-radius-card:18px;
+  --vela-radius-panel:24px;
+  --vela-space-1:4px;--vela-space-2:8px;--vela-space-3:12px;--vela-space-4:16px;
+  --vela-space-6:24px;--vela-space-8:32px;--vela-space-12:48px;
+  --vela-body:16px;--vela-caption:13px;--vela-section:30px;--vela-card-title:17px;
+}
+html{font-family:"Segoe UI","Microsoft YaHei UI","Microsoft YaHei", "PingFang SC","Hiragino Sans GB","Noto Sans CJK SC","WenQuanYi Micro Hei",sans-serif}
+body{color:var(--vela-ink);font-size:var(--vela-body)}
+button,input,select{font:inherit}
+#catalog-view .catalog-page-heading{display:flex;align-items:center;justify-content:space-between;gap:var(--vela-space-4);flex-wrap:wrap;margin-bottom:var(--vela-space-4)}
+#catalog-view .catalog-page-heading h2{font-size:var(--vela-section);line-height:1.18;letter-spacing:-.025em;color:var(--vela-ink-strong);margin:0}
+#catalog-content .vod-source-toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--vela-space-3);padding:var(--vela-space-3) 0 var(--vela-space-4);margin:0;background:transparent;backdrop-filter:none}
+#catalog-content .vod-source-discovery{display:flex;align-items:center;gap:var(--vela-space-2);min-width:0;flex-wrap:nowrap}
+#catalog-content .vod-search-box{flex:1 1 auto;min-width:180px;height:44px;border:1px solid var(--vela-line);border-radius:999px;background:rgba(255,255,255,.82);color:var(--vela-ink);padding:0 14px}
+#catalog-content .vod-search-box input{min-width:0;color:var(--vela-ink);font-size:14px}
+#catalog-content .vod-search-box input::placeholder{color:#71868b}
+#catalog-content .vod-source-switch-wrap{flex:0 1 220px;min-width:170px;height:44px;border:1px solid var(--vela-line);border-radius:999px;background:rgba(255,255,255,.82);color:var(--vela-muted);padding:0 12px;font-size:12px;white-space:nowrap}
+#catalog-content .vod-source-switch-wrap select{min-width:0;color:var(--vela-ink);font-size:13px;white-space:nowrap;text-overflow:ellipsis}
+#catalog-content .vod-source-actions{display:flex;align-items:center;gap:8px;flex-wrap:nowrap}
+#catalog-content .vod-source-actions button{min-height:42px;padding:0 14px;border:1px solid var(--vela-line);border-radius:999px;background:rgba(255,255,255,.86);color:var(--vela-ink);font-size:13px;white-space:nowrap;box-shadow:none}
+#catalog-content .vod-source-actions button:first-child{background:#286d76;color:#fff;border-color:#286d76}
+#catalog-content .vod-status{font-size:var(--vela-caption);color:var(--vela-muted);margin:8px 0 14px;min-height:18px}
+#catalog-content .vod-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:20px}
+#catalog-content .vod-card{min-width:0;padding:0;gap:9px;border:0;border-radius:var(--vela-radius-card);background:transparent!important;color:var(--vela-ink)!important;box-shadow:none!important;text-align:left}
+#catalog-content .vod-card:hover,#catalog-content .vod-card:focus-visible{background:transparent!important;outline:2px solid var(--vela-champagne);outline-offset:4px}
+#catalog-content .vod-poster{width:100%;aspect-ratio:2/3;border-radius:var(--vela-radius-card);background:linear-gradient(145deg,#e5efed,#cbdcda);box-shadow:0 8px 22px rgba(31,65,71,.10)}
+#catalog-content .vod-poster img{width:100%;height:100%;object-fit:cover}
+#catalog-content .vod-card-title{display:block;width:100%;font-size:var(--vela-card-title);font-weight:650;line-height:1.35;color:var(--vela-ink-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#catalog-content .vod-empty-guide{min-height:230px;padding:32px;border:1px solid var(--vela-line);border-radius:var(--vela-radius-panel);background:linear-gradient(145deg,rgba(255,255,255,.88),rgba(224,241,243,.72));box-shadow:0 14px 38px rgba(49,95,108,.06)}
+#catalog-content .vod-empty-guide h3{font-size:22px;color:var(--vela-ink-strong)}
+#catalog-content .vod-empty-guide p,#catalog-content .vod-empty-guide small{max-width:620px;color:var(--vela-muted);font-size:14px;line-height:1.7}
+#catalog-content .vod-source-health{color:var(--vela-ink)}
+@media (min-width:1700px){
+ :root{--vela-body:18px;--vela-caption:15px;--vela-section:34px;--vela-card-title:19px}
+ #catalog-content .vod-grid{grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:24px}
+ #catalog-content .vod-source-toolbar{gap:18px;padding:16px 0 20px}
+ #catalog-content .vod-search-box,#catalog-content .vod-source-switch-wrap{height:50px}
+ #catalog-content .vod-source-actions button{min-height:48px;font-size:14px;padding:0 18px}
+}
+@media (min-width:1100px) and (max-width:1699px){
+ :root{--vela-body:15px;--vela-caption:12px;--vela-section:27px;--vela-card-title:16px}
+ #catalog-content .vod-grid{grid-template-columns:repeat(auto-fill,minmax(142px,1fr));gap:16px}
+ #catalog-content .vod-source-toolbar{gap:10px}
+ #catalog-content .vod-source-switch-wrap{flex-basis:190px;min-width:150px}
+ #catalog-content .vod-source-actions{gap:6px}
+ #catalog-content .vod-source-actions button{padding:0 11px;font-size:12px}
+}
+@media (max-width:900px){
+ :root{--vela-body:15px;--vela-caption:12px;--vela-section:25px;--vela-card-title:15px}
+ #catalog-content .vod-source-toolbar{grid-template-columns:minmax(0,1fr);gap:10px}
+ #catalog-content .vod-source-discovery{width:100%}
+ #catalog-content .vod-source-actions{width:100%;flex-wrap:wrap}
+ #catalog-content .vod-grid{grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:14px}
+}
+@media (max-width:520px){
+ :root{--vela-body:14px;--vela-caption:12px;--vela-section:23px;--vela-card-title:14px}
+ #catalog-view .catalog-page-heading{align-items:flex-start}
+ #catalog-content .vod-source-discovery{flex-wrap:wrap}
+ #catalog-content .vod-search-box{flex:1 1 100%;min-width:0}
+ #catalog-content .vod-source-switch-wrap{flex:1 1 100%;min-width:0}
+ #catalog-content .vod-source-actions button{flex:1 1 auto;min-height:44px}
+ #catalog-content .vod-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #catalog-content .vod-empty-guide{min-height:190px;padding:22px}
+}
