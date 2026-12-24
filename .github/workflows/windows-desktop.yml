@@ -30,8 +30,33 @@ jobs:
         run: npm install
       - name: Run shared contract tests
         run: npm test
-      - name: Generate and verify Windows brand icon
+      - name: Run ICO container corruption and round-trip tests
+        run: python scripts/test_windows_icon.py
+      - name: Generate and structurally verify Windows brand icon
         run: python scripts/generate_windows_icon.py
+      - name: Verify Windows native icon loading at all six sizes
+        shell: pwsh
+        run: |
+          Add-Type -TypeDefinition @'
+          using System;
+          using System.Runtime.InteropServices;
+          public static class VelaIconNative {
+            [DllImport("user32.dll", CharSet=CharSet.Unicode, SetLastError=true)]
+            public static extern IntPtr LoadImage(IntPtr hInst, string name, uint type, int cx, int cy, uint flags);
+            [DllImport("user32.dll", SetLastError=true)]
+            public static extern bool DestroyIcon(IntPtr hIcon);
+          }
+          '@
+          $icon = (Resolve-Path "build/icon.ico").Path
+          foreach ($size in @(256, 128, 64, 48, 32, 16)) {
+            $handle = [VelaIconNative]::LoadImage([IntPtr]::Zero, $icon, 1, $size, $size, 0x10)
+            if ($handle -eq [IntPtr]::Zero) {
+              $code = [Runtime.InteropServices.Marshal]::GetLastWin32Error()
+              throw "Windows LoadImage failed for ${size}x${size} ICO request (Win32 error $code)"
+            }
+            [void][VelaIconNative]::DestroyIcon($handle)
+            Write-Host "Windows native icon load passed: ${size}x${size}"
+          }
       - name: Build unpacked Windows application
         run: npm run build:windows
       - name: Verify dependencies and launch renderer smoke test
@@ -81,7 +106,6 @@ jobs:
             Write-Host "VELA renderer loaded: $($page.title)"
 
             node scripts/windows-brand-smoke.mjs
-            $smokeScript | node --input-type=module
           } finally {
             if (!$process.HasExited) {
               Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
