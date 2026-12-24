@@ -4,19 +4,6 @@ on:
   workflow_dispatch:
   push:
     branches: [main, feat/native-dual-platform-foundation, feat/qr-source-transfer, feat/smart-buffer-first-frame, fix/vod-load-and-cinematic-navigation, fix/real-vod-only-and-working-menus]
-    paths:
-      - 'src/**'
-      - 'sources/vod.json'
-      - 'public/index.html'
-      - 'public/brand/**'
-      - 'public/assets/**'
-      - 'electron/**'
-      - 'scripts/windows*'
-      - 'scripts/generate_windows_icon.py'
-      - 'scripts/test_windows_icon.py'
-      - 'package.json'
-      - 'package-lock.json'
-      - '.github/workflows/windows-desktop.yml'
   pull_request:
     branches: [main]
 
@@ -25,8 +12,34 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  desktop-changes:
+    if: github.event_name != 'workflow_dispatch'
+    name: Detect Windows packaging inputs
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      desktop: ${{ steps.filter.outputs.desktop }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          filters: |
+            desktop:
+              - 'electron/**'
+              - 'package.json'
+              - 'package-lock.json'
+              - 'build/**'
+              - 'scripts/windows*'
+              - 'scripts/generate_windows_icon.py'
+              - 'scripts/test_windows_icon.py'
+
   windows-portable:
-    if: github.head_ref != 'fix/vela-910-web-ux-quality-gates' && !contains(github.event.head_commit.message, '[web-only]')
+    needs: desktop-changes
+    if: always() && (github.event_name == 'workflow_dispatch' || needs.desktop-changes.outputs.desktop == 'true') && github.head_ref != 'fix/vela-910-web-ux-quality-gates' && !contains(github.event.head_commit.message, '[web-only]')
     name: Windows x64 unpack-and-run ZIP build
     runs-on: windows-latest
     timeout-minutes: 30

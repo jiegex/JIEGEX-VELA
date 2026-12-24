@@ -39,7 +39,7 @@ try {
   for (const viewport of viewports) {
     const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 })
     const consoleErrors = []
-    page.on('pageerror', error => consoleErrors.push(error.message))
+    page.on('pageerror', error => consoleErrors.push(error.stack || error.message))
     
     await page.addInitScript(() => {localStorage.setItem('vela-playback-history', JSON.stringify([{kind:'live',title:'CCTV-1',url:'https://history.fixture.test/live.m3u',updatedAt:Date.now()}]));window.addEventListener('vela:play-vod',event=>{window.__velaPlayVodEvent=event.detail})})
     await page.route('https://**/*', route => route.abort())
@@ -64,7 +64,7 @@ try {
     assert.ok(await page.locator('#home-resume-shelf').isVisible(), 'Home-only recent viewing shelf should appear when local history exists')
     if(viewport.width<=620){const shelfCard=await page.locator('#home-resume-shelf .home-resume-card').first().boundingBox();const homeDock=await page.locator('#floating-dock').boundingBox();assert.ok(shelfCard&&homeDock&&shelfCard.y+shelfCard.height<=homeDock.y+1,`Mobile home Dock must not cover the recent-viewing card: ${JSON.stringify({shelfCard,homeDock})}`)}
     const dockLabels=await page.locator('.floating-dock button b').allTextContents()
-    assert.deepEqual(dockLabels,['电视直播','影视点播','短剧','YouTube','云盘','KTV'],'Home Dock must match the approved six-entry order and exclude sports')
+    assert.deepEqual(dockLabels,['电视直播','体育赛事','影视点播','家庭云港'],'Primary Dock must match the approved four-item order')
     await page.screenshot({ path: `${output}/${viewport.name}-home.png`, fullPage: true })
     await page.locator('#home-settings').click()
     assert.ok(await page.locator('#more-view').isVisible(), 'Settings icon must open the settings hub')
@@ -80,6 +80,14 @@ try {
     await page.waitForTimeout(300)
     for (const target of pages.slice(1)) {
       if(target.name==='sports')await page.locator('.nav-item[data-page="体育赛事"]').evaluate(el=>el.click())
+      else if(target.name==='shortdrama'){
+        await page.locator('.floating-dock [data-home-page="影视点播"]').click()
+        await page.locator('[data-catalog-subcategory="短剧"]').click()
+      }
+      else if(target.name==='youtube'||target.name==='ktv'){
+        await page.locator('#home-settings').evaluate(el=>el.click())
+        await page.locator(`[data-extension-page="${target.nav}"]`).evaluate(el=>el.click())
+      }
       else await page.locator(`.floating-dock [data-home-page="${target.nav}"]`).click()
       await page.waitForTimeout(350)
       assert.equal(await page.locator('#home-resume-shelf:visible').count(), 0, 'Recent viewing shelf must not leak onto secondary pages')
@@ -109,7 +117,7 @@ try {
           const mobileDock=await page.locator('#live-playback-dock').evaluate(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})
           assert.ok(mobileDock.height<=54&&mobileDock.width<=viewport.width-16,`Mobile playback Dock must remain a compact single row: ${JSON.stringify(mobileDock)}`)
           assert.ok(await page.locator('#live-dock-channel').isVisible()&&await page.locator('#route-summary').isVisible()&&await page.locator('#choose-other-channel').isVisible()&&await page.locator('#live-home-button').isVisible(),'Mobile playback Dock must retain channel, source, guide and home controls')
-          assert.ok(await page.locator('#playback-module-dock').isHidden(),'Mobile playback Dock should defer module navigation to the six-item home Dock')
+          assert.ok(await page.locator('#playback-module-dock').isHidden(),'Mobile playback Dock should defer module navigation to the four-item primary Dock')
         }
         await page.screenshot({path:`${output}/${viewport.name}-live-fullscreen.png`,fullPage:true})
         await page.locator('#live-home-button').click()
