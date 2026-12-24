@@ -296,7 +296,12 @@ try {
         const vodDock=await page.locator('#floating-dock').evaluate(el=>getComputedStyle(el).display)
         assert.equal(vodDock,'none','The main Dock must also be hidden during VOD playback')
         await page.screenshot({path:`${output}/${viewport.name}-vod-playback.png`,fullPage:true})
-         await page.locator('#player-message.is-error').waitFor({state:'visible',timeout:12000})
+         const dispatchBrowserMediaError=()=>{const video=document.querySelector('#video');Object.defineProperty(video,'error',{configurable:true,value:{code:2,message:'Network access blocked'}});video.dispatchEvent(new Event('error'))}
+         const firstError=await page.evaluate(dispatchBrowserMediaError)
+         await page.waitForFunction(()=>document.querySelector('#route-summary')?.textContent.includes('2/2'),null,{timeout:2500})
+         await page.waitForTimeout(180)
+         await page.evaluate(dispatchBrowserMediaError)
+         await page.locator('#player-message.is-error').waitFor({state:'visible',timeout:3000})
          assert.ok((await page.locator('#player-message').innerText()).includes('不能据此判定源已失效'),'Browser cross-origin media errors must not be treated as proof that the source is dead')
          assert.ok(await page.locator('#retry-playback').isVisible()&&await page.locator('#back-to-vod-detail').isVisible(),'VOD failure must offer retry and return-to-detail actions')
         await page.mouse.move(viewport.width/2,viewport.height/2)
