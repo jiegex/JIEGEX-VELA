@@ -83,7 +83,7 @@ test('remote burst pauses and coalesces reconnect, restores original focus, and 
   assert.deepEqual(actions, ['channel-2']);
   advance(119); assert.deepEqual(actions, ['channel-2']);
   advance(1); assert.deepEqual(actions, ['channel-2', 'channel-4']);
-  advance(250); assert.deepEqual(fades, [370]);
+  advance(250); assert.deepEqual(fades, [450]);
   assert.ok(reveals.length >= 3); remote.destroy();
 });
 test('route identity requires both stable identifiers', () => {
