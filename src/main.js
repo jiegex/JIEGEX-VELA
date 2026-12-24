@@ -15,7 +15,7 @@ const groups = [
   ['央视频道','央视频道'],['卫视频道','卫视频道'],['国际频道','国际频道'],
   ['体育频道','体育频道'],['赛事','赛事']
 ]
-const groupShortLabels = {'央视频道':'央视','卫视频道':'卫视','国际频道':'国际','体育频道':'体育','赛事':'赛事'}
+const groupShortLabels = {'央视频道':'央视','卫视频道':'卫视','国际频道':'国际','体育频道':'体育','赛事':'赛事直播'}
 function normalizeChannelName(value){
  let name=String(value||'').trim().replace(/\s+/g,'')
  name=name.replace(/(高清|超清|FHD|HD|4K|备用)$/i,'')
@@ -30,7 +30,7 @@ function normalizeGroup(value,name=''){
  const group=String(value||'')
  const channel=String(name||'')
  if(/^CCTV[- ]?5\+?$/i.test(channel)||/广东体育|五星体育|纬来体育|东森体育|ELTA体育|Now Sports|劲爆体育/i.test(channel))return '体育频道'
- if(/足球|篮球|赛事/.test(group)||/英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯|NBA赛事|CBA赛事/.test(channel))return '赛事'
+ if(/足球|篮球|赛事/.test(group)||/FIFA\+|NBA\s*TV|beIN\s*Sports|风云足球|英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯|NBA赛事|CBA赛事/i.test(channel))return '赛事'
  if(/央视频道|央视/.test(group)||/^CCTV[- ]?\d+/i.test(channel))return '央视频道'
  if(/体育/.test(group))return '体育频道'
  if(/卫视/.test(group))return '卫视频道'
@@ -60,7 +60,7 @@ app.innerHTML = `
 <button data-home-page="影视点播"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 13h34v27H7zM7 13l5-8h34l-5 8M16 5l-5 8M27 5l-5 8M38 5l-5 8M15 22h18M15 29h18"/></svg><b>影视点播</b></button>
 <button data-home-page="家庭云港"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M13 35h23a8 8 0 0 0 1-16 13 13 0 0 0-25-2 9 9 0 0 0 1 18Z"/><path d="M24 25v13M18 31l6-6 6 6"/></svg><b>家庭云港</b></button>
 </nav>
- <div class="player-overlay" id="player-overlay" hidden><div class="player-window"><a id="playback-brand" class="playback-brand" href="#" aria-label="VELA"><img class="playback-brand-base" src="./brand/vela-wordmark.webp" alt="VELA"><img class="playback-brand-gold" src="./brand/vela-wordmark.webp" alt=""></a><div class="player-top"><b id="playing-name" class="visually-hidden">正在播放</b><div class="player-actions"><button id="switch-route" hidden aria-hidden="true" tabindex="-1">切换线路</button><button id="fit-mode-top" type="button" aria-label="切换画面适应方式">适应</button><button id="close-player">✕</button></div></div><video id="video" autoplay playsinline></video><div id="zap-toast" class="zap-toast" aria-live="polite" hidden></div><section id="live-playback-dock" class="live-playback-dock" hidden aria-label="播放控制与模块导航"><nav id="playback-module-dock" class="playback-module-dock" aria-label="播放模块">${PLAYBACK_DOCK_MODULES.map(item=>'<button type="button" data-playback-module="'+item.id+'">'+item.label+'</button>').join('')}</nav><button id="play-toggle" type="button" aria-label="暂停播放">Ⅱ 暂停</button><span class="live-status" aria-label="直播中">● 直播中</span><b id="live-dock-channel">正在播放</b><div id="route-bar" class="route-bar"></div><button id="fit-mode-dock" type="button" aria-label="切换画面适应方式">适应</button><div class="live-volume-control"><button id="live-volume-toggle" type="button" aria-label="展开音量与静音控制" aria-expanded="false">🔊</button><input id="live-volume-slider" type="range" min="0" max="100" step="5" value="100" aria-label="直播音量"><span id="live-volume-value" aria-live="polite">100%</span></div><button id="live-home-button" type="button" aria-label="退出播放并返回主页">⌂ 主页</button><button id="choose-other-channel" type="button" aria-expanded="false">返回选台</button><span id="player-message" class="playback-status" aria-live="polite"></span></section></div></div>`
+ <div class="player-overlay" id="player-overlay" hidden><div class="player-window"><a id="playback-brand" class="playback-brand" href="#" aria-label="VELA"><img class="playback-brand-base" src="./brand/vela-wordmark.webp" alt="VELA"><img class="playback-brand-gold" src="./brand/vela-wordmark.webp" alt=""></a><div class="player-top"><b id="playing-name" class="visually-hidden">正在播放</b><div class="player-actions"><button id="switch-route" hidden aria-hidden="true" tabindex="-1">切换线路</button><button id="fit-mode-top" type="button" aria-label="切换画面适应方式">适应</button><button id="close-player">✕</button></div></div><video id="video" autoplay playsinline></video><div id="zap-toast" class="zap-toast" aria-live="polite" hidden></div><section id="live-playback-dock" class="live-playback-dock" hidden aria-label="播放控制与模块导航"><button id="play-toggle" type="button" aria-label="暂停播放">Ⅱ 暂停</button><span class="live-status" aria-label="直播中">● 直播中</span><b id="live-dock-channel">正在播放</b><div id="route-bar" class="route-bar"></div><button id="fit-mode-dock" type="button" aria-label="切换画面适应方式">适应</button><div class="live-volume-control"><button id="live-volume-toggle" type="button" aria-label="展开音量与静音控制" aria-expanded="false">🔊</button><input id="live-volume-slider" type="range" min="0" max="100" step="5" value="100" aria-label="直播音量"><span id="live-volume-value" aria-live="polite">100%</span></div><button id="live-home-button" type="button" aria-label="退出播放并返回主页">⌂ 主页</button><button id="choose-other-channel" type="button" aria-expanded="false">返回选台</button><span id="player-message" class="playback-status" aria-live="polite"></span></section></div></div>`
 const playbackDockNode=app.querySelector('#live-playback-dock')
 if(playbackDockNode)app.appendChild(playbackDockNode)
 const $ = s => document.querySelector(s)
@@ -76,7 +76,7 @@ if(!Number.isFinite(liveVolume))liveVolume=100
 liveVolume=Math.max(0,Math.min(100,Math.round(liveVolume/5)*5))
 let lastAudibleVolume=liveVolume>0?liveVolume:70
 let volumeToastTimer=null
-let firstFrameWatchdog=null, stallWatchdog=null, activePlaybackMode='live', firstFrameSeen=false
+let firstFrameWatchdog=null, stallWatchdog=null, firstFrameConfirmedTimer=null, activePlaybackMode='live', firstFrameSeen=false
 const routeFailureGuard=createRouteFailureGuard()
 const currentNetworkBucket=networkBucket({transport:navigator.connection?.type||'general/unknown'})
 const routePreferenceStore=new RoutePreferenceStore({storage:localStorage,bucket:currentNetworkBucket})
@@ -117,7 +117,7 @@ function armPlaybackWatchdogs(video,sessionToken,mode){
   if(activePlaybackMode==='live'&&currentPlaybackMeta?.title&&currentRoutes[currentRouteIndex])routePreferenceStore.rememberSuccess(currentPlaybackMeta.title,currentRoutes[currentRouteIndex],{bucket:currentNetworkBucket})
   document.documentElement.classList.remove('first-frame-pending')
   document.documentElement.classList.add('first-frame-confirmed')
-  setTimeout(()=>document.documentElement.classList.remove('first-frame-confirmed'),520)
+  clearTimeout(firstFrameConfirmedTimer);firstFrameConfirmedTimer=setTimeout(()=>{document.documentElement.classList.remove('first-frame-confirmed');firstFrameConfirmedTimer=null},520)
   $('#player-message').textContent='首帧已呈现'
  }
  if(typeof video.requestVideoFrameCallback==='function'){
@@ -164,6 +164,8 @@ function channelMark(name){return String(name||'TV').replace(/[^a-z0-9\u4e00-\u9
 function compareChannelNames(a,b){const parse=name=>{const m=String(name).match(/CCTV[-_ ]?(\d{1,2})(\+)?/i);return m?{n:Number(m[1]),plus:!!m[2]}:null};const x=parse(a),y=parse(b);if(x&&y)return x.n-y.n||Number(x.plus)-Number(y.plus);if(x)return -1;if(y)return 1;if(/^CGTN/i.test(a)&&!/^CGTN/i.test(b))return -1;if(/^CGTN/i.test(b)&&!/^CGTN/i.test(a))return 1;return String(a).localeCompare(String(b),'zh-CN',{numeric:true,sensitivity:'base'})}
 function page(p){
  if(p==='影视点播')p='电影';if(p==='家庭云盘'||p==='本地与 NAS'||p==='家庭云港')p='我的网盘'
+ const nextIsLivePage=p==='电视直播'||p==='体育赛事'
+ if((currentPage==='电视直播'||currentPage==='体育赛事')&&!nextIsLivePage&&!$('#player-overlay').hidden)void close()
  currentPage=p
  const liveGuideTitle=$('#live-guide .live-guide-brand b');if(liveGuideTitle)liveGuideTitle.textContent=p==='体育赛事'?'体育赛事':'电视直播'
  const homeShelf=$('#home-resume-shelf');if(homeShelf&&p!=='首页'){homeShelf.hidden=true;homeShelf.innerHTML=''}
@@ -277,7 +279,7 @@ function readLiveSourceSettings(){
 function getLiveSourceUrls(sportsOnly=false){
  const {custom,overrides}=readLiveSourceSettings()
  const live=overrides.live||LIVE_URL,sports=overrides.sports||SPORTS_URL
- const urls=sportsOnly?[sports,...custom.filter(x=>x.kind==='sports').map(x=>x.url)]
+ const urls=sportsOnly?[sports,live,...custom.filter(x=>x.kind==='sports'||x.kind==='live').map(x=>x.url)]
   :[live,sports,...custom.map(x=>x.url)]
  return [...new Set(urls)]
 }
@@ -412,13 +414,14 @@ $('#cloud-list').addEventListener('click',async event=>{
 window.addEventListener('beforeunload',()=>{if(webDavSessionToken&&window.velaWindow?.webDavClose)void window.velaWindow.webDavClose({token:webDavSessionToken})})
 $('#go-live').addEventListener('click',()=>page('电视直播'))
 function render(){
- const visibleGroups=groups
- const list=channels.filter(c=>c.group===selectedGroup&&(currentPage!=='体育赛事'||['体育频道','赛事'].includes(c.group))&&(!$('#search').value||c.name.toLowerCase().includes($('#search').value.toLowerCase()))).sort((a,b)=>Number(favorites.has(b.name))-Number(favorites.has(a.name))||compareChannelNames(a.name,b.name))
+ const visibleGroups=currentPage==='体育赛事'?groups.filter(g=>['体育频道','赛事'].includes(g[0])&&channels.some(c=>c.group===g[0])):groups
  const all=visibleGroups
+ if(!all.some(g=>g[0]===selectedGroup))selectedGroup=all[0]?.[0]||(currentPage==='体育赛事'?'体育频道':'央视频道')
+ const list=channels.filter(c=>c.group===selectedGroup&&(currentPage!=='体育赛事'||['体育频道','赛事'].includes(c.group))&&(!$('#search').value||c.name.toLowerCase().includes($('#search').value.toLowerCase()))).sort((a,b)=>Number(favorites.has(b.name))-Number(favorites.has(a.name))||compareChannelNames(a.name,b.name))
  $('#group-list').innerHTML=all.map(g=>'<button class="group-button '+(selectedGroup===g[0]?'selected':'')+'" data-group="'+g[0]+'">'+groupShortLabels[g[0]]+' <small>'+(g[0]==='全部体育'?channels.length:channels.filter(c=>c.group===g[0]).length)+'</small></button>').join('')
  document.querySelectorAll('[data-group]').forEach(b=>b.addEventListener('click',()=>{selectedGroup=b.dataset.group;render()}))
- $('#group-title').textContent=(all.find(g=>g[0]===selectedGroup)||all[0])[1];$('#channel-count').textContent=list.length+' 个频道'
- $('#channel-grid').innerHTML=list.length?list.map(c=>'<div class="channel-card"><button class="channel-play" data-name="'+escapeHtml(c.name)+'" data-routes="'+encodeURIComponent(JSON.stringify(c.routes))+'"><span class="channel-logo"><span class="logo-fallback">'+escapeHtml(channelMark(c.name))+'</span>'+((c.logo||resolveChannelLogo(c.name))?'<img data-logo-src="'+escapeHtml(c.logo||resolveChannelLogo(c.name))+'" data-logo-fallback="'+escapeHtml(c.logo&&resolveChannelLogo(c.name)?resolveChannelLogo(c.name):'')+'" alt="" loading="lazy" decoding="async">':'')+'</span><b>'+escapeHtml(c.name)+'</b>'+(c.routes.length>1?'<small class="route-count">'+c.routes.length+'源</small>':'')+'</button><button class="favorite-toggle" data-name="'+escapeHtml(c.name)+'" aria-label="收藏频道">'+(favorites.has(c.name)?'★':'☆')+'</button></div>').join(''):'<div class="channel-empty-state"><b>'+(currentPage==='体育赛事'?'暂时没有可用赛事频道':'没有找到匹配频道')+'</b><span>'+(currentPage==='体育赛事'?'赛事源暂未返回可播放频道，请稍后刷新。':'试试其他关键词或切换频道分类。')+'</span></div>'
+ $('#group-title').textContent=(all.find(g=>g[0]===selectedGroup)||all[0])?.[1]||(currentPage==='体育赛事'?'体育赛事':'直播频道');$('#channel-count').textContent=list.length+' 个频道'
+ $('#channel-grid').innerHTML=list.length?list.map(c=>'<div class="channel-card"><button class="channel-play" data-name="'+escapeHtml(c.name)+'" data-routes="'+encodeURIComponent(JSON.stringify(c.routes))+'"><span class="channel-logo"><span class="logo-fallback">'+escapeHtml(channelMark(c.name))+'</span>'+((c.logo||resolveChannelLogo(c.name))?'<img data-logo-src="'+escapeHtml(c.logo||resolveChannelLogo(c.name))+'" data-logo-fallback="'+escapeHtml(c.logo&&resolveChannelLogo(c.name)?resolveChannelLogo(c.name):'')+'" alt="" loading="lazy" decoding="async">':'')+'</span><b>'+escapeHtml(c.name)+'</b>'+'<small class="route-count">'+c.routes.length+'源</small>'+'</button><button class="favorite-toggle" data-name="'+escapeHtml(c.name)+'" aria-label="收藏频道">'+(favorites.has(c.name)?'★':'☆')+'</button></div>').join(''):'<div class="channel-empty-state"><b>'+(currentPage==='体育赛事'?'暂无赛事信息，体育频道仍可正常浏览':'没有找到匹配频道')+'</b><span>'+(currentPage==='体育赛事'?'当前没有可展示的赛事频道；请刷新列表，或稍后再试。':'试试其他关键词或切换频道分类。')+'</span></div>'
  hydrateChannelLogos($('#channel-grid'))
  document.querySelectorAll('.channel-play').forEach(b=>b.addEventListener('click',()=>{const routes=JSON.parse(decodeURIComponent(b.dataset.routes));closeLiveGuide();play(routes[0],b.dataset.name,routes)}))
  document.querySelectorAll('.favorite-toggle').forEach(b=>b.addEventListener('click',()=>{const name=b.dataset.name;if(favorites.has(name))favorites.delete(name);else favorites.add(name);try{localStorage.setItem('vela-favorites',JSON.stringify([...favorites]))}catch{}render()}))
@@ -633,7 +636,7 @@ function renderHomeResumeShelf(){
 }
 $('#video').addEventListener('timeupdate',()=>{const video=$('#video');if(!currentPlaybackMeta||video.paused||!Number.isFinite(video.currentTime)||video.currentTime<1)return;const segment=(currentPlaybackMeta.adSegments||[]).find(item=>Number.isFinite(item.start)&&Number.isFinite(item.end)&&video.currentTime>=item.start&&video.currentTime<item.end&&classifyAdEvidence({confirmedAd:item.confirmedAd===true,independentSegment:item.independentSegment===true,confidence:Number(item.confidence)||0}).action==='skip-independent-ad');if(segment&&Number.isFinite(segment.end)&&segment.end>video.currentTime){video.currentTime=segment.end;$('#player-message').textContent='已跳过经确认的独立广告片段。';}const now=Date.now();if(now-lastHistoryWrite<5000)return;lastHistoryWrite=now;const history=readLocalPlaybackHistory(),key=currentPlaybackMeta.kind+'|'+currentPlaybackMeta.url,record={...currentPlaybackMeta,position:video.currentTime,duration:Number.isFinite(video.duration)?video.duration:0,updatedAt:now};writeLocalPlaybackHistory([record,...history.filter(row=>row.kind+'|'+row.url!==key)])})
 renderHomeResumeShelf()
-async function close(){clearInterval(primaryRouteRecheckTimer);primaryRouteRecheckTimer=null;clearTimeout(chromeIdleTimer);lastChromePointer=null;$('#live-playback-dock').hidden=true;document.documentElement.classList.remove('player-chrome-hidden','live-playback-dock-hidden','live-playback','playback-vod','first-frame-pending','first-frame-confirmed','live-guide-over-player');clearPlaybackWatchdogs();playbackSession.invalidate();clearTimeout(chromeIdleTimer);document.documentElement.classList.remove('live-dock-hidden');if(hls){hls.destroy();hls=null}const v=$('#video');v.onerror=null;v.onplaying=null;v.onwaiting=null;v.onloadeddata=null;v.pause();v.removeAttribute('src');v.load();closeLiveGuide();const savedWindowState=playbackWindowState;playbackWindowState=null;try{if(savedWindowState&&window.velaWindow)await window.velaWindow.restoreWindow(savedWindowState)}catch(error){console.warn('[VELA] Playback window restore failed',error)}finally{$('#player-overlay').hidden=true;showBrand();if(currentPage==='电视直播'||currentPage==='体育赛事'){$('#live-empty').hidden=false;if(currentPage==='电视直播')openLiveGuide()}}}
+async function close(){clearInterval(primaryRouteRecheckTimer);primaryRouteRecheckTimer=null;clearTimeout(chromeIdleTimer);clearTimeout(zapCommitTimer);clearTimeout(zapToastTimer);clearTimeout(volumeToastTimer);clearTimeout(firstFrameConfirmedTimer);zapCommitTimer=null;zapToastTimer=null;volumeToastTimer=null;firstFrameConfirmedTimer=null;zapTargetIndex=null;mistFrameScheduled=false;lastChromePointer=null;$('#live-playback-dock').hidden=true;const root=document.documentElement;root.classList.remove('player-chrome-hidden','live-playback-dock-hidden','live-playback','playback-vod','first-frame-pending','first-frame-confirmed','live-guide-over-player','live-dock-hidden');root.style.removeProperty('--vela-live-mist-alpha');delete root.dataset.velaFrameTone;clearPlaybackWatchdogs();playbackSession.invalidate();if(hls){try{hls.destroy()}catch(error){console.warn('[VELA] HLS destroy failed',error)}hls=null}const v=$('#video');v.onerror=null;v.onplaying=null;v.onwaiting=null;v.onloadeddata=null;v.onended=null;v.pause();v.removeAttribute('src');v.srcObject=null;v.load();const routeOptions=$('#route-options');if(routeOptions)routeOptions.hidden=true;closeLiveGuide();const savedWindowState=playbackWindowState;playbackWindowState=null;currentPlaybackMeta=null;currentRoutes=[];currentRouteIndex=0;$('#playing-name').textContent='正在播放';$('#live-dock-channel').textContent='正在播放';try{if(savedWindowState&&window.velaWindow)await window.velaWindow.restoreWindow(savedWindowState)}catch(error){console.warn('[VELA] Playback window restore failed',error)}finally{$('#player-overlay').hidden=true;$('#live-playback-dock').hidden=true;showBrand();if(currentPage==='电视直播'||currentPage==='体育赛事'){$('#live-empty').hidden=false;if(currentPage==='电视直播')openLiveGuide()}}}
 async function returnToVelaHome(){if(!$('#player-overlay').hidden)await close();closeLiveGuide();page('首页');showBrand()}
 $('#live-home-button').addEventListener('click',()=>{void returnToVelaHome()})
 $('#close-player').addEventListener('click',()=>{void close()})
