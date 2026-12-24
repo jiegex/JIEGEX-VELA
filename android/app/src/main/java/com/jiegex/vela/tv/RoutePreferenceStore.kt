@@ -25,7 +25,7 @@ class RoutePreferenceStore(context: Context) {
                 val caps = manager.getNetworkCapabilities(network) ?: return@runCatching "general/unknown"
                 when {
                     caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> "wifi"
-                    caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "cellular"
+                    caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) -> "general/unknown"
                     caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) -> "ethernet"
                     else -> "general/unknown"
                 }
@@ -33,7 +33,7 @@ class RoutePreferenceStore(context: Context) {
                 @Suppress("DEPRECATION")
                 when (manager.activeNetworkInfo?.type) {
                     ConnectivityManager.TYPE_WIFI -> "wifi"
-                    ConnectivityManager.TYPE_MOBILE -> "cellular"
+                    ConnectivityManager.TYPE_MOBILE -> "general/unknown"
                     ConnectivityManager.TYPE_ETHERNET -> "ethernet"
                     else -> "general/unknown"
                 }
@@ -64,8 +64,12 @@ class RoutePreferenceStore(context: Context) {
         val available = urls.distinct().filter { url ->
             runCatching { !isBlocked(channel, routeHash(url)) }.getOrDefault(false)
         }
-        val preferredHash = prefs.getString(preferenceKey(channel, bucket), null)
-        val preferred = available.firstOrNull { url -> runCatching { routeHash(url) == preferredHash }.getOrDefault(false) }
+        val preferenceKey = preferenceKey(channel, bucket)
+        val preferredHash = prefs.getString(preferenceKey, null)
+        val manual = prefs.getBoolean("manual:" + channel + ":" + bucket, false)
+        val rememberedAt = prefs.getLong("remembered-at:" + channel + ":" + bucket, 0L)
+        val fresh = manual || (rememberedAt > 0L && System.currentTimeMillis() - rememberedAt <= 5 * 60_000L)
+        val preferred = if (fresh) available.firstOrNull { url -> runCatching { routeHash(url) == preferredHash }.getOrDefault(false) } else null
         return if (preferred == null) available else listOf(preferred) + available.filterNot { it == preferred }
     }
 
@@ -75,7 +79,8 @@ class RoutePreferenceStore(context: Context) {
         if (isBlocked(channel, route)) return
         val bucket = networkBucket()
         prefs.edit().putString(preferenceKey(channel, bucket), route)
-            .putBoolean("manual:" + channel + ":" + bucket, manual).apply()
+            .putBoolean("manual:" + channel + ":" + bucket, manual)
+            .putLong("remembered-at:" + channel + ":" + bucket, System.currentTimeMillis()).apply()
     }
 
     fun blockRoute(channelId: String, routeUrl: String, reason: String) {
