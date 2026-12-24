@@ -146,8 +146,9 @@ try {
         assert.ok((await page.locator('#playing-name').innerText()).includes('VELA 自动化验收影片'),'VOD poster must start the selected title')
         await page.screenshot({path:`${output}/${viewport.name}-vod-playback.png`,fullPage:true})
         await page.mouse.move(viewport.width/2,viewport.height/2)
-        await page.locator('#close-player').click()
+        await page.locator('#live-home-button').click()
         await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
+        assert.ok(await page.locator('#home-view').isVisible(),'Live playback home action must return to the home page')
       }
       await page.screenshot({ path: `${output}/${viewport.name}-${target.name}.png`, fullPage: true })
     }
