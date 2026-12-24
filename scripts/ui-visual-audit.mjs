@@ -120,7 +120,7 @@ try {
         assert.ok(dockState.parent==='app'&&Number(dockState.zIndex)>=10002&&await page.locator('#live-playback-dock').isVisible()&&dockState.opacity!=='0'&&dockState.rect.width>0&&dockState.rect.height>0,`Live playback Dock must be visible above the guide: ${JSON.stringify(dockState)}`)
         const primaryDock=await page.locator('#floating-dock').boundingBox()
         assert.ok(primaryDock&&await page.locator('#floating-dock').isVisible(),'The four-item primary Dock must remain a separate visible surface during playback')
-        assert.ok(primaryDock.y>dockState.rect.y+dockState.rect.height-2,'The primary Dock and playback controls must occupy separate vertical lanes')
+        assert.ok(primaryDock.y>dockState.rect.y+dockState.rect.height-2,`The primary Dock and playback controls must occupy separate vertical lanes: ${JSON.stringify({primaryDock,playbackDock:dockState.rect})}`)
         if(viewport.width>=1000)assert.ok(dockState.rect.height<=110,`Desktop playback Dock must remain compact: ${JSON.stringify(dockState.rect)}`)
         if(viewport.width<=620){
           const mobileDock=await page.locator('#live-playback-dock').evaluate(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})
