@@ -1850,3 +1850,6 @@ html.playback-vod #app > #live-playback-dock #player-message.is-error{border-col
 #catalog-content .daily-catalog-wall{margin-bottom:0!important;padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
 #catalog-content .daily-catalog-grid{padding-bottom:20px!important}
 #catalog-view{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
+
+.vod-source-access-notice{margin:10px 0 14px;padding:12px 14px;border:1px solid rgba(180,133,77,.24);border-radius:12px;background:rgba(255,250,240,.78);color:#6e5940;font-size:12px;line-height:1.6}
+.vod-source-error{padding:18px!important;border:1px solid rgba(180,133,77,.24)!important;border-radius:14px!important;background:rgba(255,250,240,.78)!important;color:#574a3d!important}.vod-source-error b{display:block;margin-bottom:6px;color:#6a5136}.vod-source-error p{margin:0 0 8px}.vod-source-error small{color:#857663}

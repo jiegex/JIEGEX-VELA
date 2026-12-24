@@ -31,7 +31,7 @@ function normalizeChannelName(value){
 function normalizeGroup(value,name=''){
  const group=String(value||'')
  const channel=String(name||'')
- if(/^CCTV[- ]?5\+?$/i.test(channel)||/广东体育|五星体育|纬来体育|东森体育|ELTA体育|Now Sports|劲爆体育/i.test(channel))return '体育频道'
+ if(/^CCTV[- ]?(?:5\+?|16)$/i.test(channel)||/广东体育|五星体育|纬来体育|东森体育|ELTA体育|Now Sports|劲爆体育|ESPN|Sky Sports|beIN Sports|DAZN|Migu Sports/i.test(channel))return '体育频道'
  if(/足球|篮球|赛事/.test(group)||/英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯|NBA赛事|CBA赛事/.test(channel))return '赛事'
  if(/央视频道|央视/.test(group)||/^CCTV[- ]?\d+/i.test(channel))return '央视频道'
  if(/体育/.test(group))return '体育频道'

@@ -11,6 +11,7 @@ test('cross-origin media errors explain browser and native verification boundari
  const message=describeBrowserPlaybackFailure({url:'https://media.example.test/video.m3u8',origin:'https://vela.example.test',status:0,details:'manifestLoadError'})
  assert.match(message,/不能据此判定源已失效/)
  assert.match(message,/原生端直连需在目标设备单独验证/)
+ assert.match(describeBrowserPlaybackFailure({error:{code:2},url:'https://media.example.test/video.m3u8',origin:'https://vela.example.test'}),/不能据此判定源已失效/)
 })
 test('autoplay permission errors are not labelled as network failures',()=>{
  assert.match(describeBrowserPlaybackFailure({error:{name:'NotAllowedError'},url:'https://media.example.test/a.m3u8',origin:'https://vela.example.test'}),/手动确认播放/)
