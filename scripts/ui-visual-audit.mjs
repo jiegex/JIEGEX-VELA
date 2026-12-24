@@ -51,6 +51,8 @@ try {
     await page.route('https://poster.fixture.test/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#183247"/><text x="150" y="220" fill="#fff" text-anchor="middle" font-size="22">VELA QA</text></svg>'}))
     await page.goto(baseURL, { waitUntil: 'domcontentloaded' })
     await page.waitForTimeout(900)
+    const homePlaybackDock=await page.locator('#live-playback-dock').evaluate(el=>({hidden:el.hidden,display:getComputedStyle(el).display}))
+    assert.ok(homePlaybackDock.hidden&&homePlaybackDock.display==='none',`Live playback Dock must stay hidden on the home page: ${JSON.stringify(homePlaybackDock)}`)
     const brandBox = await page.locator('.topbar .brand').boundingBox()
     const toolsBox = await page.locator('.home-tools').boundingBox()
     assert.ok(brandBox && toolsBox, 'Home brand and utility controls must be present')
@@ -99,6 +101,8 @@ try {
         await page.screenshot({path:`${output}/${viewport.name}-live-fullscreen.png`,fullPage:true})
         await page.locator('#live-home-button').click()
         await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
+        const returnedDock=await page.locator('#live-playback-dock').evaluate(el=>({hidden:el.hidden,display:getComputedStyle(el).display}))
+        assert.ok(returnedDock.hidden&&returnedDock.display==='none',`Live playback Dock must hide after returning home: ${JSON.stringify(returnedDock)}`)
         await page.locator(`[data-home-page="电视直播"]`).click()
         await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
         await page.mouse.move(viewport.width-12,viewport.height-12)
@@ -106,6 +110,8 @@ try {
         assert.ok(await page.locator('#live-playback-dock').isVisible(),'Live playback Dock must return after re-entry')
         await page.locator('#live-home-button').click()
         await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
+        const reexitDock=await page.locator('#live-playback-dock').evaluate(el=>({hidden:el.hidden,display:getComputedStyle(el).display}))
+        assert.ok(reexitDock.hidden&&reexitDock.display==='none',`Live playback Dock must hide after second exit: ${JSON.stringify(reexitDock)}`)
       }
       if (target.name === 'sports') {
         await page.locator('#channel-grid .channel-empty-state').waitFor({state:'visible',timeout:5000})
