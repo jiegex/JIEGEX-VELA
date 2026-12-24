@@ -1790,3 +1790,9 @@ html.playback-active.player-main-dock-visible #app > #live-playback-dock{bottom:
 #app > #live-playback-dock .route-feedback-menu button{min-height:28px;padding:0 9px;border:1px solid rgba(201,154,89,.26);border-radius:8px;background:rgba(255,255,255,.86);color:#315766;font-size:10px;white-space:nowrap}
 #app > #live-playback-dock .route-option-row{flex-wrap:wrap;align-items:center;gap:6px}
 #app > #live-playback-dock .route-option-row [data-route-feedback-toggle],#app > #live-playback-dock .route-option-row [data-block-route]{min-height:27px;padding:0 8px;font-size:10px}
+
+#app > #live-playback-dock .route-feedback-menu{display:flex;flex:1 0 100%;flex-wrap:wrap;gap:6px;padding:6px 2px 2px}
+#app > #live-playback-dock .route-feedback-menu[hidden]{display:none!important}
+#app > #live-playback-dock .route-feedback-menu button{min-height:28px;padding:0 9px;border:1px solid rgba(201,154,89,.26);border-radius:8px;background:rgba(255,255,255,.86);color:#315766;font-size:10px;white-space:nowrap}
+#app > #live-playback-dock .route-option-row{flex-wrap:wrap;align-items:center;gap:6px}
+#app > #live-playback-dock .route-option-row [data-route-feedback-toggle],#app > #live-playback-dock .route-option-row [data-block-route]{min-height:27px;padding:0 8px;font-size:10px}

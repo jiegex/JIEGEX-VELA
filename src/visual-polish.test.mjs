@@ -94,3 +94,14 @@ test('shared route policy ranks dirty sources, exposes plain-language feedback a
   assert.match(shell, /forcePrimaryRoute:true/)
   assert.match(shell, /routePreferenceStore\.isManuallyPinned/)
 })
+
+test('shared route policy ranks dirty sources, exposes plain-language feedback and restores a recovered primary', async () => {
+  const shell = await read('./main.js')
+  assert.match(shell, /routeSafetyPenalty\(safetyFor\(name,a\)\)/)
+  assert.match(shell, /data-route-feedback-toggle/)
+  assert.match(shell, /data-report="suspectedAd"/)
+  assert.match(shell, /疑似广告不会被自动跳过/)
+  assert.match(shell, /routeRecovery\.canProbePrimary\(\)/)
+  assert.match(shell, /forcePrimaryRoute:true/)
+  assert.match(shell, /routePreferenceStore\.isManuallyPinned/)
+})
