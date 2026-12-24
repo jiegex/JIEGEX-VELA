@@ -109,15 +109,21 @@ def main():
         payload = data[offset:offset + byte_count]
         if len(payload) != byte_count:
             raise SystemExit(f"ICO layer {n}x{n} payload is truncated")
+        # Wrap the original directory payload as a one-entry ICO. This lets
+        # Pillow decode both PNG-backed and classic DIB-backed ICO layers.
+        single_entry = bytearray(data[6 + entries.index(entry) * 16:6 + (entries.index(entry) + 1) * 16])
+        single_entry[12:16] = struct.pack("<I", 22)
+        single_ico = struct.pack("<HHH", 0, 1, 1) + bytes(single_entry) + payload
         try:
-            with Image.open(BytesIO(payload)) as decoded:
+            with Image.open(BytesIO(single_ico)) as decoded:
                 decoded.load()
                 frame = decoded.convert("RGBA")
         except Exception as exc:
             raise SystemExit(f"ICO layer {n}x{n} cannot be decoded: {exc}") from exc
         if frame.size != (n, n):
             raise SystemExit(f"ICO layer {n}x{n} decoded as {frame.size}")
-        if frame.getpixel((n // 2, n // 2))[:3] != (11, 25, 44):
+        # Check the top-center background, not the center of the gold A mark.
+        if frame.getpixel((n // 2, max(0, n // 16)))[:3] != (11, 25, 44):
             raise SystemExit(f"ICO layer {n}x{n} does not retain the midnight-blue background")
 
     print(f"Generated {ICO_PATH.relative_to(ROOT)} from canonical VELA brand geometry")
