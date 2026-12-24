@@ -408,7 +408,7 @@ export function mountVodCatalog(category,root) {
   const toolbar=root.querySelector('.vod-source-toolbar')
   const form=root.querySelector('.vod-import-panel'),qr=root.querySelector('.vod-qr-overlay'),filePicker=root.querySelector('[data-vod-file-picker]')
   const showCatalogChrome=visible=>{toolbar.hidden=false;menu.hidden=!visible;status.hidden=false}
-  let groups=[],selected=null,activeItems=[],qrStop=null,selectedSourceId=localStorage.getItem('vela-vod-active-source-'+category)||'all'
+  let groups=[],selected=null,activeItems=[],qrStop=null,selectedSourceId=localStorage.getItem('vela-vod-active-source-'+category)||(BUILTIN_DEFAULT_SOURCES.find(source=>sourceForPage(source,category))?.id||'all')
   const sourceSelect=root.querySelector('[data-vod-source-switch]'),searchInput=root.querySelector('[data-vod-search]')
   const allScopedSources=()=>readSources().filter(source=>sourceForPage(source,category))
   const availableSources=()=>combineSourceOptions(BUILTIN_DEFAULT_SOURCES.filter(source=>sourceForPage(source,category)),allScopedSources())
