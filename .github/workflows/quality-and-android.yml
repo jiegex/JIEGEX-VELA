@@ -1,13 +1,13 @@
 name: VELA quality and Android TV build
 
 concurrency:
-  group: vela-quality-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: true
+  group: vela-quality-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-${{ github.sha }}
+  cancel-in-progress: false
 
 on:
   workflow_dispatch:
   push:
-    branches: [main, feat/native-dual-platform-foundation, feat/qr-source-transfer, feat/smart-buffer-first-frame]
+    branches: [main, feat/native-dual-platform-foundation, feat/qr-source-transfer, feat/smart-buffer-first-frame, fix/real-vod-only-and-working-menus]
   pull_request:
     branches: [main]
 
@@ -21,8 +21,8 @@ jobs:
         with:
           python-version: "3.12"
       - run: python3 -m py_compile scripts/build_vod_sources.py scripts/build_public_catalog.py
-      - name: Validate daily no-key catalog contract
-        run: python3 -c "import json; d=json.load(open('public/data/daily-catalog.json', encoding='utf-8')); assert all(k in d['categories'] and isinstance(d['categories'][k], list) for k in ['电影','电视剧','综艺','动漫','短剧'])"
+      - name: Enforce playable-source-only VOD contract
+        run: python3 -c "from pathlib import Path; s=Path('src/vod-catalog.js').read_text(); assert 'daily-catalog.json' not in s and 'cinemeta' not in s.lower() and 'tvmaze' not in s.lower() and 'kitsu.io' not in s.lower() and 'TMDB' not in s; assert 'vela:play-vod' in s"
       - name: Enforce Cloudflare Worker name contract
         run: python3 scripts/check_worker_name.py
       - uses: actions/setup-node@v4
@@ -56,7 +56,7 @@ jobs:
           path: |
             ${{ runner.temp }}/vela-lgpl-native
             android/app/src/main/jniLibs
-          key: vela-native-${{ runner.os }}-ndk29-${{ hashFiles('scripts/build_lgpl_native.sh', 'scripts/patch_mpv_ffmpeg8.py') }}-armeabi-v7a-arm64-v8a
+          key: vela-native-v2-${{ runner.os }}-ndk29-${{ hashFiles('scripts/build_lgpl_native.sh', 'scripts/patch_mpv_ffmpeg8.py') }}-armeabi-v7a-arm64-v8a
       - name: Build or verify pinned LGPL-only libmpv for both ARM ABIs
         env:
           VELA_NATIVE_CACHE_HIT: ${{ steps.native-cache.outputs.cache-hit }}

@@ -2,10 +2,13 @@ name: VELA Worker routes validation
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/real-vod-only-and-working-menus, integration/2026-12-24-vod-live-home]
     paths:
       - 'worker/**'
       - 'src/worker-routes.test.mjs'
+      - 'src/vod-catalog.js'
+      - 'src/vod-catalog.test.mjs'
+      - 'electron/main.cjs'
       - 'wrangler*.jsonc'
       - 'package.json'
       - 'package-lock.json'
