@@ -235,35 +235,65 @@ def extract_cms_play_urls(rows: list[dict[str, Any]]) -> list[str]:
     return candidates
 
 
-def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any] | None, int]:
-    """Only admit a CMS source after a real sample stream passes a byte probe."""
+def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any], int]:
+    """Keep every safe candidate and record exactly how far verification progressed."""
     api = site["api"]
     started = time.monotonic()
+    checked = dict(site)
+    checked.update({
+        "status": "candidate",
+        "configStatus": "unverified",
+        "samplePlaybackStatus": "unverified",
+        "verificationStatus": "candidate-unverified",
+        "httpStatus": None,
+        "samplePlaybackChecks": [],
+    })
     status, content_type, payload, elapsed = fetch(cms_api_url(api, ac="list"))
+    checked["httpStatus"] = status or None
+    checked["contentType"] = content_type[:100]
+    checked["responseMs"] = elapsed
+    checked["configStatus"] = "reachable" if 200 <= status < 400 else "unreachable"
+    if not (200 <= status < 300 and isinstance(payload, dict)):
+        checked["verificationStatus"] = "list-unavailable-or-invalid"
+        return checked, elapsed
+
     rows = cms_rows(payload)
-    if not (200 <= status < 300 and isinstance(payload, dict) and rows):
-        return None, elapsed
+    if not rows:
+        checked["verificationStatus"] = "list-empty"
+        return checked, elapsed
     vod_id = str(rows[0].get("vod_id") or rows[0].get("id") or "").strip()
     if not vod_id:
-        return None, elapsed
+        checked["verificationStatus"] = "sample-missing-vod-id"
+        return checked, elapsed
+
     detail_status, _, detail_payload, detail_elapsed = fetch(cms_api_url(api, ac="detail", ids=vod_id))
+    if not (200 <= detail_status < 300 and isinstance(detail_payload, dict)):
+        checked["verificationStatus"] = "detail-unavailable-or-invalid"
+        checked["responseMs"] = elapsed + detail_elapsed
+        return checked, elapsed + detail_elapsed
     detail_rows = cms_rows(detail_payload)
-    if not (200 <= detail_status < 300 and detail_rows):
-        return None, elapsed + detail_elapsed
+    if not detail_rows:
+        checked["verificationStatus"] = "detail-empty"
+        checked["responseMs"] = elapsed + detail_elapsed
+        return checked, elapsed + detail_elapsed
+
     candidates = extract_cms_play_urls(detail_rows)
     if not candidates:
-        return None, elapsed + detail_elapsed
+        checked["verificationStatus"] = "detail-has-no-playback-url"
+        checked["responseMs"] = elapsed + detail_elapsed
+        return checked, elapsed + detail_elapsed
+
     checks = [probe_media_url(url) for url in candidates[:3]]
-    verified = [check for check in checks if check.get("verified")]
     total_ms = int((time.monotonic() - started) * 1000)
-    if not verified:
-        return None, total_ms
-    checked = dict(site)
-    checked["status"] = "online"
-    checked["responseMs"] = total_ms
-    checked["samplePlaybackStatus"] = "sample-verified"
     checked["samplePlaybackChecks"] = checks
+    checked["responseMs"] = total_ms
     checked["sampleTitle"] = str(detail_rows[0].get("vod_name") or "")[:120]
+    if any(check.get("verified") for check in checks):
+        checked["status"] = "online"
+        checked["samplePlaybackStatus"] = "sample-verified"
+        checked["verificationStatus"] = "sample-verified"
+    else:
+        checked["verificationStatus"] = "media-sample-not-verified"
     return checked, total_ms
 
 
@@ -375,35 +405,51 @@ def build() -> dict[str, Any]:
         status, content_type, payload, elapsed = fetch(url)
         candidates = collect_sites(payload, url) if payload is not None else []
         excluded_sources = collect_excluded_sources(payload) if payload is not None else []
-        # Probe up to 50 standard CMS APIs concurrently; configuration reachability alone is not enough.
+        # Probe up to 50 standard CMS APIs; retain unverified candidates separately from playable defaults.
         with ThreadPoolExecutor(max_workers=8) as pool:
             probed = list(pool.map(probe_cms_site, candidates[:50]))
-        sites = [site for site, _ in probed if site is not None]
+        candidate_records = [site for site, _ in probed]
+        sites = [site for site in candidate_records if site.get("samplePlaybackStatus") == "sample-verified"]
+        untested = [
+            {**site, "status": "candidate", "configStatus": "not-tested",
+             "samplePlaybackStatus": "unverified", "verificationStatus": "not-tested",
+             "disabled_by_default": True}
+            for site in candidates[len(probed):]
+        ]
         record: dict[str, Any] = {
             "name": name,
             "configUrl": url,
-            "status": ("requires_spider_jar" if excluded_sources and not sites
+            "status": ("requires_spider_jar" if excluded_sources and not candidates
                        else "online" if 200 <= status < 400 else "unavailable"),
+            "configStatus": "reachable" if 200 <= status < 400 else "unreachable",
+            "samplePlaybackStatus": "sample-verified" if sites else "unverified",
             "disabled_by_default": bool(excluded_sources and not sites),
-            "requires_spider_jar": bool(excluded_sources and not sites),
+            "requires_spider_jar": bool(excluded_sources and not candidates),
             "excludedSources": excluded_sources,
             "httpStatus": status or None,
             "responseMs": elapsed,
             "contentType": content_type[:100],
             "candidateSites": len(candidates),
             "testedSites": len(probed),
-            "deadSites": sum(1 for site, _ in probed if site is None),
-            "untestedSites": max(0, len(candidates) - len(probed)),
+            "verifiedSites": len(sites),
+            "unverifiedSites": sum(1 for site in candidate_records if site.get("samplePlaybackStatus") != "sample-verified"),
+            "interfaceUnreachableSites": sum(1 for site in candidate_records if site.get("configStatus") == "unreachable"),
+            "deadSites": None,
+            "untestedSites": len(untested),
             "cookieFreeSites": len(sites),
             "excludedPluginOrCookieSources": count_excluded_plugins(payload),
+            "candidatePool": candidate_records + untested,
             "sites": sites,
         }
-        # Retain last-known-good metadata when an upstream is temporarily down.
+        # Preserve stale last-known-good records for inspection, but never promote them as current defaults.
         if status == 0:
             old = next((p for p in previous.get("providers", []) if p.get("configUrl") == url), None)
             if old and old.get("sites"):
-                record["sites"] = old["sites"]
-                record["cookieFreeSites"] = len(old["sites"])
+                record["lastKnownGoodSites"] = [
+                    {**site, "status": "stale", "samplePlaybackStatus": "stale-last-known-good",
+                     "verificationStatus": "stale-last-known-good", "disabled_by_default": True}
+                    for site in old["sites"]
+                ]
                 record["lastKnownGood"] = True
         providers.append(record)
 
@@ -427,6 +473,7 @@ if __name__ == "__main__":
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     document = build()
     OUTPUT.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    total = sum(provider["cookieFreeSites"] for provider in document["providers"])
-    online = sum(provider["status"] == "online" for provider in document["providers"])
-    print(f"providers online={online}/{len(PROVIDERS)}, cookie-free sites={total}")
+    total = sum(provider["verifiedSites"] for provider in document["providers"])
+    reachable = sum(provider["configStatus"] == "reachable" for provider in document["providers"])
+    candidates = sum(provider["candidateSites"] for provider in document["providers"])
+    print(f"provider configs reachable={reachable}/{len(PROVIDERS)}, candidates={candidates}, sample-playback verified={total}")
