@@ -746,6 +746,8 @@ class MainActivity : Activity() {
                 if (generation == sessionGeneration && activeSessionId != null && usingMpvFallback) {
                     firstFrameRendered = true
                     routes.getOrNull(routeIndex)?.let { route -> routePreferenceStore.rememberSuccess(activeRouteChannelId, route, manualRouteSelectedForSession) }
+                    if (livePlaybackSession) recordSuccessfulLiveChannel(currentPlaybackTitle)
+                    else currentSourceId?.let { sourceId -> getSharedPreferences("vela_vod_preferences", MODE_PRIVATE).edit().putString("preferred_source_id", sourceId).apply() }
                     updatePlaybackState(PlaybackUiState.PLAYING)
                     if (pendingResumePositionMs > 0L) { mpvFallbackView?.seekTo(pendingResumePositionMs); pendingResumePositionMs = 0L }
                     mpvFallbackTimeout?.let(handler::removeCallbacks)
@@ -1763,6 +1765,17 @@ class MainActivity : Activity() {
                     getSharedPreferences("vela_settings", MODE_PRIVATE).edit().putString("live_last_refresh", refreshedAt).apply()
                     Toast.makeText(this, summary, Toast.LENGTH_LONG).show()
                     if (failures.isNotEmpty()) Toast.makeText(this, failures.joinToString("\n"), Toast.LENGTH_LONG).show()
+                    if (!initialLiveAutostartDone && activeSessionId == null && aggregated.isNotEmpty()) {
+                        initialLiveAutostartDone = true
+                        val lastSuccessful = getSharedPreferences("vela_recent_live_channels", MODE_PRIVATE)
+                            .getString("last_successful_channel", null)
+                        val target = aggregated.firstOrNull { it.channel.name == lastSuccessful }
+                            ?: aggregated.firstOrNull { normalizeChannelMatchKey(it.channel.name) == normalizeChannelMatchKey("CCTV-1") }
+                            ?: aggregated.firstOrNull { it.channel.routes.isNotEmpty() }
+                        target?.let { entry ->
+                            handler.post { if (activeSessionId == null && !isFinishing) playLiveChannel(entry.channel, entry.sourceId) }
+                        }
+                    }
                 }
             }
         }
