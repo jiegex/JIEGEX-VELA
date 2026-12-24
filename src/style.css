@@ -1862,3 +1862,9 @@ html.playback-vod #app > #live-playback-dock #player-message.is-error{border-col
 #app > #live-playback-dock.route-menu-open{overflow:visible!important}
 #app > #live-playback-dock #route-options{position:fixed!important;left:50%!important;right:auto!important;bottom:calc(100% + 12px)!important;transform:translateX(-50%)!important;z-index:10030!important;width:min(420px,calc(100vw - 24px))!important;min-width:0!important;max-width:calc(100vw - 24px)!important;max-height:min(52vh,420px)!important;overflow:auto!important;overscroll-behavior:contain!important}
 @media(max-width:760px){#app > #live-playback-dock #route-options{width:min(360px,calc(100vw - 20px))!important;max-width:calc(100vw - 20px)!important;max-height:48vh!important}}
+
+/* VOD status is a sibling overlay, not a child clipped by the horizontally scrollable Dock. */
+#app > #player-message{display:none!important}
+html.playback-vod #app > #player-message{display:block!important;position:fixed!important;left:50vw!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;z-index:10050!important;width:max-content!important;max-width:min(88vw,720px)!important;padding:9px 14px!important;border:1px solid rgba(231,199,139,.3)!important;border-radius:12px!important;background:rgba(8,22,35,.9)!important;color:#f5f2ea!important;font-size:12px!important;line-height:1.5!important;white-space:normal!important;text-align:center!important;transform:translateX(-50%)!important;box-shadow:0 8px 28px rgba(0,0,0,.3)!important;pointer-events:none!important}
+html.playback-vod #app > #player-message.is-error{border-color:rgba(231,171,128,.72)!important;background:rgba(48,27,24,.94)!important;color:#fff0e8!important}
+@media(max-width:620px){html.playback-vod #app > #player-message{bottom:calc(64px + env(safe-area-inset-bottom))!important;max-width:92vw!important}}
