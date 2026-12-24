@@ -1584,3 +1584,58 @@ html.live-guide-over-player #live-view{z-index:80!important;pointer-events:none!
 
 /* Keep the six-item mobile Dock clear of the home-only resume shelf. */
 @media(max-width:620px){#home-view:not([hidden])~#home-resume-shelf{margin-top:-110px!important}}
+
+
+/* Mobile home shelf clears the persistent six-item navigation Dock. */
+@media(max-width:760px){
+  #home-view .discover{margin-bottom:24px!important}
+}
+
+/* Mobile live Dock keeps only the channel, source selector, guide and home actions. */
+@media(max-width:620px){
+  #app > #live-playback-dock{
+    left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+    bottom:max(8px,env(safe-area-inset-bottom))!important;
+    width:max-content!important;max-width:calc(100vw - 16px)!important;
+    flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;
+    justify-content:center!important;gap:6px!important;padding:6px 8px!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+  }
+  #app > #live-playback-dock .playback-module-dock,
+  #app > #live-playback-dock #play-toggle,
+  #app > #live-playback-dock .live-status,
+  #app > #live-playback-dock #fit-mode-dock,
+  #app > #live-playback-dock .live-volume-control,
+  #app > #live-playback-dock #player-message{display:none!important}
+  #app > #live-playback-dock #live-dock-channel{
+    display:inline-block!important;flex:0 1 auto!important;min-width:54px!important;
+    max-width:84px!important;font-size:10px!important;white-space:nowrap!important;
+  }
+  #app > #live-playback-dock .route-bar{
+    position:static!important;inset:auto!important;flex:0 1 auto!important;
+    width:auto!important;min-width:0!important;max-width:116px!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;
+  }
+  #app > #live-playback-dock .route-summary,
+  #app > #live-playback-dock .route-mode{
+    min-height:28px!important;height:28px!important;padding:0 7px!important;
+    font-size:10px!important;line-height:26px!important;
+  }
+  #app > #live-playback-dock #choose-other-channel,
+  #app > #live-playback-dock #live-home-button{
+    flex:0 0 auto!important;min-height:30px!important;height:30px!important;
+    padding:0 8px!important;font-size:10px!important;white-space:nowrap!important;
+  }
+}
+#app > #live-playback-dock #live-home-button{
+  border-color:rgba(160,125,73,.42)!important;
+  background:rgba(231,199,139,.22)!important;color:#234b57!important;
+}
+#app > #live-playback-dock #choose-other-channel{
+  border-color:rgba(53,91,102,.24)!important;
+  background:rgba(255,255,255,.62)!important;color:#234b57!important;
+}
+#app > #live-playback-dock .route-summary,
+#app > #live-playback-dock .route-mode{
+  color:#234b57!important;border-color:rgba(53,91,102,.22)!important;
+}
