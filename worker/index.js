@@ -63,12 +63,12 @@ async function handleVodSource(request, url, sourceId) {
   const action = url.searchParams.get("ac") || "list";
   if (!["list", "detail", "search"].includes(action)) return textError("Unsupported VOD action", 400);
   const page = url.searchParams.get("pg");
-  if (page && (!/^\\d{1,4}$/.test(page) || Number(page) < 1 || Number(page) > 1000)) {
+  if (page && (!/^\d{1,4}$/.test(page) || Number(page) < 1 || Number(page) > 1000)) {
     return textError("Invalid VOD page number", 400);
   }
   for (const key of ["t", "ids", "wd", "h", "year"]) {
     const value = url.searchParams.get(key);
-    if (value !== null && (value.length > 128 || /[\\u0000-\\u001f]/.test(value))) {
+    if (value !== null && (value.length > 128 || /[\u0000-\u001f]/.test(value))) {
       return textError("Invalid VOD query value", 400);
     }
   }
