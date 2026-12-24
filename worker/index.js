@@ -8,7 +8,7 @@ const CORS = {
   "Access-Control-Max-Age": "86400",
 };
 
-function withHeaders(response, contentType) {
+function withHeaders(response, contentType = response.headers.get("Content-Type") || "application/json; charset=utf-8") {
   const headers = new Headers(response.headers);
   for (const [key, value] of Object.entries(CORS)) headers.set(key, value);
   headers.set("Content-Type", contentType);
@@ -40,7 +40,7 @@ function oauthError(message, status) {
 
 function oauthJson(response) {
   const headers = new Headers(CORS);
-  headers.set("Content-Type");
+  headers.set("Content-Type", response.headers.get("Content-Type") || "application/json; charset=utf-8");
   headers.set("Cache-Control", "no-store, private");
   headers.set("Pragma", "no-cache");
   headers.set("X-Content-Type-Options", "nosniff");
