@@ -106,6 +106,8 @@ try {
         await page.locator('#cloud-webdav-toggle').click()
         assert.equal(await page.locator('#cloud-webdav-panel:visible').count(),1,'Advanced WebDAV form must open on demand')
         await page.screenshot({path:`${output}/${viewport.name}-cloud-advanced.png`,fullPage:true})
+        await page.locator('#cloud-webdav-toggle').click()
+        assert.equal(await page.locator('#cloud-webdav-panel:visible').count(),0,'Advanced WebDAV form must collapse on demand')
       }
       if (target.name === 'vod') {
         const catalog = page.locator('#catalog-content')
@@ -134,6 +136,7 @@ try {
         await page.locator('[data-catalog-subcategory="影视点播"]').click()
         await page.waitForTimeout(350)
         assert.ok(await catalog.locator('.vod-card').count()>0,'Returning to all movies must restore the poster wall')
+        await page.evaluate(()=>window.addEventListener('vela:play-vod',event=>{window.__velaPlayVodEvent=event.detail},{once:true}))
         await page.locator('.vod-card').first().click()
         await page.waitForFunction(()=>Boolean(window.__velaPlayVodEvent),null,{timeout:3000})
         const playDetail=await page.evaluate(()=>window.__velaPlayVodEvent)
