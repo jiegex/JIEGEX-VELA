@@ -8,7 +8,7 @@ const CORS = {
   "Access-Control-Max-Age": "86400",
 };
 
-function withHeaders(response, contentType) {
+function withHeaders(response, contentType = response.headers.get("Content-Type") || "application/json; charset=utf-8") {
   const headers = new Headers(response.headers);
   for (const [key, value] of Object.entries(CORS)) headers.set(key, value);
   headers.set("Content-Type", contentType);
@@ -40,11 +40,97 @@ function oauthError(message, status) {
 
 function oauthJson(response) {
   const headers = new Headers(CORS);
-  headers.set("Content-Type", "application/json; charset=utf-8");
+  headers.set("Content-Type", response.headers.get("Content-Type") || "application/json; charset=utf-8");
   headers.set("Cache-Control", "no-store, private");
   headers.set("Pragma", "no-cache");
   headers.set("X-Content-Type-Options", "nosniff");
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+
+const VOD_UPSTREAMS = Object.freeze({
+  "360": "https://360zy.com/api.php/seaxml/vod/",
+  "quantum": "https://cj.lziapi.com/api.php/provide/vod/",
+});
+
+function vodProxyError(message, status, details = {}) {
+  return new Response(JSON.stringify({ error: message, ...details }), {
+    status,
+    headers: { ...CORS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
+  });
+}
+
+async function handleVodSource(request, url, sourceId) {
+  const upstreamBase = VOD_UPSTREAMS[sourceId];
+  if (!upstreamBase || url.pathname !== "/vod-source/" + sourceId) return vodProxyError("VOD source not found", 404);
+  const allowed = new Set(["ac", "pg", "t", "ids", "wd", "h", "year"]);
+  for (const key of url.searchParams.keys()) {
+    if (!allowed.has(key)) return vodProxyError("Unsupported VOD query parameter", 400);
+  }
+  const action = url.searchParams.get("ac") || "list";
+  if (!["list", "detail", "search"].includes(action)) return vodProxyError("Unsupported VOD action", 400);
+  const page = url.searchParams.get("pg");
+  if (page && (!/^\d{1,4}$/.test(page) || Number(page) < 1 || Number(page) > 1000)) {
+    return vodProxyError("Invalid VOD page number", 400);
+  }
+  for (const key of ["t", "ids", "wd", "h", "year"]) {
+    const value = url.searchParams.get(key);
+    if (value !== null && (value.length > 128 || /[\u0000-\u001f]/.test(value))) {
+      return vodProxyError("Invalid VOD query value", 400);
+    }
+  }
+  const upstreamUrl = new URL(upstreamBase);
+  for (const [key, value] of url.searchParams) upstreamUrl.searchParams.set(key, value);
+  const cacheKey = new Request(url.href, { method: "GET" });
+  let cached = null;
+  try { cached = await caches.default.match(cacheKey); } catch {}
+  if (cached) {
+    const headers = new Headers(cached.headers);
+    for (const [key, value] of Object.entries(CORS)) headers.set(key, value);
+    headers.set("X-VELA-Source-Proxy", sourceId);
+    return request.method === "HEAD" ? new Response(null, { status: cached.status, headers }) : new Response(cached.body, { status: cached.status, headers });
+  }
+  try {
+    const fetchOptions = {
+      method: "GET",
+      headers: {
+        "Accept": "application/json, text/plain;q=0.9, */*;q=0.1",
+        "User-Agent": "VELA/0.2.0 (+https://vela.jiegex.workers.dev)",
+        "Referer": new URL(upstreamBase).origin + "/",
+      },
+      signal: AbortSignal.timeout(15000),
+    };
+    let upstream = await fetch(upstreamUrl.href, { ...fetchOptions, redirect: "manual" });
+    if ([301, 302, 303, 307, 308].includes(upstream.status)) {
+      const location = upstream.headers.get("Location");
+      if (!location) return vodProxyError("VOD source redirect is missing a target", 502, { reason: "redirect-without-location" });
+      const redirectUrl = new URL(location, upstreamUrl);
+      if (redirectUrl.protocol !== "https:" || redirectUrl.hostname !== upstreamUrl.hostname) {
+        return vodProxyError("VOD source redirected outside its audited host", 502, { reason: "redirect-host-not-allowed" });
+      }
+      upstream = await fetch(redirectUrl.href, { ...fetchOptions, redirect: "error" });
+    }
+    if (!upstream.ok) return vodProxyError("VOD source temporarily unavailable", 502, { upstreamStatus: upstream.status });
+    const body = await upstream.text();
+    if (body.length > 2_500_000) return vodProxyError("VOD source response is too large", 502);
+    let parsed;
+    try { parsed = JSON.parse(body); } catch { return vodProxyError("VOD source returned invalid JSON", 502); }
+    if (!parsed || typeof parsed !== "object") return vodProxyError("VOD source returned invalid data", 502);
+    const headers = new Headers({
+      ...CORS,
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "public, max-age=120, s-maxage=300",
+      "X-Content-Type-Options": "nosniff",
+      "X-VELA-Source-Proxy": sourceId,
+    });
+    const response = new Response(body, { status: 200, headers });
+    try { await caches.default.put(cacheKey, response.clone()); } catch {}
+    return request.method === "HEAD" ? new Response(null, { status: 200, headers }) : response;
+  } catch (error) {
+    const reason = error instanceof Error ? error.name : "UnknownError";
+    console.error("[vela-vod-proxy] upstream fetch failed", sourceId, reason, error instanceof Error ? error.message : String(error));
+    return vodProxyError("VOD source request failed; retry or use another candidate", 502, { reason });
+  }
 }
 
 async function handleGoogleOAuth(request, env, pathname) {
@@ -116,6 +202,9 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     const host = url.hostname.toLowerCase();
+    // Allow the same restricted VELA routes on Cloudflare's branch/unique preview hosts.
+    // OAuth remains production-host-only below.
+    const isVelaHost = host === "vela.jiegex.workers.dev" || host.endsWith("-vela.jiegex.workers.dev");
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (host === "vela.jiegex.workers.dev" && url.pathname.startsWith("/oauth/google/")) {
@@ -125,8 +214,12 @@ export default {
       return textError("Method Not Allowed", 405);
     }
 
+    if (isVelaHost && url.pathname.startsWith("/vod-source/")) {
+      const sourceId = url.pathname.split("/")[2] || "";
+      return handleVodSource(request, url, sourceId);
+    }
+
     const isTvHost = host === "velatv.jiegex.workers.dev";
-    const isVelaHost = host === "vela.jiegex.workers.dev";
 
     if (isTvHost) {
       const livePaths = new Set(["/live.m3u", "/JIEGEX-IPTV.m3u"]);
@@ -204,10 +297,10 @@ export default {
           method: request.method,
           headers: request.headers,
         }));
-        if (!response.ok) return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", response.status, "application/json; charset=utf-8");
+        if (!response.ok) return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", response.status);
         return withHeaders(response, "application/json; charset=utf-8");
       } catch {
-        return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", 404, "application/json; charset=utf-8");
+        return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", 404);
       }
     }
 

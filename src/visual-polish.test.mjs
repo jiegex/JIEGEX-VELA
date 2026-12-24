@@ -17,6 +17,7 @@ test('VOD discovery controls and empty-source guidance use customer-facing contr
   const [styles, catalog] = await Promise.all([read('./style.css'), read('./vod-catalog.js')])
   assert.match(styles, /#catalog-content \.vod-source-actions button\{[^}]*color:#173f50!important/s)
   assert.match(styles, /#catalog-content \.vod-search-box[^}]*border:1px solid rgba\(48,91,106,\.62\)!important/s)
-  assert.match(catalog, /添加你常用的影视来源，VELA 会为你整理可播放的影片与分类/)
+  assert.match(catalog, /正在连接默认影视片源/)
+  assert.match(catalog, /待本机首帧验证/)
   assert.doesNotMatch(catalog, /内置免 JAR、免 Cookie.*HTTP 状态：未测/)
 })

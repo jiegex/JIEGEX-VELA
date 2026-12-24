@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
+import { BUILTIN_BROWSE_SOURCES, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
 
 test('CMS V10 categories are read from class and class_list',()=>{
   assert.deepEqual(extractCmsCategories({class:[{type_id:1,type_name:'电影'},{type_id:2,type_name:'短剧'}]}),[
@@ -82,4 +82,11 @@ test('UZ compatibility filter isolates JAR, remote JS, auth and cookie entries w
 test('built-in sources are listed first without hiding imported sources',()=>{
   const rows=combineSourceOptions([{id:'builtin-a',builtin:true},{id:'builtin-b',builtin:true}],[{id:'user-a'},{id:'user-b'}])
   assert.deepEqual(rows.map(row=>row.id),['builtin-a','builtin-b','user-a','user-b'])
+})
+
+test('default VOD browse candidates are HTTPS-audited and explicitly pending local first-frame verification',()=>{
+  assert.equal(BUILTIN_BROWSE_SOURCES.length,2)
+  assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.api.startsWith('/vod-source/')))
+  assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.firstFrameStatus==='pending-local-device'&&source.browseOnly===true))
+  assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.upstreamApi.startsWith('https://')))
 })

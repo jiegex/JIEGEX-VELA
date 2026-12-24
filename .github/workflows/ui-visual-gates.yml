@@ -19,10 +19,13 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm test
+      - name: Enforce VELA-910 P0/P1 source and DOM contracts
+        run: node scripts/vela-910-quality-gate.mjs
       - run: npm run build:web
   ui-dom-screenshots:
     name: Playwright screenshots and DOM audit
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -30,7 +33,12 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm install --no-save playwright
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium --only-shell
+      - name: Install CJK fonts for readable screenshots
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk
+          fc-cache -f
       - run: npm run build:web
       - run: node scripts/ui-visual-audit.mjs
       - uses: actions/upload-artifact@v4

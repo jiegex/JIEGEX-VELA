@@ -103,8 +103,8 @@ main{min-height:100vh}
 #player-overlay .player-window{width:100vw;height:100vh;max-width:none;border:0;border-radius:0;background:#000;box-shadow:none;padding:0;display:flex;flex-direction:column}
 #player-overlay .player-top{position:absolute;z-index:3;left:28px;right:28px;top:20px;background:linear-gradient(180deg,#0009,transparent);border:0;padding:10px 0}
 #player-overlay video{width:100%;height:100%;max-height:none;flex:1;object-fit:contain;background:#000}
-#player-overlay .route-bar,#player-overlay #player-message{position:absolute;z-index:3;bottom:18px;left:28px;right:28px}
-#player-overlay #player-message{bottom:58px}
+#app > #live-playback-dock .route-bar,#app > #live-playback-dock #player-message{position:absolute;z-index:3;bottom:18px;left:28px;right:28px}
+#app > #live-playback-dock #player-message{bottom:58px}
 footer{display:none}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.floating-dock,.live-guide,.glass-tool{background:rgba(7,25,48,.92)}}
 @media(max-width:760px){.hero{height:75vh;min-height:480px;padding:0 7vw 12vh}.floating-dock{width:94vw;gap:0;padding:8px 4px;bottom:12px}.floating-dock button{min-width:0;flex:1;padding:8px 2px}.floating-dock button b{font-size:10px}.floating-dock button span{font-size:20px}.live-guide{width:94vw;padding:16px}.live-layout{grid-template-columns:34% 1fr;gap:8px}.channel-grid{grid-template-columns:1fr}.live-watermark{width:112px;height:76px;top:14px;left:14px}}
@@ -223,12 +223,12 @@ footer{display:none}
 #player-overlay .player-top{position:absolute;z-index:4;top:0;left:0;right:0;min-height:64px;padding:12px 22px;background:linear-gradient(180deg,rgba(0,0,0,.78),transparent)}
 #player-overlay .player-top b{font-size:16px;text-shadow:0 1px 6px #000}
 #player-overlay video{position:absolute;inset:0;width:100vw;height:100vh;max-height:none;aspect-ratio:auto;object-fit:contain;background:#000}
-#player-overlay .route-bar{position:absolute;z-index:4;left:22px;right:22px;bottom:62px;padding:8px 0;display:flex;align-items:center;gap:7px}
-#player-overlay #player-message{position:absolute;z-index:4;left:22px;right:22px;bottom:16px;margin:0;padding:7px 10px;max-width:min(70vw,720px);width:max-content;border-radius:6px;background:rgba(0,0,0,.58);line-height:1.4;pointer-events:none}
+#app > #live-playback-dock .route-bar{position:absolute;z-index:4;left:22px;right:22px;bottom:62px;padding:8px 0;display:flex;align-items:center;gap:7px}
+#app > #live-playback-dock #player-message{position:absolute;z-index:4;left:22px;right:22px;bottom:16px;margin:0;padding:7px 10px;max-width:min(70vw,720px);width:max-content;border-radius:6px;background:rgba(0,0,0,.58);line-height:1.4;pointer-events:none}
 #player-overlay .player-actions{margin-left:auto}
 html.live-dock-active .floating-dock{z-index:90;visibility:visible;transition:transform .24s ease,opacity .24s ease,visibility 0s}
 html.live-dock-active.live-dock-hidden .floating-dock{opacity:0;transform:translate(-50%,calc(100% + 40px));pointer-events:none;visibility:hidden;transition:transform .24s ease,opacity .24s ease,visibility 0s linear .24s}
-@media(max-width:760px){#player-overlay .player-top{padding:10px 12px}#player-overlay .route-bar{left:12px;right:12px;bottom:60px}#player-overlay #player-message{left:12px;bottom:12px;max-width:88vw}}
+@media(max-width:760px){#player-overlay .player-top{padding:10px 12px}#app > #live-playback-dock .route-bar{left:12px;right:12px;bottom:60px}#app > #live-playback-dock #player-message{left:12px;bottom:12px;max-width:88vw}}
 
 /* VELA V1.1.1: final six-entry dock and refined live guide geometry. */
 .live-guide{
@@ -304,23 +304,23 @@ html.player-chrome-hidden #player-overlay .player-top{opacity:0;transform:transl
 #player-overlay .player-actions button{white-space:nowrap;flex:0 0 auto;min-width:max-content;padding:0 10px;width:auto}
 #player-overlay #switch-route{white-space:nowrap;writing-mode:horizontal-tb;word-break:keep-all;overflow-wrap:normal}
 #player-overlay #fit-mode{height:34px;border:0;border-radius:5px;background:#ffffff12;color:#eaf5ff;font-size:12px}
-#player-overlay .route-bar{bottom:22px!important;left:22px;right:22px;min-height:32px;max-width:calc(100% - 44px);overflow-x:auto;overflow-y:hidden;white-space:nowrap}
-#player-overlay #player-message{bottom:72px!important;left:22px;right:auto;max-width:min(70vw,720px);width:max-content;min-height:0;padding:5px 9px;line-height:1.35}
-@media(max-width:760px){#player-overlay .route-bar{left:12px;right:12px;bottom:18px!important;max-width:calc(100% - 24px)}#player-overlay #player-message{left:12px;bottom:62px!important;max-width:88vw}#player-overlay .player-actions{gap:5px}#player-overlay .player-actions button{padding:0 8px;font-size:11px}}
+#app > #live-playback-dock .route-bar{bottom:22px!important;left:22px;right:22px;min-height:32px;max-width:calc(100% - 44px);overflow-x:auto;overflow-y:hidden;white-space:nowrap}
+#app > #live-playback-dock #player-message{bottom:72px!important;left:22px;right:auto;max-width:min(70vw,720px);width:max-content;min-height:0;padding:5px 9px;line-height:1.35}
+@media(max-width:760px){#app > #live-playback-dock .route-bar{left:12px;right:12px;bottom:18px!important;max-width:calc(100% - 24px)}#app > #live-playback-dock #player-message{left:12px;bottom:62px!important;max-width:88vw}#player-overlay .player-actions{gap:5px}#player-overlay .player-actions button{padding:0 8px;font-size:11px}}
 
 /* PR #38 final live-only playback dock: channel identity, route capsule and return-to-guide. */
 #player-overlay #switch-route{display:none!important}
 #player-overlay .player-top b#playing-name{display:none!important}
-#player-overlay .live-playback-meta{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:min(28vw,260px)}
-#player-overlay #live-dock-channel{color:#fff;font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#player-overlay #player-message{position:static!important;inset:auto!important;width:auto!important;max-width:100%;min-height:0;margin:0;padding:0;background:none;color:rgba(235,244,255,.72);font-size:10px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
-#player-overlay .route-summary,#player-overlay .route-mode,#player-overlay .route-chip{flex:0 0 auto;min-width:max-content;height:30px;padding:0 10px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);color:#edf5ff;font-size:11px;line-height:28px;white-space:nowrap;writing-mode:horizontal-tb;word-break:keep-all}
-#player-overlay .route-summary{background:rgba(232,155,45,.2);border-color:rgba(232,155,45,.45);font-weight:650}
-#player-overlay .route-chip.active{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.42)}
-#player-overlay #choose-other-channel{flex:0 0 auto;height:32px;padding:0 12px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:11px;white-space:nowrap}
-html.live-playback-dock-hidden #player-overlay .live-playback-dock{opacity:0;transform:translate(-50%,14px);pointer-events:none}
-@media(max-width:760px){#player-overlay .live-playback-meta{max-width:24vw}#player-overlay #live-dock-channel{font-size:11px}#player-overlay #player-message{font-size:9px}#player-overlay .route-summary,#player-overlay .route-mode,#player-overlay .route-chip{height:28px;padding:0 7px;font-size:10px;line-height:26px}#player-overlay #choose-other-channel{height:29px;padding:0 8px;font-size:10px}}
-@media(max-width:420px){#player-overlay .live-playback-meta{display:none}#player-overlay .live-playback-dock .route-bar{max-width:58vw}}
+#app > #live-playback-dock .live-playback-meta{display:flex;flex-direction:column;gap:3px;min-width:0;max-width:min(28vw,260px)}
+#app > #live-playback-dock #live-dock-channel{color:#fff;font-size:13px;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app > #live-playback-dock #player-message{position:static!important;inset:auto!important;width:auto!important;max-width:100%;min-height:0;margin:0;padding:0;background:none;color:rgba(235,244,255,.72);font-size:10px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+#app > #live-playback-dock .route-summary,#app > #live-playback-dock .route-mode,#app > #live-playback-dock .route-chip{flex:0 0 auto;min-width:max-content;height:30px;padding:0 10px;border:1px solid rgba(255,255,255,.16);border-radius:999px;background:rgba(255,255,255,.08);color:#edf5ff;font-size:11px;line-height:28px;white-space:nowrap;writing-mode:horizontal-tb;word-break:keep-all}
+#app > #live-playback-dock .route-summary{background:rgba(232,155,45,.2);border-color:rgba(232,155,45,.45);font-weight:650}
+#app > #live-playback-dock .route-chip.active{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.42)}
+#app > #live-playback-dock #choose-other-channel{flex:0 0 auto;height:32px;padding:0 12px;border:1px solid rgba(255,255,255,.18);border-radius:999px;background:rgba(255,255,255,.12);color:#fff;font-size:11px;white-space:nowrap}
+html.live-playback-dock-hidden #app > #live-playback-dock{opacity:0;transform:translate(-50%,14px);pointer-events:none}
+@media(max-width:760px){#app > #live-playback-dock .live-playback-meta{max-width:24vw}#app > #live-playback-dock #live-dock-channel{font-size:11px}#app > #live-playback-dock #player-message{font-size:9px}#app > #live-playback-dock .route-summary,#app > #live-playback-dock .route-mode,#app > #live-playback-dock .route-chip{height:28px;padding:0 7px;font-size:10px;line-height:26px}#app > #live-playback-dock #choose-other-channel{height:29px;padding:0 8px;font-size:10px}}
+@media(max-width:420px){#app > #live-playback-dock .live-playback-meta{display:none}#app > #live-playback-dock .route-bar{max-width:58vw}}
 
 /* Final approved dock and live-guide geometry. */
 .floating-dock{width:fit-content!important;max-width:calc(100vw - 16px)!important;gap:clamp(1px,.45vw,7px)!important;padding:clamp(5px,.65vw,10px)!important}
@@ -329,31 +329,31 @@ html.live-playback-dock-hidden #player-overlay .live-playback-dock{opacity:0;tra
 .floating-dock button b{font-size:clamp(8px,.72vw,12px)!important;white-space:nowrap!important}
 .floating-dock *{white-space:nowrap!important}
 html.live-playback .floating-dock{display:none!important}
-#player-overlay #live-dock-channel{flex:0 1 auto;max-width:clamp(52px,15vw,190px);overflow:hidden;text-overflow:ellipsis;font-size:clamp(9px,.78vw,13px);white-space:nowrap}
-#player-overlay #player-message{display:none!important}
-#player-overlay .route-summary,#player-overlay .route-mode{height:clamp(27px,2.4vw,34px);padding:0 clamp(6px,.7vw,11px);border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#f4f7fb;font-size:clamp(8px,.68vw,11px);white-space:nowrap}
-#player-overlay .route-summary{background:rgba(255,255,255,.14);border:0}
-#player-overlay .route-chip{display:block;position:relative;height:auto;min-width:0;padding:8px 12px;border:0;border-radius:8px;background:rgba(12,27,43,.98);color:#edf5ff;font-size:11px;line-height:1.2;white-space:nowrap}
+#app > #live-playback-dock #live-dock-channel{flex:0 1 auto;max-width:clamp(52px,15vw,190px);overflow:hidden;text-overflow:ellipsis;font-size:clamp(9px,.78vw,13px);white-space:nowrap}
+#app > #live-playback-dock #player-message{display:none!important}
+#app > #live-playback-dock .route-summary,#app > #live-playback-dock .route-mode{height:clamp(27px,2.4vw,34px);padding:0 clamp(6px,.7vw,11px);border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#f4f7fb;font-size:clamp(8px,.68vw,11px);white-space:nowrap}
+#app > #live-playback-dock .route-summary{background:rgba(255,255,255,.14);border:0}
+#app > #live-playback-dock .route-chip{display:block;position:relative;height:auto;min-width:0;padding:8px 12px;border:0;border-radius:8px;background:rgba(12,27,43,.98);color:#edf5ff;font-size:11px;line-height:1.2;white-space:nowrap}
 #player-overlay .route-options{position:absolute;z-index:12;left:0;bottom:calc(100% + 10px);min-width:150px;max-height:min(45vh,280px);overflow-y:auto;padding:5px;border-radius:12px;background:rgba(8,19,32,.97);box-shadow:0 12px 32px rgba(0,0,0,.45);backdrop-filter:blur(20px)}
 #player-overlay .route-options[hidden]{display:none!important}
-#player-overlay .route-chip.active{background:rgba(255,255,255,.2);border:0}
+#app > #live-playback-dock .route-chip.active{background:rgba(255,255,255,.2);border:0}
 html.live-playback #player-overlay .player-top{display:none!important}
 #live-view .channel-heading{display:none!important}
 @media(max-width:760px){
  .floating-dock{max-width:calc(100vw - 10px)!important;gap:1px!important;padding:4px!important}
  .floating-dock button{padding:4px 3px!important}
  .floating-dock button b{font-size:clamp(7px,2.1vw,9px)!important}
- #player-overlay .live-playback-dock{left:5px;right:5px;bottom:max(8px,env(safe-area-inset-bottom));width:calc(100vw - 10px);max-width:none;gap:2px;padding:6px 4px;border-radius:12px}
- #player-overlay #live-dock-channel{max-width:clamp(42px,14vw,76px);font-size:clamp(8px,2.2vw,10px)}
- #player-overlay .live-status{font-size:clamp(7px,1.9vw,9px)}
- #player-overlay .route-summary,#player-overlay .route-mode{padding:0 4px;font-size:clamp(7px,1.9vw,9px)}
+ #app > #live-playback-dock{left:5px;right:5px;bottom:max(8px,env(safe-area-inset-bottom));width:calc(100vw - 10px);max-width:none;gap:2px;padding:6px 4px;border-radius:12px}
+ #app > #live-playback-dock #live-dock-channel{max-width:clamp(42px,14vw,76px);font-size:clamp(8px,2.2vw,10px)}
+ #app > #live-playback-dock .live-status{font-size:clamp(7px,1.9vw,9px)}
+ #app > #live-playback-dock .route-summary,#app > #live-playback-dock .route-mode{padding:0 4px;font-size:clamp(7px,1.9vw,9px)}
 }
 #live-view #group-list{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:4px!important;min-width:0!important;overflow:visible!important;padding:0 0 8px!important}
 #live-view .group-button{display:flex!important;align-items:center!important;justify-content:center!important;min-width:0!important;width:100%!important;height:34px!important;padding:4px 2px!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:999px!important;background:rgba(255,255,255,.055)!important;color:rgba(224,235,245,.78)!important;font-size:10px!important;line-height:1!important;white-space:nowrap!important;overflow:hidden!important}
 #live-view .group-button.selected{border-color:rgba(225,194,145,.58)!important;background:linear-gradient(135deg,rgba(225,194,145,.2),rgba(255,255,255,.075))!important;color:#fff!important;box-shadow:inset 0 1px rgba(255,255,255,.1),0 3px 12px rgba(0,0,0,.14)!important}
 #live-view .group-button small{display:none!important}
-#player-overlay #live-dock-channel{font-size:clamp(11px,.9vw,14px)!important;max-width:clamp(76px,16vw,210px)!important}
-#player-overlay #fit-mode-top,#player-overlay #fit-mode-dock{white-space:nowrap!important}
+#app > #live-playback-dock #live-dock-channel{font-size:clamp(11px,.9vw,14px)!important;max-width:clamp(76px,16vw,210px)!important}
+#player-overlay #fit-mode-top,#app > #live-playback-dock #fit-mode-dock{white-space:nowrap!important}
 html.first-frame-pending #player-overlay:after{content:"";position:absolute;z-index:2;left:0;top:50%;width:3px;height:clamp(72px,18vh,180px);transform:translateY(-50%);border-radius:0 100% 100% 0;background:linear-gradient(180deg,transparent,#e7c78b 22%,#f5e3bd 50%,#d4a968 78%,transparent);box-shadow:0 0 12px rgba(231,199,139,.26);opacity:.9;pointer-events:none}
 html.first-frame-confirmed #player-overlay:after{animation:sail-frame-retract .48s cubic-bezier(.2,.75,.25,1) forwards}
 @keyframes sail-frame-retract{to{height:0;opacity:0;filter:blur(2px)}}
@@ -609,14 +609,14 @@ html.live-playback,html.live-playback body{background:#000!important;color:#fff!
 @media(max-width:700px){.vod-detail-panel{height:min(720px,94vh);border-radius:20px}.vod-detail-topline{padding:15px 18px}.vod-detail-copy{padding:36px 22px 20px}.vod-detail-copy h2{font-size:34px}.vod-detail-rail{padding:16px 18px 20px}.vod-detail-rail-heading{align-items:start;flex-direction:column;gap:4px}.vod-detail-route{flex-basis:78vw}}
 
 /* Volume is a compact utility, not a permanent control panel. */
-#player-overlay .live-volume-control{position:relative;display:flex;align-items:center;gap:7px;flex:0 0 auto}
-#player-overlay #live-volume-toggle{width:34px;height:32px;display:grid;place-items:center;border:1px solid rgba(231,199,139,.3);border-radius:999px;background:rgba(231,199,139,.1);color:#f5e4c4;font-size:15px}
-#player-overlay #live-volume-slider{width:0;max-width:0;opacity:0;pointer-events:none;transition:width .2s ease,max-width .2s ease,opacity .16s ease;accent-color:#e7c78b}
-#player-overlay .live-volume-control:hover #live-volume-slider,#player-overlay .live-volume-control:focus-within #live-volume-slider,#player-overlay .live-playback-dock.volume-expanded #live-volume-slider{width:94px;max-width:94px;opacity:1;pointer-events:auto}
-#player-overlay #live-volume-value{min-width:38px;color:rgba(241,231,211,.76);font-size:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
-#player-overlay #live-home-button{height:32px;padding:0 12px;border:1px solid rgba(231,199,139,.32);border-radius:999px;background:rgba(231,199,139,.11);color:#f5e4c4;font-size:11px;white-space:nowrap}
-#player-overlay #live-home-button:hover,#player-overlay #live-home-button:focus-visible,#player-overlay #live-volume-toggle:hover,#player-overlay #live-volume-toggle:focus-visible{border-color:rgba(231,199,139,.72);background:rgba(231,199,139,.22);outline:none}
-@media(max-width:760px){#player-overlay .live-volume-control{gap:3px}#player-overlay .live-volume-control:hover #live-volume-slider,#player-overlay .live-volume-control:focus-within #live-volume-slider,#player-overlay .live-playback-dock.volume-expanded #live-volume-slider{width:64px;max-width:64px}#player-overlay #live-volume-value{display:none}#player-overlay #live-home-button{padding:0 8px}}
+#app > #live-playback-dock .live-volume-control{position:relative;display:flex;align-items:center;gap:7px;flex:0 0 auto}
+#app > #live-playback-dock #live-volume-toggle{width:34px;height:32px;display:grid;place-items:center;border:1px solid rgba(231,199,139,.3);border-radius:999px;background:rgba(231,199,139,.1);color:#f5e4c4;font-size:15px}
+#app > #live-playback-dock #live-volume-slider{width:0;max-width:0;opacity:0;pointer-events:none;transition:width .2s ease,max-width .2s ease,opacity .16s ease;accent-color:#e7c78b}
+#app > #live-playback-dock .live-volume-control:hover #live-volume-slider,#app > #live-playback-dock .live-volume-control:focus-within #live-volume-slider,#app > #live-playback-dock.volume-expanded #live-volume-slider{width:94px;max-width:94px;opacity:1;pointer-events:auto}
+#app > #live-playback-dock #live-volume-value{min-width:38px;color:rgba(241,231,211,.76);font-size:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#app > #live-playback-dock #live-home-button{height:32px;padding:0 12px;border:1px solid rgba(231,199,139,.32);border-radius:999px;background:rgba(231,199,139,.11);color:#f5e4c4;font-size:11px;white-space:nowrap}
+#app > #live-playback-dock #live-home-button:hover,#app > #live-playback-dock #live-home-button:focus-visible,#app > #live-playback-dock #live-volume-toggle:hover,#app > #live-playback-dock #live-volume-toggle:focus-visible{border-color:rgba(231,199,139,.72);background:rgba(231,199,139,.22);outline:none}
+@media(max-width:760px){#app > #live-playback-dock .live-volume-control{gap:3px}#app > #live-playback-dock .live-volume-control:hover #live-volume-slider,#app > #live-playback-dock .live-volume-control:focus-within #live-volume-slider,#app > #live-playback-dock.volume-expanded #live-volume-slider{width:64px;max-width:64px}#app > #live-playback-dock #live-volume-value{display:none}#app > #live-playback-dock #live-home-button{padding:0 8px}}
 @media(max-width:760px){
 }
 
@@ -694,9 +694,9 @@ body{color:#203b49!important;background:radial-gradient(ellipse at 78% 4%,#fff 0
 /* Approved VELA wordmark lockup and four-destination primary dock. */
 .brand{gap:0!important;min-width:0!important}
 .brand-logo{width:clamp(112px,10vw,154px)!important;height:42px!important;object-fit:contain!important;object-position:left center!important;opacity:1!important}
-.floating-dock{grid-template-columns:repeat(4,minmax(0,1fr))!important;justify-content:center!important}
+.floating-dock{grid-template-columns:repeat(6,minmax(0,1fr))!important;justify-content:center!important}
 .floating-dock button{min-width:clamp(112px,13vw,176px)!important;flex:1 1 0!important}
-@media(max-width:620px){.brand-logo{width:116px!important;height:36px!important}.floating-dock{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;overflow:visible!important}.floating-dock button{min-width:0!important;padding:8px 5px!important}}
+@media(max-width:620px){.brand-logo{width:116px!important;height:36px!important}.floating-dock{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;overflow:visible!important}.floating-dock button{min-width:0!important;padding:8px 5px!important}}
 
 .settings-panel{display:flex;flex-wrap:wrap;align-items:end;gap:16px;max-width:820px;padding:18px 20px;border:1px solid rgba(48,91,106,.17);border-radius:16px;background:rgba(255,255,255,.78);box-shadow:0 8px 24px rgba(39,76,83,.05)}
 .settings-panel label{display:grid;gap:7px;min-width:220px;color:#496872;font-size:12px}
@@ -1471,18 +1471,18 @@ html.theme-dark .brand-logo-ink{display:none!important}
 #live-view .live-guide-edge{right:-44px!important;width:44px!important}
 #live-view .live-guide-edge{position:absolute!important;top:0!important;height:100%!important;pointer-events:none!important;overflow:visible!important}
 #live-view .live-guide-edge .sail-edge{stroke:url(#sail-champagne)!important;stroke-width:1px!important}
-#player-overlay .live-playback-dock{left:50%!important;right:auto!important;bottom:max(10px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;flex-wrap:nowrap!important;gap:3px!important;width:max-content!important;max-width:calc(100vw - 24px)!important;min-height:0!important;padding:6px 12px 5px!important;border:1px solid rgba(255,255,255,.82)!important;border-radius:18px!important;background:rgba(239,247,246,.82)!important;color:#244653!important;box-shadow:0 7px 24px rgba(15,42,54,.16)!important;backdrop-filter:blur(26px) saturate(1.2)!important;-webkit-backdrop-filter:blur(26px) saturate(1.2)!important;transition:opacity .22s ease,transform .22s ease!important}
-#player-overlay .playback-module-dock{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;gap:clamp(4px,.6vw,9px)!important;width:auto!important;max-width:100%!important;padding:0 0 4px!important;border-bottom:1px solid rgba(43,80,91,.14)!important;white-space:nowrap!important}
-#player-overlay .playback-module-dock button{min-width:0!important;min-height:32px!important;padding:5px 10px!important;border-radius:10px!important;color:#34535d!important;font-size:clamp(11px,.78vw,14px)!important;white-space:nowrap!important}
-#player-overlay .live-playback-dock>button,#player-overlay .live-playback-dock>b,#player-overlay .live-playback-dock>.live-status,#player-overlay .live-playback-dock>.playback-status,#player-overlay .live-playback-dock>.route-bar,#player-overlay .live-playback-dock>.live-volume-control{min-height:30px!important}
-#player-overlay .live-playback-dock>button{padding:5px 9px!important;font-size:12px!important}
-#player-overlay .live-playback-dock button.active,#player-overlay .live-playback-dock button:focus-visible,#player-overlay .playback-module-dock button.active{color:#fff!important;background:#244b61!important;border-color:rgba(255,255,255,.22)!important;box-shadow:0 3px 9px rgba(22,51,66,.16)!important;transform:none!important}
-#player-overlay .live-playback-dock .route-chip.active{color:#fff!important;background:#244b61!important}
-#player-overlay .live-playback-dock .route-summary{background:rgba(255,255,255,.5)!important;border:1px solid rgba(53,91,102,.18)!important}
-#player-overlay .live-playback-dock input[type=range]{accent-color:#477f8c!important}
-html.player-chrome-hidden #player-overlay .live-playback-dock{opacity:0!important;transform:translate(-50%,8px)!important;pointer-events:none!important}
-@media(max-width:760px){#live-view .live-guide{width:min(94vw,520px)!important;padding:16px 14px 14px 16px!important}#live-view .live-layout{grid-template-columns:104px minmax(0,1fr)!important;gap:10px!important}#live-view .group-button{min-height:44px!important;padding:9px 8px!important;font-size:13px!important}#live-view .channel-card,#live-view .channel-play{min-height:54px!important}#live-view .channel-logo{width:36px!important;height:36px!important;flex-basis:36px!important}#player-overlay .live-playback-dock{max-width:calc(100vw - 12px)!important;padding:5px 7px 4px!important}#player-overlay .playback-module-dock{gap:2px!important}#player-overlay .playback-module-dock button{padding:4px 6px!important;font-size:10px!important}}
-@media(prefers-reduced-transparency:reduce){#live-view .live-guide,#player-overlay .live-playback-dock{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(244,249,248,.97)!important}}
+#app > #live-playback-dock{left:50%!important;right:auto!important;bottom:max(10px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:center!important;flex-wrap:nowrap!important;gap:3px!important;width:max-content!important;max-width:calc(100vw - 24px)!important;min-height:0!important;padding:6px 12px 5px!important;border:1px solid rgba(255,255,255,.82)!important;border-radius:18px!important;background:rgba(239,247,246,.82)!important;color:#244653!important;box-shadow:0 7px 24px rgba(15,42,54,.16)!important;backdrop-filter:blur(26px) saturate(1.2)!important;-webkit-backdrop-filter:blur(26px) saturate(1.2)!important;transition:opacity .22s ease,transform .22s ease!important}
+#app > #live-playback-dock .playback-module-dock{display:flex!important;flex:0 0 auto!important;align-items:center!important;justify-content:center!important;gap:clamp(4px,.6vw,9px)!important;width:auto!important;max-width:100%!important;padding:0 0 4px!important;border-bottom:1px solid rgba(43,80,91,.14)!important;white-space:nowrap!important}
+#app > #live-playback-dock .playback-module-dock button{min-width:0!important;min-height:32px!important;padding:5px 10px!important;border-radius:10px!important;color:#34535d!important;font-size:clamp(11px,.78vw,14px)!important;white-space:nowrap!important}
+#app > #live-playback-dock>button,#app > #live-playback-dock>b,#app > #live-playback-dock>.live-status,#app > #live-playback-dock>.playback-status,#app > #live-playback-dock>.route-bar,#app > #live-playback-dock>.live-volume-control{min-height:30px!important}
+#app > #live-playback-dock>button{padding:5px 9px!important;font-size:12px!important}
+#app > #live-playback-dock button.active,#app > #live-playback-dock button:focus-visible,#app > #live-playback-dock .playback-module-dock button.active{color:#fff!important;background:#244b61!important;border-color:rgba(255,255,255,.22)!important;box-shadow:0 3px 9px rgba(22,51,66,.16)!important;transform:none!important}
+#app > #live-playback-dock .route-chip.active{color:#fff!important;background:#244b61!important}
+#app > #live-playback-dock .route-summary{background:rgba(255,255,255,.5)!important;border:1px solid rgba(53,91,102,.18)!important}
+#app > #live-playback-dock input[type=range]{accent-color:#477f8c!important}
+html.player-chrome-hidden #app > #live-playback-dock{opacity:0!important;transform:translate(-50%,8px)!important;pointer-events:none!important}
+@media(max-width:760px){#live-view .live-guide{width:min(94vw,520px)!important;padding:16px 14px 14px 16px!important}#live-view .live-layout{grid-template-columns:104px minmax(0,1fr)!important;gap:10px!important}#live-view .group-button{min-height:44px!important;padding:9px 8px!important;font-size:13px!important}#live-view .channel-card,#live-view .channel-play{min-height:54px!important}#live-view .channel-logo{width:36px!important;height:36px!important;flex-basis:36px!important}#app > #live-playback-dock{max-width:calc(100vw - 12px)!important;padding:5px 7px 4px!important}#app > #live-playback-dock .playback-module-dock{gap:2px!important}#app > #live-playback-dock .playback-module-dock button{padding:4px 6px!important;font-size:10px!important}}
+@media(prefers-reduced-transparency:reduce){#live-view .live-guide,#app > #live-playback-dock{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(244,249,248,.97)!important}}
 
 
 /* Mobile header collision fix: keep the transparent wordmark inside its own lane. */
@@ -1505,3 +1505,170 @@ html.player-chrome-hidden #player-overlay .live-playback-dock{opacity:0!importan
   .home-tools{top:12px!important;right:12px!important;gap:8px!important}
   .home-tools .glass-tool{width:38px!important;height:38px!important}
 }
+
+
+/* VELA-910: stable app layering and compact, predictable controls. */
+#app{position:relative;isolation:isolate;min-height:100vh}
+#home-resume-shelf[hidden]{display:none!important}
+#live-view .live-guide-edge{display:none!important}
+#live-view .live-guide{border-right:0!important;box-shadow:0 18px 60px rgba(18,48,59,.12)!important}
+#live-view #live-sidebar{border-right:0!important;box-shadow:none!important;background:transparent!important;padding-right:10px!important}
+#live-view .live-layout{gap:12px!important}
+#live-view .channel-empty-state{grid-column:1/-1;display:flex;min-height:150px;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(74,117,130,.16);border-radius:16px;background:rgba(255,255,255,.32);color:#41616b;text-align:center;padding:24px}
+#live-view .channel-empty-state b{font-size:15px;font-weight:600}#live-view .channel-empty-state span{font-size:12px;color:#78919a}
+.floating-dock{width:max-content!important;max-width:calc(100vw - 28px)!important;gap:3px!important;padding:6px 9px!important;bottom:16px!important;border-radius:19px!important}
+.floating-dock button{min-width:0!important;padding:5px 9px!important;gap:3px!important;border-radius:12px!important}
+.floating-dock button svg{width:21px!important;height:21px!important;stroke-width:1.7!important}.floating-dock button b{font-size:10px!important;line-height:1.2!important}
+#player-overlay{position:fixed!important;inset:0!important;z-index:70!important;display:grid!important;place-items:stretch!important;padding:0!important}#player-overlay[hidden]{display:none!important}
+#player-overlay .player-window{position:absolute!important;inset:0!important;width:100vw!important;height:100vh!important;height:100dvh!important;max-width:none!important;max-height:none!important;border:0!important;border-radius:0!important;overflow:hidden!important;background:#000!important}
+#player-overlay video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-height:none!important;object-fit:contain}
+html.live-guide-over-player #live-view{z-index:80!important;pointer-events:none!important}html.live-guide-over-player #live-view .live-guide{z-index:90!important;pointer-events:auto!important;top:0!important;height:100vh!important;height:100dvh!important}html.live-guide-over-player #live-view .live-hotzone{pointer-events:none!important}
+#app > #live-playback-dock{z-index:82!important;max-width:calc(100vw - 28px)!important}#player-overlay .playback-brand{z-index:84!important}
+#cloud-view .cloud-layout{grid-template-columns:minmax(0,1fr)!important;max-width:1120px;margin:24px auto}#cloud-view .cloud-categories{display:none!important}#cloud-view .cloud-content{display:block!important}
+#cloud-view .cloud-api-panel{padding:clamp(18px,2.4vw,30px)!important}#cloud-view .cloud-webdav-panel{display:none!important;margin-top:16px}#cloud-view.webdav-expanded .cloud-webdav-panel{display:block!important}
+#cloud-view #cloud-webdav-toggle{margin-top:12px;border:1px solid rgba(84,132,147,.24);background:rgba(255,255,255,.58);color:#345762;border-radius:10px;padding:10px 14px}
+.home-tools .glass-tool{width:40px!important;height:40px!important;font-size:18px!important}.home-tools{gap:9px!important}
+#catalog-content .vod-source-health{display:none!important;margin:8px 0;border:0!important;background:transparent!important;box-shadow:none!important;color:#607b86!important}#catalog-content .vod-source-health>summary{padding:5px 0!important;background:transparent!important;color:#607b86!important;font-size:10px!important}
+#catalog-content .vod-source-health-body{background:rgba(255,255,255,.45)!important;border:1px solid rgba(82,132,147,.12)!important;border-radius:12px;color:#607b86!important}#catalog-content .vod-verification-label{font-size:10px!important;color:#9a7847!important;letter-spacing:.02em}
+#catalog-content .vod-card{min-height:0!important}#catalog-content .vod-card-title{margin-top:2px}#catalog-content .vod-source-toolbar{gap:10px!important;margin-bottom:14px!important}#catalog-content .vod-search-box{max-width:420px!important}#catalog-content .vod-source-actions{gap:6px!important}
+@media(max-width:620px){.floating-dock{bottom:10px!important;padding:5px 6px!important}.floating-dock button{padding:5px 7px!important}.floating-dock button b{font-size:9px!important}#app > #live-playback-dock{max-width:calc(100vw - 12px)!important}}
+
+/* The home utility buttons sit above the transparent header hit area, not beneath it. */
+#home-view .home-tools{position:absolute!important;z-index:130!important;pointer-events:auto!important}
+#home-view .home-tools .glass-tool{position:relative!important;z-index:131!important;pointer-events:auto!important}
+
+
+/* Preserve the native hidden state; the live-guide layout uses an explicit display rule. */
+#live-view .live-guide[hidden]{display:none!important}
+
+/* Native hidden state must win over component display declarations. */
+#app [hidden]{display:none!important}
+
+/* The playback Dock is a root-level sibling layer so the live guide cannot cover its controls. */
+#app > #live-playback-dock{position:fixed!important;z-index:10002!important;left:50%!important;right:auto!important;bottom:max(10px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;pointer-events:auto!important}
+#live-view{z-index:10000!important;pointer-events:none!important}
+#live-view .live-guide{z-index:10001!important;pointer-events:auto!important}
+
+@media(max-width:760px){#app > #live-playback-dock{left:8px!important;right:8px!important;transform:none!important;width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;box-sizing:border-box!important;overflow-x:auto!important}#live-view .live-guide{padding-bottom:104px!important}}
+
+
+/* Keep the transparent route strip from stealing clicks from playback Dock controls. */
+#app > #live-playback-dock .route-bar{pointer-events:none!important}
+#app > #live-playback-dock .route-bar > #route-summary,
+#app > #live-playback-dock .route-bar > #route-options,
+#app > #live-playback-dock .route-bar > #route-mode{pointer-events:auto!important}
+
+/* Compact horizontal playback Dock: module row and playback controls share one glass surface. */
+#app > #live-playback-dock{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;justify-content:center!important;gap:7px!important;width:max-content!important;max-width:calc(100vw - 24px)!important;padding:7px 11px!important;overflow-x:auto!important;overflow-y:hidden!important}
+#app > #live-playback-dock .playback-module-dock{flex:0 0 auto!important;flex-direction:row!important;align-items:center!important;justify-content:center!important;gap:4px!important;padding:0 8px 0 0!important;border-bottom:0!important;border-right:1px solid rgba(43,80,91,.16)!important}
+#app > #live-playback-dock .playback-module-dock button{min-height:30px!important;padding:5px 8px!important;font-size:11px!important}
+#app > #live-playback-dock .live-status{display:inline-flex!important;align-items:center!important;min-height:26px!important;font-size:10px!important;white-space:nowrap!important}
+#app > #live-playback-dock #live-dock-channel{display:inline-block!important;max-width:150px!important;min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:12px!important}
+#app > #live-playback-dock .route-bar{display:flex!important;flex:0 1 auto!important;width:auto!important;max-width:190px!important;min-width:0!important;overflow:hidden!important;gap:4px!important}
+#app > #live-playback-dock .route-summary,#app > #live-playback-dock .route-mode,#app > #live-playback-dock .route-chip{min-height:28px!important;height:28px!important;padding:0 8px!important;font-size:10px!important;line-height:26px!important;white-space:nowrap!important}
+#app > #live-playback-dock .live-volume-control{display:flex!important;flex:0 0 auto!important;align-items:center!important;gap:4px!important;width:auto!important;min-width:0!important}
+#app > #live-playback-dock #live-volume-slider{width:76px!important;max-width:76px!important}
+#app > #live-playback-dock:not(.volume-expanded):not(.volume-hover) #live-volume-slider{display:none!important}
+#app > #live-playback-dock #player-message{max-width:140px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:10px!important}
+#app > #live-playback-dock #player-message:empty{display:none!important}
+#app > #live-playback-dock #play-toggle,#app > #live-playback-dock #fit-mode-dock,#app > #live-playback-dock #choose-other-channel,#app > #live-playback-dock #live-home-button{flex:0 0 auto!important;min-height:30px!important;height:30px!important;padding:0 8px!important;font-size:10px!important;white-space:nowrap!important}
+@media(max-width:760px){
+ #app > #live-playback-dock{flex-wrap:wrap!important;justify-content:center!important;gap:4px!important;width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;padding:6px 8px!important}
+ #app > #live-playback-dock .playback-module-dock{flex:1 1 100%!important;justify-content:center!important;border-right:0!important;border-bottom:1px solid rgba(43,80,91,.14)!important;padding:0 0 4px!important}
+ #app > #live-playback-dock #live-dock-channel{max-width:clamp(70px,24vw,130px)!important}
+ #app > #live-playback-dock .route-bar{max-width:30vw!important}
+}
+
+/* The two-ID Dock layout rule must never override its native hidden state. */
+#app > #live-playback-dock[hidden]{display:none!important}
+
+/* Keep the six-item mobile Dock clear of the home-only resume shelf. */
+@media(max-width:620px){#home-view:not([hidden])~#home-resume-shelf{margin-top:-110px!important}}
+
+
+/* Mobile home shelf clears the persistent six-item navigation Dock. */
+@media(max-width:760px){
+  #home-view .discover{margin-bottom:24px!important}
+}
+
+/* Mobile live Dock keeps only the channel, source selector, guide and home actions. */
+@media(max-width:620px){
+  #app > #live-playback-dock{
+    left:50%!important;right:auto!important;transform:translateX(-50%)!important;
+    bottom:max(8px,env(safe-area-inset-bottom))!important;
+    width:max-content!important;max-width:calc(100vw - 16px)!important;
+    flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;
+    justify-content:center!important;gap:6px!important;padding:6px 8px!important;
+    overflow-x:auto!important;overflow-y:hidden!important;
+  }
+  #app > #live-playback-dock .playback-module-dock,
+  #app > #live-playback-dock #play-toggle,
+  #app > #live-playback-dock .live-status,
+  #app > #live-playback-dock #fit-mode-dock,
+  #app > #live-playback-dock .live-volume-control,
+  #app > #live-playback-dock #player-message{display:none!important}
+  #app > #live-playback-dock #live-dock-channel{
+    display:inline-block!important;flex:0 1 auto!important;min-width:54px!important;
+    max-width:84px!important;font-size:10px!important;white-space:nowrap!important;
+  }
+  #app > #live-playback-dock .route-bar{
+    position:static!important;inset:auto!important;flex:0 1 auto!important;
+    width:auto!important;min-width:0!important;max-width:116px!important;
+    margin:0!important;padding:0!important;overflow:hidden!important;
+  }
+  #app > #live-playback-dock .route-summary,
+  #app > #live-playback-dock .route-mode{
+    min-height:28px!important;height:28px!important;padding:0 7px!important;
+    font-size:10px!important;line-height:26px!important;
+  }
+  #app > #live-playback-dock #choose-other-channel,
+  #app > #live-playback-dock #live-home-button{
+    flex:0 0 auto!important;min-height:30px!important;height:30px!important;
+    padding:0 8px!important;font-size:10px!important;white-space:nowrap!important;
+  }
+}
+#app > #live-playback-dock #live-home-button{
+  border-color:rgba(160,125,73,.42)!important;
+  background:rgba(231,199,139,.22)!important;color:#234b57!important;
+}
+#app > #live-playback-dock #choose-other-channel{
+  border-color:rgba(53,91,102,.24)!important;
+  background:rgba(255,255,255,.62)!important;color:#234b57!important;
+}
+#app > #live-playback-dock .route-summary,
+#app > #live-playback-dock .route-mode{
+  color:#234b57!important;border-color:rgba(53,91,102,.22)!important;
+}
+
+
+/* Keep action labels legible on the light glass catalog and cloud surfaces. */
+#youtube-view .youtube-search button,
+#youtube-view .youtube-shortcuts button,
+#cloud-view .cloud-connect button,
+#catalog-view .catalog-toolbar button,
+#catalog-view .cms-search button,
+#catalog-view .catalog-toolbar .vod-search-trigger{
+  color:#24566a!important;
+  background:rgba(255,255,255,.9)!important;
+  border-color:rgba(87,143,157,.38)!important;
+  text-shadow:none!important;
+}
+#youtube-view .youtube-search button:hover,
+#youtube-view .youtube-shortcuts button:hover,
+#cloud-view .cloud-connect button:hover,
+#catalog-view .catalog-toolbar button:hover,
+#catalog-view .cms-search button:hover{
+  color:#143f50!important;
+  background:#fff!important;
+  border-color:#68aaba!important;
+}
+
+/* The persistent home Dock must remain clickable above the open live guide. */
+#app > .floating-dock{z-index:10010!important;pointer-events:auto!important}
+
+
+/* Keep the global module Dock reachable above the live guide's translucent panel. */
+#app > .floating-dock{z-index:10010!important;pointer-events:auto!important}
+
+/* While media is playing, only the dedicated playback Dock remains interactive. */
+#app:has(#player-overlay:not([hidden])) > .floating-dock{display:none!important;pointer-events:none!important}

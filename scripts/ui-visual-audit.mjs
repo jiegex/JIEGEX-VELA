@@ -29,7 +29,10 @@ const pages = [
   { name: 'live', nav: '电视直播' },
   { name: 'sports', nav: '体育赛事' },
   { name: 'vod', nav: '影视点播' },
+  { name: 'shortdrama', nav: '短剧' },
+  { name: 'youtube', nav: 'YouTube' },
   { name: 'cloud', nav: '家庭云港' },
+  { name: 'ktv', nav: 'KTV' },
 ]
 const failures = []
 try {
@@ -38,19 +41,125 @@ try {
     const consoleErrors = []
     page.on('pageerror', error => consoleErrors.push(error.message))
     
+    await page.addInitScript(() => {localStorage.setItem('vela-playback-history', JSON.stringify([{kind:'live',title:'CCTV-1',url:'https://history.fixture.test/live.m3u',updatedAt:Date.now()}]));window.addEventListener('vela:play-vod',event=>{window.__velaPlayVodEvent=event.detail})})
     await page.route('https://**/*', route => route.abort())
+    await page.route(/^http:\/\/(?!127\.0\.0\.1(?::4173)?(?:\/|$)).*/, route => route.abort())
+    const cmsFixture={class:[{type_id:'1',type_name:'电影'}],list:[{vod_id:'vela-fixture-1',vod_name:'VELA 自动化验收影片',vod_year:'2026',vod_pic:'https://poster.fixture.test/poster.svg',vod_play_url:'第一集$https://media.fixture.test/demo.m3u8'}]}
+    await page.route('http://127.0.0.1:4173/vod-source/360**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/360.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
+    await page.route('http://127.0.0.1:4173/vod-source/quantum**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/quantum.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
+    const liveFixture='#EXTM3U\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live.m3u8\n'
+    const sportsFixture='#EXTM3U\n'
+    await page.route('https://velatv.jiegex.workers.dev/live.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:liveFixture}))
+    await page.route('https://velatv.jiegex.workers.dev/sports.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:sportsFixture}))
+    await page.route('https://poster.fixture.test/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#183247"/><text x="150" y="220" fill="#fff" text-anchor="middle" font-size="22">VELA QA</text></svg>'}))
     await page.goto(baseURL, { waitUntil: 'domcontentloaded' })
     await page.waitForTimeout(900)
+    const homePlaybackDock=await page.locator('#live-playback-dock').evaluate(el=>({hidden:el.hidden,display:getComputedStyle(el).display}))
+    assert.ok(homePlaybackDock.hidden&&homePlaybackDock.display==='none',`Live playback Dock must stay hidden on the home page: ${JSON.stringify(homePlaybackDock)}`)
     const brandBox = await page.locator('.topbar .brand').boundingBox()
     const toolsBox = await page.locator('.home-tools').boundingBox()
     assert.ok(brandBox && toolsBox, 'Home brand and utility controls must be present')
     assert.ok(brandBox.x + brandBox.width <= toolsBox.x + 1, 'Home brand must not overlap search/settings controls')
     if (viewport.width <= 620) assert.ok(brandBox.width <= 150, 'Mobile wordmark must stay within its compact header lane')
+    assert.ok(await page.locator('#home-resume-shelf').isVisible(), 'Home-only recent viewing shelf should appear when local history exists')
+    if(viewport.width<=620){const shelfCard=await page.locator('#home-resume-shelf .home-resume-card').first().boundingBox();const homeDock=await page.locator('#floating-dock').boundingBox();assert.ok(shelfCard&&homeDock&&shelfCard.y+shelfCard.height<=homeDock.y+1,`Mobile home Dock must not cover the recent-viewing card: ${JSON.stringify({shelfCard,homeDock})}`)}
+    const dockLabels=await page.locator('.floating-dock button b').allTextContents()
+    assert.deepEqual(dockLabels,['电视直播','影视点播','短剧','YouTube','云盘','KTV'],'Home Dock must match the approved six-entry order and exclude sports')
     await page.screenshot({ path: `${output}/${viewport.name}-home.png`, fullPage: true })
+    await page.locator('#home-settings').click()
+    assert.ok(await page.locator('#more-view').isVisible(), 'Settings icon must open the settings hub')
+    await page.reload({waitUntil:'domcontentloaded'})
+    await page.waitForTimeout(300)
+    await page.locator('#home-search').click()
+    await page.locator('#search').fill('VELA')
+    await page.locator('#search').press('Enter')
+    await page.waitForTimeout(450)
+    assert.ok(await page.locator('#catalog-view').isVisible(), 'Global search must open VOD search')
+    assert.equal(await page.locator('#catalog-content [data-vod-search]').inputValue(), 'VELA', 'Global search query must transfer to VOD search')
+    await page.reload({waitUntil:'domcontentloaded'})
+    await page.waitForTimeout(300)
     for (const target of pages.slice(1)) {
-      await page.locator(`.floating-dock [data-home-page="${target.nav}"]`).evaluate(el => el.click())
+      if(target.name==='sports')await page.locator('.nav-item[data-page="体育赛事"]').evaluate(el=>el.click())
+      else await page.locator(`.floating-dock [data-home-page="${target.nav}"]`).click()
       await page.waitForTimeout(350)
+      assert.equal(await page.locator('#home-resume-shelf:visible').count(), 0, 'Recent viewing shelf must not leak onto secondary pages')
+      const unnamedButtons=await page.locator('button:visible').evaluateAll(nodes=>nodes.filter(el=>!(el.getAttribute('aria-label')||el.getAttribute('title')||el.innerText||'').trim()).map(el=>el.outerHTML.slice(0,180)))
+      assert.deepEqual(unnamedButtons, [], `Visible buttons must have text or an accessible name: ${unnamedButtons.join(' | ')}`)
+      const visibleHidden=await page.locator('#app [hidden]').evaluateAll(nodes=>nodes.filter(el=>getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden').map(el=>el.outerHTML.slice(0,180)))
+      assert.deepEqual(visibleHidden,[],'Elements carrying the hidden attribute must not remain visible')
+      if (target.name === 'live') {
+        await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
+        assert.equal(await page.locator('#live-dock-channel').innerText(),'CCTV-1','Remembered live channel should auto-resume')
+        const playerBox=await page.locator('#player-overlay .player-window').boundingBox()
+        assert.ok(playerBox&&playerBox.width>=viewport.width-1&&playerBox.height>=viewport.height-1,'Live player must cover the full viewport')
+        if(await page.locator('#live-guide').isVisible()){
+          await page.locator('#choose-other-channel').click()
+          await page.locator('#live-guide').waitFor({state:'hidden',timeout:2000})
+        }
+        await page.mouse.move(0,Math.floor(viewport.height/2))
+        await page.waitForTimeout(120)
+        assert.ok(await page.locator('#live-guide').isVisible(),'Moving to the left edge must reveal the live guide over playback')
+        assert.ok(await page.locator('html').evaluate(el=>el.classList.contains('live-guide-over-player')),'Live guide must enter the playback overlay layer')
+        await page.mouse.move(viewport.width-12,viewport.height-12)
+        await page.waitForTimeout(120)
+        const dockState=await page.locator('#live-playback-dock').evaluate(el=>({hidden:el.hidden,parent:el.parentElement.id,zIndex:getComputedStyle(el).zIndex,display:getComputedStyle(el).display,opacity:getComputedStyle(el).opacity,rect:(()=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})()}))
+        assert.ok(dockState.parent==='app'&&Number(dockState.zIndex)>=10002&&await page.locator('#live-playback-dock').isVisible()&&dockState.opacity!=='0'&&dockState.rect.width>0&&dockState.rect.height>0,`Live playback Dock must be visible above the guide: ${JSON.stringify(dockState)}`)
+        if(viewport.width>=1000)assert.ok(dockState.rect.height<=110,`Desktop playback Dock must remain compact: ${JSON.stringify(dockState.rect)}`)
+        if(viewport.width<=620){
+          const mobileDock=await page.locator('#live-playback-dock').evaluate(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})
+          assert.ok(mobileDock.height<=54&&mobileDock.width<=viewport.width-16,`Mobile playback Dock must remain a compact single row: ${JSON.stringify(mobileDock)}`)
+          assert.ok(await page.locator('#live-dock-channel').isVisible()&&await page.locator('#route-summary').isVisible()&&await page.locator('#choose-other-channel').isVisible()&&await page.locator('#live-home-button').isVisible(),'Mobile playback Dock must retain channel, source, guide and home controls')
+          assert.ok(await page.locator('#playback-module-dock').isHidden(),'Mobile playback Dock should defer module navigation to the six-item home Dock')
+        }
+        await page.screenshot({path:`${output}/${viewport.name}-live-fullscreen.png`,fullPage:true})
+        await page.locator('#live-home-button').click()
+        await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
+        const returnedDock=await page.locator('#live-playback-dock').evaluate(el=>({hidden:el.hidden,display:getComputedStyle(el).display}))
+        assert.ok(returnedDock.hidden&&returnedDock.display==='none',`Live playback Dock must hide after returning home: ${JSON.stringify(returnedDock)}`)
+        await page.locator(`[data-home-page="电视直播"]`).click()
+        await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
+        await page.mouse.move(viewport.width-12,viewport.height-12)
+        await page.waitForTimeout(120)
+        assert.ok(await page.locator('#live-playback-dock').isVisible(),'Live playback Dock must return after re-entry')
+        await page.locator('#live-home-button').click()
+        await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
+        const reexitDock=await page.locator('#live-playback-dock').evaluate(el=>({hidden:el.hidden,display:getComputedStyle(el).display}))
+        assert.ok(reexitDock.hidden&&reexitDock.display==='none',`Live playback Dock must hide after second exit: ${JSON.stringify(reexitDock)}`)
+      }
+      if (target.name === 'sports') {
+        await page.mouse.move(0,viewport.height/2)
+        await page.waitForTimeout(150)
+        await page.locator('#live-guide').waitFor({state:'visible',timeout:3000})
+        await page.locator('#channel-grid .channel-empty-state').waitFor({state:'visible',timeout:5000})
+        assert.ok((await page.locator('#channel-grid').innerText()).includes('暂时没有可用赛事频道'),'Sports page must show an honest empty state when no sports channels are returned')
+      }
+      if (target.name === 'shortdrama') {
+        await page.locator('#catalog-view').waitFor({state:'visible',timeout:5000})
+        assert.equal(await page.locator('#catalog-title').innerText(),'短剧','Short-drama Dock entry must open the short-drama catalog')
+        await page.screenshot({path:`${output}/${viewport.name}-shortdrama.png`,fullPage:true})
+      }
+      if (target.name === 'youtube') {
+        assert.ok(await page.locator('#youtube-view').isVisible(),'YouTube Dock entry must open its search page')
+        assert.ok(await page.locator('#youtube-keyword').isVisible()&&await page.locator('#youtube-search-button').isVisible(),'YouTube page must expose its search controls')
+        await page.screenshot({path:`${output}/${viewport.name}-youtube.png`,fullPage:true})
+      }
+      if (target.name === 'ktv') {
+        assert.ok(await page.locator('#ktv-view').isVisible(),'KTV Dock entry must open the KTV module')
+        assert.ok((await page.locator('#ktv-view').innerText()).includes('KTV 曲库'),'KTV page must show an honest module status')
+        await page.screenshot({path:`${output}/${viewport.name}-ktv.png`,fullPage:true})
+      }
+      if (target.name === 'cloud') {
+        assert.equal(await page.locator('#cloud-webdav-panel:visible').count(),0,'Advanced WebDAV form must be collapsed by default')
+        await page.screenshot({path:`${output}/${viewport.name}-cloud-default.png`,fullPage:true})
+        await page.locator('#cloud-webdav-toggle').click()
+        assert.equal(await page.locator('#cloud-webdav-panel:visible').count(),1,'Advanced WebDAV form must open on demand')
+        await page.screenshot({path:`${output}/${viewport.name}-cloud-advanced.png`,fullPage:true})
+        await page.locator('#cloud-webdav-toggle').click()
+        assert.equal(await page.locator('#cloud-webdav-panel:visible').count(),0,'Advanced WebDAV form must collapse on demand')
+      }
       if (target.name === 'vod') {
+        assert.ok(await page.locator('#catalog-view').isVisible(),'VOD Dock entry must open the movie catalog')
+        assert.equal(await page.locator('#catalog-title').innerText(),'影视点播','VOD Dock entry must select the all-movies catalog')
         const catalog = page.locator('#catalog-content')
         await catalog.waitFor({ state: 'visible' })
         const text = await catalog.innerText()
@@ -63,6 +172,9 @@ try {
         const searchBox = await catalog.locator('.vod-search-box').boundingBox()
         const sourceBox = await catalog.locator('.vod-source-switch-wrap').boundingBox()
         if (searchBox && sourceBox && viewport.width >= 900) assert.ok(searchBox.x + searchBox.width <= sourceBox.x + 1, 'VOD search and source selector overlap')
+        await page.waitForTimeout(500)
+        assert.ok(await catalog.locator('.vod-card').count()>0,'Default audited CMS candidates must populate the poster wall in the deterministic fixture')
+        assert.ok((await catalog.innerText()).includes('待本机首帧验证'),'Browse-only candidate cards must disclose pending local first-frame verification')
         const title = catalog.locator('.vod-card-title').first()
         if (await title.count()) assert.equal(await title.evaluate(el => getComputedStyle(el).whiteSpace), 'nowrap', 'Poster title must remain one line')
         for (const category of ['短剧', '戏曲']) {
@@ -70,8 +182,26 @@ try {
           await page.waitForTimeout(180)
           await page.screenshot({ path: `${output}/${viewport.name}-${category}.png`, fullPage: true })
         }
+        // Restore the all-movies view so the primary VOD screenshot documents the populated poster wall.
+        await page.locator('[data-catalog-subcategory="影视点播"]').click()
+        await page.waitForTimeout(350)
+        assert.ok(await catalog.locator('.vod-card').count()>0,'Returning to all movies must restore the poster wall')
+        await page.screenshot({path:`${output}/${viewport.name}-vod.png`,fullPage:true})
+        await page.evaluate(()=>window.addEventListener('vela:play-vod',event=>{window.__velaPlayVodEvent=event.detail},{once:true}))
+        await page.locator('.vod-card').first().click()
+        await page.waitForFunction(()=>Boolean(window.__velaPlayVodEvent),null,{timeout:3000})
+        const playDetail=await page.evaluate(()=>window.__velaPlayVodEvent)
+        assert.ok(playDetail.routes?.includes('https://media.fixture.test/360.m3u8'),'Poster play event must include the 360 backup route')
+        assert.ok(playDetail.routes?.includes('https://media.fixture.test/quantum.m3u8'),'Poster play event must include the Quantum backup route')
+        assert.ok(await page.locator('#player-overlay').isVisible(),'Clicking a VOD poster must enter the unified player')
+        assert.ok((await page.locator('#playing-name').innerText()).includes('VELA 自动化验收影片'),'VOD poster must start the selected title')
+        await page.screenshot({path:`${output}/${viewport.name}-vod-playback.png`,fullPage:true})
+        await page.mouse.move(viewport.width/2,viewport.height/2)
+        await page.locator('#live-home-button').click()
+        await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
+        assert.ok(await page.locator('#home-view').isVisible(),'Live playback home action must return to the home page')
       }
-      await page.screenshot({ path: `${output}/${viewport.name}-${target.name}.png`, fullPage: true })
+      if(target.name!=='vod')await page.screenshot({ path: `${output}/${viewport.name}-${target.name}.png`, fullPage: true })
     }
     // More / extension is intentionally secondary; capture its real page container without changing application data.
     await page.locator('#more-view').evaluate(el => { el.hidden = false; el.style.display = 'block' })

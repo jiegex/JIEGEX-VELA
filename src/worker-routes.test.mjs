@@ -296,3 +296,80 @@ test("primary playlist failure falls through to the jsDelivr mirror", async (t) 
   assert.equal(response.headers.get("X-VELA-Source"), "github-mirror");
   assert.match(await response.text(), /^#EXTM3U/);
 });
+
+test("VELA VOD candidate proxy maps only the audited source IDs and adds CORS", async (t) => {
+  const originalFetch=globalThis.fetch,originalCaches=globalThis.caches;
+  const cache=new Map();globalThis.caches={default:{match:async request=>cache.get(request.url)?.clone(),put:async(request,response)=>cache.set(request.url,response.clone())}};
+  t.after(()=>{globalThis.fetch=originalFetch;if(originalCaches===undefined)delete globalThis.caches;else globalThis.caches=originalCaches});
+  globalThis.fetch=async(url,init)=>{
+    assert.equal(url,"https://360zy.com/api.php/seaxml/vod/?ac=list&pg=1");
+    assert.equal(init.redirect,"manual");
+    assert.equal(init.headers["User-Agent"],"VELA/0.2.0 (+https://vela.jiegex.workers.dev)");
+    assert.equal(init.headers.Referer,"https://360zy.com/");
+    return Response.json({class:[{type_id:"1",type_name:"电影"}],list:[]});
+  };
+  const response=await worker.fetch(new Request("https://vela.jiegex.workers.dev/vod-source/360?ac=list&pg=1"),{ASSETS:{fetch:async()=>new Response()}});
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get("access-control-allow-origin"),"*");
+  assert.equal(response.headers.get("x-vela-source-proxy"),"360");
+  assert.deepEqual(await response.json(),{class:[{type_id:"1",type_name:"电影"}],list:[]});
+});
+
+test("VELA branch preview hosts expose the allowlisted VOD proxy without exposing OAuth", async (t) => {
+  const originalFetch=globalThis.fetch,originalCaches=globalThis.caches;
+  const cache=new Map();
+  globalThis.caches={default:{match:async request=>cache.get(request.url)?.clone(),put:async(request,response)=>cache.set(request.url,response.clone())}};
+  t.after(()=>{globalThis.fetch=originalFetch;if(originalCaches===undefined)delete globalThis.caches;else globalThis.caches=originalCaches});
+  globalThis.fetch=async(url,init)=>{
+    assert.equal(url,"https://360zy.com/api.php/seaxml/vod/?ac=list&pg=1");
+    assert.equal(init.redirect,"manual");
+    return Response.json({class:[{type_id:"1",type_name:"电影"}],list:[]});
+  };
+  const previewHost="https://fix-vela-910-web-ux-quality-gates-vela.jiegex.workers.dev";
+  const response=await worker.fetch(new Request(previewHost+"/vod-source/360?ac=list&pg=1"),{ASSETS:{fetch:async()=>new Response("fallback")}});
+  assert.equal(response.status,200);
+  assert.equal(response.headers.get("access-control-allow-origin"),"*");
+  assert.equal(response.headers.get("x-vela-source-proxy"),"360");
+  assert.deepEqual(await response.json(),{class:[{type_id:"1",type_name:"电影"}],list:[]});
+  const oauth=await worker.fetch(new Request(previewHost+"/oauth/google/device/code",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({scopes:["https://www.googleapis.com/auth/youtube.readonly"]})}),{ASSETS:{fetch:async()=>new Response("fallback")}});
+  assert.equal(oauth.status,405,"Preview hosts must not expose production OAuth routes");
+});
+
+test("VELA VOD proxy follows same-host redirects and rejects cross-host redirects", async (t) => {
+  const originalFetch=globalThis.fetch,originalCaches=globalThis.caches;
+  const cache=new Map();
+  globalThis.caches={default:{match:async request=>cache.get(request.url)?.clone(),put:async(request,response)=>cache.set(request.url,response.clone())}};
+  t.after(()=>{globalThis.fetch=originalFetch;if(originalCaches===undefined)delete globalThis.caches;else globalThis.caches=originalCaches});
+  let calls=[];
+  globalThis.fetch=async(url,init)=>{
+    calls.push({url,redirect:init.redirect});
+    if(calls.length===1)return new Response(null,{status:302,headers:{Location:"/api.php/seaxml/vod/?ac=list&pg=1"}});
+    return Response.json({class:[],list:[]});
+  };
+  const env={ASSETS:{fetch:async()=>new Response("fallback")}};
+  const same=await worker.fetch(new Request("https://vela.jiegex.workers.dev/vod-source/360?ac=list&pg=1"),env);
+  assert.equal(same.status,200);
+  assert.equal(calls.length,2);
+  assert.equal(calls[0].redirect,"manual");
+  assert.equal(calls[1].redirect,"error");
+  calls=[];
+  globalThis.fetch=async(url,init)=>{
+    calls.push({url,redirect:init.redirect});
+    return new Response(null,{status:302,headers:{Location:"https://untrusted.example/redirect"}});
+  };
+  const cross=await worker.fetch(new Request("https://vela.jiegex.workers.dev/vod-source/360?ac=list&pg=2"),env);
+  assert.equal(cross.status,502);
+  assert.deepEqual(await cross.json(),{error:"VOD source redirected outside its audited host",reason:"redirect-host-not-allowed"});
+  assert.equal(calls.length,1,"Cross-host redirect targets must never be fetched");
+});
+
+test("VELA VOD candidate proxy rejects arbitrary URLs, unsupported actions and unknown source IDs", async () => {
+  const originalFetch=globalThis.fetch;let called=false;globalThis.fetch=async()=>{called=true;return Response.json({})};
+  try{
+    for(const path of ["/vod-source/unknown?ac=list","/vod-source/360?url=https://attacker.invalid","/vod-source/360?ac=exec"]){
+      const response=await worker.fetch(new Request("https://vela.jiegex.workers.dev"+path),{ASSETS:{fetch:async()=>new Response()}});
+      assert.ok([400,404].includes(response.status),path);
+    }
+    assert.equal(called,false,"Rejected proxy requests must never reach fetch");
+  }finally{globalThis.fetch=originalFetch}
+});

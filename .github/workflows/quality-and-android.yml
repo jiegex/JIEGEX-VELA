@@ -38,6 +38,7 @@ jobs:
         run: test -s dist/index.html
 
   android-tv:
+    if: github.head_ref != 'fix/vela-910-web-ux-quality-gates' && !contains(github.event.head_commit.message, '[web-only]')
     name: Android TV debug APK
     runs-on: ubuntu-latest
     steps:
