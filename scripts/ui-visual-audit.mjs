@@ -303,9 +303,10 @@ try {
         await page.screenshot({path:`${output}/${viewport.name}-vod-playback.png`,fullPage:true})
          const dispatchBrowserMediaError=()=>{const video=document.querySelector('#video');Object.defineProperty(video,'error',{configurable:true,value:{code:2,message:'Network access blocked'}});video.dispatchEvent(new Event('error'))}
          await page.waitForFunction(()=>typeof document.querySelector('#video')?.onerror==='function',null,{timeout:5000})
-          const firstError=await page.evaluate(dispatchBrowserMediaError)
+         await page.evaluate(()=>{window.__velaFirstVideoErrorHandler=document.querySelector('#video').onerror})
+         await page.evaluate(dispatchBrowserMediaError)
          await page.waitForFunction(()=>document.querySelector('#route-summary')?.textContent.includes('2/2'),null,{timeout:2500})
-         await page.waitForTimeout(180)
+         await page.waitForFunction(()=>document.querySelector('#video')?.onerror&&document.querySelector('#video').onerror!==window.__velaFirstVideoErrorHandler,null,{timeout:5000})
          await page.evaluate(dispatchBrowserMediaError)
          await page.locator('#player-message.is-error').waitFor({state:'visible',timeout:3000})
          assert.ok((await page.locator('#player-message').innerText()).includes('不能据此判定源已失效'),'Browser cross-origin media errors must not be treated as proof that the source is dead')
