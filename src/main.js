@@ -253,12 +253,82 @@ function openYouTubeSearch(query){const value=String(query||$('#youtube-keyword'
 $('#youtube-search-button').addEventListener('click',()=>openYouTubeSearch())
 $('#youtube-keyword').addEventListener('keydown',event=>{if(event.key==='Enter')openYouTubeSearch()})
 document.querySelectorAll('[data-youtube-query]').forEach(button=>button.addEventListener('click',()=>openYouTubeSearch(button.dataset.youtubeQuery)))
-let openListClient=null,openListMount='';let openListCurrent='';
+let openListClient=null,openListMount='';let openListCurrent='';let webDavSessionToken='',webDavRootUrl='',webDavCurrentUrl='';
+function renderWebDavListing(xml,baseUrl){
+ const list=$('#cloud-list'),doc=new DOMParser().parseFromString(xml,'application/xml')
+ if(doc.querySelector('parsererror'))throw new Error('服务器返回的 WebDAV XML 无法解析')
+ const responses=[...doc.getElementsByTagNameNS('DAV:','response')].slice(1)
+ const root=new URL(webDavRootUrl),current=new URL(baseUrl),rows=[]
+ if(current.pathname.replace(/\/$/,'')!==root.pathname.replace(/\/$/,'')){
+  rows.push('<button class="cloud-entry" data-webdav-parent="1"><b>⬆️ 返回上一级</b><small>上级目录</small></button>')
+ }
+ for(const entry of responses){
+  const href=entry.getElementsByTagNameNS('DAV:','href')[0]?.textContent||''
+  if(!href)continue
+  const target=new URL(href,baseUrl)
+  const name=entry.getElementsByTagNameNS('DAV:','displayname')[0]?.textContent||decodeURIComponent(target.pathname.split('/').filter(Boolean).pop()||'未命名')
+  const isDirectory=entry.getElementsByTagNameNS('DAV:','collection').length>0
+  const size=Number(entry.getElementsByTagNameNS('DAV:','getcontentlength')[0]?.textContent||0)
+  const detail=isDirectory?'目录':size>0?Math.round(size/1048576)+' MB':'文件'
+  const url=escapeHtml(target.href),safeName=escapeHtml(name)
+  if(isDirectory||/\.(mp4|m4v|mkv|mov|avi|ts|m2ts|mpg|mpeg|webm|m3u8|mpd|mp3|flac|m4a|aac)(?:$|\?)/i.test(target.href)){
+   rows.push('<button class="cloud-entry" data-webdav-url="'+url+'" data-webdav-dir="'+(isDirectory?'1':'0')+'"><b>'+(isDirectory?'📁 ':'🎬 ')+safeName+'</b><small>'+detail+'</small></button>')
+  }else{
+   rows.push('<div class="cloud-entry"><b>📄 '+safeName+'</b><small>'+detail+'</small></div>')
+  }
+ }
+ list.innerHTML=rows.join('')||'<p class="catalog-empty">已连接，但当前目录没有可列出的子项目。</p>'
+}
+async function loadWebDavDirectory(url){
+ const result=await window.velaWindow.webDavList({token:webDavSessionToken,url})
+ webDavCurrentUrl=result.url||url
+ renderWebDavListing(result.xml,webDavCurrentUrl)
+}
+
 $('#cloud-api-connect').addEventListener('click',async()=>{const status=$('#cloud-api-status'),list=$('#cloud-api-list');try{const baseUrl=$('#cloud-api-url').value.trim(),token=$('#cloud-api-token').value.trim(),mount=$('#cloud-mount-path').value.trim();if(!mount)throw new Error('请填写准确的 OpenList 存储挂载路径');const {OpenListClient}=await import('./openlist-client.js');openListClient=new OpenListClient({baseUrl,token});$('#cloud-api-token').value='';openListMount=mount;openListCurrent=mount;const data=await openListClient.list(mount);status.textContent='OpenList 已连接 · '+(data?.provider||'存储')+' · '+(data?.total??(data?.content||[]).length)+' 项';renderOpenListItems(data?.content||[])}catch(error){openListClient=null;status.textContent='OpenList 连接失败：'+error.message}})
 function renderOpenListItems(items){const list=$('#cloud-api-list');list.innerHTML=items.map(item=>{const name=escapeHtml(item.name||'未命名'),path=openListCurrent.replace(/\/+$/,'')+'/'+String(item.name||'').replace(/\//g,'');return '<button class="cloud-entry" data-openlist-path="'+escapeHtml(path)+'" data-openlist-dir="'+(item.is_dir?'1':'0')+'"><b>'+(item.is_dir?'📁':'🎬')+' '+name+'</b><small>'+(item.is_dir?'目录':Math.round((Number(item.size)||0)/1048576)+' MB')+'</small></button>'}).join('')||'<p class="catalog-empty">此目录暂无内容。</p>'}
 $('#cloud-api-list').addEventListener('click',async event=>{const card=event.target.closest('[data-openlist-path]');if(!card||!openListClient)return;const path=card.dataset.openlistPath;try{if(card.dataset.openlistDir==='1'){openListCurrent=path;const data=await openListClient.list(path);$('#cloud-api-status').textContent='目录：'+path;renderOpenListItems(data?.content||[])}else{const detail=await openListClient.get(path);const url=detail?.raw_url;if(!url)throw new Error('OpenList 未返回可播放直链');window.dispatchEvent(new CustomEvent('vela:play-vod',{detail:{url,title:detail.name||path,mode:'vod'}}));}}catch(error){$('#cloud-api-status').textContent='读取失败：'+error.message}})
 $('#cloud-transfer').addEventListener('click',async()=>{const share=$('#cloud-share-url').value.trim(),status=$('#cloud-api-status');if(!openListClient||!openListMount){status.textContent='请先连接 OpenList 并选择挂载路径。';return}try{const {detectCloudProvider}=await import('./openlist-client.js');const provider=detectCloudProvider(share);if(provider){const result=await openListClient.enqueueDirectTransfer(openListMount,share);status.textContent='已识别 '+provider+' 网盘分享链接；'+result.reason+' 请使用该网盘已授权的 OpenList 驱动/分享导入流程，未伪报转存成功。';return}const result=await openListClient.enqueueDirectTransfer(openListMount,share);status.textContent=result.status==='queued'?'已提交直链离线下载任务到 '+result.cachePath:'转存未完成。'}catch(error){status.textContent='转存失败：'+error.message}})
-$('#cloud-connect-button').addEventListener('click',async()=>{const url=$('#cloud-url').value.trim(),user=$('#cloud-user').value,password=$('#cloud-password').value,status=$('#cloud-status'),list=$('#cloud-list');try{const parsed=new URL(url);if(!['http:','https:'].includes(parsed.protocol))throw new Error('仅允许 HTTP(S) WebDAV 地址');if(!user||!password)throw new Error('请填写 WebDAV 用户名和密码');status.textContent='正在验证 WebDAV 连接…';const response=await fetch(parsed.href,{method:'PROPFIND',headers:{Authorization:'Basic '+btoa(unescape(encodeURIComponent(user+':'+password))),Depth:'1','Content-Type':'application/xml'},body:'<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:displayname/><d:resourcetype/><d:getcontentlength/></d:prop></d:propfind>'});if(![200,207].includes(response.status))throw new Error('WebDAV HTTP '+response.status+'；请检查服务端 CORS 与 PROPFIND 权限');const xml=await response.text(),doc=new DOMParser().parseFromString(xml,'application/xml');if(doc.querySelector('parsererror'))throw new Error('服务器返回的 WebDAV XML 无法解析');const entries=[...doc.getElementsByTagNameNS('DAV:','response')].slice(1);list.innerHTML=entries.map(entry=>{const name=entry.getElementsByTagNameNS('DAV:','displayname')[0]?.textContent||'未命名',href=entry.getElementsByTagNameNS('DAV:','href')[0]?.textContent||'';return '<div class="cloud-entry"><b>'+escapeHtml(name)+'</b><small>'+escapeHtml(href)+'</small></div>'}).join('')||'<p class="catalog-empty">已连接，但当前目录没有可列出的子项目。</p>';$('#cloud-user').value='';$('#cloud-password').value='';status.textContent='WebDAV 连接成功 · '+entries.length+' 个目录 / 文件。凭据已从输入框清除，仅用于本次连接。'}catch(error){status.textContent='连接失败：'+error.message}})
+$('#cloud-connect-button').addEventListener('click',async()=>{
+ const url=$('#cloud-url').value.trim(),user=$('#cloud-user').value,password=$('#cloud-password').value,status=$('#cloud-status')
+ try{
+  if(!window.velaWindow?.webDavConnect)throw new Error('当前桌面端未启用本机 WebDAV 连接服务')
+  if(!url||!user||!password)throw new Error('请填写 NAS 地址、用户名和密码')
+  status.textContent='正在通过本机安全通道验证 NAS 局域网连接…'
+  if(webDavSessionToken)await window.velaWindow.webDavClose({token:webDavSessionToken}).catch(()=>{})
+  const result=await window.velaWindow.webDavConnect({url,username:user,password})
+  webDavSessionToken=result.token;webDavRootUrl=result.url;webDavCurrentUrl=result.url
+  $('#cloud-user').value='';$('#cloud-password').value=''
+  renderWebDavListing(result.xml,webDavCurrentUrl)
+  status.textContent='WebDAV 已连接 · '+($('#cloud-list').querySelectorAll('[data-webdav-url]').length)+' 项。凭据仅保留在本机主进程内存中。'
+ }catch(error){status.textContent='连接失败：'+error.message}
+})
+$('#cloud-list').addEventListener('click',async event=>{
+ const parent=event.target.closest('[data-webdav-parent]')
+ const card=event.target.closest('[data-webdav-url]')
+ if(!webDavSessionToken||(!parent&&!card))return
+ const status=$('#cloud-status')
+ try{
+  if(parent){
+   const target=new URL('../',webDavCurrentUrl)
+   await loadWebDavDirectory(target.href)
+   status.textContent='目录：'+webDavCurrentUrl
+   return
+  }
+  const target=card.dataset.webdavUrl
+  if(card.dataset.webdavDir==='1'){
+   await loadWebDavDirectory(target)
+   status.textContent='目录：'+webDavCurrentUrl
+  }else{
+   status.textContent='正在建立本机直连播放通道…'
+   const result=await window.velaWindow.webDavPlay({token:webDavSessionToken,url:target})
+   const title=card.querySelector('b')?.textContent?.replace(/^🎬\s*/,'')||'NAS 视频'
+   window.dispatchEvent(new CustomEvent('vela:play-vod',{detail:{url:result.url,title,mode:'vod',source:'本机 WebDAV'}}))
+   status.textContent='已通过本机局域网代理开始播放。'
+  }
+ }catch(error){status.textContent='WebDAV 操作失败：'+error.message}
+})
+window.addEventListener('beforeunload',()=>{if(webDavSessionToken&&window.velaWindow?.webDavClose)void window.velaWindow.webDavClose({token:webDavSessionToken})})
 $('#go-live').addEventListener('click',()=>page('电视直播'))
 function render(){
  const visibleGroups=groups

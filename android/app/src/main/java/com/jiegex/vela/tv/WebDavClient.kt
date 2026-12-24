@@ -34,6 +34,9 @@ object WebDavClient {
 
     fun list(baseUrl: String, username: String, password: String, sourceId: String? = null): List<WebDavEntry> {
         val normalized = baseUrl.trim().trimEnd('/') + "/"
+        if (!NetworkCompat.isUrlAllowed(normalized, sourceId)) {
+            throw java.io.IOException("WebDAV 仅允许连接客户自己的局域网 HTTP/HTTPS 地址")
+        }
         val requestBuilder = Request.Builder()
             .url(normalized)
             .header("Depth", "1")
@@ -49,11 +52,18 @@ object WebDavClient {
             }
             val xml = response.body?.string().orEmpty()
             if (xml.isBlank()) throw java.io.IOException("WebDAV 返回空目录")
-            return parseMultiStatus(normalized, xml)
+            val entries = parseMultiStatus(normalized, xml)
+            if (entries.any { !NetworkCompat.isUrlAllowed(it.url, sourceId) }) {
+                throw java.io.IOException("WebDAV 目录包含非客户局域网目标，已拒绝加载")
+            }
+            return entries
         }
     }
 
     fun download(url: String, username: String, password: String, sourceId: String, destination: java.io.File) {
+        if (!NetworkCompat.isUrlAllowed(url, sourceId)) {
+            throw java.io.IOException("WebDAV 下载目标不属于客户局域网")
+        }
         val builder = Request.Builder().url(url).get()
         if (username.isNotBlank() || password.isNotBlank()) {
             builder.header("Authorization", basicAuth(username, password))
