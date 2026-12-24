@@ -120,7 +120,7 @@ try {
           const mobileDock=await page.locator('#live-playback-dock').evaluate(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})
           assert.ok(mobileDock.height<=54&&mobileDock.width<=viewport.width-16,`Mobile playback Dock must remain a compact single row: ${JSON.stringify(mobileDock)}`)
           assert.ok(await page.locator('#live-dock-channel').isVisible()&&await page.locator('#route-summary').isVisible()&&await page.locator('#choose-other-channel').isVisible()&&await page.locator('#live-home-button').isVisible(),'Mobile playback Dock must retain channel, source, guide and home controls')
-          assert.ok(await page.locator('#playback-module-dock').isHidden(),'Mobile playback Dock should defer module navigation to the four-item primary Dock')
+          assert.equal(await page.locator('#playback-module-dock').count(),0,'Playback controls must not contain a duplicate module Dock')
         }
         await page.screenshot({path:`${output}/${viewport.name}-live-fullscreen.png`,fullPage:true})
         const assertPlayerExited=async label=>{await page.waitForFunction(()=>document.querySelector('#player-overlay')?.hidden===true,null,{timeout:4000});const state=await page.evaluate(()=>({dockHidden:document.querySelector('#live-playback-dock').hidden,channel:document.querySelector('#live-dock-channel').textContent,routeCount:document.querySelector('#route-bar').children.length,videoSrc:document.querySelector('#video').getAttribute('src'),liveClass:document.documentElement.classList.contains('live-playback'),overlay:document.querySelector('#player-overlay').hidden}));assert.ok(state.overlay&&state.dockHidden&&!state.channel&&!state.routeCount&&state.videoSrc===null&&!state.liveClass,`${label} must fully clear the player, old channel, route menu and video source: ${JSON.stringify(state)}`)}
@@ -155,7 +155,7 @@ try {
         await page.locator('.channel-card').first().waitFor({state:'visible',timeout:5000})
         assert.ok((await page.locator('#group-title').innerText()).includes('赛事'),'Sports page must default to the event category when event channels exist')
         assert.equal(await page.locator('.channel-card .favorite-toggle').count(),await page.locator('.channel-card').count(),'Favorite stars must belong only to real channel cards')
-        sportsFixture='#EXTM3U\\n'
+        sportsFixture='#EXTM3U\n'
         await page.locator('#refresh-live').click()
         await page.locator('#channel-grid .channel-empty-state').waitFor({state:'visible',timeout:5000})
         assert.ok((await page.locator('#channel-grid').innerText()).includes('暂时没有可用赛事频道'),'Sports page must show an honest empty state when no sports channels are returned')
