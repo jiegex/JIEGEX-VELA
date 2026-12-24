@@ -291,5 +291,25 @@
       "verification": "candidate-unverified",
       "enabledByDefault": false
     }
+  ],
+  "channelRules": [
+    {
+      "channel": "CCTV-5",
+      "sharedCategories": [
+        "央视频道",
+        "体育频道"
+      ],
+      "routePolicy": "merge-deduplicate-all-source-routes",
+      "verification": "playlist-content-pending"
+    },
+    {
+      "channel": "CCTV-5+",
+      "sharedCategories": [
+        "央视频道",
+        "体育频道"
+      ],
+      "routePolicy": "merge-deduplicate-all-source-routes",
+      "verification": "playlist-content-pending"
+    }
   ]
 }
