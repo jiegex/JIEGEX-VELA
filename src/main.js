@@ -621,7 +621,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
   hls=new Hls({enableWorker:true,lowLatencyMode:profile.lowLatencyMode,liveSyncDurationCount:profile.liveSyncDurationCount,liveMaxLatencyDurationCount:profile.liveMaxLatencyDurationCount,maxBufferLength:profile.maxBufferLength,maxMaxBufferLength:profile.maxMaxBufferLength,maxBufferSize:profile.targetMiB*1024*1024,backBufferLength:profile.backBufferLength,capLevelToPlayerSize:true})
   hls.loadSource(url);hls.attachMedia(v)
   hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(error=>{if(error?.name==='NotAllowedError')$('#player-message').textContent='请按播放键开始观看';else if(playbackSession.isCurrent(sessionToken))failCurrentRoute(describeBrowserPlaybackFailure({error,url,origin:location.origin}),sessionToken)}))
-  hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal&&playbackSession.isCurrent(sessionToken)){const reason=describeBrowserPlaybackFailure({error:d.error,url,origin:location.origin,status:d.response?.code||d.networkDetails?.status,details:d.details});failCurrentRoute(reason,sessionToken,d.type==='networkError'?'network-error':'decoder-error')}})
+  hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal&&playbackSession.isCurrent(sessionToken)){const reason=describeBrowserPlaybackFailure({error:d.error,url,origin:location.origin,status:d.response?.code||d.networkDetails?.status,details:d.details});failCurrentRoute(reason,sessionToken,d.type==='networkError'?'http-error':'decoder-error')}})
   $('#player-message').textContent='智能直播缓冲 · '+profile.tier+' 设备档位'
  }else $('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'
 }
