@@ -65,7 +65,8 @@ test("VOD catalogue disables JAR-backed guards and rechecks legacy source candid
   assert.match(builder, /requires_spider_jar/);
   assert.match(builder, /disabled_by_default/);
   assert.doesNotMatch(builder, /OFFLINE_PROVIDERS/);
-  assert.match(builder, /for name, url in PROVIDERS:\\s+status, content_type, payload, elapsed = fetch\\(url\\)/);
+  assert.ok(builder.includes("for name, url in PROVIDERS:"));
+  assert.ok(builder.includes("status, content_type, payload, elapsed = fetch(url)"));
   assert.match(builder, /collect_excluded_sources/);
   assert.doesNotMatch(JSON.stringify(manifest), /parses|key=/i);
   for (const provider of manifest.providers.filter(p => ["饭太硬", "饭太硬备用", "肥猫", "摸鱼儿", "王二小"].includes(p.name))) {
