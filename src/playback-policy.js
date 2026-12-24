@@ -43,6 +43,13 @@ export function classifySourceHealth(record = {}) {
   if (record.status === 'unavailable' || record.status === 'offline' || (record.httpStatus !== undefined && record.httpStatus !== null && Number(record.httpStatus) === 0)) return SOURCE_HEALTH.UNREACHABLE;
   return SOURCE_HEALTH.CANDIDATE;
 }
+/** Lower scores are preferred; only verified severe flags are strongly down-ranked. */
+export function routeSafetyPenalty(record = {}) {
+  const status = classifySourceHealth({ risk: record });
+  if ([SOURCE_HEALTH.CONFIRMED_GAMBLING, SOURCE_HEALTH.HARDCODED_WATERMARK, SOURCE_HEALTH.PLAYBACK_ANOMALY].includes(status)) return 3;
+  if (status === SOURCE_HEALTH.SUSPECTED_AD || record.userReportedIssue || record.reportedInappropriatePromotion || record.reportedWatermark || record.reportedPlaybackAnomaly) return 1;
+  return 0;
+}
 /** Uses only locally available transport/operator labels. Never resolves an IP. */
 export function networkBucket({ transport, operatorLabel } = {}) {
   const operator = cleanId(operatorLabel).toLocaleLowerCase('en-US');
