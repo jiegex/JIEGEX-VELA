@@ -38,7 +38,7 @@ try {
     const consoleErrors = []
     page.on('pageerror', error => consoleErrors.push(error.message))
     
-    await page.addInitScript(() => localStorage.setItem('vela-playback-history', JSON.stringify([{kind:'live',title:'自动化最近常看频道',url:'https://history.fixture.test/live.m3u',updatedAt:Date.now()}])))
+    await page.addInitScript(() => {localStorage.setItem('vela-playback-history', JSON.stringify([{kind:'live',title:'CCTV-1',url:'https://history.fixture.test/live.m3u',updatedAt:Date.now()}]));window.addEventListener('vela:play-vod',event=>{window.__velaPlayVodEvent=event.detail})})
     await page.route('https://**/*', route => route.abort())
     await page.route(/^http:\/\/(?!127\.0\.0\.1(?::4173)?(?:\/|$)).*/, route => route.abort())
     const cmsFixture={class:[{type_id:'1',type_name:'电影'}],list:[{vod_id:'vela-fixture-1',vod_name:'VELA 自动化验收影片',vod_year:'2026',vod_pic:'https://poster.fixture.test/poster.svg',vod_play_url:'第一集$https://media.fixture.test/demo.m3u8'}]}
@@ -76,10 +76,29 @@ try {
       assert.equal(await page.locator('#home-resume-shelf:visible').count(), 0, 'Recent viewing shelf must not leak onto secondary pages')
       const unnamedButtons=await page.locator('button:visible').evaluateAll(nodes=>nodes.filter(el=>!(el.getAttribute('aria-label')||el.getAttribute('title')||el.innerText||'').trim()).map(el=>el.outerHTML.slice(0,180)))
       assert.deepEqual(unnamedButtons, [], `Visible buttons must have text or an accessible name: ${unnamedButtons.join(' | ')}`)
+      if (target.name === 'live') {
+        await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
+        assert.equal(await page.locator('#live-dock-channel').innerText(),'CCTV-1','Remembered live channel should auto-resume')
+        const playerBox=await page.locator('#player-overlay .player-window').boundingBox()
+        assert.ok(playerBox&&playerBox.width>=viewport.width-1&&playerBox.height>=viewport.height-1,'Live player must cover the full viewport')
+        await page.mouse.move(0,Math.floor(viewport.height/2))
+        await page.waitForTimeout(120)
+        assert.ok(await page.locator('#live-guide').isVisible(),'Moving to the left edge must reveal the live guide over playback')
+        assert.ok(await page.locator('html').evaluate(el=>el.classList.contains('live-guide-over-player')),'Live guide must enter the playback overlay layer')
+        await page.screenshot({path:`${output}/${viewport.name}-live-fullscreen.png`,fullPage:true})
+        await page.locator('#close-player').click()
+        await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
+      }
+      if (target.name === 'sports') {
+        await page.locator('#channel-grid .channel-empty-state').waitFor({state:'visible',timeout:5000})
+        assert.ok((await page.locator('#channel-grid').innerText()).includes('暂时没有可用赛事频道'),'Sports page must show an honest empty state when no sports channels are returned')
+      }
       if (target.name === 'cloud') {
         assert.equal(await page.locator('#cloud-webdav-panel:visible').count(),0,'Advanced WebDAV form must be collapsed by default')
+        await page.screenshot({path:`${output}/${viewport.name}-cloud-default.png`,fullPage:true})
         await page.locator('#cloud-webdav-toggle').click()
         assert.equal(await page.locator('#cloud-webdav-panel:visible').count(),1,'Advanced WebDAV form must open on demand')
+        await page.screenshot({path:`${output}/${viewport.name}-cloud-advanced.png`,fullPage:true})
       }
       if (target.name === 'vod') {
         const catalog = page.locator('#catalog-content')
@@ -108,6 +127,16 @@ try {
         await page.locator('[data-catalog-subcategory="影视点播"]').click()
         await page.waitForTimeout(350)
         assert.ok(await catalog.locator('.vod-card').count()>0,'Returning to all movies must restore the poster wall')
+        await page.locator('.vod-card').first().click()
+        await page.waitForFunction(()=>Boolean(window.__velaPlayVodEvent),null,{timeout:3000})
+        const playDetail=await page.evaluate(()=>window.__velaPlayVodEvent)
+        assert.ok(playDetail.routes?.includes('https://media.fixture.test/360.m3u8'),'Poster play event must include the 360 backup route')
+        assert.ok(playDetail.routes?.includes('https://media.fixture.test/quantum.m3u8'),'Poster play event must include the Quantum backup route')
+        assert.ok(await page.locator('#player-overlay').isVisible(),'Clicking a VOD poster must enter the unified player')
+        assert.ok((await page.locator('#playing-name').innerText()).includes('VELA 自动化验收影片'),'VOD poster must start the selected title')
+        await page.screenshot({path:`${output}/${viewport.name}-vod-playback.png`,fullPage:true})
+        await page.locator('#close-player').click()
+        await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
       }
       await page.screenshot({ path: `${output}/${viewport.name}-${target.name}.png`, fullPage: true })
     }
