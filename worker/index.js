@@ -298,7 +298,7 @@ export default {
           headers: request.headers,
         }));
         if (!response.ok) return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", response.status);
-        return withHeaders(response);
+        return withHeaders(response, "application/json; charset=utf-8");
       } catch {
         return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", 404);
       }
