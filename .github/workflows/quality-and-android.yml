@@ -36,7 +36,6 @@ jobs:
               - 'gradle.properties'
               - 'scripts/build_lgpl_native.sh'
               - 'scripts/patch_mpv_ffmpeg8.py'
-              - '.github/workflows/quality-and-android.yml'
 
   contracts:
     name: Shared contract boundary tests
