@@ -11,11 +11,15 @@ class SourceHealthStagesTest(unittest.TestCase):
     @patch.object(health, "fetch")
     def test_byte_range_probe_is_not_misreported_as_real_playback(self, fetch, media):
         fetch.side_effect = [
-            (200, "application/json", {"list": [{"vod_id": "42"}]}, 10),
+            (200, "application/json", {"list": [{"vod_id": "42"}], "class": [{"type_id": 1, "type_name": "电影"}]}, 10),
             (200, "application/json", {"list": [{"vod_name": "Sample", "vod_play_url": "线路$https://media.invalid/a.m3u8"}]}, 12),
         ]
         result, _ = health.probe_cms_site(self.site)
         self.assertEqual(result["configStatus"], "reachable")
+        self.assertEqual(result["categoryStatus"], "readable")
+        self.assertEqual(result["categoryCount"], 1)
+        self.assertEqual(result["detailStatus"], "readable")
+        self.assertEqual(result["playbackUrlStatus"], "present")
         self.assertEqual(result["samplePlaybackStatus"], "not-tested")
         self.assertEqual(result["mediaSampleStatus"], "byte-range-readable")
         self.assertEqual(result["firstFrameStatus"], "not-tested")
@@ -44,6 +48,7 @@ class SourceHealthStagesTest(unittest.TestCase):
         ]
         result, _ = health.probe_cms_site(self.site)
         self.assertEqual(result["verificationStatus"], "detail-unavailable-or-invalid")
+        self.assertEqual(result["detailStatus"], "unavailable")
         self.assertEqual(result["samplePlaybackStatus"], "not-tested")
 
     @patch.object(health, "probe_media_url", return_value={"verified": False, "httpStatus": 403})
@@ -55,6 +60,7 @@ class SourceHealthStagesTest(unittest.TestCase):
         ]
         result, _ = health.probe_cms_site(self.site)
         self.assertEqual(result["verificationStatus"], "media-sample-not-readable")
+        self.assertEqual(result["playbackUrlStatus"], "present")
         self.assertEqual(result["samplePlaybackStatus"], "not-tested")
 
 
