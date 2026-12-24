@@ -120,6 +120,9 @@ try {
         assert.ok(reexitDock.hidden&&reexitDock.display==='none',`Live playback Dock must hide after second exit: ${JSON.stringify(reexitDock)}`)
       }
       if (target.name === 'sports') {
+        await page.mouse.move(0,viewport.height/2)
+        await page.waitForTimeout(150)
+        await page.locator('#live-guide').waitFor({state:'visible',timeout:3000})
         await page.locator('#channel-grid .channel-empty-state').waitFor({state:'visible',timeout:5000})
         assert.ok((await page.locator('#channel-grid').innerText()).includes('暂时没有可用赛事频道'),'Sports page must show an honest empty state when no sports channels are returned')
       }
