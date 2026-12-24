@@ -283,23 +283,26 @@ object VodManifestParser {
             val provider = providers.optJSONObject(index) ?: continue
             val name = provider.optString("name").ifBlank { "未命名来源" }
             val config = provider.optString("configStatus", provider.optString("status", "unknown"))
-            val sample = provider.optString("samplePlaybackStatus", "unverified")
+            val sample = provider.optString("samplePlaybackStatus", "not-tested")
+            val firstFrame = provider.optString("firstFrameStatus", "not-tested")
             val candidates = provider.optInt("candidateSites", 0)
-            val verified = provider.optInt("verifiedSites", provider.optInt("cookieFreeSites", 0))
+            val readable = provider.optInt("mediaReadableSites", provider.optInt("cookieFreeSites", 0))
+            val verified = provider.optInt("verifiedSites", 0)
             val stage = when {
                 provider.optBoolean("requires_spider_jar") -> "依赖未启用的本地插件"
                 config == "unreachable" -> "接口不可访问"
-                verified > 0 && sample == "sample-verified" -> "样本媒体地址已验证"
-                config == "reachable" -> "接口可访问，媒体播放待验证"
+                verified > 0 && sample == "first-frame-verified" && firstFrame == "verified" -> "真实首帧已验证"
+                readable > 0 -> "媒体字节样本可读，真实首帧待测"
+                config == "reachable" -> "接口可访问，媒体与首帧待验证"
                 else -> "候选待测"
             }
-            lines += name + " · " + stage + " · 候选 " + candidates + " / 样本验证 " + verified
+            lines += name + " · " + stage + " · 候选 " + candidates + " / 字节样本可读 " + readable + " / 首帧验证 " + verified
         }
         val public = root.optJSONArray("publicCmsApis")
         if (public != null) for (index in 0 until public.length()) {
             val item = public.optJSONObject(index) ?: continue
             val name = item.optString("name").ifBlank { "公开 CMS" }
-            val stage = if (item.optString("samplePlaybackStatus") == "sample-verified") "样本媒体地址已验证" else "分类 / 详情 / 媒体待验证"
+            val stage = if (item.optString("samplePlaybackStatus") == "first-frame-verified" && item.optString("firstFrameStatus") == "verified") "真实首帧已验证" else if (item.optString("mediaSampleStatus") == "byte-range-readable") "媒体字节样本可读，真实首帧待测" else "分类 / 详情 / 媒体待验证"
             lines += name + " · " + stage
         }
         return lines
@@ -315,7 +318,8 @@ object VodManifestParser {
                 val api = site.optString("api").trim()
                 val status = site.optString("status")
                 val playback = site.optString("samplePlaybackStatus")
-                if (status != "online" || playback != "sample-verified") continue
+                val firstFrame = site.optString("firstFrameStatus")
+                if (status != "online" || playback != "first-frame-verified" || firstFrame != "verified") continue
                 if (!api.startsWith("https://", true) && !api.startsWith("http://", true)) continue
                 val name = site.optString("name").ifBlank { providerName.ifBlank { "公开 CMS" } }
                 found.putIfAbsent(api, VerifiedCmsSource(name, api))
