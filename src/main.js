@@ -15,7 +15,9 @@ const groups = [
   ['央视频道','央视频道'],['卫视频道','卫视频道'],['国际频道','国际频道'],
   ['体育频道','体育频道'],['赛事','赛事']
 ]
-const groupShortLabels = {'央视频道':'央视','卫视频道':'卫视','国际频道':'国际','体育频道':'体育','赛事':'赛事'}
+const groupShortLabels = {'央视频道':'央视','卫视频道':'卫视','国际频道':'国际','体育频道':'🏅 体育频道','赛事':'⚽ 赛事直播'}
+const sportsGroups = [['足球','⚽ 足球'],['篮球','🏀 篮球'],['其他赛事','🏅 其他赛事']]
+function sportsCategory(channel){const text=String(channel?.name||'')+' '+String(channel?.originalGroup||'');if(/NBA|CBA|WNBA|篮球|basketball/i.test(text))return '篮球';if(/足球|英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯|中超|足协杯|soccer|football/i.test(text))return '足球';return '其他赛事'}
 function normalizeChannelName(value){
  let name=String(value||'').trim().replace(/\s+/g,'')
  name=name.replace(/(高清|超清|FHD|HD|4K|备用)$/i,'')
@@ -410,13 +412,13 @@ $('#cloud-list').addEventListener('click',async event=>{
 window.addEventListener('beforeunload',()=>{if(webDavSessionToken&&window.velaWindow?.webDavClose)void window.velaWindow.webDavClose({token:webDavSessionToken})})
 $('#go-live').addEventListener('click',()=>page('电视直播'))
 function render(){
- const visibleGroups=groups
- const list=channels.filter(c=>c.group===selectedGroup&&(currentPage!=='体育赛事'||['体育频道','赛事'].includes(c.group))&&(!$('#search').value||c.name.toLowerCase().includes($('#search').value.toLowerCase()))).sort((a,b)=>Number(favorites.has(b.name))-Number(favorites.has(a.name))||compareChannelNames(a.name,b.name))
- const all=visibleGroups
- $('#group-list').innerHTML=all.map(g=>'<button class="group-button '+(selectedGroup===g[0]?'selected':'')+'" data-group="'+g[0]+'">'+groupShortLabels[g[0]]+' <small>'+(g[0]==='全部体育'?channels.length:channels.filter(c=>c.group===g[0]).length)+'</small></button>').join('')
+ const sportsPage=currentPage==='体育赛事'
+ const all=sportsPage?sportsGroups:groups
+ const list=channels.filter(c=>(sportsPage?sportsCategory(c)===selectedGroup:c.group===selectedGroup)&&(!$('#search').value||c.name.toLowerCase().includes($('#search').value.toLowerCase()))).sort((a,b)=>Number(favorites.has(b.name))-Number(favorites.has(a.name))||compareChannelNames(a.name,b.name))
+ $('#group-list').innerHTML=all.map(g=>'<button class="group-button '+(selectedGroup===g[0]?'selected':'')+'" data-group="'+g[0]+'">'+(sportsPage?g[1]:groupShortLabels[g[0]])+' <small>'+(sportsPage?channels.filter(c=>sportsCategory(c)===g[0]).length:channels.filter(c=>c.group===g[0]).length)+'</small></button>').join('')
  document.querySelectorAll('[data-group]').forEach(b=>b.addEventListener('click',()=>{selectedGroup=b.dataset.group;render()}))
  $('#group-title').textContent=(all.find(g=>g[0]===selectedGroup)||all[0])[1];$('#channel-count').textContent=list.length+' 个频道'
- $('#channel-grid').innerHTML=list.length?list.map(c=>'<div class="channel-card"><button class="channel-play" data-name="'+escapeHtml(c.name)+'" data-routes="'+encodeURIComponent(JSON.stringify(c.routes))+'"><span class="channel-logo"><span class="logo-fallback">'+escapeHtml(channelMark(c.name))+'</span>'+((c.logo||resolveChannelLogo(c.name))?'<img data-logo-src="'+escapeHtml(c.logo||resolveChannelLogo(c.name))+'" data-logo-fallback="'+escapeHtml(c.logo&&resolveChannelLogo(c.name)?resolveChannelLogo(c.name):'')+'" alt="" loading="lazy" decoding="async">':'')+'</span><b>'+escapeHtml(c.name)+'</b>'+(c.routes.length>1?'<small class="route-count">'+c.routes.length+'源</small>':'')+'</button><button class="favorite-toggle" data-name="'+escapeHtml(c.name)+'" aria-label="收藏频道">'+(favorites.has(c.name)?'★':'☆')+'</button></div>').join(''):'<div class="channel-empty-state"><b>'+(currentPage==='体育赛事'?'暂时没有可用赛事频道':'没有找到匹配频道')+'</b><span>'+(currentPage==='体育赛事'?'赛事源暂未返回可播放频道，请稍后刷新。':'试试其他关键词或切换频道分类。')+'</span></div>'
+ $('#channel-grid').innerHTML=list.length?list.map(c=>'<div class="channel-card"><button class="channel-play" data-name="'+escapeHtml(c.name)+'" data-routes="'+encodeURIComponent(JSON.stringify(c.routes))+'"><span class="channel-logo"><span class="logo-fallback">'+escapeHtml(channelMark(c.name))+'</span>'+((c.logo||resolveChannelLogo(c.name))?'<img data-logo-src="'+escapeHtml(c.logo||resolveChannelLogo(c.name))+'" data-logo-fallback="'+escapeHtml(c.logo&&resolveChannelLogo(c.name)?resolveChannelLogo(c.name):'')+'" alt="" loading="lazy" decoding="async">':'')+'</span><b>'+escapeHtml(c.name)+'</b>'+(c.routes.length>1?'<small class="route-count">'+c.routes.length+'源</small>':'')+'</button><button class="favorite-toggle" data-name="'+escapeHtml(c.name)+'" aria-label="收藏频道">'+(favorites.has(c.name)?'★':'☆')+'</button></div>').join(''):'<div class="channel-empty-state"><b>'+(sportsPage?'暂时没有可用赛事频道':'没有找到匹配频道')+'</b><span>'+(sportsPage?'该分类暂时没有可用赛事内容，请稍后刷新。':'试试其他关键词或切换频道分类。')+'</span></div>'
  hydrateChannelLogos($('#channel-grid'))
  document.querySelectorAll('.channel-play').forEach(b=>b.addEventListener('click',()=>{const routes=JSON.parse(decodeURIComponent(b.dataset.routes));closeLiveGuide();play(routes[0],b.dataset.name,routes)}))
  document.querySelectorAll('.favorite-toggle').forEach(b=>b.addEventListener('click',()=>{const name=b.dataset.name;if(favorites.has(name))favorites.delete(name);else favorites.add(name);try{localStorage.setItem('vela-favorites',JSON.stringify([...favorites]))}catch{}render()}))
@@ -473,7 +475,7 @@ async function loadLive(force=false,sportsOnly=false){
  if(cachedFeeds.length){
   channels=mirrorCctvFiveIntoCctvGroup(mergeLiveFeeds(cachedFeeds.map(feed=>parseM3U(feed.text))))
   loadedFeedMode=mode
-  selectedGroup=sportsOnly?(channels.some(channel=>channel.group==='赛事')?'赛事':'体育频道'):groups[0][0]
+  selectedGroup=sportsOnly?'足球':groups[0][0]
   $('#live-updated').textContent=formatLiveUpdateLabel(cachedFeeds)
   render();maybeStartDefaultLive()
  }else if(!channels.length){
@@ -487,13 +489,13 @@ async function loadLive(force=false,sportsOnly=false){
   channels=mirrorCctvFiveIntoCctvGroup(mergeLiveFeeds(feeds.map(feed=>parseM3U(feed.text))))
   if(!channels.length)throw new Error('直播源没有解析到可用频道')
   loadedFeedMode=mode
-  selectedGroup=sportsOnly?(channels.some(channel=>channel.group==='赛事')?'赛事':'体育频道'):groups[0][0]
+  selectedGroup=sportsOnly?'足球':groups[0][0]
   $('#live-updated').textContent=formatLiveUpdateLabel(feeds)
   render();maybeStartDefaultLive()
  }else if(sportsOnly){
   // Never leave the previous live-channel list on screen when the sports feed is empty or unavailable.
   channels=[]
-  selectedGroup='体育频道'
+  selectedGroup='其他赛事'
   loadedFeedMode=mode
   liveAutoStartPending=false
   $('#live-updated').textContent='赛事源暂不可用或尚无可播放频道'
@@ -588,7 +590,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
  }
  $('#switch-route').hidden=currentRoutes.length<2
  $('#switch-route').textContent='切换线路（'+(currentRouteIndex+1)+'/'+currentRoutes.length+'）'
- const livePlayback=mode==='live'&&(currentPage==='电视直播'||currentPage==='体育赛事');const v=$('#video');$('#player-overlay').hidden=false;$('#live-playback-dock').hidden=false;$('#live-dock-channel').textContent=name;$('#live-playback-dock .live-status').textContent=mode==='live'?'● 直播中':'● 正在播放';document.documentElement.classList.toggle('live-playback',livePlayback);document.documentElement.classList.remove('live-playback-dock-hidden');videoFitMode=localStorage.getItem('vela-fit-mode')==='cover'?'cover':'contain';v.style.objectFit=videoFitMode;syncVideoFitControls();document.documentElement.classList.remove('player-chrome-hidden');document.documentElement.classList.remove('first-frame-confirmed');document.documentElement.classList.add('first-frame-pending');showPlayerChrome();showBrand();if(livePlayback){showLiveDock();$('#live-empty').hidden=true;if(window.velaWindow&&!playbackWindowState)playbackWindowState=await window.velaWindow.enterPlayback()}$('#playing-name').textContent=name;$('#player-message').textContent='正在连接线路 '+(currentRouteIndex+1)+'/'+currentRoutes.length+'…'
+ const livePlayback=mode==='live'&&(currentPage==='电视直播'||currentPage==='体育赛事');const v=$('#video');$('#player-overlay').hidden=false;$('#live-playback-dock').hidden=false;$('#live-dock-channel').textContent=name;$('#live-playback-dock .live-status').textContent=mode==='live'?'● 直播中':'● 正在播放';document.documentElement.classList.toggle('live-playback',livePlayback);document.documentElement.classList.remove('live-playback-dock-hidden','player-main-dock-visible');videoFitMode=localStorage.getItem('vela-fit-mode')==='cover'?'cover':'contain';v.style.objectFit=videoFitMode;syncVideoFitControls();document.documentElement.classList.remove('player-chrome-hidden');document.documentElement.classList.remove('first-frame-confirmed');document.documentElement.classList.add('first-frame-pending');showPlayerChrome();showBrand();if(livePlayback){showLiveDock();$('#live-empty').hidden=true;if(window.velaWindow&&!playbackWindowState)playbackWindowState=await window.velaWindow.enterPlayback()}$('#playing-name').textContent=name;$('#player-message').textContent='正在连接线路 '+(currentRouteIndex+1)+'/'+currentRoutes.length+'…'
  if(hls){hls.destroy();hls=null}v.onerror=null;v.onloadeddata=null;v.onplaying=null;v.onwaiting=null;v.pause();v.removeAttribute('src');v.load()
  armPlaybackWatchdogs(v,sessionToken,mode)
  v.onerror=()=>failCurrentRoute('当前线路解码或网络错误。',sessionToken)
@@ -631,14 +633,14 @@ function renderHomeResumeShelf(){
 }
 $('#video').addEventListener('timeupdate',()=>{const video=$('#video');if(!currentPlaybackMeta||video.paused||!Number.isFinite(video.currentTime)||video.currentTime<1)return;const segment=(currentPlaybackMeta.adSegments||[]).find(item=>Number.isFinite(item.start)&&Number.isFinite(item.end)&&video.currentTime>=item.start&&video.currentTime<item.end&&classifyAdEvidence({confirmedAd:item.confirmedAd===true,independentSegment:item.independentSegment===true,confidence:Number(item.confidence)||0}).action==='skip-independent-ad');if(segment&&Number.isFinite(segment.end)&&segment.end>video.currentTime){video.currentTime=segment.end;$('#player-message').textContent='已跳过经确认的独立广告片段。';}const now=Date.now();if(now-lastHistoryWrite<5000)return;lastHistoryWrite=now;const history=readLocalPlaybackHistory(),key=currentPlaybackMeta.kind+'|'+currentPlaybackMeta.url,record={...currentPlaybackMeta,position:video.currentTime,duration:Number.isFinite(video.duration)?video.duration:0,updatedAt:now};writeLocalPlaybackHistory([record,...history.filter(row=>row.kind+'|'+row.url!==key)])})
 renderHomeResumeShelf()
-async function close(){clearInterval(primaryRouteRecheckTimer);primaryRouteRecheckTimer=null;clearTimeout(chromeIdleTimer);clearTimeout(volumeToastTimer);clearTimeout(zapCommitTimer);clearTimeout(zapToastTimer);lastChromePointer=null;$('#live-playback-dock').hidden=true;document.documentElement.classList.remove('player-chrome-hidden','live-playback-dock-hidden','live-playback','playback-vod','first-frame-pending','first-frame-confirmed','live-guide-over-player','live-dock-hidden');clearPlaybackWatchdogs();playbackSession.invalidate();if(hls){hls.destroy();hls=null}const v=$('#video');v.onerror=null;v.onplaying=null;v.onwaiting=null;v.onloadeddata=null;v.pause();v.removeAttribute('src');v.load();currentRoutes=[];currentRouteIndex=0;routeLatencies.clear();currentPlaybackMeta=null;$('#live-dock-channel').textContent='';$('#route-bar').replaceChildren();$('#player-message').textContent='';closeLiveGuide();const savedWindowState=playbackWindowState;playbackWindowState=null;try{if(savedWindowState&&window.velaWindow)await window.velaWindow.restoreWindow(savedWindowState)}catch(error){console.warn('[VELA] Playback window restore failed',error)}finally{$('#player-overlay').hidden=true;showBrand();if(currentPage==='电视直播'||currentPage==='体育赛事'){$('#live-empty').hidden=false;if(currentPage==='电视直播')openLiveGuide()}}}
+async function close(){clearInterval(primaryRouteRecheckTimer);primaryRouteRecheckTimer=null;clearTimeout(chromeIdleTimer);clearTimeout(volumeToastTimer);clearTimeout(zapCommitTimer);clearTimeout(zapToastTimer);lastChromePointer=null;$('#live-playback-dock').hidden=true;document.documentElement.classList.remove('player-chrome-hidden','live-playback-dock-hidden','live-playback','playback-vod','first-frame-pending','first-frame-confirmed','live-guide-over-player','live-dock-hidden','player-main-dock-visible');clearPlaybackWatchdogs();playbackSession.invalidate();if(hls){hls.destroy();hls=null}const v=$('#video');v.onerror=null;v.onplaying=null;v.onwaiting=null;v.onloadeddata=null;v.pause();v.removeAttribute('src');v.load();currentRoutes=[];currentRouteIndex=0;routeLatencies.clear();currentPlaybackMeta=null;$('#live-dock-channel').textContent='';$('#route-bar').replaceChildren();$('#player-message').textContent='';closeLiveGuide();const savedWindowState=playbackWindowState;playbackWindowState=null;try{if(savedWindowState&&window.velaWindow)await window.velaWindow.restoreWindow(savedWindowState)}catch(error){console.warn('[VELA] Playback window restore failed',error)}finally{$('#player-overlay').hidden=true;showBrand();if(currentPage==='电视直播'||currentPage==='体育赛事'){$('#live-empty').hidden=false;if(currentPage==='电视直播')openLiveGuide()}}}
 async function returnToVelaHome(){if(!$('#player-overlay').hidden)await close();closeLiveGuide();page('首页');showBrand()}
 $('#live-home-button').addEventListener('click',()=>{void returnToVelaHome()})
 $('#close-player').addEventListener('click',()=>{void close()})
 $('#choose-other-channel').addEventListener('click',()=>{if($('#live-guide').hidden)openLiveGuide();else closeLiveGuide()})
 document.addEventListener('pointerdown',event=>{const panel=$('#live-guide');if(!panel.hidden&&!$('#player-overlay').hidden&&!panel.contains(event.target)&&!$('#choose-other-channel').contains(event.target))closeLiveGuide()},{capture:true})
 $('#switch-route').addEventListener('click',()=>{if(currentRoutes.length<2)return;autoRoute=false;currentRouteIndex=(currentRouteIndex+1)%currentRoutes.length;play(currentRoutes[currentRouteIndex],$('#playing-name').textContent,currentRoutes,activePlaybackMode)})
-document.addEventListener('keydown',e=>{if(e.key==='Home'&&!e.target?.matches('input,textarea,select,[contenteditable="true"]')){e.preventDefault();void returnToVelaHome();return}if(['Escape','Backspace','BrowserBack','GoBack'].includes(e.key)){if(!$('#route-options')?.hidden){e.preventDefault();$('#route-options').hidden=true;return}if(!$('#live-guide').hidden){e.preventDefault();closeLiveGuide();return}if(!$('#player-overlay').hidden){e.preventDefault();if(document.documentElement.classList.contains('player-chrome-hidden'))showPlayerChrome();else void close();return}}if(e.key==='ArrowLeft'&&!$('#live-view').hidden&&(e.target===document.body||!$('#player-overlay').hidden)){e.preventDefault();openLiveGuide();}if(e.key==='/'&&document.activeElement!==$('#search')){$('#search').focus();e.preventDefault()}})
+document.addEventListener('keydown',e=>{if(e.key==='Home'&&!e.target?.matches('input,textarea,select,[contenteditable="true"]')){e.preventDefault();void returnToVelaHome();return}if(['Escape','Backspace','BrowserBack','GoBack'].includes(e.key)){if(!$('#route-options')?.hidden){e.preventDefault();$('#route-options').hidden=true;return}if(!$('#live-guide').hidden){e.preventDefault();closeLiveGuide();return}if(!$('#player-overlay').hidden){e.preventDefault();if(document.documentElement.classList.contains('player-chrome-hidden')){showPlayerChrome();return}if(!document.documentElement.classList.contains('player-main-dock-visible')){document.documentElement.classList.add('player-main-dock-visible');showPlayerChrome();return}void close();return}}if(e.key==='ArrowLeft'&&!$('#live-view').hidden&&(e.target===document.body||!$('#player-overlay').hidden)){e.preventDefault();openLiveGuide();}if(e.key==='/'&&document.activeElement!==$('#search')){$('#search').focus();e.preventDefault()}})
 
 document.addEventListener('keydown',e=>{
  if(!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.key)||!$('#player-overlay').hidden)return

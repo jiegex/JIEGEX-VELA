@@ -1720,3 +1720,60 @@ html.live-playback #app > .floating-dock{display:flex!important;visibility:visib
 @media(max-width:1100px){.daily-catalog-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
 @media(max-width:760px){.daily-catalog-wall{padding:14px}.daily-catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 9px}}
 @media(max-width:420px){.daily-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+
+/* VELA Web polish: sports is a distinct page with three audience-first categories. */
+#live-view.sports-view .live-guide{width:clamp(420px,42vw,720px)!important}
+#live-view.sports-view .live-guide-head .live-guide-brand b{font-size:15px!important;letter-spacing:.02em!important}
+#live-view.sports-view #group-list{gap:7px!important}
+#live-view.sports-view .group-button{min-height:44px!important;font-size:13px!important;font-weight:650!important}
+#live-view.sports-view .group-button small{font-size:11px!important;color:rgba(229,238,240,.72)!important}
+#live-view.sports-view .channel-empty-state{grid-column:1/-1;min-height:220px;display:grid;place-content:center;text-align:center;gap:10px;color:rgba(245,249,250,.9)}
+#live-view.sports-view .channel-empty-state span{font-size:12px;color:rgba(221,233,236,.68)}
+#live-view:not(.sports-view) .live-guide{width:clamp(320px,34vw,560px)!important;min-width:min(320px,92vw)!important}
+#live-view .live-guide-head .live-guide-brand img{display:none!important}
+#live-view .live-guide-edge{right:-44px!important;width:44px!important}
+#live-view .live-guide-edge .sail-edge{stroke:url(#sail-champagne)!important;stroke-width:1px!important}
+
+/* The main four-module Dock is opt-in during playback: Back reveals it on demand. */
+html.live-playback #app > .floating-dock{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html.live-playback.player-main-dock-visible #app > .floating-dock{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+html.live-playback #app > #live-playback-dock{bottom:calc(16px + env(safe-area-inset-bottom))!important}
+html.live-playback #playback-brand{display:none!important}
+#app > #live-playback-dock .route-bar{display:flex!important;align-items:center!important;gap:5px!important;flex:0 1 auto!important;min-width:0!important;max-width:210px!important;overflow:visible!important}
+#app > #live-playback-dock .route-summary,#app > #live-playback-dock .route-mode{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-width:58px!important;max-width:82px!important;height:30px!important;min-height:30px!important;padding:0 8px!important;box-sizing:border-box!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:10px!important;line-height:1!important}
+#app > #live-playback-dock .route-chip{flex:0 0 auto!important;min-width:72px!important;max-width:100%!important;white-space:nowrap!important}
+#app > #live-playback-dock .route-options{min-width:min(300px,calc(100vw - 24px))!important;max-width:min(420px,calc(100vw - 24px))!important}
+#catalog-view{padding-bottom:calc(190px + env(safe-area-inset-bottom))!important}
+#catalog-content .vod-grid{padding-bottom:112px!important}
+#catalog-content .daily-catalog-wall{margin-bottom:132px!important}
+#catalog-content .vod-category-menu button small{font-size:12px!important;font-weight:600!important;color:#365c68!important}
+#catalog-content .vod-category-menu button{font-size:14px!important;font-weight:650!important;color:#234b5a!important}
+
+/* Sea-mist-white source dialog: no duplicate file picker, compact when content fits. */
+#catalog-content .vod-import-panel{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;z-index:1501!important;width:min(680px,calc(100vw - 28px))!important;max-height:calc(100dvh - 32px)!important;overflow:auto!important;overscroll-behavior:contain!important;padding:24px!important;border:1px solid rgba(91,139,151,.30)!important;border-radius:22px!important;background:linear-gradient(145deg,#fbfdfc 0%,#edf5f4 58%,#e7f0f1 100%)!important;box-shadow:0 28px 90px rgba(12,38,52,.34)!important;color:#173f50!important}
+#catalog-content .vod-import-panel header b{color:#173f50!important;font-size:17px!important}
+#catalog-content .vod-import-fields{gap:13px!important}
+#catalog-content .vod-import-fields label{color:#315b68!important;font-size:12px!important;font-weight:650!important}
+#catalog-content .vod-import-fields input,#catalog-content .vod-import-fields select{min-height:42px!important;border:1px solid rgba(55,101,115,.34)!important;border-radius:10px!important;background:#fff!important;color:#173f50!important;padding:9px 12px!important;box-sizing:border-box!important}
+#catalog-content .vod-import-fields button[data-vod-open-file]{justify-self:start!important;min-height:38px!important;padding:0 14px!important;border:1px solid rgba(174,137,82,.44)!important;border-radius:10px!important;background:rgba(255,255,255,.88)!important;color:#234b57!important}
+#catalog-content .vod-import-panel footer{display:flex!important;justify-content:flex-end!important;gap:10px!important;margin-top:12px!important}
+#catalog-content .vod-import-panel footer button{min-height:40px!important;padding:0 14px!important;border:1px solid rgba(55,101,115,.24)!important;border-radius:11px!important;background:#fff!important;color:#234b57!important}
+#catalog-content .vod-import-panel footer [data-vod-save-source]{background:#234b57!important;color:#fff!important}
+#catalog-content .vod-import-panel button:focus-visible,#catalog-content .vod-import-panel input:focus-visible,#catalog-content .vod-import-panel select:focus-visible{outline:1px solid #c99a59!important;outline-offset:1px!important;box-shadow:0 0 0 2px rgba(201,154,89,.16)!important}
+
+/* Cinema detail: wide still, single primary play action, compact horizontal source rail. */
+#catalog-content .vod-detail-panel{width:min(1040px,94vw)!important;max-height:min(88vh,900px)!important;overflow:auto!important;background:#0b1c2d!important}
+#catalog-content .vod-detail-backdrop{height:clamp(240px,38vh,390px)!important}
+#catalog-content .vod-detail-copy{padding:0 36px 18px!important}
+#catalog-content .vod-detail-copy h2{font-size:clamp(28px,4vw,46px)!important;letter-spacing:-.025em!important}
+#catalog-content .vod-detail-copy p{max-width:760px!important;color:rgba(235,242,244,.78)!important;line-height:1.7!important}
+#catalog-content .vod-detail-play{min-width:148px!important;min-height:48px!important;border-radius:999px!important;font-size:14px!important;font-weight:750!important}
+#catalog-content .vod-detail-description{max-width:760px;margin:4px 36px 18px;color:rgba(229,238,240,.78);font-size:13px;line-height:1.8}
+#catalog-content .vod-detail-cast{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 36px 20px}
+#catalog-content .vod-detail-cast span{display:flex;align-items:center;gap:7px;padding:6px 10px;border:1px solid rgba(231,199,139,.18);border-radius:999px;color:rgba(238,244,245,.82);font-size:11px}
+#catalog-content .vod-detail-cast i{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:linear-gradient(145deg,#e8d1a7,#7896a0);color:#173342;font-size:10px;font-style:normal;font-weight:700}
+#catalog-content .vod-detail-route-track{display:flex!important;flex-direction:row!important;gap:12px!important;overflow-x:auto!important;overflow-y:hidden!important;padding:4px 0 12px!important;scroll-snap-type:x proximity}
+#catalog-content .vod-detail-route{flex:0 0 min(340px,78vw)!important;scroll-snap-align:start!important}
+#catalog-content .vod-detail-rail{padding:12px 36px 30px!important}
+@media(max-width:700px){#catalog-content .vod-import-panel{padding:16px!important}#catalog-content .vod-detail-copy{padding:0 18px 14px!important}#catalog-content .vod-detail-description,#catalog-content .vod-detail-cast{margin-left:18px!important;margin-right:18px!important}#catalog-content .vod-detail-rail{padding:10px 18px 22px!important}}

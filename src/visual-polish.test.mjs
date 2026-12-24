@@ -21,3 +21,34 @@ test('VOD discovery controls and empty-source guidance use customer-facing contr
   assert.match(catalog, /待本机首帧验证/)
   assert.doesNotMatch(catalog, /内置免 JAR、免 Cookie.*HTTP 状态：未测/)
 })
+
+
+test('sports page exposes football, basketball and other events as audience-first categories', async () => {
+  const shell = await read('./main.js')
+  assert.match(shell, /const sportsGroups =/)
+  assert.match(shell, /sportsCategory\(c\)===selectedGroup/)
+  assert.match(shell, /'🏅 体育频道'/)
+  assert.match(shell, /'⚽ 赛事直播'/)
+})
+
+test('playback main Dock is hidden until Back reveals it and posters clear the Dock', async () => {
+  const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
+  assert.match(shell, /player-main-dock-visible/)
+  assert.match(styles, /html\.live-playback #app > \.floating-dock\{display:none!important/)
+  assert.match(styles, /#catalog-view\{padding-bottom:calc\(190px/)
+})
+
+test('source import keeps one file picker and only two footer actions', async () => {
+  const catalog = await read('./vod-catalog.js')
+  assert.match(catalog, /data-vod-open-file aria-label/)
+  assert.match(catalog, /id="vod-source-file" type="file"[^>]*hidden/)
+  assert.match(catalog, /data-vod-open-qr>手机扫码传源/)
+  assert.match(catalog, /data-vod-save-source>保存并读取分类/)
+})
+
+test('poster cards open the detail page before playback', async () => {
+  const catalog = await read('./vod-catalog.js')
+  assert.match(catalog, /if\(card\)\{const item=activeItems\[Number\(card\.dataset\.vodItem\)\];if\(item\)openEpisodePicker\(root,item\)/)
+  assert.match(catalog, /vod-detail-description/)
+  assert.match(catalog, /vod-detail-route-track/)
+})
