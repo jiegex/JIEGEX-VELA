@@ -65,7 +65,7 @@ test("the approved VELA sail brand is retained while live playback stays waterma
 
 test("four primary destinations and the Family Cloud Harbor label stay consistent", () => {
   assert.match(web, /const pages = \\[\\['电视直播','◫'\\],\\['体育赛事','◎'\\],\\['影视点播','▱'\\],\\['家庭云港','▣'\\]\\]/);
-  assert.match(web, /data-home-page="家庭云港"><span>▥<\\/span><b>家庭云港<\\/b>/);
+  assert.ok(web.includes('data-home-page="家庭云港"><span>▥</span><b>家庭云港</b>'));
   assert.match(web, /data-extension-page="YouTube"/);
   assert.match(web, /data-extension-page="KTV"/);
   assert.match(web, /data-catalog-subcategory="短剧"/);
