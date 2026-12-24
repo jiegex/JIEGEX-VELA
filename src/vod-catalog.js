@@ -427,14 +427,14 @@ export function renderSourceHealthPanel(catalog=sourceCatalog) {
   }).join('')
   const publicRows=publicApis.map(api=>{
     const label=api.firstFrameStatus==='verified'&&api.samplePlaybackStatus==='first-frame-verified'?'真实首帧已验证':api.mediaSampleStatus==='byte-range-readable'?'媒体字节样本可读，真实首帧待测':'分类 / 详情 / 媒体 / 首帧待验证'
-    return '<li><b>'+esc(api.name||'公开 CMS 候选')+'</b><span>'+esc(label)+'</span></li>'
+    return '<li><b>'+esc(api.name||'公开 CMS 候选')+'</b><span>'+esc(label)+'</span><small>分类：'+esc(api.categoryStatus||'not-tested')+' · 详情：'+esc(api.detailStatus||'not-tested')+' · 播放地址：'+esc(api.playbackUrlStatus||'not-tested')+' · 字节样本：'+esc(api.mediaSampleStatus||'not-tested')+' · 首帧：'+esc(api.firstFrameStatus||'not-tested')+'</small></li>'
   }).join('')
   const environment=catalog?.probeEnvironment
   const environmentLabel=environment
     ? '探测环境：托管运行器，地区未假定；真实播放器首帧未执行；未采集网络身份。'
     : '当前没有可用的探测环境记录。'
   const rows=providerRows||'<li>暂无来源记录。</li>'
-  return '<details class="vod-source-health"><summary><span>来源健康度</span><small>配置可访问 '+reachable+'/'+providers.length+' · 候选 '+candidateCount+' · 字节样本可读 '+mediaReadable+' · 真实首帧 '+firstFrames+'</small></summary><div class="vod-source-health-body"><p>'+esc(environmentLabel)+'</p><p>接口可访问不等于媒体可播放；字节范围可读不等于播放器首帧成功。未经真实首帧验证的来源不会进入默认自动播放列表。</p><ul class="vod-health-providers">'+rows+'</ul>'+(publicRows?'<h4>公开 CMS 候选</h4><ul class="vod-health-public">'+publicRows+'</ul>':'')+'</div></details>'
+  return '<details class="vod-source-health"><summary><span>来源健康度</span><small>配置可访问 '+reachable+'/'+providers.length+' · 站点候选 '+candidateCount+' · 公开 CMS 候选 '+publicApis.length+' · 字节样本可读 '+mediaReadable+' · 真实首帧 '+firstFrames+'</small></summary><div class="vod-source-health-body"><p>'+esc(environmentLabel)+'</p><p>接口可访问不等于媒体可播放；字节范围可读不等于播放器首帧成功。未经真实首帧验证的来源不会进入默认自动播放列表。</p><ul class="vod-health-providers">'+rows+'</ul>'+(publicRows?'<h4>公开 CMS 候选</h4><ul class="vod-health-public">'+publicRows+'</ul>':'')+'</div></details>'
 }
 
 export function mountVodCatalog(category,root) {
