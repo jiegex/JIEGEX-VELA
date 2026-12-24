@@ -1691,3 +1691,28 @@ html.theme-dark .brand-logo-ink{display:none!important}
   .brand-logo-ink{width:100%!important;height:100%!important}
   .hero h1{font-size:clamp(36px,8.5vw,54px)!important}
 }
+
+
+.vod-source-health{margin:12px 0 18px;border:1px solid rgba(166,190,203,.18);border-radius:14px;background:rgba(9,24,38,.48);color:var(--vela-contrast-body,#c3d0d5);overflow:hidden}
+.vod-source-health>summary{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:12px 15px;cursor:pointer;list-style:none;color:var(--vela-contrast-strong,#f2f5f6)}
+.vod-source-health>summary::-webkit-details-marker{display:none}
+.vod-source-health>summary:after{content:'⌄';opacity:.72;font-size:18px}
+.vod-source-health[open]>summary:after{content:'⌃'}
+.vod-source-health>summary span{font-weight:650;letter-spacing:.02em}
+.vod-source-health>summary small{font-size:12px;color:var(--vela-contrast-muted,#91a6ad);text-align:right}
+.vod-source-health-body{padding:0 15px 14px;border-top:1px solid rgba(166,190,203,.12);font-size:12px;line-height:1.7}
+.vod-source-health-body>p{margin:10px 0;color:var(--vela-contrast-muted,#91a6ad)}
+.vod-health-providers,.vod-health-public,.vod-health-candidates{list-style:none;margin:0;padding:0}
+.vod-health-provider{padding:10px 0;border-top:1px solid rgba(166,190,203,.1)}
+.vod-health-provider>div{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.vod-health-provider>div b,.vod-health-candidates b,.vod-health-public b{color:var(--vela-contrast-strong,#f2f5f6);font-weight:600}
+.vod-health-provider>div span,.vod-health-candidates span,.vod-health-public span{color:var(--vela-contrast-muted,#91a6ad);text-align:right}
+.vod-health-provider>small,.vod-health-candidates small{display:block;margin-top:3px;color:var(--vela-contrast-muted,#91a6ad);font-size:11px}
+.vod-health-candidates{margin:7px 0 0 12px;padding-left:10px;border-left:1px solid rgba(166,190,203,.2)}
+.vod-health-candidates li,.vod-health-public li{padding:5px 0;display:grid;grid-template-columns:minmax(90px,1fr) minmax(130px,1.2fr);gap:4px 10px}
+.vod-health-candidates small{grid-column:1/-1}
+.vod-source-health-body h4{margin:12px 0 4px;color:var(--vela-contrast-strong,#f2f5f6);font-size:12px}
+.vod-health-public li{border-top:1px solid rgba(166,190,203,.1)}
+@media(max-width:680px){.vod-source-health>summary{align-items:flex-start;flex-wrap:wrap}.vod-source-health>summary small{text-align:left;width:100%}.vod-health-provider>div{align-items:flex-start;flex-direction:column;gap:2px}.vod-health-candidates li,.vod-health-public li{grid-template-columns:1fr}}
+
+.vod-health-public small{grid-column:1/-1;color:var(--vela-contrast-muted,#91a6ad);font-size:11px}

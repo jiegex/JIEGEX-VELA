@@ -3,7 +3,20 @@ name: VELA Windows portable ZIP build
 on:
   workflow_dispatch:
   push:
-    branches: [feat/native-dual-platform-foundation, feat/qr-source-transfer, feat/smart-buffer-first-frame, fix/vod-load-and-cinematic-navigation, fix/real-vod-only-and-working-menus]
+    branches: [main, feat/native-dual-platform-foundation, feat/qr-source-transfer, feat/smart-buffer-first-frame, fix/vod-load-and-cinematic-navigation, fix/real-vod-only-and-working-menus]
+    paths:
+      - 'src/**'
+      - 'sources/vod.json'
+      - 'public/index.html'
+      - 'public/brand/**'
+      - 'public/assets/**'
+      - 'electron/**'
+      - 'scripts/windows*'
+      - 'scripts/generate_windows_icon.py'
+      - 'scripts/test_windows_icon.py'
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/windows-desktop.yml'
   pull_request:
     branches: [main]
 
@@ -146,8 +159,18 @@ jobs:
           } finally {
             $archive.Dispose()
           }
+      - name: Generate SHA-256 checksum for the portable ZIP
+        shell: pwsh
+        run: |
+          $zip = Get-ChildItem -Path release -Filter "*-windows-x64.zip" | Sort-Object Name | Select-Object -First 1
+          if (!$zip) { throw "Windows x64 portable ZIP was not produced." }
+          $hash = (Get-FileHash -Path $zip.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  $($zip.Name)" | Set-Content -Path (Join-Path $PWD "release/SHA256SUMS.txt") -Encoding ascii
+          Get-Content (Join-Path $PWD "release/SHA256SUMS.txt")
       - uses: actions/upload-artifact@v4
         with:
           name: vela-windows-x64-unpack-and-run
-          path: release/*-windows-x64.zip
+          path: |
+            release/*-windows-x64.zip
+            release/SHA256SUMS.txt
           if-no-files-found: error

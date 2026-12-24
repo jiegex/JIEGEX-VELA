@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, parseM3u } from './vod-catalog.js'
+import { classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
 
 test('CMS V10 categories are read from class and class_list',()=>{
   assert.deepEqual(extractCmsCategories({class:[{type_id:1,type_name:'电影'},{type_id:2,type_name:'短剧'}]}),[
@@ -31,6 +31,30 @@ test('source board classification follows real category metadata before source l
   assert.equal(classifyBoard('通用 M3U 源','赛事轮播'),'影视直播')
   assert.equal(classifyBoard('短剧源','全部内容'),'短剧')
   assert.equal(classifyBoard('标准 CMS 源'),'影视点播')
+})
+
+test('source health panel separates readable bytes from real first-frame verification',()=>{
+  const html=renderSourceHealthPanel({
+    probeEnvironment:{kind:'github-hosted-runner',region:'not-assumed',firstFrameTesting:'not-performed',networkIdentity:'not-collected'},
+    publicCmsApis:[{name:'公开接口 A',categoryStatus:'readable',detailStatus:'readable',playbackUrlStatus:'present',mediaSampleStatus:'not-readable',firstFrameStatus:'not-tested',samplePlaybackStatus:'not-tested'}],
+    providers:[{
+      name:'东篱线路配置',configStatus:'reachable',candidateSites:4,categoryReadableSites:4,
+      detailReadableSites:4,playbackUrlSites:4,mediaReadableSites:1,verifiedSites:0,
+      samplePlaybackStatus:'not-tested',firstFrameStatus:'not-tested',
+      candidatePool:[{
+        name:'候选站点 A',verificationStatus:'media-sample-readable',
+        categoryStatus:'readable',detailStatus:'readable',playbackUrlStatus:'present',
+        mediaSampleStatus:'byte-range-readable',samplePlaybackStatus:'not-tested',firstFrameStatus:'not-tested'
+      }]
+    }]
+  })
+  assert.match(html,/来源健康度/)
+  assert.match(html,/公开 CMS 候选 1/)
+  assert.match(html,/媒体字节样本可读，真实首帧待测/)
+  assert.match(html,/首帧验证：0/)
+  assert.match(html,/地区未假定/)
+  assert.match(html,/未采集网络身份/)
+  assert.doesNotMatch(html,/真实首帧已验证/)
 })
 
 test('built-in source catalogue only admits real first-frame-verified cookie-free APIs', async()=>{

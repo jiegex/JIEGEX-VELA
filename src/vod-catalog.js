@@ -396,11 +396,52 @@ async function parseAndSaveImport({url='',content='',filename='',name='',forcedT
   }
   throw new Error('JSON 中没有可识别的 CMS API、UZ 站点或含真实播放地址的片单')
 }
+export function renderSourceHealthPanel(catalog=sourceCatalog) {
+  const providers=Array.isArray(catalog?.providers)?catalog.providers:[]
+  const publicApis=Array.isArray(catalog?.publicCmsApis)?catalog.publicCmsApis:[]
+  const reachable=providers.filter(provider=>provider.configStatus==='reachable').length
+  const candidateCount=providers.reduce((sum,provider)=>sum+Number(provider.candidateSites||0),0)
+  const mediaReadable=providers.reduce((sum,provider)=>sum+Number(provider.mediaReadableSites||0),0)
+  const firstFrames=providers.reduce((sum,provider)=>sum+Number(provider.verifiedSites||0),0)
+  const stageLabel=provider=>{
+    if(provider.requires_spider_jar)return '依赖本机插件，未启用'
+    if(provider.firstFrameStatus==='verified'&&provider.samplePlaybackStatus==='first-frame-verified')return '真实首帧已验证'
+    if(Number(provider.mediaReadableSites||0)>0)return '媒体字节样本可读，真实首帧待测'
+    if(provider.configStatus==='reachable')return '接口可访问，媒体 / 首帧待验证'
+    return '接口不可访问或尚未验证'
+  }
+  const candidateLabel=site=>{
+    const state=site.verificationStatus||'not-tested'
+    if(state==='media-sample-readable')return '媒体字节样本可读，真实首帧待测'
+    if(state==='first-frame-verified'&&site.firstFrameStatus==='verified')return '真实首帧已验证'
+    if(state==='detail-unavailable-or-invalid'||state==='detail-empty')return '详情接口待验证'
+    if(state==='detail-has-no-playback-url')return '未返回播放地址'
+    if(state==='list-unavailable-or-invalid'||state==='list-empty')return '分类列表待验证'
+    if(state==='not-tested'||state==='candidate-unverified')return '候选待测'
+    return '候选待核验'
+  }
+  const providerRows=providers.map(provider=>{
+    const pool=Array.isArray(provider.candidatePool)?provider.candidatePool:[]
+    const candidates=pool.map(site=>'<li><b>'+esc(site.name||'未命名候选')+'</b><span>'+esc(candidateLabel(site))+'</span><small>分类：'+esc(site.categoryStatus||'not-tested')+' · 详情：'+esc(site.detailStatus||'not-tested')+' · 播放地址：'+esc(site.playbackUrlStatus||'not-tested')+' · 首帧：'+esc(site.firstFrameStatus||'not-tested')+'</small></li>').join('')
+    return '<li class="vod-health-provider"><div><b>'+esc(provider.name||'未命名来源')+'</b><span>'+esc(stageLabel(provider))+'</span></div><small>接口：'+esc(provider.configStatus||'unknown')+' · 候选：'+Number(provider.candidateSites||0)+' · 分类可读：'+Number(provider.categoryReadableSites||0)+' · 详情可读：'+Number(provider.detailReadableSites||0)+' · 播放地址：'+Number(provider.playbackUrlSites||0)+' · 字节样本：'+Number(provider.mediaReadableSites||0)+' · 首帧验证：'+Number(provider.verifiedSites||0)+'</small>'+(candidates?'<ul class="vod-health-candidates">'+candidates+'</ul>':'')+'</li>'
+  }).join('')
+  const publicRows=publicApis.map(api=>{
+    const label=api.firstFrameStatus==='verified'&&api.samplePlaybackStatus==='first-frame-verified'?'真实首帧已验证':api.mediaSampleStatus==='byte-range-readable'?'媒体字节样本可读，真实首帧待测':'分类 / 详情 / 媒体 / 首帧待验证'
+    return '<li><b>'+esc(api.name||'公开 CMS 候选')+'</b><span>'+esc(label)+'</span><small>分类：'+esc(api.categoryStatus||'not-tested')+' · 详情：'+esc(api.detailStatus||'not-tested')+' · 播放地址：'+esc(api.playbackUrlStatus||'not-tested')+' · 字节样本：'+esc(api.mediaSampleStatus||'not-tested')+' · 首帧：'+esc(api.firstFrameStatus||'not-tested')+'</small></li>'
+  }).join('')
+  const environment=catalog?.probeEnvironment
+  const environmentLabel=environment
+    ? '探测环境：托管运行器，地区未假定；真实播放器首帧未执行；未采集网络身份。'
+    : '当前没有可用的探测环境记录。'
+  const rows=providerRows||'<li>暂无来源记录。</li>'
+  return '<details class="vod-source-health"><summary><span>来源健康度</span><small>配置可访问 '+reachable+'/'+providers.length+' · 站点候选 '+candidateCount+' · 公开 CMS 候选 '+publicApis.length+' · 字节样本可读 '+mediaReadable+' · 真实首帧 '+firstFrames+'</small></summary><div class="vod-source-health-body"><p>'+esc(environmentLabel)+'</p><p>接口可访问不等于媒体可播放；字节范围可读不等于播放器首帧成功。未经真实首帧验证的来源不会进入默认自动播放列表。</p><ul class="vod-health-providers">'+rows+'</ul>'+(publicRows?'<h4>公开 CMS 候选</h4><ul class="vod-health-public">'+publicRows+'</ul>':'')+'</div></details>'
+}
+
 export function mountVodCatalog(category,root) {
   if(root.dataset.vodMounted===category){refreshSourceMenu(root,category);if(window.velaPendingVodDetail&&typeof window.velaOpenVodDetail==='function'){const pending=window.velaPendingVodDetail;window.velaPendingVodDetail=null;window.velaOpenVodDetail(pending)}return}
   root._velaAbortController?.abort();root._velaQrUnsubscribe?.();root.dataset.qrListener='';window.velaWindow?.stopLanSourceTransfer?.();root.dataset.vodMounted=category
   const abortController=new AbortController();root._velaAbortController=abortController
-  root.innerHTML='<div class="vod-source-toolbar"><div class="vod-toolbar-title"><h2>'+esc(category==='电影'?'影视点播':category)+'</h2></div><div class="vod-source-discovery"><label class="vod-search-box"><span aria-hidden="true">⌕</span><input type="search" data-vod-search placeholder="搜索片名 / 演员 / 年份" aria-label="搜索当前片单"></label><label class="vod-source-switch-wrap"><span>当前源</span><select data-vod-source-switch aria-label="切换当前影视源"><option value="all">全部已导入来源</option><option value="none">尚未添加来源</option></select></label></div><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 导入</button><button type="button" data-vod-open-qr>▦ 扫码</button><button type="button" data-vod-open-file aria-label="从本机选择源文件">本机文件</button><input type="file" data-vod-file-picker accept=".json,.m3u,.m3u8,.txt,.js" hidden></div></div><p class="vod-compat-notice" data-vod-compat-notice hidden></p><div class="vod-category-menu" role="tablist" aria-label="当前生效源的真实分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div>'+sourceFormMarkup()+qrDialogMarkup()
+  root.innerHTML='<div class="vod-source-toolbar"><div class="vod-toolbar-title"><h2>'+esc(category==='电影'?'影视点播':category)+'</h2></div><div class="vod-source-discovery"><label class="vod-search-box"><span aria-hidden="true">⌕</span><input type="search" data-vod-search placeholder="搜索片名 / 演员 / 年份" aria-label="搜索当前片单"></label><label class="vod-source-switch-wrap"><span>当前源</span><select data-vod-source-switch aria-label="切换当前影视源"><option value="all">全部已导入来源</option><option value="none">尚未添加来源</option></select></label></div><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 导入</button><button type="button" data-vod-open-qr>▦ 扫码</button><button type="button" data-vod-open-file aria-label="从本机选择源文件">本机文件</button><input type="file" data-vod-file-picker accept=".json,.m3u,.m3u8,.txt,.js" hidden></div></div><div data-vod-source-health>${renderSourceHealthPanel()}</div><p class="vod-compat-notice" data-vod-compat-notice hidden></p><div class="vod-category-menu" role="tablist" aria-label="当前生效源的真实分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div>'+sourceFormMarkup()+qrDialogMarkup()
   root.parentElement?.classList.add('vod-experience-ready')
   window.velaOpenVodDetail=item=>openEpisodePicker(root,item)
   if(window.velaPendingVodDetail){const pending=window.velaPendingVodDetail;window.velaPendingVodDetail=null;Promise.resolve().then(()=>openEpisodePicker(root,pending))}
