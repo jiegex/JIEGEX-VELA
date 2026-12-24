@@ -36,11 +36,11 @@ test('source board classification follows real category metadata before source l
 test('source health panel separates readable bytes from real first-frame verification',()=>{
   const html=renderSourceHealthPanel({
     probeEnvironment:{kind:'github-hosted-runner',region:'not-assumed',firstFrameTesting:'not-performed',networkIdentity:'not-collected'},
+    publicCmsApis:[{name:'公开接口 A',categoryStatus:'readable',detailStatus:'readable',playbackUrlStatus:'present',mediaSampleStatus:'not-readable',firstFrameStatus:'not-tested',samplePlaybackStatus:'not-tested'}],
     providers:[{
       name:'东篱线路配置',configStatus:'reachable',candidateSites:4,categoryReadableSites:4,
       detailReadableSites:4,playbackUrlSites:4,mediaReadableSites:1,verifiedSites:0,
       samplePlaybackStatus:'not-tested',firstFrameStatus:'not-tested',
-      publicCmsApis:[{name:'公开接口 A',categoryStatus:'readable',detailStatus:'readable',playbackUrlStatus:'present',mediaSampleStatus:'not-readable',firstFrameStatus:'not-tested',samplePlaybackStatus:'not-tested'}],
       candidatePool:[{
         name:'候选站点 A',verificationStatus:'media-sample-readable',
         categoryStatus:'readable',detailStatus:'readable',playbackUrlStatus:'present',
