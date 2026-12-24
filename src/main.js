@@ -1,4 +1,5 @@
 import './style.css'
+import './styles/design-system.css'
 import { attachActivityListeners } from './input-events.js'
 import { RoutePreferenceStore, networkBucket, PLAYBACK_DOCK_MODULES, classifyAdEvidence, classifySourceHealth } from './playback-policy.js'
 import { createPlaybackSessionGuard } from './playback-session.js'
