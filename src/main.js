@@ -419,7 +419,7 @@ function formatLiveUpdateLabel(feeds){
 }
 async function loadLive(force=false,sportsOnly=false){
  const mode=sportsOnly?'sports':'all'
- if(loadedFeedMode===mode&&channels.length&&!force){render();return}
+ if(loadedFeedMode===mode&&channels.length&&!force){render();maybeStartDefaultLive();return}
  const urls=getLiveSourceUrls(sportsOnly)
  const cached=await Promise.all(urls.map(url=>readSourceCache(url)))
  const cachedFeeds=cached.map((text,index)=>isValidM3u(text)?{url:urls[index],text,fromCache:true}:null).filter(Boolean)
