@@ -604,7 +604,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
    currentRoutes=routesForProbe
    const best=currentRoutes[0];currentRouteIndex=currentRoutes.indexOf(url);renderRouteBar()
    if(autoRoute&&best&&best!==url&&$('#player-overlay').hidden===false)play(best,name,currentRoutes,mode)
-   else if(best===url)$('#player-message').textContent='测速完成 · 已优选最快线路'
+   else if(best===url&&!firstFrameSeen&&!/手动启动播放|暂未允许播放/.test($('#player-message').textContent))$('#player-message').textContent='测速完成，已优选线路 · 等待首帧…'
   })
  }
  $('#switch-route').hidden=currentRoutes.length<2
