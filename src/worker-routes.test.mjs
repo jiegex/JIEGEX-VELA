@@ -303,7 +303,7 @@ test("VELA VOD candidate proxy maps only the audited source IDs and adds CORS", 
   t.after(()=>{globalThis.fetch=originalFetch;if(originalCaches===undefined)delete globalThis.caches;else globalThis.caches=originalCaches});
   globalThis.fetch=async(url,init)=>{
     assert.equal(url,"https://360zy.com/api.php/seaxml/vod/?ac=list&pg=1");
-    assert.equal(init.redirect,"error");
+    assert.equal(init.redirect,"manual");
     assert.equal(init.headers["User-Agent"],"VELA/0.2.0 (+https://vela.jiegex.workers.dev)");
     assert.equal(init.headers.Referer,"https://360zy.com/");
     return Response.json({class:[{type_id:"1",type_name:"电影"}],list:[]});
@@ -322,7 +322,7 @@ test("VELA branch preview hosts expose the allowlisted VOD proxy without exposin
   t.after(()=>{globalThis.fetch=originalFetch;if(originalCaches===undefined)delete globalThis.caches;else globalThis.caches=originalCaches});
   globalThis.fetch=async(url,init)=>{
     assert.equal(url,"https://360zy.com/api.php/seaxml/vod/?ac=list&pg=1");
-    assert.equal(init.redirect,"error");
+    assert.equal(init.redirect,"manual");
     return Response.json({class:[{type_id:"1",type_name:"电影"}],list:[]});
   };
   const previewHost="https://fix-vela-910-web-ux-quality-gates-vela.jiegex.workers.dev";
