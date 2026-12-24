@@ -7,7 +7,7 @@ const vod = await readFile(new URL("./vod-catalog.js", import.meta.url), "utf8")
 const style = await readFile(new URL("./style.css", import.meta.url), "utf8");
 const android = await readFile(new URL("../android/app/src/main/java/com/jiegex/vela/tv/MainActivity.kt", import.meta.url), "utf8");
 const velaBrand = await readFile(new URL("../public/brand/vela-app-icon.svg", import.meta.url), "utf8");
-const velaWordmark = await readFile(new URL("../public/brand/vela-wordmark.svg", import.meta.url), "utf8");
+const velaWordmark = await readFile(new URL("../public/brand/vela-wordmark.webp", import.meta.url));
 
 const groups = ["央视频道", "卫视频道", "国际频道", "体育频道", "赛事"];
 
@@ -44,7 +44,7 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
 
 test("the approved VELA sail brand is retained while live playback stays watermark-free", () => {
   assert.doesNotMatch(web, /JGX-night\.png/);
-  assert.match(web, /src="\.\/brand\/vela-wordmark\.svg"/);
+  assert.match(web, /src="\.\/brand\/vela-wordmark\.webp"/);
   assert.match(web, /alt="VELA"/);
   assert.match(style, /#live-view \.channel-grid\{[^}]*grid-template-columns:minmax\(0,1fr\)!important/);
   assert.match(style, /#live-view \.channel-play b\{[^}]*white-space:nowrap/);
