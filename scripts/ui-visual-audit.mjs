@@ -139,6 +139,8 @@ try {
         await assertPlayerExited('Switching to sports')
         await page.locator('.floating-dock [data-home-page="电视直播"]').click()
         await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
+        await page.keyboard.press('Escape')
+        await page.locator('#floating-dock').waitFor({state:'visible',timeout:2000})
         await page.locator('.floating-dock [data-home-page="影视点播"]').click()
         await assertPlayerExited('Switching to VOD')
         await page.locator('.floating-dock [data-home-page="家庭云港"]').click()
