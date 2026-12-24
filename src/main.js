@@ -536,12 +536,13 @@ async function probeRoute(url){
 }
 async function play(url,name,routes=[url],mode='live',meta={}){
  if(!Object.keys(meta).length&&currentPlaybackMeta&&currentPlaybackMeta.kind===(mode==='live'?'live':'vod'))meta=currentPlaybackMeta
- currentPlaybackMeta={kind:mode==='live'?'live':'vod',title:mode==='live'?String(name||''):String(meta.title||name||''),url:String(url),poster:meta.poster||'',year:meta.year||'',episode:meta.episode||'',episodes:Array.isArray(meta.episodes)?meta.episodes.slice(0,80):[],source:meta.source||'',resumePosition:Number(meta.resumePosition)||0,duration:0,position:0,updatedAt:Date.now()}
+ currentPlaybackMeta={kind:mode==='live'?'live':'vod',title:mode==='live'?String(name||''):String(meta.title||name||''),url:String(url),poster:meta.poster||'',year:meta.year||'',episode:meta.episode||'',episodes:Array.isArray(meta.episodes)?meta.episodes.slice(0,80):[],adSegments:Array.isArray(meta.adSegments)?meta.adSegments.filter(item=>item&&Number.isFinite(item.start)&&Number.isFinite(item.end)&&item.end>item.start).slice(0,100):[],source:meta.source||'',resumePosition:Number(meta.resumePosition)||0,duration:0,position:0,updatedAt:Date.now()}
  clearPlaybackWatchdogs()
  activePlaybackMode=mode
  const sessionToken=playbackSession.begin()
  clearInterval(primaryRouteRecheckTimer);primaryRouteRecheckTimer=null
- currentRoutes=routePreferenceStore.orderRoutes(name,routes.length?routes:[url],{bucket:currentNetworkBucket,manualRouteId:autoRoute?null:url}).sort((a,b)=>Number(Boolean(safetyFor(name,a).suspectedAd))-Number(Boolean(safetyFor(name,b).suspectedAd)))
+ currentRoutes=routePreferenceStore.orderRoutes(name,routes.length?routes:[url],{bucket:currentNetworkBucket,manualRouteId:autoRoute?null:url})
+ if(autoRoute)currentRoutes.sort((a,b)=>Number(Boolean(safetyFor(name,a).suspectedAd))-Number(Boolean(safetyFor(name,b).suspectedAd)))
  if(!currentRoutes.length){$('#player-message').textContent='该频道的线路均已被本机精准屏蔽；可在线路菜单撤销屏蔽。';return}
  const rememberedRoute=routePreferenceStore.preferredRoute(name,{bucket:currentNetworkBucket})
  if(autoRoute&&rememberedRoute&&currentRoutes.includes(rememberedRoute))url=rememberedRoute
@@ -588,7 +589,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
   $('#player-message').textContent='智能直播缓冲 · '+profile.tier+' 设备档位'
  }else $('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'
 }
-window.addEventListener('vela:play-vod',event=>{const detail=event.detail||{};if(detail.url)play(detail.url,detail.title||'影视播放',[detail.url],'vod',{title:detail.itemTitle||detail.title,poster:detail.poster,year:detail.year,episode:detail.episode,episodes:detail.episodes,source:detail.source,resumePosition:detail.resumePosition})})
+window.addEventListener('vela:play-vod',event=>{const detail=event.detail||{};if(detail.url)play(detail.url,detail.title||'影视播放',[detail.url],'vod',{title:detail.itemTitle||detail.title,poster:detail.poster,year:detail.year,episode:detail.episode,episodes:detail.episodes,source:detail.source,adSegments:detail.adSegments,resumePosition:detail.resumePosition})})
 function readLocalPlaybackHistory(){try{const value=JSON.parse(localStorage.getItem('vela-playback-history')||'[]');return Array.isArray(value)?value.filter(row=>row&&typeof row.url==='string'&&/^https?:\/\//i.test(row.url)):[]}catch{return []}}
 function writeLocalPlaybackHistory(rows){try{localStorage.setItem('vela-playback-history',JSON.stringify(rows.slice(0,30)))}catch{}}
 function recordPlaybackStarted(video){if(!currentPlaybackMeta||!video||video.readyState<2)return;const history=readLocalPlaybackHistory(),record={...currentPlaybackMeta,duration:Number.isFinite(video.duration)?video.duration:0,position:Number.isFinite(video.currentTime)?video.currentTime:0,updatedAt:Date.now()};const key=record.kind+'|'+record.url;writeLocalPlaybackHistory([record,...history.filter(row=>row.kind+'|'+row.url!==key)]);renderHomeResumeShelf()}
