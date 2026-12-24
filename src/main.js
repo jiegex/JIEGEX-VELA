@@ -55,7 +55,7 @@ app.innerHTML = `
 <nav class="floating-dock" id="floating-dock" aria-label="VELA 主导航"><button data-home-page="电视直播"><span>▣</span><b>电视直播</b></button><button data-home-page="体育赛事"><span>◉</span><b>体育赛事</b></button><button data-home-page="影视点播"><span>▧</span><b>影视点播</b></button><button data-home-page="本地与 NAS"><span>▥</span><b>本地与 NAS</b></button></nav>
  <div class="player-overlay" id="player-overlay" hidden><div class="player-window"><div class="player-top"><b id="playing-name" class="visually-hidden">正在播放</b><div class="player-actions"><button id="switch-route" hidden aria-hidden="true" tabindex="-1">切换线路</button><button id="fit-mode-top" type="button" aria-label="切换画面适应方式">适应</button><button id="close-player">✕</button></div></div><video id="video" autoplay playsinline></video><section id="live-playback-dock" class="live-playback-dock" hidden aria-label="直播播放控制"><button id="play-toggle" type="button" aria-label="暂停播放">Ⅱ 暂停</button><span class="live-status" aria-label="直播中">● 直播中</span><b id="live-dock-channel">正在播放</b><div id="route-bar" class="route-bar"></div><button id="fit-mode-dock" type="button" aria-label="切换画面适应方式">适应</button><div class="live-volume-control"><button id="live-volume-toggle" type="button" aria-label="展开音量与静音控制" aria-expanded="false">🔊</button><input id="live-volume-slider" type="range" min="0" max="100" step="5" value="100" aria-label="直播音量"><span id="live-volume-value" aria-live="polite">100%</span></div><button id="live-home-button" type="button" aria-label="退出播放并返回主页">⌂ 主页</button><button id="choose-other-channel" type="button" aria-expanded="false">返回选台</button><span id="player-message" class="playback-status" aria-live="polite"></span></section></div></div>`
 const $ = s => document.querySelector(s)
-let channels=[], selectedGroup='央视频道', hls=null, hlsModulePromise=null, currentRoutes=[], currentRouteIndex=0, routeLatencies=new Map(), autoRoute=true, currentPage='首页', loadedFeedMode=null
+let channels=[], selectedGroup='央视频道', hls=null, hlsModulePromise=null, currentRoutes=[], currentRouteIndex=0, routeLatencies=new Map(), autoRoute=true, currentPage='首页', loadedFeedMode=null, primaryRouteRecheckTimer=null
 let brandTimer=null
 let chromeIdleTimer=null
 let playbackWindowState=null
@@ -479,7 +479,17 @@ async function play(url,name,routes=[url],mode='live',meta={}){
  clearPlaybackWatchdogs()
  activePlaybackMode=mode
  const sessionToken=playbackSession.begin()
+ clearInterval(primaryRouteRecheckTimer);primaryRouteRecheckTimer=null
  currentRoutes=routes.length?routes:[url];currentRouteIndex=Math.max(0,currentRoutes.indexOf(url));renderRouteBar()
+ // Recheck the preferred route quietly while a backup is playing; never interrupt the active picture.
+ const preferredRoute=currentRoutes[0]
+ if(preferredRoute&&currentRoutes.length>1)primaryRouteRecheckTimer=setInterval(async()=>{
+  if(!playbackSession.isCurrent(sessionToken))return
+  const latency=await probeRoute(preferredRoute)
+  if(!playbackSession.isCurrent(sessionToken))return
+  routeLatencies.set(preferredRoute,latency===null?Number.MAX_SAFE_INTEGER:latency)
+  renderRouteBar()
+ },60000)
  const routesForProbe=[...currentRoutes]
  if(autoRoute&&routesForProbe.length>1){
   Promise.all(routesForProbe.map(async route=>{if(!routeLatencies.has(route)){const ms=await probeRoute(route);if(ms!==null)routeLatencies.set(route,ms)}})).then(()=>{
@@ -535,7 +545,7 @@ function renderHomeResumeShelf(){
 }
 $('#video').addEventListener('timeupdate',()=>{const video=$('#video');if(!currentPlaybackMeta||video.paused||!Number.isFinite(video.currentTime)||video.currentTime<1)return;const now=Date.now();if(now-lastHistoryWrite<5000)return;lastHistoryWrite=now;const history=readLocalPlaybackHistory(),key=currentPlaybackMeta.kind+'|'+currentPlaybackMeta.url,record={...currentPlaybackMeta,position:video.currentTime,duration:Number.isFinite(video.duration)?video.duration:0,updatedAt:now};writeLocalPlaybackHistory([record,...history.filter(row=>row.kind+'|'+row.url!==key)])})
 renderHomeResumeShelf()
-async function close(){clearTimeout(chromeIdleTimer);lastChromePointer=null;$('#live-playback-dock').hidden=true;document.documentElement.classList.remove('player-chrome-hidden','live-playback-dock-hidden','live-playback','first-frame-pending','first-frame-confirmed');clearPlaybackWatchdogs();playbackSession.invalidate();clearTimeout(chromeIdleTimer);document.documentElement.classList.remove('live-dock-hidden');if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();const savedWindowState=playbackWindowState;playbackWindowState=null;if(savedWindowState&&window.velaWindow)await window.velaWindow.restoreWindow(savedWindowState);$('#player-overlay').hidden=true;showBrand();if(currentPage==='电视直播'||currentPage==='体育赛事'){$('#live-empty').hidden=false;if(currentPage==='电视直播')openLiveGuide()}}
+async function close(){clearInterval(primaryRouteRecheckTimer);primaryRouteRecheckTimer=null;clearTimeout(chromeIdleTimer);lastChromePointer=null;$('#live-playback-dock').hidden=true;document.documentElement.classList.remove('player-chrome-hidden','live-playback-dock-hidden','live-playback','first-frame-pending','first-frame-confirmed');clearPlaybackWatchdogs();playbackSession.invalidate();clearTimeout(chromeIdleTimer);document.documentElement.classList.remove('live-dock-hidden');if(hls){hls.destroy();hls=null}const v=$('#video');v.pause();v.removeAttribute('src');v.load();const savedWindowState=playbackWindowState;playbackWindowState=null;if(savedWindowState&&window.velaWindow)await window.velaWindow.restoreWindow(savedWindowState);$('#player-overlay').hidden=true;showBrand();if(currentPage==='电视直播'||currentPage==='体育赛事'){$('#live-empty').hidden=false;if(currentPage==='电视直播')openLiveGuide()}}
 async function returnToVelaHome(){if(!$('#player-overlay').hidden)await close();closeLiveGuide();page('首页');showBrand()}
 $('#live-home-button').addEventListener('click',()=>{void returnToVelaHome()})
 $('#close-player').addEventListener('click',()=>{void close()})
