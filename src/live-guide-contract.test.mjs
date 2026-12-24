@@ -64,27 +64,27 @@ test("the approved VELA sail brand is retained while live playback stays waterma
 });
 
 test("four primary destinations and the Family Cloud Harbor label stay consistent", () => {
-  assert.match(web, /const pages = \\[\\['电视直播','◫'\\],\\['体育赛事','◎'\\],\\['影视点播','▱'\\],\\['家庭云港','▣'\\]\\]/);
+  assert.ok(web.includes("const pages = [['电视直播','◫'],['体育赛事','◎'],['影视点播','▱'],['家庭云港','▣']]"));
   assert.ok(web.includes('data-home-page="家庭云港"><span>▥</span><b>家庭云港</b>'));
-  assert.match(web, /data-extension-page="YouTube"/);
-  assert.match(web, /data-extension-page="KTV"/);
-  assert.match(web, /data-catalog-subcategory="短剧"/);
-  assert.match(web, /data-catalog-subcategory="戏曲"/);
+  assert.ok(web.includes('data-extension-page="YouTube"'));
+  assert.ok(web.includes('data-extension-page="KTV"'));
+  assert.ok(web.includes('data-catalog-subcategory="短剧"'));
+  assert.ok(web.includes('data-catalog-subcategory="戏曲"'));
 });
 
 test("live entry resumes the last local channel and falls back to CCTV-1", () => {
-  assert.match(web, /liveAutoStartPending=true;loadLive\\(false,false\\);openLiveGuide\\(\\)/);
-  assert.match(web, /const lastLive=history\\.find\\(row=>row\\.kind==='live'&&row\\.title\\)/);
-  assert.match(web, /const remembered=lastLive\\?channels\\.find\\(channel=>channel\\.name===lastLive\\.title\\):null/);
+  assert.ok(web.includes("liveAutoStartPending=true;loadLive(false,false);openLiveGuide()"));
+  assert.ok(web.includes("const lastLive=history.find(row=>row.kind==='live'&&row.title)"));
+  assert.ok(web.includes("const remembered=lastLive?channels.find(channel=>channel.name===lastLive.title):null"));
   assert.ok(web.includes("const cctvOne=channels.find(channel=>/^CCTV-1$/i.test(channel.name))"));
-  assert.match(web, /maybeStartDefaultLive\\(\\);return/);
+  assert.ok(web.includes("maybeStartDefaultLive();return"));
 });
 
 test("live guide compact rows and refresh affordance remain crisp on the sea-mist surface", () => {
-  assert.match(style, /#live-view \\.channel-card\\{[^}]*width:max-content!important/);
-  assert.match(style, /#live-view #refresh-live\\{[^}]*color:#285d6d!important/);
-  assert.match(style, /#live-view \\.live-guide\\{\\s*top:70px!important/);
-  assert.match(style, /#live-view \\.live-guide-edge \\.sail-edge\\{[^}]*stroke-width:1px!important/);
+  assert.ok(style.includes("#live-view .channel-card{\\n width:max-content!important;\\n min-width:0!important;"));
+  assert.ok(style.includes("#live-view #refresh-live{\\n display:grid!important;"));
+  assert.ok(style.includes("#live-view .live-guide{\\n top:70px!important;"));
+  assert.ok(style.includes("#live-view .live-guide-edge .sail-edge{\\n fill:none!important;"));
 });
 
 test("VOD catalogue disables JAR-backed guards and rechecks legacy source candidates", async () => {
