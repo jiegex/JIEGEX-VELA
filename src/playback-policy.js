@@ -47,7 +47,7 @@ export function networkBucket({ transport, operatorLabel } = {}) {
   const operator = cleanId(operatorLabel).toLocaleLowerCase('en-US');
   if (operator) return 'operator:' + operator.replace(/[^a-z0-9._-]+/g, '-').slice(0, 80);
   const kind = cleanId(transport).toLocaleLowerCase('en-US');
-  if (['wifi', 'cellular', 'ethernet'].includes(kind)) return kind;
+  if (['wifi', 'ethernet'].includes(kind)) return kind;
   return 'general/unknown';
 }
 function readStore(storage, key) {
@@ -58,8 +58,8 @@ function readStore(storage, key) {
 }
 /** Local-only route memory and reversible precise blocklist. Storage is injected; no sync exists. */
 export class RoutePreferenceStore {
-  constructor({ storage = null, key = 'vela.route-policy.v1', bucket = 'general/unknown' } = {}) {
-    this.storage = storage; this.key = key; this.bucket = cleanId(bucket) || 'general/unknown';
+  constructor({ storage = null, key = 'vela.route-policy.v1', bucket = 'general/unknown', preferenceTtlMs = 300_000 } = {}) {
+    this.storage = storage; this.key = key; this.bucket = cleanId(bucket) || 'general/unknown'; this.preferenceTtlMs = Math.max(0, Number(preferenceTtlMs) || 0);
     this.state = readStore(storage, key); this.state.preferences ||= {}; this.state.blocked ||= {};
   }
   persist() {
@@ -77,6 +77,7 @@ export class RoutePreferenceStore {
     const key = JSON.stringify([cleanId(channelId), cleanId(bucket) || 'general/unknown']);
     const item = this.state.preferences[key];
     if (!item || !validId(item.routeId)) return null;
+    if (item.manual !== true && this.preferenceTtlMs > 0 && Date.now() - Number(item.at || 0) > this.preferenceTtlMs) return null;
     return this.state.blocked[routeIdentity(channelId, item.routeId)] ? null : item.routeId;
   }
   isManuallyPinned(channelId, { bucket = this.bucket } = {}) {
