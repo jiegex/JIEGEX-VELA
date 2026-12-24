@@ -1696,7 +1696,7 @@ class MainActivity : Activity() {
             clipToPadding = false
             addView(panel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
             addView(View(this@MainActivity).apply { setBackgroundColor(Color.rgb(229, 195, 143)) },
-                FrameLayout.LayoutParams(dp(1), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END).apply { rightMargin = -dp(1) })
+                FrameLayout.LayoutParams(1, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END).apply { rightMargin = -1 })
         }
         val dialog = AlertDialog.Builder(this).setView(drawerFrame).create()
         liveDrawerDialog = dialog
@@ -1705,7 +1705,15 @@ class MainActivity : Activity() {
             drawerHideTask?.let(handler::removeCallbacks)
             drawerHideTask = null
             liveDrawerDialog = null
-            focusCoordinator.popModal()?.requestFocus()
+            val restored = focusCoordinator.popModal()
+            if (restored != null) restored.requestFocus()
+            else if (returnFocus != null) {
+                if (returnFocus.parent === playbackControls && activeSessionId != null) {
+                    playbackControls?.visibility = View.VISIBLE
+                    returnFocus.requestFocus()
+                    resetPlaybackControlsTimer()
+                } else returnFocus.requestFocus()
+            }
         }
         dialog.show()
         dialog.window?.apply {
@@ -2697,7 +2705,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(20), dp(14), dp(20), dp(14))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(11, 19, 43), Color.rgb(28, 37, 65)))
+                intArrayOf(Color.rgb(248, 252, 251), Color.rgb(231, 241, 240)))
         }
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -2842,11 +2850,11 @@ class MainActivity : Activity() {
             setPadding(dp(12), dp(12), dp(12), dp(12))
             background = GradientDrawable().apply {
                 cornerRadius = dp(16).toFloat()
-                setColor(Color.argb(205, 20, 36, 62))
-                setStroke(dp(1), Color.argb(120, 80, 150, 210))
+                setColor(Color.argb(238, 250, 253, 252))
+                setStroke(dp(1), Color.argb(130, 211, 184, 132))
             }
         }
-        left.addView(label("正在播放预览", 15, Color.WHITE))
+        left.addView(label("正在播放预览", 15, Color.rgb(48, 70, 76)))
         val previewHolder = FrameLayout(this).apply {
             setBackgroundColor(Color.BLACK)
             addView(videoContainer, FrameLayout.LayoutParams(
@@ -2854,9 +2862,9 @@ class MainActivity : Activity() {
         }
         left.addView(previewHolder, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, dp(250)))
-        left.addView(label(item.name, 20, Color.WHITE).apply { setPadding(0, dp(12), 0, dp(5)) })
+        left.addView(label(item.name, 20, Color.rgb(35, 57, 63)).apply { setPadding(0, dp(12), 0, dp(5)) })
         left.addView(label("${item.year.takeIf { it > 0 }?.toString().orEmpty()}  ·  ${item.remarks}  ·  ${episodes.size} 集",
-            12, Color.LTGRAY))
+            12, Color.rgb(112, 132, 136)))
         left.addView(Button(this).apply {
             text = "收起详情"
             isAllCaps = false
@@ -2868,7 +2876,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(8), dp(8), dp(8))
         }
-        right.addView(label("选集播放 · ${episodes.size} 集", 18, Color.WHITE).apply {
+        right.addView(label("选集播放 · ${episodes.size} 集", 18, Color.rgb(35, 57, 63)).apply {
             setPadding(dp(4), dp(4), 0, dp(12))
         })
         val episodeList = ListView(this).apply {
@@ -3107,6 +3115,7 @@ class MainActivity : Activity() {
             root.isFocusable = true
             root.isFocusableInTouchMode = true
             root.setOnFocusChangeListener { view, focused ->
+                if (focused) focusCoordinator.remember(view, if (activeSessionId != null) "playback" else "main")
                 view.background = GradientDrawable(
                     if (focused) GradientDrawable.Orientation.TOP_BOTTOM else GradientDrawable.Orientation.LEFT_RIGHT,
                     if (focused) intArrayOf(Color.rgb(255, 248, 234), Color.rgb(244, 235, 216))
