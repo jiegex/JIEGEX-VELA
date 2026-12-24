@@ -527,6 +527,12 @@ def build() -> dict[str, Any]:
     return {
         "schemaVersion": 1,
         "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "probeEnvironment": {
+            "kind": "github-hosted-runner",
+            "region": "not-assumed",
+            "firstFrameTesting": "not-performed; requires real player/device verification",
+            "networkIdentity": "not-collected",
+        },
         "policy": {
             "defaultMode": "smart",
             "cookieRequiredSources": "excluded",
