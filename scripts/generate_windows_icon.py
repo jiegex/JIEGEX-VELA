@@ -7,6 +7,7 @@ public/brand/vela-app-icon.svg, including its 0.9765625 group transform.
 from __future__ import annotations
 
 import struct
+from io import BytesIO
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -96,16 +97,28 @@ def main():
     if not expected.issubset(dimensions):
         raise SystemExit(f"ICO is missing required image layers: {sorted(expected - dimensions)}")
 
-    # Decode every directory entry, not merely the largest preview.
-    with Image.open(ICO_PATH) as ico:
-        for n in SIZES:
-            ico.seek(next(i for i, entry in enumerate(entries)
-                          if (entry[0] or 256, entry[1] or 256) == (n, n)))
-            frame = ico.convert("RGBA")
-            if frame.size != (n, n):
-                raise SystemExit(f"ICO layer {n}x{n} decoded as {frame.size}")
-            if frame.getpixel((n // 2, n // 2))[:3] != (11, 25, 44):
-                raise SystemExit(f"ICO layer {n}x{n} does not retain the midnight-blue background")
+    # Decode each ICO directory payload independently. Pillow's ICO plugin may
+    # expose only a synthesized largest frame through seek(), so directory-entry
+    # indices are not reliable frame indices across Pillow versions.
+    for n in SIZES:
+        entry = next((item for item in entries
+                      if (item[0] or 256, item[1] or 256) == (n, n)), None)
+        if entry is None:
+            raise SystemExit(f"ICO is missing required image layer: {n}x{n}")
+        _, _, _, _, _, _, byte_count, offset = entry
+        payload = data[offset:offset + byte_count]
+        if len(payload) != byte_count:
+            raise SystemExit(f"ICO layer {n}x{n} payload is truncated")
+        try:
+            with Image.open(BytesIO(payload)) as decoded:
+                decoded.load()
+                frame = decoded.convert("RGBA")
+        except Exception as exc:
+            raise SystemExit(f"ICO layer {n}x{n} cannot be decoded: {exc}") from exc
+        if frame.size != (n, n):
+            raise SystemExit(f"ICO layer {n}x{n} decoded as {frame.size}")
+        if frame.getpixel((n // 2, n // 2))[:3] != (11, 25, 44):
+            raise SystemExit(f"ICO layer {n}x{n} does not retain the midnight-blue background")
 
     print(f"Generated {ICO_PATH.relative_to(ROOT)} from canonical VELA brand geometry")
     print("Verified real ICO layers: " + ", ".join(f"{n}x{n}" for n in SIZES))
