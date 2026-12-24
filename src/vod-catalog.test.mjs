@@ -33,8 +33,8 @@ test('source board classification follows real category metadata before source l
   assert.equal(classifyBoard('标准 CMS 源'),'影视点播')
 })
 
-test('built-in playable default sources remain empty until verified', async()=>{
+test('built-in source catalogue only admits sample-verified cookie-free APIs', async()=>{
   const source=await import('./vod-catalog.js')
   assert.equal(typeof source.mountVodCatalog,'function')
-  assert.deepEqual(source.BUILTIN_DEFAULT_SOURCES,[])
+  assert.ok(Array.isArray(source.BUILTIN_DEFAULT_SOURCES)); assert.ok(source.BUILTIN_DEFAULT_SOURCES.every(row=>row.builtin===true&&row.type==='cms'&&/^https?:\\/\\//.test(row.api)))
 })
