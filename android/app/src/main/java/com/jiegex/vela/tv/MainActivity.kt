@@ -1572,7 +1572,7 @@ class MainActivity : Activity() {
                 actionButton(if (source.kind == "WEBDAV") "浏览网盘" else if (source.kind == "VOD_MANIFEST") "浏览影视目录" else "立即加载 / 切换") {
                     if (source.kind == "WEBDAV") browseWebDav(source, source.config.optString("url"))
                     else if (source.kind == "M3U") loadLiveSource(source, onlyThisSource = source.id == "vela-default-velatv-sports")
-                    else if (source.kind == "VOD_MANIFEST") showVodManifest(source)
+                    else if (source.kind == "VOD_MANIFEST") showVodManifest(source, "影视点播")
                     else showCmsBrowser(source)
                 }
                 actionButton(if (source.kind == "WEBDAV") "刷新目录" else "刷新") {
