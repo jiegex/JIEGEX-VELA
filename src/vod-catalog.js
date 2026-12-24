@@ -226,6 +226,20 @@ async function staticJsonGroups(source,payload) {
     }).filter(Boolean)
   }))
 }
+function classifyUzExtensions(sites) {
+  const safe=[], blocked=[]
+  for (const site of sites||[]) {
+    if(!site||!site.api)continue
+    const api=String(site.api), ext=String(site.ext||site.js||'')
+    const headers=site.header||site.headers||{}
+    const hasAuth=Object.keys(headers).some(key=>/^(cookie|authorization|proxy-authorization|x-api-key|token|auth)$/i.test(key))
+    const hasScript=/^csp_/i.test(api)||/\\.js(?:$|[?#])/i.test(api)||/\\.jar(?:$|[?#])/i.test(api)||/\\.js(?:$|[?#])/i.test(ext)||/\\.jar(?:$|[?#])/i.test(ext)
+    const requiresAuth=!!(site.cookie||site.loginRequired||site.requiresCookie||site.requiresAuth||hasAuth)
+    if(String(site.type??'1')==='3'||site.jar||site.spider||hasScript||requiresAuth)blocked.push(site)
+    else safe.push(site)
+  }
+  return {safe,blocked}
+}
 async function uzGroups(source) {
   const text = source.contentId||source.id?.startsWith('m3u-')||source.id?.startsWith('local-') ? await readText(source.contentId||source.id) : (await fetchTextCached(source.url)).text
   if (String(text).trimStart().startsWith('#EXTM3U')) {
@@ -237,9 +251,10 @@ async function uzGroups(source) {
   if (!payload) throw new Error('UZ 配置不是可识别的 JSON/M3U')
   const sites=payload.sites||payload.providers||payload.data?.sites
   if (Array.isArray(sites)) {
-    const safe=sites.filter(site=>site&&site.api&&String(site.type??'1')!=='3'&&!site.jar&&!site.spider&&!site.cookie&&!site.loginRequired)
+    const classified=classifyUzExtensions(sites)
+    source.compatibilityNotice=classified.blocked.length?'已安全跳过 '+classified.blocked.length+' 条扩展（Spider/JAR、远程 JS 或 Cookie/登录依赖）；未执行远程代码。':'未发现需隔离的 Spider/JAR、远程 JS 或 Cookie/登录扩展。'
     const groups=[]
-    for(const site of safe){
+    for(const site of classified.safe){
       const nested={...source,id:source.id+'-'+String(site.key||site.name||site.api),name:site.name||source.name,api:httpUrl(site.api)||new URL(site.api,source.url).href,type:'cms'}
       try{groups.push(...await cmsGroups(nested))}catch{}
     }
@@ -382,7 +397,7 @@ export function mountVodCatalog(category,root) {
   if(root.dataset.vodMounted===category){refreshSourceMenu(root,category);if(window.velaPendingVodDetail&&typeof window.velaOpenVodDetail==='function'){const pending=window.velaPendingVodDetail;window.velaPendingVodDetail=null;window.velaOpenVodDetail(pending)}return}
   root._velaAbortController?.abort();root._velaQrUnsubscribe?.();root.dataset.qrListener='';window.velaWindow?.stopLanSourceTransfer?.();root.dataset.vodMounted=category
   const abortController=new AbortController();root._velaAbortController=abortController
-  root.innerHTML='<div class="vod-source-toolbar"><div class="vod-toolbar-title"><h2>'+esc(category==='电影'?'影视点播':category)+'</h2></div><div class="vod-source-discovery"><label class="vod-search-box"><span aria-hidden="true">⌕</span><input type="search" data-vod-search placeholder="搜索片名 / 演员 / 年份" aria-label="搜索当前片单"></label><label class="vod-source-switch-wrap"><span>当前源</span><select data-vod-source-switch aria-label="切换当前影视源"><option value="all">全部已导入来源</option><option value="none">尚未添加来源</option></select></label></div><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 导入</button><button type="button" data-vod-open-qr>▦ 扫码</button><button type="button" data-vod-open-file aria-label="从本机选择源文件">本机文件</button><input type="file" data-vod-file-picker accept=".json,.m3u,.m3u8,.txt,.js" hidden></div></div><div class="vod-category-menu" role="tablist" aria-label="当前生效源的真实分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div>'+sourceFormMarkup()+qrDialogMarkup()
+  root.innerHTML='<div class="vod-source-toolbar"><div class="vod-toolbar-title"><h2>'+esc(category==='电影'?'影视点播':category)+'</h2></div><div class="vod-source-discovery"><label class="vod-search-box"><span aria-hidden="true">⌕</span><input type="search" data-vod-search placeholder="搜索片名 / 演员 / 年份" aria-label="搜索当前片单"></label><label class="vod-source-switch-wrap"><span>当前源</span><select data-vod-source-switch aria-label="切换当前影视源"><option value="all">全部已导入来源</option><option value="none">尚未添加来源</option></select></label></div><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 导入</button><button type="button" data-vod-open-qr>▦ 扫码</button><button type="button" data-vod-open-file aria-label="从本机选择源文件">本机文件</button><input type="file" data-vod-file-picker accept=".json,.m3u,.m3u8,.txt,.js" hidden></div></div><p class="vod-compat-notice" data-vod-compat-notice hidden></p><div class="vod-category-menu" role="tablist" aria-label="当前生效源的真实分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div>'+sourceFormMarkup()+qrDialogMarkup()
   root.parentElement?.classList.add('vod-experience-ready')
   window.velaOpenVodDetail=item=>openEpisodePicker(root,item)
   if(window.velaPendingVodDetail){const pending=window.velaPendingVodDetail;window.velaPendingVodDetail=null;Promise.resolve().then(()=>openEpisodePicker(root,pending))}
@@ -395,7 +410,7 @@ export function mountVodCatalog(category,root) {
   const allScopedSources=()=>readSources().filter(source=>sourceForPage(source,category))
   const availableSources=()=>[...BUILTIN_DEFAULT_SOURCES.filter(source=>sourceForPage(source,category)),...allScopedSources()]
   const scopedSources=()=>{const ordered=availableSources();return selectedSourceId==='all'?ordered:ordered.filter(source=>source.id===selectedSourceId)}
-  function syncSourceSwitch(){const sources=availableSources();if(selectedSourceId!=='all'&&!sources.some(source=>source.id===selectedSourceId))selectedSourceId='all';sourceSelect.innerHTML='<option value="all">'+(allScopedSources().length?'全部已导入来源':'全部默认来源')+'</option>'+sources.map(source=>'<option value="'+esc(source.id)+'">'+esc(source.name||'本机源')+'</option>').join('');sourceSelect.value=selectedSourceId;sourceSelect.disabled=sources.length===0;if(!sources.length)sourceSelect.innerHTML='<option value="all">尚未添加来源</option>'}
+  function syncSourceSwitch(){const sources=availableSources();if(selectedSourceId!=='all'&&!sources.some(source=>source.id===selectedSourceId))selectedSourceId='all';sourceSelect.innerHTML='<option value="all">'+(allScopedSources().length?'全部内置 + 已导入来源':'全部内置来源')+'</option>'+sources.map(source=>'<option value="'+esc(source.id)+'">'+esc(source.name||'本机源')+'</option>').join('');sourceSelect.value=selectedSourceId;sourceSelect.disabled=sources.length===0;if(!sources.length)sourceSelect.innerHTML='<option value="all">尚未添加来源</option>'}
   function setStatus(message){status.textContent=message}
   function showForm(){form.hidden=false;form.querySelector('#vod-source-url')?.focus({preventScroll:true})}
   function hideForm(){form.hidden=true}
@@ -461,6 +476,11 @@ export function mountVodCatalog(category,root) {
     loaded.forEach((result,index)=>{if(result.status==='fulfilled')groups.push(...result.value);else setStatus(sources[index].name+' 分类读取失败：'+result.reason.message)})
     const pageBoard=category==='影视直播'?'影视直播':category==='短剧'?'短剧':'影视点播'
     groups=groups.filter(group=>group.board===pageBoard)
+    const compatibilityNotices=sources.map(source=>source.compatibilityNotice).filter(Boolean)
+    const notice=root.querySelector('[data-vod-compat-notice]')
+    if(notice&&compatibilityNotices.length){notice.textContent=[...new Set(compatibilityNotices)].join('；');notice.hidden=false}
+    else if(notice){notice.textContent='';notice.hidden=true}
+    if(category==='戏曲')groups=groups.filter(group=>/戏曲|戏剧|京剧|豫剧|昆曲|越剧|黄梅戏|粤剧|评剧/.test(group.name))
     const merged=new Map()
     groups.forEach(group=>{
       const key=String(group.name||'').toLowerCase().replace(/[\s·•_-]/g,'')
