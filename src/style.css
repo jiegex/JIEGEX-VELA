@@ -822,3 +822,58 @@ html.live-playback,html.live-playback body{background:#000!important;color:#fff!
 #catalog-content .vod-source-actions button{background:rgba(255,255,255,.98)!important;border:1px solid rgba(48,91,106,.68)!important;color:#173f50!important;font-weight:650!important;text-shadow:none!important;box-shadow:0 3px 10px rgba(35,76,88,.09)!important}
 #catalog-content .vod-source-actions button:first-child{background:linear-gradient(125deg,#286b78,#397f89)!important;border-color:#245d69!important;color:#fff!important}
 #catalog-content .vod-source-actions button:hover,#catalog-content .vod-source-actions button:focus-visible{border-color:#174f61!important;box-shadow:0 5px 14px rgba(35,76,88,.16)!important}
+
+
+/* VELA Sea-mist / warm champagne presentation layer. Playback overlay keeps its own pure-dark surface. */
+:root{color:#203b49!important;background:#f2f6f6!important}
+body{color:#203b49!important;background:radial-gradient(ellipse at 78% 4%,#fff 0,transparent 42%),linear-gradient(145deg,#f7f9f8,#edf3f3)!important}
+.shell{color:#203b49}
+.topbar{border-bottom-color:rgba(42,82,91,.16)!important}
+.nav-item{color:#6c838a!important}.nav-item:hover,.nav-item.active{color:#173c49!important}
+.nav-item.active:after{background:#cda56d!important}
+.search{border-color:rgba(45,83,92,.2)!important;background:rgba(255,255,255,.72)!important;color:#50707a!important}
+.search input{color:#203b49!important}.search input::placeholder{color:#80959a!important}.search kbd{border-color:#9eb2b6!important;color:#627d85!important}
+.brand-name{color:#1d3d49!important}
+.hero{border-bottom-color:rgba(42,82,91,.14)!important}
+.hero-copy h1{color:#183744!important}.hero-copy h1 em{color:#648e98!important}
+.hero-note,.eyebrow{color:#6f878d!important}
+.orb{background:radial-gradient(circle at 34% 28%,#dce9e8 0,#9bb9b9 28%,#557c83 62%,#294b56 78%)!important;box-shadow:inset -24px -18px 45px #183c4640,0 22px 60px #54727a26!important}
+.hero-art span{color:#ffffff80!important}
+.discover{background:linear-gradient(125deg,#477f8c,#679ba0)!important;border-color:#477f8c!important;color:#fff!important}
+.quick-card,.channel-card,.empty-catalog{background:rgba(255,255,255,.76)!important;border-color:rgba(47,89,98,.16)!important;color:#203b49!important;box-shadow:0 8px 24px rgba(41,77,84,.055)!important}
+.quick-card small,.channel-heading span,.source-note{color:#71878c!important}
+.quick-card:hover,.channel-card:hover{background:#fff!important;border-color:#b99663!important}
+.group-button{color:#4d6972!important;background:rgba(255,255,255,.62)!important}
+.group-button:hover,.group-button.selected{color:#1e4652!important;background:#fff!important;border-color:#cda56d!important}
+.channel-logo{background:#e8f0ef!important;color:#527b83!important}
+.channel-card b{color:#244550!important}.channel-card i{color:#598a91!important}
+.live-guide{background:rgba(247,250,249,.96)!important;border-right-color:rgba(65,103,108,.18)!important;box-shadow:18px 0 60px rgba(34,67,74,.12)!important;color:#203b49!important}
+.live-guide-head{border-bottom-color:rgba(55,91,98,.15)!important}
+.live-guide-head span{color:#71868b!important}
+#live-view .live-guide-edge path{fill:rgba(247,250,249,.96)!important;stroke:rgba(205,165,109,.55)!important;stroke-width:1!important}
+#live-view .live-guide-edge .sail-fill{fill:rgba(247,250,249,.96)!important}
+#live-view .live-guide-edge .sail-edge{fill:none!important;stroke:#cda56d!important;stroke-width:1px!important;opacity:1!important;vector-effect:non-scaling-stroke!important}
+#live-view .live-guide-edge .sail-glow{fill:none!important;stroke:#cda56d!important;stroke-width:2px!important;opacity:.10!important;filter:url(#sail-glow);vector-effect:non-scaling-stroke!important}
+.floating-dock{background:rgba(255,255,255,.88)!important;border-color:rgba(52,89,98,.18)!important;box-shadow:0 12px 40px rgba(40,75,82,.16)!important}
+.floating-dock button{color:#345762!important}.floating-dock button:hover,.floating-dock button:focus-visible{background:#e9f1f0!important;color:#173d49!important}
+.subpage-title,.catalog-page-heading h2{color:#1e424e!important}
+.catalog-status{color:#687f86!important}
+#catalog-content .vod-source-toolbar,#catalog-content .vod-category-menu{color:#254853}
+#catalog-content .vod-card{background:rgba(255,255,255,.92)!important;border-color:rgba(50,90,99,.15)!important;color:#244650!important;box-shadow:0 7px 20px rgba(39,76,83,.07)!important}
+#catalog-content .vod-card:hover{border-color:#cda56d!important;background:#fff!important}
+#catalog-content .vod-poster{background:linear-gradient(145deg,#e3eded,#c8d9d8)!important}
+#catalog-content .vod-card small,#catalog-content .vod-card i{color:#71878b!important}
+#catalog-content .vod-category-menu button{color:#526f77!important;background:rgba(255,255,255,.7)!important;border-color:rgba(48,91,106,.18)!important}
+#catalog-content .vod-category-menu button.active{background:#e7f0ef!important;color:#244d58!important;border-color:#cda56d!important}
+#catalog-content .vod-compat-notice{margin:10px 0;padding:10px 14px;border:1px solid rgba(205,165,109,.52);border-radius:10px;background:rgba(255,250,240,.86);color:#715a38;font-size:12px}
+.catalog-page-heading{display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.catalog-subnav{display:flex;gap:8px;align-items:center}
+.catalog-subnav button{border:1px solid rgba(48,91,106,.2);border-radius:18px;padding:8px 14px;background:rgba(255,255,255,.76);color:#45646e;font-size:12px}
+.catalog-subnav button:hover,.catalog-subnav button:focus-visible{border-color:#cda56d;background:#fff;color:#1d4652}
+.extension-grid{display:grid;grid-template-columns:repeat(2,minmax(180px,280px));gap:14px;margin-top:24px}
+.extension-grid button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:22px;border:1px solid rgba(48,91,106,.17);border-radius:16px;background:rgba(255,255,255,.82);color:#254a55;text-align:left;box-shadow:0 8px 24px rgba(39,76,83,.06)}
+.extension-grid button:hover{border-color:#cda56d;background:#fff;transform:translateY(-2px)}
+.extension-grid button span{font-size:24px;color:#648e98}.extension-grid button b{font-size:15px}.extension-grid button small{font-size:11px;color:#73878c}
+.settings-entry{color:#45656e!important;border-color:rgba(48,91,106,.2)!important;background:rgba(255,255,255,.7)!important}
+@media(max-width:900px){.topbar{gap:14px}.brand{min-width:100px}.nav{gap:12px;overflow-x:auto}.nav-item{font-size:12px}.search{width:150px}.floating-dock{gap:2px;padding:8px}.floating-dock button{min-width:72px;padding:8px 7px}.floating-dock button b{font-size:10px}}
+@media(max-width:620px){.shell{padding:0 18px}.topbar{min-height:70px;flex-wrap:wrap;padding:10px 0}.nav{order:3;flex-basis:100%;justify-content:space-between}.search{margin-left:auto}.extension-grid{grid-template-columns:1fr}.floating-dock{max-width:calc(100vw - 18px);overflow-x:auto}.floating-dock button{min-width:66px}}
