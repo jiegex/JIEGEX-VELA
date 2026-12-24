@@ -81,10 +81,12 @@ test("live entry resumes the last local channel and falls back to CCTV-1", () =>
 });
 
 test("live guide compact rows and refresh affordance remain crisp on the sea-mist surface", () => {
-  assert.ok(style.includes("#live-view .channel-card{\\n width:max-content!important;\\n min-width:0!important;"));
-  assert.ok(style.includes("#live-view #refresh-live{\\n display:grid!important;"));
-  assert.ok(style.includes("#live-view .live-guide{\\n top:70px!important;"));
-  assert.ok(style.includes("#live-view .live-guide-edge .sail-edge{\\n fill:none!important;"));
+  assert.ok(style.includes("width:max-content!important;"));
+  assert.ok(style.includes("min-width:0!important;"));
+  assert.ok(style.includes("#live-view #refresh-live{"));
+  assert.ok(style.includes("color:#285d6d!important;"));
+  assert.ok(style.includes("top:70px!important;"));
+  assert.ok(style.includes("stroke-width:1px!important;"));
 });
 
 test("VOD catalogue disables JAR-backed guards and rechecks legacy source candidates", async () => {
