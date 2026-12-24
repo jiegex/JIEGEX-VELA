@@ -76,7 +76,7 @@ test("live entry resumes the last local channel and falls back to CCTV-1", () =>
   assert.match(web, /liveAutoStartPending=true;loadLive\\(false,false\\);openLiveGuide\\(\\)/);
   assert.match(web, /const lastLive=history\\.find\\(row=>row\\.kind==='live'&&row\\.title\\)/);
   assert.match(web, /const remembered=lastLive\\?channels\\.find\\(channel=>channel\\.name===lastLive\\.title\\):null/);
-  assert.match(web, /const cctvOne=channels\\.find\\(channel=>\\/\\^CCTV-1\\$\\/i\\.test\\(channel\\.name\\)\\)/);
+  assert.ok(web.includes("const cctvOne=channels.find(channel=>/^CCTV-1$/i.test(channel.name))"));
   assert.match(web, /maybeStartDefaultLive\\(\\);return/);
 });
 
