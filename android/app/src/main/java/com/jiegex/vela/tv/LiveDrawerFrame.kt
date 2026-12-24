@@ -17,7 +17,7 @@ class LiveDrawerFrame @JvmOverloads constructor(
     private val sailPath = Path()
     private val fillPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.FILL
-        color = 0xE0121F27.toInt()
+        color = 0xFFF2F7F6.toInt()
     }
     private val edgePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE

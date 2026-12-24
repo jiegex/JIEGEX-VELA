@@ -345,7 +345,7 @@ class MainActivity : Activity() {
             isFocusableInTouchMode = true
             itemsCanFocus = false
             choiceMode = ListView.CHOICE_MODE_SINGLE
-            setBackgroundColor(Color.rgb(26, 34, 46))
+            setBackgroundColor(Color.rgb(245, 249, 248))
         }
         channelList = ListView(this).apply {
             id = View.generateViewId()
@@ -354,7 +354,7 @@ class MainActivity : Activity() {
             isFocusableInTouchMode = true
             itemsCanFocus = false
             choiceMode = ListView.CHOICE_MODE_SINGLE
-            setBackgroundColor(Color.rgb(26, 34, 46))
+            setBackgroundColor(Color.rgb(245, 249, 248))
             nextFocusLeftId = groupList.id
         }
         groupList.nextFocusRightId = channelList.id
@@ -363,7 +363,7 @@ class MainActivity : Activity() {
         val groupColumn = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(7, 19, 37), Color.rgb(15, 40, 66)))
+                intArrayOf(Color.rgb(239, 246, 245), Color.rgb(229, 240, 239)))
         }
         val jieBrand = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
@@ -377,7 +377,7 @@ class MainActivity : Activity() {
             contentDescription = "JIE 金色笑脸品牌标志"
         }, LinearLayout.LayoutParams(dp(104), dp(58)))
         groupColumn.addView(jieBrand)
-        sourceUpdatedLabel = label("最新更新：等待首次拉取", 10, Color.rgb(132, 190, 226)).apply {
+        sourceUpdatedLabel = label("最新更新：等待首次拉取", 10, Color.rgb(112, 139, 143)).apply {
             setPadding(dp(12), 0, dp(8), dp(12))
             maxLines = 1
             ellipsize = android.text.TextUtils.TruncateAt.END
@@ -1392,19 +1392,19 @@ class MainActivity : Activity() {
                 text = "📱 扫码新增源"; isFocusable = true
                 setOnClickListener { startQrSourceTransfer() }
             }, LinearLayout.LayoutParams.MATCH_PARENT, dp(50))
-            if (entries.isEmpty()) content.addView(label("暂无已添加订阅源。可扫码新增，或手动添加。", 14, Color.LTGRAY))
+            if (entries.isEmpty()) content.addView(label("暂无已添加订阅源。可扫码新增，或手动添加。", 14, Color.rgb(105, 132, 137)))
             entries.forEach { source ->
-                val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(10), dp(10), dp(10)); setBackgroundColor(Color.rgb(26, 34, 46)) }
+                val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(10), dp(10), dp(10)); setBackgroundColor(Color.rgb(245, 249, 248)) }
                 val count = source.config.optInt("lastChannelCount", -1)
                 val statusText = source.config.optString("lastRefreshStatus", "尚未拉取")
-                row.addView(label("${if (source.enabled) "●" else "○"} ${source.name}  ·  ${source.kind}", 15, Color.WHITE))
-                row.addView(label(source.config.optString("url"), 11, Color.LTGRAY).apply { setPadding(0, dp(4), 0, dp(4)) })
+                row.addView(label("${if (source.enabled) "●" else "○"} ${source.name}  ·  ${source.kind}", 15, Color.rgb(36, 62, 68)))
+                row.addView(label(source.config.optString("url"), 11, Color.rgb(105, 132, 137)).apply { setPadding(0, dp(4), 0, dp(4)) })
                 val countLabel = when (source.kind) {
                     "WEBDAV" -> "个文件/文件夹"
                     "VOD_MANIFEST" -> "个已验证可播接口"
                     else -> "个频道"
                 }
-                row.addView(label("状态：$statusText  ·  ${if (count >= 0) "$count $countLabel" else "尚未读取"}", 12, if (statusText == "成功") Color.rgb(98, 213, 199) else Color.LTGRAY))
+                row.addView(label("状态：$statusText  ·  ${if (count >= 0) "$count $countLabel" else "尚未读取"}", 12, if (statusText == "成功") Color.rgb(42, 132, 111) else Color.rgb(105, 132, 137)))
                 source.config.optString("lastRefreshError").takeIf { it.isNotBlank() }?.let { row.addView(label("错误：$it", 11, Color.rgb(255, 170, 130))) }
                 val actions = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
                 fun actionButton(title: String, click: () -> Unit) {
@@ -1625,7 +1625,7 @@ class MainActivity : Activity() {
             setPadding(dp(10), dp(12), dp(10), dp(12))
             background = android.graphics.drawable.ColorDrawable(Color.TRANSPARENT)
         }
-        panel.addView(label("电视直播", 18, Color.WHITE).apply {
+        panel.addView(label("电视直播", 18, Color.rgb(36, 62, 68)).apply {
             setPadding(dp(6), dp(4), 0, dp(10))
         })
         val columns = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
@@ -1634,13 +1634,13 @@ class MainActivity : Activity() {
             divider = null
             isFocusable = true
             isFocusableInTouchMode = true
-            setBackgroundColor(Color.argb(110, 30, 48, 78))
+            setBackgroundColor(Color.argb(190, 239, 246, 245))
         }
         val channelsView = ListView(this).apply {
             divider = null
             isFocusable = true
             isFocusableInTouchMode = true
-            setBackgroundColor(Color.argb(70, 20, 35, 60))
+            setBackgroundColor(Color.argb(170, 248, 252, 251))
         }
         groupsView.id = View.generateViewId()
         channelsView.id = View.generateViewId()
@@ -1879,13 +1879,13 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(22), dp(16), dp(22), dp(16))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(8, 18, 39), Color.rgb(23, 47, 76)))
+                intArrayOf(Color.rgb(248, 252, 251), Color.rgb(232, 242, 241)))
         }
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        header.addView(label("YouTube · 大屏视频中心", 22, Color.WHITE),
+        header.addView(label("YouTube · 大屏视频中心", 22, Color.rgb(36, 62, 68)),
             LinearLayout.LayoutParams(0, dp(48), 1f))
         header.addView(Button(this).apply {
             text = if (runCatching { GoogleOAuthTokenStore.loadRefreshToken(this@MainActivity) }.getOrNull() != null) "Google 已授权" else "Google 授权"
@@ -1911,14 +1911,14 @@ class MainActivity : Activity() {
         val searchInput = EditText(this).apply {
             hint = "搜索视频、频道或直播"
             setSingleLine(true)
-            setTextColor(Color.WHITE)
-            setHintTextColor(Color.rgb(137, 164, 190))
+            setTextColor(Color.rgb(36, 62, 68))
+            setHintTextColor(Color.rgb(126, 149, 153))
             textSize = 16f
             setPadding(dp(14), dp(6), dp(14), dp(6))
             background = GradientDrawable().apply {
                 cornerRadius = dp(10).toFloat()
-                setColor(Color.argb(180, 14, 34, 58))
-                setStroke(dp(1), Color.argb(120, 75, 160, 220))
+                setColor(Color.rgb(250, 253, 252))
+                setStroke(dp(1), Color.rgb(205, 221, 219))
             }
         }
         searchRow.addView(searchInput, LinearLayout.LayoutParams(0, dp(52), 1f))
@@ -2043,7 +2043,7 @@ class MainActivity : Activity() {
         myPlaylists: Boolean = false
     ) {
         resultGrid.removeAllViews()
-        resultGrid.addView(label("正在加载 YouTube 内容…", 15, Color.rgb(158, 194, 222)),
+        resultGrid.addView(label("正在加载 YouTube 内容…", 15, Color.rgb(105, 132, 137)),
             GridLayout.LayoutParams().apply {
                 width = ViewGroup.LayoutParams.MATCH_PARENT
                 height = dp(64)
@@ -2062,7 +2062,7 @@ class MainActivity : Activity() {
                 resultGrid.removeAllViews()
                 result.onSuccess { items ->
                     if (items.isEmpty()) {
-                        resultGrid.addView(label("暂时没有可显示的视频", 15, Color.LTGRAY))
+                        resultGrid.addView(label("暂时没有可显示的视频", 15, Color.rgb(105, 132, 137)))
                     } else items.forEach { item ->
                         val card = Button(this).apply {
                             text = item.title
@@ -2070,11 +2070,11 @@ class MainActivity : Activity() {
                             textSize = 14f
                             gravity = Gravity.CENTER_VERTICAL
                             setPadding(dp(14), dp(8), dp(14), dp(8))
-                            setTextColor(Color.WHITE)
+                            setTextColor(Color.rgb(43, 68, 74))
                             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                                intArrayOf(Color.rgb(24, 57, 88), Color.rgb(10, 28, 50))).apply {
+                                intArrayOf(Color.rgb(250, 253, 252), Color.rgb(237, 245, 244))).apply {
                                 cornerRadius = dp(12).toFloat()
-                                setStroke(dp(1), Color.argb(100, 76, 155, 205))
+                                setStroke(dp(1), Color.rgb(205, 221, 219))
                             }
                             setOnClickListener {
                                 dialog.dismiss()
@@ -2170,11 +2170,11 @@ class MainActivity : Activity() {
                         adjustViewBounds = true
                         scaleType = ImageView.ScaleType.FIT_CENTER
                     }, LinearLayout.LayoutParams(dp(280), dp(280)))
-                    addView(label("手机与电视连接同一 Wi-Fi 后扫码", 15, Color.WHITE).apply {
+                    addView(label("手机与电视连接同一 Wi-Fi 后扫码", 15, Color.rgb(43, 68, 74)).apply {
                         gravity = Gravity.CENTER
                         setPadding(0, dp(8), 0, dp(8))
                     })
-                    addView(label(address, 11, Color.LTGRAY).apply {
+                    addView(label(address, 11, Color.rgb(105, 132, 137)).apply {
                         gravity = Gravity.CENTER
                     })
                     addView(label("有效期 5 分钟 · 每次配对仅处理一条待确认请求", 11, Color.rgb(98, 213, 199)).apply {
@@ -2370,10 +2370,10 @@ class MainActivity : Activity() {
                         orientation = LinearLayout.VERTICAL
                         setPadding(dp(18), dp(14), dp(18), dp(14))
                         background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                            intArrayOf(Color.rgb(7, 20, 39), Color.rgb(15, 37, 62)))
+                            intArrayOf(Color.rgb(248, 252, 251), Color.rgb(232, 242, 241)))
                     }
                     val header = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
-                    header.addView(label("${source.name} · 私人影院", 20, Color.WHITE),
+                    header.addView(label("${source.name} · 私人影院", 20, Color.rgb(36, 62, 68)),
                         LinearLayout.LayoutParams(0, dp(48), 1f))
                     header.addView(Button(this).apply {
                         text = "设置海报刮削"
@@ -2409,13 +2409,13 @@ class MainActivity : Activity() {
                             setPadding(dp(7), dp(7), dp(7), dp(8))
                             background = GradientDrawable().apply {
                                 cornerRadius = dp(10).toFloat()
-                                setColor(Color.rgb(14, 34, 56))
-                                setStroke(dp(1), Color.argb(100, 69, 133, 181))
+                                setColor(Color.rgb(250, 253, 252))
+                                setStroke(dp(1), Color.rgb(205, 221, 219))
                             }
                         }
                         val cover = FrameLayout(this).apply {
                             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                                intArrayOf(Color.rgb(19, 57, 88), Color.rgb(5, 17, 34)))
+                                intArrayOf(Color.rgb(232, 242, 241), Color.rgb(218, 233, 231)))
                         }
                         val poster = ImageView(this).apply {
                             scaleType = ImageView.ScaleType.CENTER_CROP
@@ -2424,7 +2424,7 @@ class MainActivity : Activity() {
                         }
                         cover.addView(poster, FrameLayout.LayoutParams(
                             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
-                        val fallback = label(if (entry.isCollection) "📁" else "VELA", 22, Color.rgb(104, 160, 199)).apply {
+                        val fallback = label(if (entry.isCollection) "📁" else "VELA", 22, Color.rgb(104, 145, 149)).apply {
                             gravity = Gravity.CENTER
                         }
                         cover.addView(fallback, FrameLayout.LayoutParams(
@@ -2432,13 +2432,13 @@ class MainActivity : Activity() {
                         card.addView(cover, LinearLayout.LayoutParams(
                             LinearLayout.LayoutParams.MATCH_PARENT, dp(176)))
                         val parsed = if (entry.isPlayableMedia) PosterScraper.parseFileName(entry.name) else entry.name to 0
-                        val titleView = label(parsed.first, 13, Color.WHITE).apply {
+                        val titleView = label(parsed.first, 13, Color.rgb(43, 68, 74)).apply {
                             maxLines = 2
                             ellipsize = android.text.TextUtils.TruncateAt.END
                             setPadding(dp(2), dp(7), dp(2), dp(2))
                         }
                         card.addView(titleView)
-                        val metaView = label(if (entry.isCollection) "文件夹" else if (parsed.second > 0) parsed.second.toString() else "本地片库", 10, Color.rgb(139, 177, 207))
+                        val metaView = label(if (entry.isCollection) "文件夹" else if (parsed.second > 0) parsed.second.toString() else "本地片库", 10, Color.rgb(112, 139, 143))
                         card.addView(metaView)
                         if (entry.isPlayableMedia) {
                             io.execute {
@@ -2706,7 +2706,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        header.addView(label("${title} · ${items.size} 部", 21, Color.WHITE),
+        header.addView(label("${title} · ${items.size} 部", 21, Color.rgb(36, 62, 68)),
             LinearLayout.LayoutParams(0, dp(48), 1f))
         header.addView(Button(this).apply {
             text = "关闭"
@@ -2730,8 +2730,8 @@ class MainActivity : Activity() {
                 setPadding(dp(7), dp(7), dp(7), dp(8))
                 background = GradientDrawable().apply {
                     cornerRadius = dp(12).toFloat()
-                    setColor(Color.argb(220, 18, 38, 63))
-                    setStroke(dp(1), Color.argb(90, 86, 151, 205))
+                    setColor(Color.rgb(250, 253, 252))
+                    setStroke(dp(1), Color.rgb(205, 221, 219))
                 }
                 setOnClickListener {
                     if (!allowDetail) {
@@ -2747,7 +2747,7 @@ class MainActivity : Activity() {
             val poster = ImageView(this).apply {
                 scaleType = ImageView.ScaleType.CENTER_CROP
                 contentDescription = item.name
-                setBackgroundColor(Color.rgb(22, 48, 75))
+                setBackgroundColor(Color.rgb(232, 242, 241))
                 tag = item.posterUrl
             }
             card.addView(poster, LinearLayout.LayoutParams(
@@ -2756,9 +2756,9 @@ class MainActivity : Activity() {
                 loadCmsPoster(item.posterUrl, poster)
             } else {
                 poster.setImageDrawable(GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                    intArrayOf(Color.rgb(26, 72, 111), Color.rgb(8, 23, 43))))
+                    intArrayOf(Color.rgb(232, 242, 241), Color.rgb(218, 233, 231))))
             }
-            card.addView(label(item.name, 14, Color.WHITE).apply {
+            card.addView(label(item.name, 14, Color.rgb(43, 68, 74)).apply {
                 maxLines = 2
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 setPadding(dp(2), dp(8), dp(2), dp(2))
@@ -2768,7 +2768,7 @@ class MainActivity : Activity() {
                 item.score.takeIf { it.isNotBlank() }?.let { "评分 $it" },
                 item.remarks.takeIf { it.isNotBlank() }
             ).joinToString(" · ")
-            card.addView(label(metadata.ifBlank { "影视资源" }, 10, Color.rgb(143, 184, 215)).apply {
+            card.addView(label(metadata.ifBlank { "影视资源" }, 10, Color.rgb(112, 139, 143)).apply {
                 maxLines = 1
                 ellipsize = android.text.TextUtils.TruncateAt.END
                 setPadding(dp(2), dp(3), dp(2), 0)
@@ -2838,7 +2838,7 @@ class MainActivity : Activity() {
             orientation = LinearLayout.HORIZONTAL
             setPadding(dp(18), dp(18), dp(18), dp(18))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(11, 19, 43), Color.rgb(28, 37, 65)))
+                intArrayOf(Color.rgb(248, 252, 251), Color.rgb(232, 242, 241)))
         }
         val left = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -3223,18 +3223,18 @@ class MainActivity : Activity() {
                 row.gravity = Gravity.CENTER_VERTICAL
                 row.textSize = 14f
                 row.setText(getItem(position).orEmpty())
-                row.setTextColor(Color.WHITE)
+                row.setTextColor(Color.rgb(43, 68, 74))
                 row.setPadding(dp(6), 0, dp(4), 0)
                 row.isFocusable = false
                 row.isFocusableInTouchMode = false
                 row.isClickable = false
                 row.background = GradientDrawable(
                     GradientDrawable.Orientation.LEFT_RIGHT,
-                    intArrayOf(Color.rgb(22, 34, 56), Color.rgb(22, 34, 56))
+                    intArrayOf(Color.rgb(250, 253, 252), Color.rgb(237, 245, 244))
                 ).apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = dp(7).toFloat()
-                    setStroke(dp(1), Color.rgb(75, 94, 116))
+                    setStroke(dp(1), Color.rgb(205, 221, 219))
                 }
                 return row
             }
