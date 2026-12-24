@@ -304,6 +304,7 @@ try {
          const dispatchBrowserMediaError=()=>{const video=document.querySelector('#video');Object.defineProperty(video,'error',{configurable:true,value:{code:2,message:'Network access blocked'}});if(typeof video.onerror==='function')video.onerror()}
          await page.waitForFunction(()=>typeof document.querySelector('#video')?.onerror==='function',null,{timeout:5000})
          await page.evaluate(()=>{window.__velaFirstVideoErrorHandler=document.querySelector('#video').onerror})
+         await page.evaluate(()=>{window.__velaRouteFailureDebug=null})
          await page.evaluate(dispatchBrowserMediaError)
          await page.waitForTimeout(180)
          const firstFailureState=await page.evaluate(()=>({errorCode:document.querySelector('#video')?.error?.code,handler:String(document.querySelector('#video')?.onerror),routeSummary:document.querySelector('#route-summary')?.textContent,playerMessage:document.querySelector('#player-message')?.textContent,playbackStatus:document.querySelector('#live-playback-dock .live-status')?.textContent,autoRoute:localStorage.getItem('vela-auto-route'),recovery:window.__velaRouteFailureDebug||null}))
