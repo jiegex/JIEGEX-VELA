@@ -1581,3 +1581,6 @@ html.live-guide-over-player #live-view{z-index:80!important;pointer-events:none!
 
 /* The two-ID Dock layout rule must never override its native hidden state. */
 #app > #live-playback-dock[hidden]{display:none!important}
+
+/* Keep the six-item mobile Dock clear of the home-only resume shelf. */
+@media(max-width:620px){#home-view:not([hidden])~#home-resume-shelf{margin-top:-110px!important}}
