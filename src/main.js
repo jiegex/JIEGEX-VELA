@@ -113,7 +113,7 @@ function waitForManualPlayback(video,sessionToken,mode){clearPlaybackWatchdogs()
 function armPlaybackWatchdogs(video,sessionToken,mode){
  clearPlaybackWatchdogs();firstFrameSeen=false
  const firstFrameLimit=mode==='live'?12000:10000
- firstFrameWatchdog=setTimeout(()=>{if(playbackSession.isCurrent(sessionToken)&&!firstFrameSeen)failCurrentRoute('线路在 '+Math.round(firstFrameLimit/1000)+' 秒内没有呈现首帧。',sessionToken,'timeout')},firstFrameLimit)
+ firstFrameWatchdog=setTimeout(()=>{if(playbackSession.isCurrent(sessionToken)&&!firstFrameSeen)failCurrentRoute('线路在 '+Math.round(firstFrameLimit/1000)+' 秒内没有呈现首帧。',sessionToken,'first-frame-timeout')},firstFrameLimit)
  const markFirstFrame=()=>{
   if(!playbackSession.isCurrent(sessionToken)||firstFrameSeen)return
   firstFrameSeen=true;clearTimeout(firstFrameWatchdog);firstFrameWatchdog=null;routeRecovery.reportStable({at:Date.now()})
@@ -612,7 +612,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
  const livePlayback=mode==='live'&&(currentPage==='电视直播'||currentPage==='体育赛事');const v=$('#video');$('#player-message').classList.remove('is-error');document.documentElement.classList.toggle('playback-vod',mode==='vod');$('#player-overlay').hidden=false;$('#live-playback-dock').hidden=false;$('#live-dock-channel').textContent=name;$('#live-playback-dock .live-status').textContent=mode==='live'?'● 正在连接':'● 连接中';document.documentElement.classList.toggle('live-playback',livePlayback);document.documentElement.classList.add('playback-active');document.documentElement.classList.remove('live-playback-dock-hidden','player-main-dock-visible');$('#retry-playback').hidden=true;$('#back-to-vod-detail').hidden=true;videoFitMode=localStorage.getItem('vela-fit-mode')==='cover'?'cover':'contain';v.style.objectFit=videoFitMode;syncVideoFitControls();document.documentElement.classList.remove('player-chrome-hidden');document.documentElement.classList.remove('first-frame-confirmed');document.documentElement.classList.add('first-frame-pending');showPlayerChrome();showBrand();if(livePlayback){showLiveDock();$('#live-empty').hidden=true;if(window.velaWindow&&!playbackWindowState)playbackWindowState=await window.velaWindow.enterPlayback()}$('#playing-name').textContent=name;$('#player-message').textContent='正在连接线路 '+(currentRouteIndex+1)+'/'+currentRoutes.length+'，等待首帧…'
  if(hls){hls.destroy();hls=null}v.onerror=null;v.onloadeddata=null;v.onplaying=null;v.onwaiting=null;v.pause();v.removeAttribute('src');v.load()
  armPlaybackWatchdogs(v,sessionToken,mode)
- v.onerror=()=>failCurrentRoute(describeBrowserPlaybackFailure({error:v.error,url,origin:location.origin}),sessionToken,Number(v.error?.code)===2?'http-error':Number(v.error?.code)>=3?'media-error':'decoder-error')
+ v.onerror=()=>failCurrentRoute(describeBrowserPlaybackFailure({error:v.error,url,origin:location.origin}),sessionToken,Number(v.error?.code)===2?'http-error':'decoder-error')
  if(Number(meta.resumePosition)>0)v.addEventListener('loadedmetadata',()=>{if(Number.isFinite(v.duration)&&meta.resumePosition<v.duration-10)v.currentTime=meta.resumePosition},{once:true})
  const nativeHls=v.canPlayType('application/vnd.apple.mpegurl')
  if(nativeHls){v.src=url;v.play().catch(error=>{if(!playbackSession.isCurrent(sessionToken))return;if(error?.name==='NotAllowedError')waitForManualPlayback(v,sessionToken,mode);else failCurrentRoute(describeBrowserPlaybackFailure({error,url,origin:location.origin}),sessionToken)});return}
@@ -624,7 +624,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
   hls=new Hls({enableWorker:true,lowLatencyMode:profile.lowLatencyMode,liveSyncDurationCount:profile.liveSyncDurationCount,liveMaxLatencyDurationCount:profile.liveMaxLatencyDurationCount,maxBufferLength:profile.maxBufferLength,maxMaxBufferLength:profile.maxMaxBufferLength,maxBufferSize:profile.targetMiB*1024*1024,backBufferLength:profile.backBufferLength,capLevelToPlayerSize:true})
   hls.loadSource(url);hls.attachMedia(v)
   hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(error=>{if(error?.name==='NotAllowedError')waitForManualPlayback(v,sessionToken,mode);else if(playbackSession.isCurrent(sessionToken))failCurrentRoute(describeBrowserPlaybackFailure({error,url,origin:location.origin}),sessionToken)}))
-  hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal&&playbackSession.isCurrent(sessionToken)){const reason=describeBrowserPlaybackFailure({error:d.error,url,origin:location.origin,status:d.response?.code||d.networkDetails?.status,details:d.details});failCurrentRoute(reason,sessionToken,d.type==='networkError'?'http-error':d.type==='mediaError'?'media-error':'decoder-error')}})
+  hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal&&playbackSession.isCurrent(sessionToken)){const reason=describeBrowserPlaybackFailure({error:d.error,url,origin:location.origin,status:d.response?.code||d.networkDetails?.status,details:d.details});failCurrentRoute(reason,sessionToken,d.type==='networkError'?'http-error':'decoder-error')}})
   $('#player-message').textContent='智能直播缓冲 · '+profile.tier+' 设备档位'
  }else $('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'
 }
