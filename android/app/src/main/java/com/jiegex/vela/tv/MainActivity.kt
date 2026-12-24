@@ -110,6 +110,8 @@ class MainActivity : Activity() {
     private var shellDock: View? = null
     private var homeScreen: LinearLayout? = null
     private var rootContent: LinearLayout? = null
+    private var playbackStateLabel: TextView? = null
+    private val focusCoordinator = FocusCoordinator()
 
     private lateinit var surface: SurfaceView
     private lateinit var videoContainer: FrameLayout
@@ -141,16 +143,16 @@ class MainActivity : Activity() {
         val settings = getSharedPreferences("vela_settings", MODE_PRIVATE)
         NetworkCompat.install(this, settings.getBoolean("legacy_tls", true))
         useTextureView = settings.getBoolean("texture_view", false)
-        window.statusBarColor = Color.rgb(16, 21, 29)
-        window.navigationBarColor = Color.rgb(16, 21, 29)
-        buildDebugScreen()
+        window.statusBarColor = Color.rgb(238, 245, 246)
+        window.navigationBarColor = Color.rgb(238, 245, 246)
+        buildConsumerScreen()
         // First launch installs the built-in subscription and starts loading without user setup.
         sourceManager.ensureDefaultSources()
         val enabledLiveSources = sourceManager.all().filter { it.enabled && it.kind == "M3U" }
         enabledLiveSources.firstOrNull()?.let { source -> handler.post { loadLiveSource(source) } }
     }
 
-    private fun buildDebugScreen() {
+    private fun buildConsumerScreen() {
         val root = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             setPadding(dp(24), dp(20), dp(24), dp(20))
@@ -295,17 +297,17 @@ class MainActivity : Activity() {
         val screen = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(0, 0, 0, 0)
-            setBackgroundColor(Color.rgb(7, 19, 33))
+            setBackgroundColor(Color.rgb(241, 247, 247))
         }
         val homeHero = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(64), dp(58), dp(48), dp(42))
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(7, 19, 33), Color.rgb(12, 38, 63), Color.rgb(7, 19, 33)))
-            addView(label("JIEGEX-VELA  ·  为大屏而生", 20, Color.WHITE).apply {
+                intArrayOf(Color.rgb(250, 253, 253), Color.rgb(232, 242, 242), Color.rgb(246, 250, 249)))
+            addView(label("VELA  ·  为大屏而生", 20, Color.rgb(30, 52, 62)).apply {
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
             })
-            addView(label("电视直播 · 影视点播 · 体育赛事 · YouTube · 家庭云盘 · KTV", 15, Color.rgb(205, 220, 234)).apply {
+            addView(label("电视直播 · 影视点播 · 短剧 · YouTube · 云盘 · KTV", 15, Color.rgb(89, 112, 119)).apply {
                 setPadding(0, dp(7), 0, 0)
             })
         }
@@ -313,11 +315,11 @@ class MainActivity : Activity() {
             text = "▶ 立即观看"
             isAllCaps = false
             textSize = 16f
-            setTextColor(Color.rgb(7, 19, 33))
+            setTextColor(Color.rgb(36, 62, 68))
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
             background = GradientDrawable().apply {
                 cornerRadius = dp(10).toFloat()
-                setColor(Color.WHITE)
+                setColor(Color.rgb(250, 253, 252))
             }
             setPadding(dp(26), dp(8), dp(26), dp(8))
             setOnClickListener { showLiveDrawer() }
@@ -396,23 +398,24 @@ class MainActivity : Activity() {
         val shell = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = GradientDrawable(GradientDrawable.Orientation.TL_BR,
-                intArrayOf(Color.rgb(11, 19, 43), Color.rgb(28, 37, 65)))
+                intArrayOf(Color.rgb(246, 250, 250), Color.rgb(231, 240, 240)))
         }
         val header = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
             setPadding(dp(22), dp(8), dp(22), dp(8))
-            setBackgroundColor(Color.argb(90, 8, 17, 39))
+            setBackgroundColor(Color.argb(220, 248, 251, 250))
         }
         header.addView(ImageView(this).apply {
             setImageResource(R.drawable.jiegex_logo)
             scaleType = ImageView.ScaleType.FIT_CENTER
             contentDescription = "JIEGEX 品牌标志"
         }, LinearLayout.LayoutParams(dp(92), dp(52)).apply { marginEnd = dp(18) })
-        header.addView(label("VELA", 19, Color.WHITE).apply {
+        header.addView(label("VELA", 19, Color.rgb(36, 62, 68)).apply {
             typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
             letterSpacing = 0.18f
             setPadding(0, 0, dp(18), 0)
+            setOnLongClickListener { toggleGeekPanel(); true }
         })
         header.addView(Button(this).apply {
             text = "⚙"
@@ -435,8 +438,8 @@ class MainActivity : Activity() {
             setPadding(dp(10), dp(8), dp(10), dp(8))
             background = GradientDrawable().apply {
                 cornerRadius = dp(20).toFloat()
-                setColor(Color.argb(210, 8, 25, 43))
-                setStroke(dp(1), Color.argb(75, 220, 235, 248))
+                setColor(Color.argb(238, 247, 251, 250))
+                setStroke(dp(1), Color.argb(170, 211, 184, 132))
             }
         }
         fun dockItem(title: String, action: () -> Unit) {
@@ -444,10 +447,11 @@ class MainActivity : Activity() {
                 text = title
                 isAllCaps = false
                 textSize = 13f
-                setTextColor(Color.WHITE)
+                setTextColor(Color.rgb(48, 72, 78))
                 background = GradientDrawable().apply {
                     cornerRadius = dp(14).toFloat()
-                    setColor(Color.argb(45, 255, 255, 255))
+                    setColor(Color.argb(230, 233, 242, 241))
+                    setStroke(dp(1), Color.argb(70, 180, 157, 122))
                 }
                 setOnClickListener { action() }
             }, LinearLayout.LayoutParams(0, dp(48), 1f).apply {
@@ -456,10 +460,10 @@ class MainActivity : Activity() {
         }
         dockItem("电视直播") { showLiveDrawer() }
         dockItem("影视点播") { showCmsSourcePicker("电影") }
-        dockItem("体育赛事") { showLiveDrawer() }
+        dockItem("短剧") { showCmsSourcePicker("短剧") }
         dockItem("YouTube") { showYouTubeHub() }
-        dockItem("家庭云盘") { showSourceManager() }
-        dockItem("KTV") { Toast.makeText(this, "KTV 曲库与点歌模块尚在接入", Toast.LENGTH_LONG).show() }
+        dockItem("云盘") { showSourceManager() }
+        dockItem("KTV") { Toast.makeText(this, "KTV 曲库与点歌模块正在独立接入", Toast.LENGTH_LONG).show() }
         shellDock = dock
         shell.addView(dock, LinearLayout.LayoutParams.MATCH_PARENT, dp(68))
         setContentView(shell)
@@ -576,8 +580,18 @@ class MainActivity : Activity() {
                 updateStatus("首帧成功 · 线路 ${routeIndex + 1}/${routes.size}" + routeMetadata.getOrNull(routeIndex)?.latencyMs?.let { " · ${it}ms 极速测速" }.orEmpty())
             }
 
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (generation != sessionGeneration || activeSessionId == null) return
+                when (playbackState) {
+                    Player.STATE_BUFFERING -> updatePlaybackState(PlaybackUiState.BUFFERING)
+                    Player.STATE_READY -> if (firstFrameRendered) updatePlaybackState(PlaybackUiState.PLAYING)
+                    Player.STATE_IDLE -> updatePlaybackState(PlaybackUiState.CONNECTING)
+                }
+            }
+
             override fun onPlayerError(error: PlaybackException) {
                 if (generation != sessionGeneration || activeSessionId == null) return
+                updatePlaybackState(PlaybackUiState.RECOVERING)
                 val detail = error.message ?: error.cause?.message ?: error.errorCodeName
                 diagnostics.log(activeSessionId!!, "PLAYER_ERROR", "${error.errorCodeName}: $detail")
                 if (usingMpvFallback) {
@@ -602,6 +616,7 @@ class MainActivity : Activity() {
         if (generation != sessionGeneration || activeSessionId == null) return
         stopMpvFallback()
         if (routeIndex !in routes.indices) {
+            updatePlaybackState(PlaybackUiState.FAILED)
             updateStatus("所有线路均未能播放，请检查源地址或网络")
             releasePlayerOnly()
             activeSessionId = null
@@ -623,6 +638,7 @@ class MainActivity : Activity() {
             routeInfo?.authorization?.takeIf { it.isNotBlank() }?.let { put("Authorization", it) }
         }
         httpDataSourceFactory?.setDefaultRequestProperties(requestHeaders)
+        updatePlaybackState(if (routeIndex > 0) PlaybackUiState.SWITCHING else PlaybackUiState.CONNECTING)
         updateStatus(playbackRequestLabel?.let { "正在连接播放：$it · 线路 ${routeIndex + 1}/${routes.size}" }
             ?: "正在准备线路 ${routeIndex + 1}/${routes.size} …")
         val exo = player ?: return
@@ -663,6 +679,7 @@ class MainActivity : Activity() {
 
     private fun startMpvFallback(generation: Long, reason: String) {
         if (generation != sessionGeneration || activeSessionId == null) return
+        updatePlaybackState(PlaybackUiState.RECOVERING)
         if (usingMpvFallback) {
             failMpvFallback(generation, "libmpv 软解也未能出画")
             return
@@ -984,6 +1001,7 @@ class MainActivity : Activity() {
         diagnostics.log(activeSessionId!!, "ROUTE_SWITCH", reason + " -> ${routeIndex + 2}")
         routeIndex += 1
         if (routeIndex >= routes.size) {
+            updatePlaybackState(PlaybackUiState.FAILED)
             updateStatus("$reason；备用线路已耗尽")
             releasePlayerOnly()
             activeSessionId = null
@@ -1070,6 +1088,23 @@ class MainActivity : Activity() {
     }
 
     private fun attachPlaybackOverlays() {
+            playbackStateLabel = TextView(this).apply {
+                text = PlaybackUiState.CONNECTING.label
+                textSize = 13f
+                setTextColor(Color.WHITE)
+                setPadding(dp(12), dp(7), dp(12), dp(7))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat()
+                    setColor(Color.argb(176, 18, 31, 39))
+                    setStroke(dp(1), Color.argb(150, 224, 195, 145))
+                }
+                isFocusable = false
+            }
+            videoContainer.addView(playbackStateLabel, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT,
+                Gravity.TOP or Gravity.START
+            ).apply { topMargin = dp(22); leftMargin = dp(24) })
+
             subtitleView = SubtitleView(this).apply {
                 setFractionalTextSize(subtitleTextSize)
                 setApplyEmbeddedStyles(true)
@@ -1566,14 +1601,15 @@ class MainActivity : Activity() {
         }
         liveDrawerDialog?.dismiss()
         hidePlaybackControls()
+        val returnFocus = currentFocus ?: if (activeSessionId != null) videoContainer else shellDock
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(10), dp(12), dp(10), dp(12))
             background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(18).toFloat()
-                setColor(Color.argb(178, 7, 20, 34))
-                setStroke(dp(1), Color.argb(90, 210, 230, 248))
+                setColor(Color.argb(224, 18, 31, 39))
+                setStroke(dp(1), Color.argb(70, 228, 207, 169))
             }
         }
         panel.addView(label("电视直播", 18, Color.WHITE).apply {
@@ -1641,17 +1677,19 @@ class MainActivity : Activity() {
         })
         val dialog = AlertDialog.Builder(this).setView(panel).create()
         liveDrawerDialog = dialog
+        focusCoordinator.pushModal(panel, returnFocus)
         dialog.setOnDismissListener {
             drawerHideTask?.let(handler::removeCallbacks)
             drawerHideTask = null
             liveDrawerDialog = null
+            focusCoordinator.popModal()?.requestFocus()
         }
         dialog.show()
         dialog.window?.apply {
             setBackgroundDrawableResource(android.R.color.transparent)
-            setDimAmount(0.10f)
-            setLayout(dp(620), ViewGroup.LayoutParams.MATCH_PARENT)
-            setGravity(Gravity.START or Gravity.CENTER_VERTICAL)
+            setDimAmount(0f)
+            setLayout(dp(640), dp(470))
+            setGravity(Gravity.START or Gravity.BOTTOM)
             decorView.alpha = 1f
             decorView.setOnTouchListener { _, event ->
                 if (event.action == android.view.MotionEvent.ACTION_DOWN) resetDrawerHideTimer()
@@ -2800,6 +2838,10 @@ class MainActivity : Activity() {
     private fun cancelFirstFrameTimeout() {
         firstFrameTimeout?.let(handler::removeCallbacks)
         firstFrameTimeout = null
+    }
+
+    private fun updatePlaybackState(state: PlaybackUiState) {
+        playbackStateLabel?.let { view -> view.text = state.label; view.visibility = View.VISIBLE }
     }
 
     private fun updateStatus(message: String) {
