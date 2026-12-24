@@ -335,6 +335,34 @@ test("VELA branch preview hosts expose the allowlisted VOD proxy without exposin
   assert.equal(oauth.status,405,"Preview hosts must not expose production OAuth routes");
 });
 
+test("VELA VOD proxy follows same-host redirects and rejects cross-host redirects", async (t) => {
+  const originalFetch=globalThis.fetch,originalCaches=globalThis.caches;
+  const cache=new Map();
+  globalThis.caches={default:{match:async request=>cache.get(request.url)?.clone(),put:async(request,response)=>cache.set(request.url,response.clone())}};
+  t.after(()=>{globalThis.fetch=originalFetch;if(originalCaches===undefined)delete globalThis.caches;else globalThis.caches=originalCaches});
+  let calls=[];
+  globalThis.fetch=async(url,init)=>{
+    calls.push({url,redirect:init.redirect});
+    if(calls.length===1)return new Response(null,{status:302,headers:{Location:"/api.php/seaxml/vod/?ac=list&pg=1"}});
+    return Response.json({class:[],list:[]});
+  };
+  const env={ASSETS:{fetch:async()=>new Response("fallback")}};
+  const same=await worker.fetch(new Request("https://vela.jiegex.workers.dev/vod-source/360?ac=list&pg=1"),env);
+  assert.equal(same.status,200);
+  assert.equal(calls.length,2);
+  assert.equal(calls[0].redirect,"manual");
+  assert.equal(calls[1].redirect,"error");
+  calls=[];
+  globalThis.fetch=async(url,init)=>{
+    calls.push({url,redirect:init.redirect});
+    return new Response(null,{status:302,headers:{Location:"https://untrusted.example/redirect"}});
+  };
+  const cross=await worker.fetch(new Request("https://vela.jiegex.workers.dev/vod-source/360?ac=list&pg=2"),env);
+  assert.equal(cross.status,502);
+  assert.deepEqual(await cross.json(),{error:"VOD source redirected outside its audited host",reason:"redirect-host-not-allowed"});
+  assert.equal(calls.length,1,"Cross-host redirect targets must never be fetched");
+});
+
 test("VELA VOD candidate proxy rejects arbitrary URLs, unsupported actions and unknown source IDs", async () => {
   const originalFetch=globalThis.fetch;let called=false;globalThis.fetch=async()=>{called=true;return Response.json({})};
   try{
