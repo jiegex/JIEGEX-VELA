@@ -2,7 +2,7 @@ name: VELA Worker routes validation
 
 on:
   push:
-    branches: [main, fix/real-vod-only-and-working-menus]
+    branches: [main, fix/real-vod-only-and-working-menus, integration/2026-12-24-vod-live-home]
     paths:
       - 'worker/**'
       - 'src/worker-routes.test.mjs'
