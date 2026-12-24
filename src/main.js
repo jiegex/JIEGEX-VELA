@@ -112,7 +112,7 @@ function clearPlaybackWatchdogs(){clearTimeout(firstFrameWatchdog);clearTimeout(
 function armPlaybackWatchdogs(video,sessionToken,mode){
  clearPlaybackWatchdogs();firstFrameSeen=false
  const firstFrameLimit=mode==='live'?12000:10000
- firstFrameWatchdog=setTimeout(()=>{if(playbackSession.isCurrent(sessionToken)&&!firstFrameSeen)failCurrentRoute('线路在 '+Math.round(firstFrameLimit/1000)+' 秒内没有呈现首帧。',sessionToken,'first-frame-timeout')},firstFrameLimit)
+ firstFrameWatchdog=setTimeout(()=>{if(playbackSession.isCurrent(sessionToken)&&!firstFrameSeen)failCurrentRoute('线路在 '+Math.round(firstFrameLimit/1000)+' 秒内没有呈现首帧。',sessionToken,'timeout')},firstFrameLimit)
  const markFirstFrame=()=>{
   if(!playbackSession.isCurrent(sessionToken)||firstFrameSeen)return
   firstFrameSeen=true;clearTimeout(firstFrameWatchdog);firstFrameWatchdog=null;routeRecovery.reportStable({at:Date.now()})
