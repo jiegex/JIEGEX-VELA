@@ -104,6 +104,7 @@ class MainActivity : Activity() {
     private var sessionGeneration = 0L
     private var routeIndex = 0
     private var activeRouteChannelId = ""
+    private var activeSessionTitle = ""
     private var manualRouteSelectedForSession = false
     private var pendingZapTask: Runnable? = null
     private var pendingZapIndex = -1
@@ -533,6 +534,9 @@ class MainActivity : Activity() {
             .ifBlank { "direct-" + parsedInput.first() }
         val orderedUrls = routePreferenceStore.orderRoutes(activeRouteChannelId, parsedInput)
         if (orderedUrls.isEmpty()) {
+            invalidateSession()
+            releasePlayerOnly()
+            updatePlaybackState(PlaybackUiState.FAILED)
             updateStatus("当前频道的线路均已被本机标记为错流；可在播放菜单中撤销拉黑")
             routeInput.requestFocus()
             return
@@ -541,6 +545,7 @@ class MainActivity : Activity() {
         routeMetadata = orderedUrls.mapNotNull { metadataByUrl[it] }
         val parsed = routeMetadata.map { it.url }
         manualRouteSelectedForSession = false
+        activeSessionTitle = currentPlaybackTitle.ifBlank { playbackRequestLabel.orEmpty() }
 
         invalidateSession()
         releasePlayerOnly()
@@ -616,7 +621,7 @@ class MainActivity : Activity() {
                 firstFrameRendered = true
                 routes.getOrNull(routeIndex)?.let { route -> routePreferenceStore.rememberSuccess(activeRouteChannelId, route, manualRouteSelectedForSession) }
                 if (livePlaybackSession) {
-                    recordSuccessfulLiveChannel(currentPlaybackTitle)
+                    recordSuccessfulLiveChannel(activeSessionTitle)
                     autoStartInProgress = false
                     autoStartFallbackQueue.clear()
                 } else currentSourceId?.let { sourceId -> getSharedPreferences("vela_vod_preferences", MODE_PRIVATE).edit().putString("preferred_source_id", sourceId).apply() }
