@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { classifyBoard, extractCmsCategories, extractCmsEpisodes, parseM3u } from './vod-catalog.js'
+import { classifyBoard, classifyUzExtensions, extractCmsCategories, extractCmsEpisodes, parseM3u } from './vod-catalog.js'
 
 test('CMS V10 categories are read from class and class_list',()=>{
   assert.deepEqual(extractCmsCategories({class:[{type_id:1,type_name:'电影'},{type_id:2,type_name:'短剧'}]}),[
@@ -37,4 +37,18 @@ test('built-in source catalogue only admits sample-verified cookie-free APIs', a
   const source=await import('./vod-catalog.js')
   assert.equal(typeof source.mountVodCatalog,'function')
   assert.ok(Array.isArray(source.BUILTIN_DEFAULT_SOURCES)); assert.ok(source.BUILTIN_DEFAULT_SOURCES.every(row=>row.builtin===true&&row.type==='cms'&&(row.api.startsWith('http://')||row.api.startsWith('https://'))))
+})
+
+test('UZ compatibility filter isolates JAR, remote JS, auth and cookie entries without executing them',()=>{
+  const result=classifyUzExtensions([
+    {name:'标准 CMS',api:'https://cms.example/api.php/provide/vod',type:1},
+    {name:'Spider',api:'csp_Test',type:3},
+    {name:'远程 JS',api:'https://example.com/provider.js',type:1},
+    {name:'JAR',api:'https://example.com/provider',jar:'https://example.com/spider.jar'},
+    {name:'Cookie',api:'https://example.com/api',cookie:'session=secret'},
+    {name:'Auth Header',api:'https://example.com/api',headers:{Authorization:'secret'}}
+  ])
+  assert.equal(result.safe.length,1)
+  assert.equal(result.blocked.length,5)
+  assert.equal(result.safe[0].name,'标准 CMS')
 })
