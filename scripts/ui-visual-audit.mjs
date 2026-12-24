@@ -81,6 +81,10 @@ try {
         assert.equal(await page.locator('#live-dock-channel').innerText(),'CCTV-1','Remembered live channel should auto-resume')
         const playerBox=await page.locator('#player-overlay .player-window').boundingBox()
         assert.ok(playerBox&&playerBox.width>=viewport.width-1&&playerBox.height>=viewport.height-1,'Live player must cover the full viewport')
+        if(await page.locator('#live-guide').isVisible()){
+          await page.locator('#choose-other-channel').click()
+          await page.locator('#live-guide').waitFor({state:'hidden',timeout:2000})
+        }
         await page.mouse.move(0,Math.floor(viewport.height/2))
         await page.waitForTimeout(120)
         assert.ok(await page.locator('#live-guide').isVisible(),'Moving to the left edge must reveal the live guide over playback')
