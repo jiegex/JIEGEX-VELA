@@ -195,7 +195,7 @@ async function cmsGroups(source) {
         try { episodes = extractCmsEpisodes(await fetchJson(cmsApiUrl(source.api,{ac:'detail',ids:id}))) } catch { return null }
       }
       if (!episodes.length) return null
-      return {id:String(row.vod_id??row.id??episodes[0].url),title:String(row.vod_name??row.title??'未命名影片'),year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',poster:httpUrl(row.vod_pic??row.pic),source:source.name,episodes,group:category.name,browseOnly:!!source.browseOnly,verificationLabel:source.browseOnly?'待本机首帧验证':'首帧已验证',fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
+      return {id:String(row.vod_id??row.id??episodes[0].url),title:String(row.vod_name??row.title??'未命名影片'),year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',poster:httpUrl(row.vod_pic??row.pic),description:String(row.vod_content??row.vod_blurb??row.description??''),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),source:source.name,episodes,group:category.name,browseOnly:!!source.browseOnly,verificationLabel:source.browseOnly?'待本机首帧验证':'播放待本机验证',fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
     })
     return resolved.filter(Boolean)
   }))

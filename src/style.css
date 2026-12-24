@@ -1736,8 +1736,8 @@ html.live-playback #app > .floating-dock{display:flex!important;visibility:visib
 #live-view .live-guide-edge .sail-edge{stroke:url(#sail-champagne)!important;stroke-width:1px!important}
 
 /* The main four-module Dock is opt-in during playback: Back reveals it on demand. */
-html.live-playback #app > .floating-dock{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
-html.live-playback.player-main-dock-visible #app > .floating-dock{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+html.playback-active #app > .floating-dock{display:none!important;visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+html.playback-active.player-main-dock-visible #app > .floating-dock{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
 html.live-playback #app > #live-playback-dock{bottom:calc(16px + env(safe-area-inset-bottom))!important}
 html.live-playback #playback-brand{display:none!important}
 #app > #live-playback-dock .route-bar{display:flex!important;align-items:center!important;gap:5px!important;flex:0 1 auto!important;min-width:0!important;max-width:210px!important;overflow:visible!important}
@@ -1777,3 +1777,7 @@ html.live-playback #playback-brand{display:none!important}
 #catalog-content .vod-detail-route{flex:0 0 min(340px,78vw)!important;scroll-snap-align:start!important}
 #catalog-content .vod-detail-rail{padding:12px 36px 30px!important}
 @media(max-width:700px){#catalog-content .vod-import-panel{padding:16px!important}#catalog-content .vod-detail-copy{padding:0 18px 14px!important}#catalog-content .vod-detail-description,#catalog-content .vod-detail-cast{margin-left:18px!important;margin-right:18px!important}#catalog-content .vod-detail-rail{padding:10px 18px 22px!important}}
+
+#app > #live-playback-dock #retry-playback,#app > #live-playback-dock #back-to-vod-detail{flex:0 0 auto;min-height:30px;padding:0 9px;border:1px solid rgba(201,154,89,.38);border-radius:9px;background:rgba(255,255,255,.9);color:#244b58;font-size:10px}
+#app > #live-playback-dock #retry-playback[hidden],#app > #live-playback-dock #back-to-vod-detail[hidden]{display:none!important}
+html.playback-active #app > #live-playback-dock{bottom:calc(16px + env(safe-area-inset-bottom))!important}

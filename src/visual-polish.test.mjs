@@ -52,3 +52,11 @@ test('poster cards open the detail page before playback', async () => {
   assert.match(catalog, /vod-detail-description/)
   assert.match(catalog, /vod-detail-route-track/)
 })
+
+test('customer playback controls do not expose internal ad-risk vocabulary and offer retry/detail return', async () => {
+  const shell = await read('./main.js')
+  assert.match(shell, /retry-playback/)
+  assert.match(shell, /back-to-vod-detail/)
+  assert.doesNotMatch(shell, /data-risk-route/)
+  assert.doesNotMatch(shell, /确认独立广告切片/)
+})
