@@ -105,3 +105,9 @@ test('shared route policy ranks dirty sources, exposes plain-language feedback a
   assert.match(shell, /forcePrimaryRoute:true/)
   assert.match(shell, /routePreferenceStore\.isManuallyPinned/)
 })
+
+test('each playback session binds primary recovery to that session primary route', async () => {
+  const shell = await read('./main.js')
+  assert.match(shell, /routeRecovery=createRouteRecovery\(\{primaryRouteId,cooldownMs:90_000\}\)/)
+  assert.match(shell, /routeRecoverySessionId=routeRecovery\.begin\(primaryRouteId\)/)
+})

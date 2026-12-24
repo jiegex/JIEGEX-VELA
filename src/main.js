@@ -80,7 +80,7 @@ let lastAudibleVolume=liveVolume>0?liveVolume:70
 let volumeToastTimer=null
 let firstFrameWatchdog=null, stallWatchdog=null, activePlaybackMode='live', firstFrameSeen=false
 const routeFailureGuard=createRouteFailureGuard()
-const routeRecovery=createRouteRecovery({cooldownMs:90_000})
+let routeRecovery=createRouteRecovery({cooldownMs:90_000})
 const currentNetworkBucket=networkBucket({transport:navigator.connection?.type||'general/unknown'})
 const routePreferenceStore=new RoutePreferenceStore({storage:localStorage,bucket:currentNetworkBucket})
 let zapTargetIndex=null,zapCommitTimer=null,zapToastTimer=null
@@ -568,6 +568,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
  clearPlaybackWatchdogs()
  activePlaybackMode=mode
  const sessionToken=playbackSession.begin()
+ routeRecovery=createRouteRecovery({primaryRouteId,cooldownMs:90_000})
  routeRecoverySessionId=routeRecovery.begin(primaryRouteId)
  primaryRouteRecoveryProbeCount=0
  clearInterval(primaryRouteRecheckTimer);primaryRouteRecheckTimer=null
