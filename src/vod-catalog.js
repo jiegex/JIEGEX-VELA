@@ -436,7 +436,7 @@ export function mountVodCatalog(category,root) {
   async function searchAcrossEnabledSources(){
     const query=searchInput.value.trim().toLocaleLowerCase(),token=++globalSearchToken
     if(!query){if(selected)await selectGroup(selected);return}
-    const sources=availableSources()
+    const sources=combineSourceOptions(BUILTIN_DEFAULT_SOURCES,readSources())
     setStatus('正在跨 '+sources.length+' 个启用来源、全部分类检索…')
     content.innerHTML='<p class="vod-loading">正在检索全部启用来源与分类…</p>'
     const loaded=await Promise.allSettled(sources.map(groupsForSource))
