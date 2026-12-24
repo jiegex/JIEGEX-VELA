@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T00:36:03.552885+00:00",
+  "generatedAt": "2026-12-24T02:21:47.549985+00:00",
   "sourcePolicy": "public-no-key; empty means upstream unavailable",
   "sources": {
     "movies": "Cinemeta public top catalogue",
@@ -1363,14 +1363,6 @@
         "overview": "The life of a twelve-year-old boy who happens to be a blue cat as he lives with his family and other strange creatures."
       },
       {
-        "id": "tt21048596",
-        "title": "Nirvana the Band the Show",
-        "poster": "https://live.metahub.space/poster/small/tt21048596/img",
-        "rating": "8.1",
-        "year": "2007",
-        "overview": "Musicians Matt and Jay attempt to achieve their dream of playing at a small Toronto venue, the Rivoli, through a series of various schemes and publicity stunts."
-      },
-      {
         "id": "tt13623148",
         "title": "I Am Groot",
         "poster": "https://images.metahub.space/poster/small/tt13623148/img",
@@ -1409,6 +1401,14 @@
         "rating": "8.1",
         "year": "2022",
         "overview": "Animated shorts that feature Jedi from the prequel era."
+      },
+      {
+        "id": "tt21048596",
+        "title": "Nirvana the Band the Show",
+        "poster": "https://live.metahub.space/poster/small/tt21048596/img",
+        "rating": "8.1",
+        "year": "2007",
+        "overview": "Musicians Matt and Jay attempt to achieve their dream of playing at a small Toronto venue, the Rivoli, through a series of various schemes and publicity stunts."
       },
       {
         "id": "tt10580064",
@@ -1529,14 +1529,6 @@
         "rating": "6.9",
         "year": "2002",
         "overview": "A clueless yet clever loner bungles his way through life in London."
-      },
-      {
-        "id": "tt4163486",
-        "title": "Bee and PuppyCat",
-        "poster": "https://images.metahub.space/poster/small/tt4163486/img",
-        "rating": "8.1",
-        "year": "2013",
-        "overview": "Bee, an unemployed woman, is living a normal life until a grumpy companion named PuppyCat arrives. Follow Bee and and PuppyCat as they travel between reality and \"Fishbowl Space.\""
       },
       {
         "id": "tt14877120",
@@ -1697,6 +1689,14 @@
         "rating": "8.2",
         "year": "2015",
         "overview": "Molang is an affectionate and humorous perspective on the relationship between an eccentric, joyful, and enthusiastic rabbit and a shy, discreet, and emotional little chick. Despite their many differences, these two enjoy a unique friendship. They have great times together ranging from the mundane to the extraordinary. Whether they're flying to the moon or merely watering the vegetable patch, Molang and Piu Piu experience unexpected, even unsettling situations. Tricky incidents and misunderstandings are soon transformed into opportunities for fun moments and humor, which Molang's friends are happy to come and share in."
+      },
+      {
+        "id": "tt1842127",
+        "title": "Mortal Kombat: Legacy",
+        "poster": "https://images.metahub.space/poster/small/tt1842127/img",
+        "rating": "7.3",
+        "year": "2011",
+        "overview": "A motley crew of fighters are recruited one by one to take part in a deadly inter-dimensional martial arts tournament in which the future of the planet itself is at stake."
       }
     ]
   }
