@@ -33,7 +33,7 @@ class SourceHealthStagesTest(unittest.TestCase):
     def test_reachable_but_empty_list_is_not_playable(self, _fetch):
         result, _ = health.probe_cms_site(self.site)
         self.assertEqual(result["configStatus"], "reachable")
-        self.assertEqual(result["samplePlaybackStatus"], "unverified")
+        self.assertEqual(result["samplePlaybackStatus"], "not-tested")
         self.assertEqual(result["verificationStatus"], "list-empty")
 
     @patch.object(health, "fetch")
