@@ -1664,7 +1664,7 @@ html.live-guide-over-player #live-view{z-index:80!important;pointer-events:none!
 }
 
 /* The persistent home Dock must remain clickable above the open live guide. */
-#floating-dock{z-index:100!important;pointer-events:auto!important}
+#app > .floating-dock{z-index:10010!important;pointer-events:auto!important}
 
 
 /* Keep the global module Dock reachable above the live guide's translucent panel. */
