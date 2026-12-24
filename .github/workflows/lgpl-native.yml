@@ -2,6 +2,15 @@ name: VELA LGPL-only native media build
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'android/app/**'
+      - 'android/settings.gradle.kts'
+      - 'android/gradle.properties'
+      - 'scripts/build_lgpl_native.sh'
+      - 'scripts/patch_mpv_ffmpeg8.py'
+      - '.github/workflows/lgpl-native.yml'
   pull_request:
     branches: [main]
     paths:
@@ -105,6 +114,16 @@ jobs:
             echo "Transient repository/network failure; retrying in ${delay}s."
             sleep "$delay"
           done
+      - name: Generate SHA-256 checksums for release APKs and compliance materials
+        shell: bash
+        run: |
+          set -euo pipefail
+          find android/app/build/outputs/apk/release -type f -name '*.apk' -print0 | sort -z | xargs -0 -r sha256sum > android/app/build/outputs/apk/release/SHA256SUMS.txt
+          find android/app/src/main/native-license -type f ! -name 'SHA256SUMS.txt' -print0 | sort -z | xargs -0 -r sha256sum > android/app/src/main/native-license/SHA256SUMS.txt
+          echo 'Release APK checksums:'
+          cat android/app/build/outputs/apk/release/SHA256SUMS.txt
+          echo 'License/SBOM/source-bundle checksums:'
+          cat android/app/src/main/native-license/SHA256SUMS.txt
       - name: Upload LGPL source notices, SBOM and release APKs
         uses: actions/upload-artifact@v4
         with:
