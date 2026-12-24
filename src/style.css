@@ -801,3 +801,24 @@ html.live-playback,html.live-playback body{background:#000!important;color:#fff!
  #live-view .live-layout{max-height:calc(100vh - 188px)!important}
  #live-view .live-channels{max-height:calc(100vh - 240px)!important}
 }
+
+
+/* Screenshot polish: crisp live empty-state text and a full, gently convex sail edge on the compact guide. */
+#live-view .live-empty{color:rgba(248,250,252,.97)!important;text-shadow:none!important;filter:none!important}
+#live-view .live-empty>span{text-shadow:0 1px 3px rgba(0,0,0,.48)!important;-webkit-font-smoothing:antialiased}
+#live-view .live-empty .choose-channel{text-shadow:none!important}
+#live-view .live-guide-edge{right:-44px!important;width:44px!important}
+#live-view .live-guide-edge .sail-fill{fill:rgba(241,248,247,.96)!important}
+#live-view .live-guide-edge .sail-edge{fill:none!important;stroke:url(#sail-champagne)!important;stroke-width:1px!important;opacity:1!important;vector-effect:non-scaling-stroke!important}
+#live-view .live-guide-edge .sail-glow{fill:none!important;stroke:#e7c78b!important;stroke-width:3px!important;opacity:.14!important;filter:url(#sail-glow);vector-effect:non-scaling-stroke!important}
+
+/* Sea-mist light theme: make every VOD discovery control readable at a glance. */
+#catalog-content .vod-search-box,#catalog-content .vod-source-switch-wrap{background:rgba(255,255,255,.96)!important;border:1px solid rgba(48,91,106,.62)!important;color:#173f50!important;box-shadow:0 2px 8px rgba(35,76,88,.07)!important}
+#catalog-content .vod-search-box>span{color:#175b70!important;text-shadow:none!important}
+#catalog-content .vod-search-box input{color:#173f50!important}
+#catalog-content .vod-search-box input::placeholder{color:#526f7b!important;opacity:1!important}
+#catalog-content .vod-source-switch-wrap select{color:#173f50!important}
+#catalog-content .vod-source-switch-wrap option{background:#fff!important;color:#173f50!important}
+#catalog-content .vod-source-actions button{background:rgba(255,255,255,.98)!important;border:1px solid rgba(48,91,106,.68)!important;color:#173f50!important;font-weight:650!important;text-shadow:none!important;box-shadow:0 3px 10px rgba(35,76,88,.09)!important}
+#catalog-content .vod-source-actions button:first-child{background:linear-gradient(125deg,#286b78,#397f89)!important;border-color:#245d69!important;color:#fff!important}
+#catalog-content .vod-source-actions button:hover,#catalog-content .vod-source-actions button:focus-visible{border-color:#174f61!important;box-shadow:0 5px 14px rgba(35,76,88,.16)!important}

@@ -417,8 +417,8 @@ export function mountVodCatalog(category,root) {
     if(!sources.length){
       showCatalogChrome(false)
       menu.innerHTML=''
-      content.innerHTML=renderGuide('先导入你的影视源','VELA 会优先读取本机自导源；内置免 JAR、免 Cookie 的标准 CMS V10 默认源实测通过 0 条；HTTP 状态：未测（当前没有获得可安全核验的候选接口与实际播放地址），因此不会伪造片单或展示假海报。')
-      setStatus('本机来源 0 个 · 内置默认源实测通过 0 条。')
+      content.innerHTML=renderGuide('先添加影视来源','添加你常用的影视来源，VELA 会为你整理可播放的影片与分类。当前还没有可用来源，导入文件或扫码添加即可开始。')
+      setStatus('尚未添加影视来源。导入后即可浏览片单。')
       return
     }
     showCatalogChrome(true)
