@@ -112,6 +112,10 @@ class MainActivity : Activity() {
     private var rootContent: LinearLayout? = null
     private var playbackStateLabel: TextView? = null
     private val focusCoordinator = FocusCoordinator()
+    private var homeContinueRow: LinearLayout? = null
+    private var homeRecentChannelsRow: LinearLayout? = null
+    private var currentVodId: String? = null
+    private var pendingResumePositionMs = 0L
 
     private lateinit var surface: SurfaceView
     private lateinit var videoContainer: FrameLayout
@@ -324,8 +328,15 @@ class MainActivity : Activity() {
             setPadding(dp(26), dp(8), dp(26), dp(8))
             setOnClickListener { showLiveDrawer() }
         }, LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(52)).apply { topMargin = dp(24) })
+        homeContinueRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        homeRecentChannelsRow = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; gravity = Gravity.CENTER_VERTICAL }
+        homeHero.addView(label("继续观看", 15, Color.rgb(58, 83, 91)).apply { setPadding(0, dp(14), 0, dp(4)) })
+        homeHero.addView(homeContinueRow)
+        homeHero.addView(label("最近常看频道", 15, Color.rgb(58, 83, 91)).apply { setPadding(0, dp(12), 0, dp(4)) })
+        homeHero.addView(homeRecentChannelsRow)
         screen.addView(homeHero, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
+        refreshHomeShelves()
         val liveBrowser = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
         groupList = ListView(this).apply {
             id = View.generateViewId()
@@ -572,6 +583,8 @@ class MainActivity : Activity() {
             override fun onRenderedFirstFrame() {
                 if (generation != sessionGeneration || activeSessionId == null) return
                 firstFrameRendered = true
+                updatePlaybackState(PlaybackUiState.PLAYING)
+                if (pendingResumePositionMs > 0L) { exo.seekTo(pendingResumePositionMs); pendingResumePositionMs = 0L }
                 cancelFirstFrameTimeout()
                 diagnostics.log(activeSessionId!!, "FIRST_FRAME", "route=${routeIndex + 1}", System.currentTimeMillis() - sessionStartedAtMs)
                 startProgressRecorder()
@@ -696,6 +709,8 @@ class MainActivity : Activity() {
             onVideoReady = {
                 if (generation == sessionGeneration && activeSessionId != null && usingMpvFallback) {
                     firstFrameRendered = true
+                    updatePlaybackState(PlaybackUiState.PLAYING)
+                    if (pendingResumePositionMs > 0L) { mpvFallbackView?.seekTo(pendingResumePositionMs); pendingResumePositionMs = 0L }
                     mpvFallbackTimeout?.let(handler::removeCallbacks)
                     mpvFallbackTimeout = null
                     diagnostics.log(activeSessionId!!, "MPV_VIDEO_OUTPUT_READY", "route=${routeIndex + 1}; signals=VIDEO_RECONFIG+PLAYBACK_RESTART")
@@ -712,7 +727,7 @@ class MainActivity : Activity() {
                 if (generation == sessionGeneration && currentEpisodeIndex > 0) {
                     if (System.currentTimeMillis() - lastHistorySavedAtMs >= 10_000L) {
                         watchHistory.save(currentPlaybackTitle, currentPlaybackYear, currentEpisodeIndex,
-                            positionMs, null, currentSourceId)
+                            positionMs, null, currentSourceId, currentVodId)
                         lastHistorySavedAtMs = System.currentTimeMillis()
                     }
                     if (!outroAdvanceTriggered) {
@@ -1212,7 +1227,7 @@ class MainActivity : Activity() {
                         val title = currentPlaybackTitle.ifBlank { raw.substringBefore('?').substringAfterLast('/').substringBeforeLast('.').ifBlank { "直播线路" } }
                         if (System.currentTimeMillis() - lastHistorySavedAtMs >= 10_000L) {
                             watchHistory.save(title, currentPlaybackYear, currentEpisodeIndex, exo.currentPosition,
-                                exo.duration.takeIf { it > 0 }, currentSourceId)
+                                exo.duration.takeIf { it > 0 }, currentSourceId, currentVodId)
                             lastHistorySavedAtMs = System.currentTimeMillis()
                         }
                         if (currentEpisodeIndex > 0 && !outroAdvanceTriggered) {
@@ -1541,6 +1556,7 @@ class MainActivity : Activity() {
                 val previousGroup = previousGroups.getOrNull(groupList.selectedItemPosition)
                 val previousChannelName = channelList.selectedItem?.toString()?.substringBefore("  ·")
                 loadedLiveChannels = aggregated
+                refreshHomeShelves()
                 val groupOrder = listOf("📺 央视频道", "📡 卫视频道", "🌏 港澳频道", "🏅 体育频道", "⚽ 赛事直播")
                 val groups = groupOrder
                 groupList.adapter = remoteListAdapter(groups.map { group ->
@@ -1675,9 +1691,16 @@ class MainActivity : Activity() {
             }
             override fun onNothingSelected(parent: android.widget.AdapterView<*>?) {}
         })
-        val dialog = AlertDialog.Builder(this).setView(panel).create()
+        val drawerFrame = FrameLayout(this).apply {
+            clipChildren = false
+            clipToPadding = false
+            addView(panel, FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            addView(View(this@MainActivity).apply { setBackgroundColor(Color.rgb(229, 195, 143)) },
+                FrameLayout.LayoutParams(dp(1), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END).apply { rightMargin = -dp(1) })
+        }
+        val dialog = AlertDialog.Builder(this).setView(drawerFrame).create()
         liveDrawerDialog = dialog
-        focusCoordinator.pushModal(panel, returnFocus)
+        focusCoordinator.pushModal(drawerFrame, returnFocus)
         dialog.setOnDismissListener {
             drawerHideTask?.let(handler::removeCallbacks)
             drawerHideTask = null
@@ -1688,7 +1711,7 @@ class MainActivity : Activity() {
         dialog.window?.apply {
             setBackgroundDrawableResource(android.R.color.transparent)
             setDimAmount(0f)
-            setLayout(dp(640), dp(470))
+            setLayout(dp(642), dp(470))
             setGravity(Gravity.START or Gravity.BOTTOM)
             decorView.alpha = 1f
             decorView.setOnTouchListener { _, event ->
@@ -1740,6 +1763,96 @@ class MainActivity : Activity() {
             .start()
     }
 
+    private fun recordRecentLiveChannel(name: String) {
+        val prefs = getSharedPreferences("vela_recent_live_channels", MODE_PRIVATE)
+        val old = runCatching { org.json.JSONArray(prefs.getString("names", "[]")) }.getOrElse { org.json.JSONArray() }
+        val names = (0 until old.length()).mapNotNull { old.optString(it).takeIf(String::isNotBlank) }.filterNot { it == name }.toMutableList()
+        names.add(0, name)
+        val next = org.json.JSONArray()
+        names.take(8).forEach { next.put(it) }
+        prefs.edit().putString("names", next.toString()).apply()
+        refreshHomeShelves()
+    }
+
+    private fun refreshHomeShelves() {
+        val continueRow = homeContinueRow ?: return
+        continueRow.removeAllViews()
+        val records = watchHistory.all().filter { !it.completed && !it.vodId.isNullOrBlank() && !it.sourceId.isNullOrBlank() }
+            .sortedByDescending { it.updatedAtMs }.take(4)
+        if (records.isEmpty()) continueRow.addView(label("暂无本机观看记录", 12, Color.rgb(133, 153, 158)))
+        else records.forEach { record ->
+            val button = Button(this).apply {
+                text = record.title + if (record.episodeIndex > 0) " · 第" + record.episodeIndex + "集" else ""
+                isAllCaps = false
+                textSize = 12f
+                setTextColor(Color.rgb(46, 70, 76))
+                setOnClickListener { resumeWatchRecord(record) }
+            }
+            continueRow.addView(button, LinearLayout.LayoutParams(dp(210), dp(42)).apply { marginEnd = dp(8) })
+            styleRemoteControls(button)
+        }
+        val recentRow = homeRecentChannelsRow ?: return
+        recentRow.removeAllViews()
+        val stored = runCatching { org.json.JSONArray(getSharedPreferences("vela_recent_live_channels", MODE_PRIVATE).getString("names", "[]")) }
+            .getOrElse { org.json.JSONArray() }
+        val names = (0 until stored.length()).mapNotNull { stored.optString(it).takeIf(String::isNotBlank) }
+        if (names.isEmpty()) recentRow.addView(label("开始观看后，这里会显示最近常看频道", 12, Color.rgb(133, 153, 158)))
+        else names.take(6).forEach { name ->
+            val button = Button(this).apply {
+                text = name
+                isAllCaps = false
+                textSize = 12f
+                setTextColor(Color.rgb(46, 70, 76))
+                setOnClickListener {
+                    val entry = loadedLiveChannels.firstOrNull { it.channel.name == name }
+                    if (entry != null) playLiveChannel(entry.channel, entry.sourceId)
+                    else Toast.makeText(this@MainActivity, "频道正在刷新，请稍后再试", Toast.LENGTH_SHORT).show()
+                }
+            }
+            recentRow.addView(button, LinearLayout.LayoutParams(dp(142), dp(42)).apply { marginEnd = dp(8) })
+            styleRemoteControls(button)
+        }
+    }
+
+    private fun resumeWatchRecord(record: WatchRecord) {
+        val source = sourceManager.all().firstOrNull { it.id == record.sourceId && it.kind == "CMS_JSON" && it.enabled }
+        val vodId = record.vodId ?: return
+        if (source == null) {
+            Toast.makeText(this, "原影视源已不可用，请在本机源管理中重新启用", Toast.LENGTH_LONG).show()
+            return
+        }
+        Toast.makeText(this, "正在读取本机观看记录并恢复播放…", Toast.LENGTH_SHORT).show()
+        io.execute {
+            val result = runCatching {
+                val lines = CmsApiClient.detail(source.config.getString("url"), vodId, source.id)
+                val episodes = lines.flatMap { line -> line.episodes.map { it.second } }
+                check(episodes.isNotEmpty()) { "未找到可播放集数" }
+                val index = (record.episodeIndex - 1).coerceIn(0, episodes.lastIndex)
+                val url = runCatching { java.net.URL(java.net.URL(source.config.getString("url")), episodes[index]).toString() }.getOrDefault(episodes[index])
+                val allUrls = episodes.map { episode -> runCatching { java.net.URL(java.net.URL(source.config.getString("url")), episode).toString() }.getOrDefault(episode) }
+                Triple(index, url, allUrls)
+            }
+            runOnUiThread {
+                result.onSuccess { (index, url, allUrls) ->
+                    currentPlaybackTitle = record.title
+                    currentVodId = vodId
+                    currentPlaybackYear = record.year
+                    currentEpisodeIndex = index + 1
+                    currentEpisodeUrls = allUrls
+                    currentSourceId = source.id
+                    routeMetadata = emptyList()
+                    routeInput.setText(url)
+                    userAgentInput.setText("")
+                    refererInput.setText(source.config.optString("referer"))
+                    livePlaybackSession = false
+                    liveGuard.isChecked = false
+                    pendingResumePositionMs = record.positionMs.coerceAtLeast(0)
+                    beginPlayback(record.title + " · 继续观看")
+                }.onFailure { Toast.makeText(this, "继续观看失败：" + it.message, Toast.LENGTH_LONG).show() }
+            }
+        }
+    }
+
     private fun playLiveChannel(channel: ParsedChannel, sourceId: String? = null) {
         if (channel.routes.isEmpty()) return
         routeMetadata = channel.routes
@@ -1747,7 +1860,9 @@ class MainActivity : Activity() {
         userAgentInput.setText(channel.route.userAgent.orEmpty())
         refererInput.setText(channel.route.referer.orEmpty())
         currentPlaybackTitle = channel.name
+        currentVodId = null
         currentPlaybackYear = 0
+        recordRecentLiveChannel(channel.name)
         currentEpisodeIndex = 0
         currentSourceId = sourceId
         livePlaybackSession = true
@@ -2792,6 +2907,7 @@ class MainActivity : Activity() {
             userAgentInput.setText("")
             refererInput.setText(source.config.optString("referer"))
             currentPlaybackTitle = item.name
+            currentVodId = item.id
             currentPlaybackYear = item.year
             currentEpisodeUrls = resolvedEpisodes
             currentEpisodeIndex = episodeIndex + 1
@@ -2993,18 +3109,18 @@ class MainActivity : Activity() {
             root.setOnFocusChangeListener { view, focused ->
                 view.background = GradientDrawable(
                     if (focused) GradientDrawable.Orientation.TOP_BOTTOM else GradientDrawable.Orientation.LEFT_RIGHT,
-                    if (focused) intArrayOf(Color.rgb(30, 136, 229), Color.rgb(13, 71, 161))
-                    else intArrayOf(Color.rgb(22, 34, 56), Color.rgb(22, 34, 56))
+                    if (focused) intArrayOf(Color.rgb(255, 248, 234), Color.rgb(244, 235, 216))
+                    else intArrayOf(Color.rgb(38, 53, 59), Color.rgb(38, 53, 59))
                 ).apply {
                     shape = GradientDrawable.RECTANGLE
                     cornerRadius = dp(9).toFloat()
                     setStroke(dp(if (focused) 3 else 1),
-                        if (focused) Color.WHITE else Color.rgb(75, 94, 116))
+                        if (focused) Color.rgb(229, 195, 143) else Color.rgb(104, 124, 128))
                 }
                 view.animate().scaleX(if (focused) 1.04f else 1f).scaleY(if (focused) 1.04f else 1f)
                     .setDuration(140L).start()
                 view.elevation = dp(if (focused) 12 else 1).toFloat()
-                if (view is TextView) view.setTextColor(Color.WHITE)
+                if (view is TextView) view.setTextColor(if (focused) Color.rgb(48, 62, 66) else Color.WHITE)
                 if (focused && playbackControls?.visibility == View.VISIBLE) {
                     resetPlaybackControlsTimer()
                 }
@@ -3012,8 +3128,8 @@ class MainActivity : Activity() {
             root.background = GradientDrawable().apply {
                 shape = GradientDrawable.RECTANGLE
                 cornerRadius = dp(9).toFloat()
-                setColor(Color.rgb(35, 48, 65))
-                setStroke(dp(1), Color.rgb(75, 94, 116))
+                setColor(Color.rgb(245, 249, 248))
+                setStroke(dp(1), Color.rgb(205, 219, 217))
             }
             root.isSelected = root.hasFocus()
             root.setOnKeyListener { view, keyCode, event ->
