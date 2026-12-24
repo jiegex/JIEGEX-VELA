@@ -7,6 +7,16 @@ from scripts import build_vod_sources as health
 class SourceHealthStagesTest(unittest.TestCase):
     site = {"name": "Sample CMS", "api": "https://example.invalid/api.php/provide/vod"}
 
+    def test_private_hosts_and_local_redirects_are_rejected(self):
+        self.assertFalse(health.is_safe_public_api_url("http://127.0.0.1/api.php/provide/vod"))
+        self.assertFalse(health.is_safe_public_api_url("http://192.168.1.2/api.php/provide/vod"))
+        self.assertFalse(health.is_safe_public_api_url("http://localhost/api.php/provide/vod"))
+        self.assertFalse(health.is_safe_public_api_url("https://[::1]/api.php/provide/vod"))
+        self.assertTrue(health.is_safe_public_api_url("https://media.example.org/api.php/provide/vod"))
+        handler = health.SafePublicRedirectHandler()
+        with self.assertRaises(Exception):
+            handler.redirect_request(None, None, 302, "Found", {}, "http://127.0.0.1/metadata")
+
     @patch.object(health, "probe_media_url", return_value={"verified": True, "httpStatus": 206})
     @patch.object(health, "fetch")
     def test_byte_range_probe_is_not_misreported_as_real_playback(self, fetch, media):
