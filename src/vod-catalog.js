@@ -542,15 +542,20 @@ export function mountVodCatalog(category,root) {
     const merged=new Map()
     groups.forEach(group=>{
       const key=String(group.name||'').toLowerCase().replace(/[\s·•_-]/g,'')
-      if(!merged.has(key))merged.set(key,{...group,loaders:[group.loader],sourceNames:[group.sourceName]})
+      if(!merged.has(key))merged.set(key,{...group,loaders:[group.loader],sourceNames:[group.sourceName],sourceUrls:[group.sourceUrl]})
       else{
         const current=merged.get(key)
         current.loaders.push(group.loader)
+        current.sourceUrls.push(group.sourceUrl)
         if(!current.sourceNames.includes(group.sourceName))current.sourceNames.push(group.sourceName)
       }
     })
     groups=[...merged.values()].map(group=>({...group,sourceName:group.sourceNames.join(' / '),loader:async()=>{
-        const all=(await Promise.all(group.loaders.map(load=>load()))).flat()
+        const results=await Promise.allSettled(group.loaders.map(load=>load()))
+        const failed=results.map((result,index)=>result.status==='rejected'?{error:result.reason,url:group.sourceUrls[index]}:null).filter(Boolean)
+        if(failed.length){const notices=failed.map(item=>describeBrowserFetchFailure(item.error?.cause||item.error,item.url,location.origin));sourceAccessNotice=[...new Set([sourceAccessNotice,...notices].filter(Boolean))].join('；')}
+        const all=results.flatMap(result=>result.status==='fulfilled'?result.value:[])
+        if(!all.length&&failed.length)throw failed[0].error
         const mergedItems=new Map()
         all.forEach(item=>{
           const titleKey=String(item.title||'').toLowerCase().replace(/[\s·•:：,，.。!！?？'"“”‘’()（）【】\[\]_-]/g,'')+'_'+String(item.year||'');const key=titleKey
