@@ -38,7 +38,12 @@ try {
     const consoleErrors = []
     page.on('pageerror', error => consoleErrors.push(error.message))
     
+    await page.addInitScript(() => localStorage.setItem('vela-playback-history', JSON.stringify([{kind:'live',title:'自动化最近常看频道',url:'https://history.fixture.test/live.m3u',updatedAt:Date.now()}])))
     await page.route('https://**/*', route => route.abort())
+    await page.route('http://**/*', route => route.abort())
+    const cmsFixture={class:[{type_id:'1',type_name:'电影'}],list:[{vod_id:'vela-fixture-1',vod_name:'VELA 自动化验收影片',vod_year:'2026',vod_pic:'https://poster.fixture.test/poster.svg',vod_play_url:'第一集$https://media.fixture.test/demo.m3u8'}]}
+    await page.route(/^https?:\\/\\/(caiji\\.dyttzyapi\\.com|360zy\\.com|cj\\.ffzyapi\\.com|cj\\.lziapi\\.com)\\//,route=>route.fulfill({status:200,contentType:'application/json',headers:{'access-control-allow-origin':'*'},body:JSON.stringify(cmsFixture)}))
+    await page.route('https://poster.fixture.test/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#183247"/><text x="150" y="220" fill="#fff" text-anchor="middle" font-size="22">VELA QA</text></svg>'}))
     await page.goto(baseURL, { waitUntil: 'domcontentloaded' })
     await page.waitForTimeout(900)
     const brandBox = await page.locator('.topbar .brand').boundingBox()
@@ -46,10 +51,31 @@ try {
     assert.ok(brandBox && toolsBox, 'Home brand and utility controls must be present')
     assert.ok(brandBox.x + brandBox.width <= toolsBox.x + 1, 'Home brand must not overlap search/settings controls')
     if (viewport.width <= 620) assert.ok(brandBox.width <= 150, 'Mobile wordmark must stay within its compact header lane')
+    assert.ok(await page.locator('#home-resume-shelf').isVisible(), 'Home-only recent viewing shelf should appear when local history exists')
     await page.screenshot({ path: `${output}/${viewport.name}-home.png`, fullPage: true })
+    await page.locator('#home-settings').click()
+    assert.ok(await page.locator('#more-view').isVisible(), 'Settings icon must open the settings hub')
+    await page.reload({waitUntil:'domcontentloaded'})
+    await page.waitForTimeout(300)
+    await page.locator('#home-search').click()
+    await page.locator('#search').fill('VELA')
+    await page.locator('#search').press('Enter')
+    await page.waitForTimeout(450)
+    assert.ok(await page.locator('#catalog-view').isVisible(), 'Global search must open VOD search')
+    assert.equal(await page.locator('#catalog-content [data-vod-search]').inputValue(), 'VELA', 'Global search query must transfer to VOD search')
+    await page.reload({waitUntil:'domcontentloaded'})
+    await page.waitForTimeout(300)
     for (const target of pages.slice(1)) {
       await page.locator(`.floating-dock [data-home-page="${target.nav}"]`).evaluate(el => el.click())
       await page.waitForTimeout(350)
+      assert.equal(await page.locator('#home-resume-shelf:visible').count(), 0, 'Recent viewing shelf must not leak onto secondary pages')
+      const unnamedButtons=await page.locator('button:visible').evaluateAll(nodes=>nodes.filter(el=>!(el.getAttribute('aria-label')||el.getAttribute('title')||el.innerText||'').trim()).map(el=>el.outerHTML.slice(0,180)))
+      assert.deepEqual(unnamedButtons, [], `Visible buttons must have text or an accessible name: ${unnamedButtons.join(' | ')}`)
+      if (target.name === 'cloud') {
+        assert.equal(await page.locator('#cloud-webdav-panel:visible').count(),0,'Advanced WebDAV form must be collapsed by default')
+        await page.locator('#cloud-webdav-toggle').click()
+        assert.equal(await page.locator('#cloud-webdav-panel:visible').count(),1,'Advanced WebDAV form must open on demand')
+      }
       if (target.name === 'vod') {
         const catalog = page.locator('#catalog-content')
         await catalog.waitFor({ state: 'visible' })
@@ -63,6 +89,9 @@ try {
         const searchBox = await catalog.locator('.vod-search-box').boundingBox()
         const sourceBox = await catalog.locator('.vod-source-switch-wrap').boundingBox()
         if (searchBox && sourceBox && viewport.width >= 900) assert.ok(searchBox.x + searchBox.width <= sourceBox.x + 1, 'VOD search and source selector overlap')
+        await page.waitForTimeout(500)
+        assert.ok(await catalog.locator('.vod-card').count()>0,'Default audited CMS candidates must populate the poster wall in the deterministic fixture')
+        assert.ok((await catalog.innerText()).includes('待本机首帧验证'),'Browse-only candidate cards must disclose pending local first-frame verification')
         const title = catalog.locator('.vod-card-title').first()
         if (await title.count()) assert.equal(await title.evaluate(el => getComputedStyle(el).whiteSpace), 'nowrap', 'Poster title must remain one line')
         for (const category of ['短剧', '戏曲']) {
