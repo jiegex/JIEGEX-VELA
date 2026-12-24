@@ -33,7 +33,7 @@ PROVIDERS = [
     ("肥猫", "http://肥猫.net"),
     ("摸鱼儿", "http://我不是.摸鱼儿.top"),
     ("王二小", "http://tvbox.王二小放牛娃.top"),
-    ("王二小新接口", "https://9280.kstore.vip/newwex.json"),,
+    ("王二小新接口", "https://9280.kstore.vip/newwex.json"),
     ("动漫城配置", "https://www.yingm.cc/dm/dm.json"),
     ("俊佬配置", "http://home.jundie.top:81/top98.json"),
     ("道长配置", "https://cdn.gitmirror.com/bb/xduo/libs/master/index.json"),
