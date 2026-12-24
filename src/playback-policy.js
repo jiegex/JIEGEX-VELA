@@ -24,7 +24,7 @@ export function classifyAdEvidence(evidence = {}) {
   return Object.freeze({ action: 'keep', rankPenalty: 0, reason: 'no-ad-evidence' });
 }
 export const SOURCE_HEALTH = Object.freeze({
-  VERIFIED_SAMPLE: 'sample-playback-verified', CANDIDATE: 'candidate-unverified',
+  VERIFIED_FIRST_FRAME: 'first-frame-verified', MEDIA_SAMPLE_READABLE: 'media-byte-sample-readable', CANDIDATE: 'candidate-unverified',
   CONFIG_REACHABLE: 'config-reachable-no-playback-sample', UNREACHABLE: 'interface-unreachable',
   REQUIRES_PLUGIN: 'requires-local-plugin-not-enabled', SUSPECTED_AD: 'suspected-ad-downranked',
   CONFIRMED_GAMBLING: 'confirmed-gambling-promotion', HARDCODED_WATERMARK: 'hardcoded-watermark',
@@ -37,7 +37,8 @@ export function classifySourceHealth(record = {}) {
   if (risk.playbackAnomaly === true) return SOURCE_HEALTH.PLAYBACK_ANOMALY;
   if (risk.suspectedAd === true) return SOURCE_HEALTH.SUSPECTED_AD;
   if (record.requires_spider_jar === true || record.status === 'requires_spider_jar') return SOURCE_HEALTH.REQUIRES_PLUGIN;
-  if (record.samplePlaybackStatus === 'sample-verified') return SOURCE_HEALTH.VERIFIED_SAMPLE;
+  if (record.samplePlaybackStatus === 'first-frame-verified' && record.firstFrameStatus === 'verified') return SOURCE_HEALTH.VERIFIED_FIRST_FRAME;
+  if (record.mediaSampleStatus === 'byte-range-readable') return SOURCE_HEALTH.MEDIA_SAMPLE_READABLE;
   if (record.status === 'online' && Number(record.candidateSites || 0) === 0) return SOURCE_HEALTH.CONFIG_REACHABLE;
   if (record.status === 'unavailable' || record.status === 'offline' || Number(record.httpStatus || 0) === 0) return SOURCE_HEALTH.UNREACHABLE;
   return SOURCE_HEALTH.CANDIDATE;
