@@ -1548,3 +1548,5 @@ html.live-guide-over-player #live-view{z-index:80!important;pointer-events:none!
 #app > #live-playback-dock{position:fixed!important;z-index:10002!important;left:50%!important;right:auto!important;bottom:max(10px,env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;pointer-events:auto!important}
 #live-view{z-index:10000!important;pointer-events:none!important}
 #live-view .live-guide{z-index:10001!important;pointer-events:auto!important}
+
+@media(max-width:760px){#app > #live-playback-dock{left:8px!important;right:8px!important;transform:none!important;width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;box-sizing:border-box!important;overflow-x:auto!important}#live-view .live-guide{padding-bottom:104px!important}}
