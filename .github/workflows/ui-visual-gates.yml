@@ -19,6 +19,8 @@ jobs:
           node-version: 22
       - run: npm install
       - run: npm test
+      - name: Enforce VELA-910 P0/P1 source and DOM contracts
+        run: node scripts/vela-910-quality-gate.mjs
       - run: npm run build:web
   ui-dom-screenshots:
     name: Playwright screenshots and DOM audit
