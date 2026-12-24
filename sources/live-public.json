@@ -1,0 +1,295 @@
+{
+  "schemaVersion": 1,
+  "description": "VELA-owned live playlist candidate index derived from the supplied lists. Inclusion is not proof of current availability or playback.",
+  "defaultPolicy": "Only Mainland-direct sources with fresh Mainland verification may be promoted to the default set; proxy-required candidates remain separate.",
+  "sources": [
+    {
+      "name": "VELA live.m3u",
+      "url": "https://raw.githubusercontent.com/jiegex/jieiptv/main/live.m3u",
+      "ipFamily": "mixed",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "JIEGEX-IPTV",
+      "url": "https://raw.githubusercontent.com/jiegex/jieiptv/main/JIEGEX-IPTV.m3u",
+      "ipFamily": "mixed",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "JIEGEX-IPTV via gh-proxy",
+      "url": "https://gh-proxy.com/https://raw.githubusercontent.com/jiegex/jieiptv/main/live.m3u",
+      "ipFamily": "mixed",
+      "proxyRequired": true,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "Guovin IPv4",
+      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv4/result.m3u",
+      "ipFamily": "ipv4",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "Guovin IPv6",
+      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/ipv6/result.m3u",
+      "ipFamily": "ipv6",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "Guovin mixed",
+      "url": "https://raw.githubusercontent.com/Guovin/iptv-api/gd/output/result.m3u",
+      "ipFamily": "mixed",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "myIPTV IPv4",
+      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/refs/heads/main/ipv4.m3u",
+      "ipFamily": "ipv4",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "myIPTV IPv6",
+      "url": "https://raw.githubusercontent.com/suxuang/myIPTV/refs/heads/main/ipv6.m3u",
+      "ipFamily": "ipv6",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "IPTV4 text",
+      "url": "https://live.zbds.top/tv/iptv4.txt",
+      "ipFamily": "ipv4",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "IPTV4 M3U",
+      "url": "https://live.zbds.top/tv/iptv4.m3u",
+      "ipFamily": "ipv4",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "IPTV6 text",
+      "url": "https://live.zbds.top/tv/iptv6.txt",
+      "ipFamily": "ipv6",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "IPTV6 M3U",
+      "url": "https://live.zbds.top/tv/iptv6.m3u",
+      "ipFamily": "ipv6",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "BurningC4 IPv4",
+      "url": "https://raw.githubusercontent.com/BurningC4/Chinese-IPTV/master/TV-IPV4.m3u",
+      "ipFamily": "ipv4",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "茶客源",
+      "url": "https://raw.githubusercontent.com/vamoschuck/TV/main/M3U",
+      "ipFamily": "ipv4",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "范明明 IPv6",
+      "url": "https://raw.githubusercontent.com/fanmingming/live/main/tv/m3u/ipv6.m3u",
+      "ipFamily": "ipv6",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "范明明 IPv6 国内镜像",
+      "url": "https://live.fanmingming.cn/tv/m3u/ipv6.m3u",
+      "ipFamily": "ipv6",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "YueChan 混合",
+      "url": "https://raw.githubusercontent.com/YueChan/Live/main/IPTV.m3u",
+      "ipFamily": "mixed",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "Kimentanm 混合",
+      "url": "https://raw.githubusercontent.com/Kimentanm/aptv/master/m3u/iptv.m3u",
+      "ipFamily": "mixed",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "BigBigGrandG 混合",
+      "url": "https://raw.githubusercontent.com/BigBigGrandG/IPTV-URL/release/Gather.m3u",
+      "ipFamily": "mixed",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "YanG 混合",
+      "url": "https://raw.githubusercontent.com/YanG-1989/m3u/main/Gather.m3u",
+      "ipFamily": "mixed",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "咪咕 IPTV",
+      "url": "https://develop202.github.io/migu_video/interface.txt",
+      "ipFamily": "mixed",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "游魂直播",
+      "url": "https://www.iyouhun.com/tv/zb",
+      "ipFamily": "mixed",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "虎牙一起看",
+      "url": "https://sub.ottiptv.cc/huyayqk.m3u",
+      "ipFamily": "mixed",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "斗鱼一起看",
+      "url": "https://sub.ottiptv.cc/douyuyqk.m3u",
+      "ipFamily": "mixed",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "YY 轮播",
+      "url": "https://sub.ottiptv.cc/yylunbo.m3u",
+      "ipFamily": "mixed",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "哔哩哔哩直播",
+      "url": "https://sub.ottiptv.cc/bililive.m3u",
+      "ipFamily": "mixed",
+      "proxyRequired": false,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "JackTV（需代理）",
+      "url": "https://php.946985.filegear-sg.me/jackTV.m3u",
+      "ipFamily": "overseas",
+      "proxyRequired": true,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "iptv-org global（需代理）",
+      "url": "https://iptv-org.github.io/iptv/index.m3u",
+      "ipFamily": "overseas",
+      "proxyRequired": true,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "Free-TV global（需代理）",
+      "url": "https://raw.githubusercontent.com/Free-TV/IPTV/master/playlist.m3u8",
+      "ipFamily": "overseas",
+      "proxyRequired": true,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "EPG 中国大陆候选（需代理待核）",
+      "url": "https://epg.pw/test_channels.m3u",
+      "ipFamily": "overseas",
+      "proxyRequired": true,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "EPG 香港候选（需代理）",
+      "url": "https://epg.pw/test_channels_hong_kong.m3u",
+      "ipFamily": "overseas",
+      "proxyRequired": true,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "EPG 澳门候选（需代理）",
+      "url": "https://epg.pw/test_channels_macau.m3u",
+      "ipFamily": "overseas",
+      "proxyRequired": true,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "EPG 台湾候选（需代理）",
+      "url": "https://epg.pw/test_channels_taiwan.m3u",
+      "ipFamily": "overseas",
+      "proxyRequired": true,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "iptv-org 台湾（需代理）",
+      "url": "https://iptv-org.github.io/iptv/countries/tw.m3u",
+      "ipFamily": "overseas",
+      "proxyRequired": true,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "EPG 新加坡候选（需代理）",
+      "url": "https://epg.pw/test_channels_singapore.m3u",
+      "ipFamily": "overseas",
+      "proxyRequired": true,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    },
+    {
+      "name": "EPG 马来西亚候选（需代理）",
+      "url": "https://epg.pw/test_channels_malaysia.m3u",
+      "ipFamily": "overseas",
+      "proxyRequired": true,
+      "verification": "candidate-unverified",
+      "enabledByDefault": false
+    }
+  ]
+}
