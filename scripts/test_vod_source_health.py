@@ -44,7 +44,7 @@ class SourceHealthStagesTest(unittest.TestCase):
         ]
         result, _ = health.probe_cms_site(self.site)
         self.assertEqual(result["verificationStatus"], "detail-unavailable-or-invalid")
-        self.assertEqual(result["samplePlaybackStatus"], "unverified")
+        self.assertEqual(result["samplePlaybackStatus"], "not-tested")
 
     @patch.object(health, "probe_media_url", return_value={"verified": False, "httpStatus": 403})
     @patch.object(health, "fetch")
@@ -55,7 +55,7 @@ class SourceHealthStagesTest(unittest.TestCase):
         ]
         result, _ = health.probe_cms_site(self.site)
         self.assertEqual(result["verificationStatus"], "media-sample-not-readable")
-        self.assertEqual(result["samplePlaybackStatus"], "unverified")
+        self.assertEqual(result["samplePlaybackStatus"], "not-tested")
 
 
 if __name__ == "__main__":
