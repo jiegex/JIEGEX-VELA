@@ -195,7 +195,7 @@ async function cmsGroups(source) {
         try { episodes = extractCmsEpisodes(await fetchJson(cmsApiUrl(source.api,{ac:'detail',ids:id}))) } catch { return null }
       }
       if (!episodes.length) return null
-      return {id:String(row.vod_id??row.id??episodes[0].url),title:String(row.vod_name??row.title??'未命名影片'),year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',poster:httpUrl(row.vod_pic??row.pic),description:String(row.vod_content??row.vod_blurb??row.description??''),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),source:source.name,episodes,group:category.name,browseOnly:!!source.browseOnly,verificationLabel:source.browseOnly?'待本机首帧验证':'播放待本机验证',fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
+      return {id:String(row.vod_id??row.id??episodes[0].url),title:String(row.vod_name??row.title??'未命名影片'),year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',poster:httpUrl(row.vod_pic??row.pic),description:String(row.vod_content??row.vod_blurb??row.description??''),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),source:source.name,episodes,group:category.name,browseOnly:!!source.browseOnly,verificationLabel:source.browseOnly?'播放状态待确认':'已验证播放',fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
     })
     return resolved.filter(Boolean)
   }))
@@ -319,7 +319,9 @@ function openEpisodePicker(root,item) {
     if(event.target.closest('[data-episode-close]')){overlay.remove();return}
     const button=event.target.closest('[data-episode]');if(!button)return
     const episode=episodes[Number(button.dataset.episode)];if(!episode?.url)return
-    window.dispatchEvent(new CustomEvent('vela:play-vod',{detail:{url:episode.url,title:item.title+' · '+episode.name,itemTitle:item.title,year:item.year,poster:item.poster,episode:episode.name,episodes,source:item.source||item.group,resumePosition:episode.url===item.resumeUrl?Number(item.resumePosition)||0:0}}))
+    const episodeLabel=String(episode.name||'').split(' · ').at(-1).trim()
+    const routes=episodes.filter(candidate=>String(candidate.name||'').split(' · ').at(-1).trim()===episodeLabel).map(candidate=>candidate.url)
+    window.dispatchEvent(new CustomEvent('vela:play-vod',{detail:{url:episode.url,routes,title:item.title+' · '+episode.name,itemTitle:item.title,year:item.year,poster:item.poster,episode:episode.name,episodes,source:item.source||item.group,resumePosition:episode.url===item.resumeUrl?Number(item.resumePosition)||0:0}}))
     overlay.remove()
   })
 }

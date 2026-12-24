@@ -60,3 +60,14 @@ test('customer playback controls do not expose internal ad-risk vocabulary and o
   assert.doesNotMatch(shell, /data-risk-route/)
   assert.doesNotMatch(shell, /确认独立广告切片/)
 })
+
+test('sports zapping follows the selected football or basketball shelf', async () => {
+  const shell = await read('./main.js')
+  assert.match(shell, /currentPage==='体育赛事'\?sportsCategory\(channel\)===selectedGroup/)
+})
+
+test('VOD source failover keeps the current position and retries equivalent episodes across sources', async () => {
+  const [shell, catalog] = await Promise.all([read('./main.js'), read('./vod-catalog.js')])
+  assert.match(shell, /const resumePosition=activePlaybackMode==='vod'\?/)
+  assert.match(catalog, /const routes=episodes\.filter\(candidate=>String\(candidate\.name\|\|'\'\)\.split\(' · '\)\.at\(-1\)\.trim\(\)===episodeLabel\)/)
+})

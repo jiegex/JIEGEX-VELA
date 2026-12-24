@@ -95,7 +95,7 @@ function restoreRouteForCurrentChannel(channel,route){routePreferenceStore.unblo
 function showZapToast(name){const toast=$('#zap-toast');if(!toast)return;toast.textContent=name;toast.hidden=false;toast.classList.remove('is-visible');requestAnimationFrame(()=>toast.classList.add('is-visible'));clearTimeout(zapToastTimer);zapToastTimer=setTimeout(()=>{toast.classList.remove('is-visible');setTimeout(()=>{toast.hidden=true},220)},1150)}
 function zapLiveChannel(direction){
  if($('#player-overlay').hidden||!document.documentElement.classList.contains('live-playback')||document.documentElement.classList.contains('live-guide-over-player'))return false
- const list=channels.filter(channel=>channel.group===selectedGroup&&channel.routes?.length).sort((a,b)=>compareChannelNames(a.name,b.name))
+ const list=channels.filter(channel=>(currentPage==='体育赛事'?sportsCategory(channel)===selectedGroup:channel.group===selectedGroup)&&channel.routes?.length).sort((a,b)=>compareChannelNames(a.name,b.name))
  if(!list.length)return false
  const currentName=currentPlaybackMeta?.title||$('#live-dock-channel').textContent
  const currentIndex=list.findIndex(channel=>channel.name===currentName)
@@ -529,7 +529,9 @@ function failCurrentRoute(reason,sessionToken){
  if(currentRouteIndex+1<currentRoutes.length){
   const next=currentRouteIndex+1
   $('#player-message').textContent=reason+' 正在自动切换到第 '+(next+1)+' 条线路…'
-  play(currentRoutes[next],$('#playing-name').textContent,currentRoutes,activePlaybackMode)
+  const resumePosition=activePlaybackMode==='vod'?(Number($('#video').currentTime)||Number(currentPlaybackMeta?.resumePosition)||0):0
+  const retryMeta=activePlaybackMode==='vod'?{...(currentPlaybackMeta||{}),resumePosition}:{}
+  play(currentRoutes[next],$('#playing-name').textContent,currentRoutes,activePlaybackMode,retryMeta)
  }else{$('#player-message').textContent=reason+' 已尝试其他可用线路。';if(activePlaybackMode==='vod'){$('#retry-playback').hidden=false;$('#back-to-vod-detail').hidden=false}}
 }
 function formatRouteLatency(value){
