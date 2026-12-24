@@ -1536,3 +1536,7 @@ html.live-guide-over-player #live-view{z-index:80!important;pointer-events:none!
 /* The home utility buttons sit above the transparent header hit area, not beneath it. */
 #home-view .home-tools{position:absolute!important;z-index:130!important;pointer-events:auto!important}
 #home-view .home-tools .glass-tool{position:relative!important;z-index:131!important;pointer-events:auto!important}
+
+
+/* Preserve the native hidden state; the live-guide layout uses an explicit display rule. */
+#live-view .live-guide[hidden]{display:none!important}
