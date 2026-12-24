@@ -43,7 +43,7 @@ try {
     await page.waitForTimeout(900)
     await page.screenshot({ path: `${output}/${viewport.name}-home.png`, fullPage: true })
     for (const target of pages.slice(1)) {
-      await page.locator(`.nav-item[data-page="${target.nav}"]`).click()
+      await page.locator(`.floating-dock [data-home-page="${target.nav}"]`).click()
       await page.waitForTimeout(350)
       if (target.name === 'vod') {
         const catalog = page.locator('#catalog-content')
