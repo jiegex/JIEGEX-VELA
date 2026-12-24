@@ -1012,3 +1012,93 @@ body{color:#203b49!important;background:radial-gradient(ellipse at 78% 4%,#fff 0
  #live-view .channel-card{min-width:0!important}
  #live-view .channel-play b{max-width:104px!important}
 }
+
+
+/* PR #50 readability pass: light sea-mist surfaces, dark high-contrast content. */
+:root{color:#183844!important}
+body,#app,.shell,main{color:#183844}
+p,li,label,dt,dd,.hero-note,.eyebrow,.catalog-status,.source-note,
+.channel-heading span,.quick-card small,.channel-card small,.vod-card small,
+.extension-grid button small,.settings-panel p,footer,footer span,
+.live-guide-head span,.player-message,#player-message,.catalog-empty{
+ color:#405d67!important;
+}
+h1,h2,h3,h4,h5,h6,.hero-copy h1,.hero-copy h1 em,
+.subpage-title,.catalog-page-heading h2,.section-heading h2,
+.channel-heading h3,.quick-card b,.channel-card b,.vod-card b,
+.extension-grid button b,.settings-hub-title,.settings-panel label{
+ color:#173a46!important;
+}
+.hero-note{font-size:clamp(15px,1.15vw,18px)!important;line-height:1.8!important}
+.eyebrow{font-size:12px!important;font-weight:650!important;letter-spacing:.12em!important}
+footer{font-size:11px!important;letter-spacing:.06em!important}
+.quick-card small,.source-note,.catalog-status,.vod-card small,
+.extension-grid button small,.settings-panel p,.player-message,#player-message{
+ font-size:12px!important;line-height:1.55!important
+}
+.nav-item{color:#385761!important;font-weight:650!important}
+.nav-item:hover,.nav-item.active{color:#142f3a!important}
+.nav-icon{color:#285766!important;opacity:1!important;border-color:#66838a!important}
+.nav-item.active .nav-icon{color:#8a622d!important;border-color:#b98d50!important;background:#fffaf1!important}
+.group-button,.catalog-subnav button,#catalog-content .vod-category-menu button,
+.route-chip,.route-mode,.settings-entry{
+ color:#294c57!important;font-weight:650!important;
+ border-color:rgba(43,83,94,.34)!important;
+ background:rgba(255,255,255,.84)!important;
+}
+.group-button small{color:#49656e!important;font-weight:600!important}
+.group-button:hover,.group-button.selected,
+.catalog-subnav button:hover,.catalog-subnav button:focus-visible,
+#catalog-content .vod-category-menu button.active{
+ color:#173a46!important;background:#fff!important;border-color:#b98d50!important
+}
+.quick-card,.channel-card,.empty-catalog,.vod-card,.extension-grid button,
+.settings-panel,.cloud-entry{
+ color:#193d49!important;border-color:rgba(42,83,94,.25)!important
+}
+.quick-card small,.channel-card i,.channel-card b,.route-count,
+.channel-logo,.logo-fallback,.nav-icon,.extension-grid button span{
+ color:#245a69!important
+}
+.route-count{background:#e6f0f0!important;border-color:#78999e!important;font-weight:750!important}
+.channel-logo{background:#e4eeee!important;border:1px solid #b7cccd!important}
+.channel-play i{font-size:17px!important;color:#285d6d!important}
+.favorite-toggle{color:#805b2d!important;background:#fffaf1!important;border-color:#bca274!important}
+.favorite-toggle:hover,.favorite-toggle:focus-visible{color:#5e401d!important;background:#fff3d9!important;border-color:#9c7139!important}
+#live-view #refresh-live{color:#174a59!important;border-color:#668a91!important}
+#live-view #refresh-live svg,#live-view #refresh-live span{color:#174a59!important;opacity:1!important}
+.floating-dock button{color:#234b57!important;font-weight:700!important}
+.floating-dock button:hover,.floating-dock button:focus-visible{color:#143541!important}
+.discover,.load-error button,.catalog-toolbar button,.cms-search button,
+.youtube-search button,.cloud-connect button,.youtube-shortcuts button{
+ color:#fff!important;font-weight:750!important;text-shadow:none!important;
+}
+.search,.search input,.search kbd{color:#234b57!important}
+.search input::placeholder{color:#536e77!important;opacity:1!important}
+.search kbd{border-color:#819ba0!important}
+.settings-panel label,.settings-panel select{color:#234b57!important}
+.settings-panel select{border-color:#78949a!important;font-weight:600!important}
+input,textarea,select{color:#193d49!important}
+input::placeholder,textarea::placeholder{color:#5b737b!important;opacity:1!important}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:3px solid #a87938!important;outline-offset:3px!important;
+ box-shadow:0 0 0 5px rgba(205,165,109,.30),0 5px 16px rgba(31,65,74,.14)!important;
+ transform:scale(1.025)!important;
+}
+button:focus-visible,.nav-item:focus-visible,.group-button:focus-visible,
+.catalog-subnav button:focus-visible,.floating-dock button:focus-visible{
+ background-color:#fffaf0!important;color:#173a46!important;
+}
+button:disabled{color:#647980!important;opacity:.78!important}
+@media(min-width:1100px){
+ .nav-item{font-size:16px!important}
+ .group-button,.catalog-subnav button{font-size:14px!important}
+ .channel-play b,.channel-card b,.quick-card b{font-size:15px!important}
+ .channel-play .route-count{font-size:12px!important}
+ .section-heading h2,.subpage-title,.catalog-page-heading h2{font-size:26px!important}
+}
+@media(max-width:760px){
+ .nav-item{font-size:14px!important}
+ .group-button,.catalog-subnav button{font-size:13px!important}
+ .source-note,.catalog-status,.quick-card small,.extension-grid button small{font-size:12px!important}
+}
