@@ -19,3 +19,10 @@ The generated JSON is committed to the repository so it can be served as a stati
 - The VELA Worker exposes it at `/ktv.json` and `/sources/ktv.json` with JSON and CORS headers.
 - The initial catalog is intentionally empty; no unlicensed or fabricated tracks are included. Add only content with documented distribution rights.
 - Song records may independently reference original audio, accompaniment, timed lyrics, cover art, language, artist, category, duration and rights/provenance metadata.
+
+## Repository ownership boundary
+
+- VELA application, CMS/VOD source metadata and safe source-import logic belong in this repository.
+- IPTV live playlists and IPTV candidate inventories are maintained only in [jiegex/jieiptv](https://github.com/jiegex/jieiptv).
+- Do not copy IPTV M3U files or duplicate a live-source inventory under this repository.
+- Playlist reachability does not establish channel-stream playback. Mainland playback verification must be recorded separately before any IPTV source is promoted to a default list.
