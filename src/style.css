@@ -1633,3 +1633,61 @@ html.player-chrome-hidden #player-overlay .playback-brand{
 @media(max-width:620px){
  #player-overlay .playback-brand{top:14px;left:14px;width:116px;height:38px}
 }
+
+
+/* PR #50: adaptive transparent VELA wordmark + reusable visual tokens. */
+:root{
+  --vela-brand-ink:#183247;
+  --vela-brand-ink-filter:brightness(0) saturate(100%) invert(16%) sepia(19%) saturate(1170%) hue-rotate(157deg) brightness(91%) contrast(92%);
+  --vela-type-display:clamp(42px,5.2vw,76px);
+  --vela-type-section:clamp(21px,1.8vw,26px);
+  --vela-type-body:clamp(14px,.96vw,16px);
+  --vela-type-meta:12px;
+  --vela-track-display:-.032em;
+  --vela-track-ui:.012em;
+  --vela-contrast-strong:#183247;
+  --vela-contrast-body:#526f7c;
+  --vela-contrast-muted:#718993;
+}
+.brand{
+  position:relative!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  isolation:isolate;
+}
+.brand-logo-ink{
+  position:absolute!important;
+  z-index:2;
+  inset:0 auto auto 0;
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  object-fit:contain!important;
+  object-position:left center!important;
+  filter:var(--vela-brand-ink-filter)!important;
+  clip-path:inset(0 24% 0 0);
+  pointer-events:none;
+}
+/* The default Sea Breeze Mist skin is light: darken only VEL; leave the gold A untouched. */
+:root:not([data-vela-skin="dark"]):not([data-theme="dark"]) .brand-logo-ink{display:block!important}
+:root[data-vela-skin="dark"] .brand-logo-ink,
+:root[data-theme="dark"] .brand-logo-ink,
+:root.theme-dark .brand-logo-ink,
+html.theme-dark .brand-logo-ink{display:none!important}
+/* Mid-tone skins choose a theme-owned ink filter; no plate, outline or shadow is added. */
+:root[data-vela-skin="mid"]{--vela-brand-ink-filter:brightness(0) saturate(100%) invert(13%) sepia(12%) saturate(1000%) hue-rotate(160deg) brightness(112%) contrast(92%)}
+:root[data-vela-skin="dark"]{--vela-contrast-strong:#f2f5f6;--vela-contrast-body:#c3d0d5;--vela-contrast-muted:#91a6ad}
+:root[data-vela-skin="dark"] .brand-logo{filter:none!important}
+.hero h1{font-size:var(--vela-type-display)!important;letter-spacing:var(--vela-track-display)!important;line-height:1.16!important}
+.hero-note{font-size:var(--vela-type-body)!important;line-height:1.75!important}
+.section-heading h2,.subpage-title,.catalog-page-heading h2{font-size:var(--vela-type-section)!important;letter-spacing:var(--vela-track-ui)!important;line-height:1.3!important}
+.channel-heading h3{font-size:clamp(15px,1.1vw,18px)!important;letter-spacing:var(--vela-track-ui)!important}
+.floating-dock button b,.group-button,.route-chip,.route-mode{letter-spacing:var(--vela-track-ui)}
+/* Non-interactive brand and labels stay visually unboxed; only actual controls receive capsules. */
+.brand,.brand-logo,.brand-logo-ink,.hero-copy h1,.hero-note,.section-heading h2,.channel-heading h3{
+  border:0!important;border-radius:0!important;box-shadow:none!important;
+}
+@media(max-width:760px){
+  .brand-logo-ink{width:100%!important;height:100%!important}
+  .hero h1{font-size:clamp(36px,8.5vw,54px)!important}
+}
