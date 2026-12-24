@@ -7,6 +7,7 @@ remote JavaScript, JARs, Python, shell commands, or parser extensions.
 from __future__ import annotations
 
 import json
+import ipaddress
 from concurrent.futures import ThreadPoolExecutor
 import os
 import re
@@ -124,10 +125,29 @@ def is_safe_public_api_url(value: Any, base_url: str = "") -> bool:
     if not is_http_url(value, base_url):
         return False
     parsed = urllib.parse.urlsplit(urllib.parse.urljoin(base_url, str(value).strip()))
-    if parsed.username or parsed.password:
+    if parsed.username or parsed.password or not parsed.hostname:
         return False
+    host = parsed.hostname.rstrip(".").lower()
+    if host in {"localhost", "localhost.localdomain"} or host.endswith((".localhost", ".local", ".internal", ".lan", ".home.arpa")):
+        return False
+    try:
+        address = ipaddress.ip_address(host)
+        if not address.is_global:
+            return False
+    except ValueError:
+        pass
     sensitive = {"token", "access_token", "auth", "key", "api_key", "apikey", "password", "pwd", "cookie", "session"}
     return not any(key.lower() in sensitive for key, _ in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True))
+
+
+class SafePublicRedirectHandler(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if not is_safe_public_api_url(newurl):
+            raise urllib.error.URLError("redirect target is not a public HTTP(S) URL")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+SAFE_PUBLIC_OPENER = urllib.request.build_opener(SafePublicRedirectHandler)
 
 
 def normalize_site(item: Any, base_url: str) -> dict[str, Any] | None:
@@ -203,8 +223,10 @@ def collect_sites(payload: Any, base_url: str) -> list[dict[str, Any]]:
 def fetch(url: str) -> tuple[int, str, Any, int]:
     started = time.monotonic()
     request = urllib.request.Request(url, headers=HEADERS)
+    if not is_safe_public_api_url(url):
+        return 0, "", None, 0
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        with SAFE_PUBLIC_OPENER.open(request, timeout=TIMEOUT) as response:
             status = int(response.status)
             content_type = response.headers.get("Content-Type", "")
             body = response.read(MAX_BYTES + 1)
@@ -348,9 +370,11 @@ def cms_rows(payload: Any) -> list[dict[str, Any]]:
 def probe_media_url(url: str) -> dict[str, Any]:
     """Probe a small byte range; this is a sample check, never a guarantee for every title."""
     started = time.monotonic()
+    if not is_safe_public_api_url(url):
+        return {"url": url, "httpStatus": 0, "verified": False, "error": "non-public URL blocked"}
     request = urllib.request.Request(url, headers={**HEADERS, "Range": "bytes=0-4095"}, method="GET")
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        with SAFE_PUBLIC_OPENER.open(request, timeout=TIMEOUT) as response:
             status = int(response.status)
             content_type = response.headers.get("Content-Type", "").lower()
             sample = response.read(4096)
@@ -376,7 +400,7 @@ def probe_public_cms(entry: Any) -> dict[str, Any] | None:
     name = str(entry.get("name") or "").strip()[:100]
     api = str(entry.get("api") or "").strip()
     parsed = urllib.parse.urlsplit(api)
-    if not name or parsed.scheme not in ("http", "https") or not parsed.netloc:
+    if not name or not is_safe_public_api_url(api):
         return None
     if parsed.username or parsed.password or parsed.fragment:
         return None
