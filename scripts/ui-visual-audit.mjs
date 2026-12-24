@@ -80,7 +80,7 @@ try {
     await page.waitForTimeout(300)
     for (const target of pages.slice(1)) {
       if(target.name==='sports')await page.locator('.nav-item[data-page="体育赛事"]').evaluate(el=>el.click())
-      else await page.locator(`.floating-dock [data-home-page="${target.nav}"]`).evaluate(el=>el.click())
+      else await page.locator(`.floating-dock [data-home-page="${target.nav}"]`).click()
       await page.waitForTimeout(350)
       assert.equal(await page.locator('#home-resume-shelf:visible').count(), 0, 'Recent viewing shelf must not leak onto secondary pages')
       const unnamedButtons=await page.locator('button:visible').evaluateAll(nodes=>nodes.filter(el=>!(el.getAttribute('aria-label')||el.getAttribute('title')||el.innerText||'').trim()).map(el=>el.outerHTML.slice(0,180)))
@@ -158,6 +158,8 @@ try {
         assert.equal(await page.locator('#cloud-webdav-panel:visible').count(),0,'Advanced WebDAV form must collapse on demand')
       }
       if (target.name === 'vod') {
+        assert.ok(await page.locator('#catalog-view').isVisible(),'VOD Dock entry must open the movie catalog')
+        assert.equal(await page.locator('#catalog-title').innerText(),'电影','VOD Dock entry must select the all-movies catalog')
         const catalog = page.locator('#catalog-content')
         await catalog.waitFor({ state: 'visible' })
         const text = await catalog.innerText()
@@ -184,6 +186,7 @@ try {
         await page.locator('[data-catalog-subcategory="影视点播"]').click()
         await page.waitForTimeout(350)
         assert.ok(await catalog.locator('.vod-card').count()>0,'Returning to all movies must restore the poster wall')
+        await page.screenshot({path:`${output}/${viewport.name}-vod.png`,fullPage:true})
         await page.evaluate(()=>window.addEventListener('vela:play-vod',event=>{window.__velaPlayVodEvent=event.detail},{once:true}))
         await page.locator('.vod-card').first().click()
         await page.waitForFunction(()=>Boolean(window.__velaPlayVodEvent),null,{timeout:3000})
@@ -198,7 +201,7 @@ try {
         await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
         assert.ok(await page.locator('#home-view').isVisible(),'Live playback home action must return to the home page')
       }
-      await page.screenshot({ path: `${output}/${viewport.name}-${target.name}.png`, fullPage: true })
+      if(target.name!=='vod')await page.screenshot({ path: `${output}/${viewport.name}-${target.name}.png`, fullPage: true })
     }
     // More / extension is intentionally secondary; capture its real page container without changing application data.
     await page.locator('#more-view').evaluate(el => { el.hidden = false; el.style.display = 'block' })
