@@ -35,13 +35,13 @@ function normalizeGroup(value,name=''){
  return ''
 }
 
-const pages = ['电视直播','体育赛事','影视点播','本地与 NAS','更多 / 扩展']
+const pages = [['电视直播','◫'],['体育赛事','◎'],['影视点播','▱'],['本地与 NAS','▣'],['更多 / 扩展','＋']]
 const app = document.querySelector('#app')
 app.innerHTML = `
 <div class="shell">
 <header class="topbar">
 <a class="brand" href="#" aria-label="VELA"><img class="brand-logo" src="./brand/vela-app-icon.svg" alt=""><span class="brand-name">VELA</span></a>
-<nav class="nav">${pages.map((p,i)=>'<button class="nav-item '+(i===0?'active':'')+'" data-page="'+p+'">'+p+'</button>').join('')}</nav><button class="settings-entry" id="source-settings" aria-label="源管理与设置" title="源管理与设置">⚙ 源管理与设置</button>
+<nav class="nav">${pages.map(([p,icon],i)=>'<button class="nav-item '+(i===0?'active':'')+'" data-page="'+p+'"><span class="nav-icon" aria-hidden="true">'+icon+'</span><span>'+p+'</span></button>').join('')}</nav><button class="settings-entry" id="source-settings" aria-label="源管理与设置" title="源管理与设置">⚙ 源管理与设置</button>
 <label class="search">⌕ <input id="search" placeholder="搜索频道 / 片名" aria-label="搜索频道或片名"><kbd>/</kbd></label>
 </header>
 <main>
