@@ -1639,3 +1639,26 @@ html.live-guide-over-player #live-view{z-index:80!important;pointer-events:none!
 #app > #live-playback-dock .route-mode{
   color:#234b57!important;border-color:rgba(53,91,102,.22)!important;
 }
+
+
+/* Keep action labels legible on the light glass catalog and cloud surfaces. */
+#youtube-view .youtube-search button,
+#youtube-view .youtube-shortcuts button,
+#cloud-view .cloud-connect button,
+#catalog-view .catalog-toolbar button,
+#catalog-view .cms-search button,
+#catalog-view .catalog-toolbar .vod-search-trigger{
+  color:#24566a!important;
+  background:rgba(255,255,255,.9)!important;
+  border-color:rgba(87,143,157,.38)!important;
+  text-shadow:none!important;
+}
+#youtube-view .youtube-search button:hover,
+#youtube-view .youtube-shortcuts button:hover,
+#cloud-view .cloud-connect button:hover,
+#catalog-view .catalog-toolbar button:hover,
+#catalog-view .cms-search button:hover{
+  color:#143f50!important;
+  background:#fff!important;
+  border-color:#68aaba!important;
+}
