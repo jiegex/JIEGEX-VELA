@@ -1550,3 +1550,10 @@ html.live-guide-over-player #live-view{z-index:80!important;pointer-events:none!
 #live-view .live-guide{z-index:10001!important;pointer-events:auto!important}
 
 @media(max-width:760px){#app > #live-playback-dock{left:8px!important;right:8px!important;transform:none!important;width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;box-sizing:border-box!important;overflow-x:auto!important}#live-view .live-guide{padding-bottom:104px!important}}
+
+
+/* Keep the transparent route strip from stealing clicks from playback Dock controls. */
+#app > #live-playback-dock .route-bar{pointer-events:none!important}
+#app > #live-playback-dock .route-bar > #route-summary,
+#app > #live-playback-dock .route-bar > #route-options,
+#app > #live-playback-dock .route-bar > #route-mode{pointer-events:auto!important}
