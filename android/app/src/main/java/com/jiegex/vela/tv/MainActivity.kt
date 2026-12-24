@@ -108,6 +108,8 @@ class MainActivity : Activity() {
     private var manualRouteSelectedForSession = false
     private var pendingZapTask: Runnable? = null
     private var pendingZapIndex = -1
+    private var pendingChannelZapTask: Runnable? = null
+    private var pendingChannelZapEntry: LiveChannelEntry? = null
     private var initialLiveAutostartDone = false
     private var autoStartInProgress = false
     private val autoStartFallbackQueue = mutableListOf<LiveChannelEntry>()
@@ -1214,6 +1216,9 @@ class MainActivity : Activity() {
     }
 
     private fun invalidateSession() {
+        pendingChannelZapTask?.let(handler::removeCallbacks)
+        pendingChannelZapTask = null
+        pendingChannelZapEntry = null
         pendingZapTask?.let(handler::removeCallbacks)
         pendingZapTask = null
         pendingZapIndex = -1
@@ -1766,7 +1771,7 @@ class MainActivity : Activity() {
                     val selectedChannel = rows.indexOfFirst { it.channel.name == previousChannelName }
                     channelList.setSelection(selectedChannel.coerceAtLeast(0))
                     channelList.setOnItemClickListener { _, _, index, _ ->
-                        rows.getOrNull(index)?.let { playLiveChannel(it.channel, it.sourceId) }
+                        rows.getOrNull(index)?.let { queueLiveChannelZap(it) }
                     }
                 }
                 groupList.setOnItemClickListener { _, _, position, _ -> showGroup(position) }
@@ -2072,6 +2077,19 @@ class MainActivity : Activity() {
                 }.onFailure { Toast.makeText(this, "继续观看失败：" + it.message, Toast.LENGTH_LONG).show() }
             }
         }
+    }
+
+    private fun queueLiveChannelZap(entry: LiveChannelEntry) {
+        pendingChannelZapTask?.let(handler::removeCallbacks)
+        pendingChannelZapEntry = entry
+        val task = Runnable {
+            val selected = pendingChannelZapEntry
+            pendingChannelZapTask = null
+            pendingChannelZapEntry = null
+            if (selected != null && !isFinishing) playLiveChannel(selected.channel, selected.sourceId)
+        }
+        pendingChannelZapTask = task
+        handler.postDelayed(task, 120L)
     }
 
     private fun playLiveChannel(channel: ParsedChannel, sourceId: String? = null, isAutoStartFallback: Boolean = false) {
