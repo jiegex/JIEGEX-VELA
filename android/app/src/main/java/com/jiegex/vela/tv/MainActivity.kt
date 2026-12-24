@@ -742,6 +742,7 @@ class MainActivity : Activity() {
             onVideoReady = {
                 if (generation == sessionGeneration && activeSessionId != null && usingMpvFallback) {
                     firstFrameRendered = true
+                    routes.getOrNull(routeIndex)?.let { route -> routePreferenceStore.rememberSuccess(activeRouteChannelId, route, manualRouteSelectedForSession) }
                     updatePlaybackState(PlaybackUiState.PLAYING)
                     if (pendingResumePositionMs > 0L) { mpvFallbackView?.seekTo(pendingResumePositionMs); pendingResumePositionMs = 0L }
                     mpvFallbackTimeout?.let(handler::removeCallbacks)
