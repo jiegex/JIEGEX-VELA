@@ -54,7 +54,9 @@ test('automatic route preference expires to retry primary, but manual preference
 });
 test('manual selection wins over remembered preference and blocked routes never return', () => {
   const store = new RoutePreferenceStore({ storage: memoryStorage(), bucket: 'wifi' });
-  store.rememberSuccess('channel', 'preferred');
+  store.rememberSuccess('channel', 'preferred', { manual: true });
+  store.rememberSuccess('channel', 'preferred', { manual: false });
+  assert.equal(store.isManuallyPinned('channel'), true);
   assert.deepEqual(store.orderRoutes('channel', ['other', 'preferred'], { manualRouteId: 'other' }), ['other', 'preferred']);
   store.blockRoute('channel', 'other', 'manual test');
   assert.deepEqual(store.orderRoutes('channel', ['other', 'preferred'], { manualRouteId: 'other' }), ['preferred']);
