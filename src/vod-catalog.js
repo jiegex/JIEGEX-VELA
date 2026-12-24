@@ -465,7 +465,7 @@ export function mountVodCatalog(category,root) {
         const all=(await Promise.all(group.loaders.map(load=>load()))).flat()
         const mergedItems=new Map()
         all.forEach(item=>{
-          const key=(String(item.title||'').toLowerCase().replace(/[\s·•:：,，.。!！?？'"“”‘’()（）【】\[\]_-]/g,'')+'_'+String(item.year||''))
+          const titleKey=String(item.title||'').toLowerCase().replace(/[\s·•:：,，.。!！?？'"“”‘’()（）【】\[\]_-]/g,'')+'_'+String(item.year||'');const identity=item.poster?'poster:'+String(item.poster).toLowerCase():'source:'+String(item.source||'')+':'+String(item.id||item.episodes?.[0]?.url||'');const key=titleKey+'_'+identity
           if(!mergedItems.has(key))mergedItems.set(key,{...item,episodes:[...item.episodes]})
           else{
             const current=mergedItems.get(key)
