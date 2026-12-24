@@ -1714,3 +1714,5 @@ html.theme-dark .brand-logo-ink{display:none!important}
 .vod-source-health-body h4{margin:12px 0 4px;color:var(--vela-contrast-strong,#f2f5f6);font-size:12px}
 .vod-health-public li{border-top:1px solid rgba(166,190,203,.1)}
 @media(max-width:680px){.vod-source-health>summary{align-items:flex-start;flex-wrap:wrap}.vod-source-health>summary small{text-align:left;width:100%}.vod-health-provider>div{align-items:flex-start;flex-direction:column;gap:2px}.vod-health-candidates li,.vod-health-public li{grid-template-columns:1fr}}
+
+.vod-health-public small{grid-column:1/-1;color:var(--vela-contrast-muted,#91a6ad);font-size:11px}
