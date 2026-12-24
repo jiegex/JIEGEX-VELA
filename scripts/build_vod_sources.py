@@ -113,7 +113,22 @@ def cookie_required(item: dict[str, Any]) -> bool:
         return True
     if isinstance(cookie, (dict, list)) and cookie:
         return True
-    return bool(item.get("requiresCookie") or item.get("requires_cookie") or item.get("loginRequired"))
+    headers = item.get("header") or item.get("headers")
+    if isinstance(headers, dict):
+        sensitive = {"cookie", "authorization", "proxy-authorization", "x-api-key", "token", "auth"}
+        if any(str(key).strip().lower() in sensitive for key in headers):
+            return True
+    return bool(item.get("requiresCookie") or item.get("requires_cookie") or item.get("loginRequired") or item.get("requiresAuth"))
+
+
+def is_safe_public_api_url(value: Any, base_url: str = "") -> bool:
+    if not is_http_url(value, base_url):
+        return False
+    parsed = urllib.parse.urlsplit(urllib.parse.urljoin(base_url, str(value).strip()))
+    if parsed.username or parsed.password:
+        return False
+    sensitive = {"token", "access_token", "auth", "key", "api_key", "apikey", "password", "pwd", "cookie", "session"}
+    return not any(key.lower() in sensitive for key, _ in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True))
 
 
 def normalize_site(item: Any, base_url: str) -> dict[str, Any] | None:
@@ -127,7 +142,7 @@ def normalize_site(item: Any, base_url: str) -> dict[str, Any] | None:
     if source_type not in ("0", "1", "cms", "json", "api"):
         return None
     api = item.get("api") or item.get("url") or item.get("source")
-    if not is_http_url(api, base_url):
+    if not is_safe_public_api_url(api, base_url):
         return None
     api = urllib.parse.urljoin(base_url, str(api).strip())
     name = str(item.get("name") or item.get("key") or item.get("title") or "未命名影视源").strip()
@@ -143,9 +158,6 @@ def normalize_site(item: Any, base_url: str) -> dict[str, Any] | None:
         "filterable": bool(item.get("filterable", True)),
         "cookieFree": True,
     }
-    ext = item.get("ext")
-    if isinstance(ext, str) and is_http_url(ext, base_url):
-        result["ext"] = urllib.parse.urljoin(base_url, ext.strip())
     return result
 
 
