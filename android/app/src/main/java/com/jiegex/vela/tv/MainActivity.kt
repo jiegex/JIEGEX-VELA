@@ -1095,6 +1095,14 @@ class MainActivity : Activity() {
         }
         videoContainer.layoutParams = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f)
         window.decorView.systemUiVisibility = 0
+
+        // A restrained 200 ms opacity settle softens the return from full-screen video
+        // without introducing a black overlay or changing the sea-breeze mist-white palette.
+        listOfNotNull(homeScreen, shellHeader, shellDock).forEach { surface ->
+            surface.animate().cancel()
+            surface.alpha = 0.965f
+            surface.animate().alpha(1f).setDuration(200L).start()
+        }
         if (::groupList.isInitialized) groupList.requestFocus()
     }
 
