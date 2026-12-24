@@ -243,7 +243,9 @@ def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any], int]:
     checked.update({
         "status": "candidate",
         "configStatus": "unverified",
-        "samplePlaybackStatus": "unverified",
+        "samplePlaybackStatus": "not-tested",
+        "mediaSampleStatus": "not-tested",
+        "firstFrameStatus": "not-tested",
         "verificationStatus": "candidate-unverified",
         "httpStatus": None,
         "samplePlaybackChecks": [],
@@ -289,11 +291,14 @@ def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any], int]:
     checked["responseMs"] = total_ms
     checked["sampleTitle"] = str(detail_rows[0].get("vod_name") or "")[:120]
     if any(check.get("verified") for check in checks):
-        checked["status"] = "online"
-        checked["samplePlaybackStatus"] = "sample-verified"
-        checked["verificationStatus"] = "sample-verified"
+        checked["mediaSampleStatus"] = "byte-range-readable"
+        checked["verificationStatus"] = "media-sample-readable"
+        # A byte-range probe is not a decoder/first-frame test. Never promote it to playable.
+        checked["samplePlaybackStatus"] = "not-tested"
+        checked["firstFrameStatus"] = "not-tested"
     else:
-        checked["verificationStatus"] = "media-sample-not-verified"
+        checked["mediaSampleStatus"] = "not-readable"
+        checked["verificationStatus"] = "media-sample-not-readable"
     return checked, total_ms
 
 
@@ -360,7 +365,7 @@ def probe_public_cms(entry: Any) -> dict[str, Any] | None:
         "status": "online" if 200 <= status < 400 and isinstance(payload, (dict, list)) else "unavailable",
         "httpStatus": status or None, "responseMs": elapsed, "contentType": content_type[:100],
         "cookieFree": True, "protocol": "MacCMS JSON API",
-        "samplePlaybackStatus": "unverified", "samplePlaybackChecks": [],
+        "samplePlaybackStatus": "not-tested", "mediaSampleStatus": "not-tested", "firstFrameStatus": "not-tested", "samplePlaybackChecks": [],
     }
     if not rows:
         record["note"] = "API list returned no sample items; playback has not been verified."
@@ -378,7 +383,10 @@ def probe_public_cms(entry: Any) -> dict[str, Any] | None:
     candidates = extract_cms_play_urls(detail_rows)
     checks = [probe_media_url(url) for url in candidates[:3]]
     record["samplePlaybackChecks"] = checks
-    record["samplePlaybackStatus"] = "sample-verified" if any(c.get("verified") for c in checks) else "not-verified"
+    record["mediaSampleStatus"] = "byte-range-readable" if any(c.get("verified") for c in checks) else "not-readable"
+    record["samplePlaybackStatus"] = "not-tested"
+    record["firstFrameStatus"] = "not-tested"
+    record["verificationStatus"] = "media-sample-readable" if record["mediaSampleStatus"] == "byte-range-readable" else "media-sample-not-readable"
     record["note"] = "Only sampled media URLs were probed; this does not guarantee every title or device can play."
     return record
 
@@ -409,10 +417,10 @@ def build() -> dict[str, Any]:
         with ThreadPoolExecutor(max_workers=8) as pool:
             probed = list(pool.map(probe_cms_site, candidates[:50]))
         candidate_records = [site for site, _ in probed]
-        sites = [site for site in candidate_records if site.get("samplePlaybackStatus") == "sample-verified"]
+        sites = [site for site in candidate_records if site.get("mediaSampleStatus") == "byte-range-readable"]
         untested = [
             {**site, "status": "candidate", "configStatus": "not-tested",
-             "samplePlaybackStatus": "unverified", "verificationStatus": "not-tested",
+             "samplePlaybackStatus": "not-tested", "mediaSampleStatus": "not-tested", "firstFrameStatus": "not-tested", "verificationStatus": "not-tested",
              "disabled_by_default": True}
             for site in candidates[len(probed):]
         ]
@@ -422,7 +430,9 @@ def build() -> dict[str, Any]:
             "status": ("requires_spider_jar" if excluded_sources and not candidates
                        else "online" if 200 <= status < 400 else "unavailable"),
             "configStatus": "reachable" if 200 <= status < 400 else "unreachable",
-            "samplePlaybackStatus": "sample-verified" if sites else "unverified",
+            "samplePlaybackStatus": "not-tested",
+            "mediaSampleStatus": "byte-range-readable" if sites else "not-tested",
+            "firstFrameStatus": "not-tested",
             "disabled_by_default": bool(excluded_sources and not sites),
             "requires_spider_jar": bool(excluded_sources and not candidates),
             "excludedSources": excluded_sources,
@@ -431,8 +441,9 @@ def build() -> dict[str, Any]:
             "contentType": content_type[:100],
             "candidateSites": len(candidates),
             "testedSites": len(probed),
-            "verifiedSites": len(sites),
-            "unverifiedSites": sum(1 for site in candidate_records if site.get("samplePlaybackStatus") != "sample-verified"),
+            "verifiedSites": 0,
+            "mediaReadableSites": len(sites),
+            "unverifiedSites": sum(1 for site in candidate_records if site.get("mediaSampleStatus") != "byte-range-readable"),
             "interfaceUnreachableSites": sum(1 for site in candidate_records if site.get("configStatus") == "unreachable"),
             "deadSites": None,
             "untestedSites": len(untested),
@@ -446,8 +457,8 @@ def build() -> dict[str, Any]:
             old = next((p for p in previous.get("providers", []) if p.get("configUrl") == url), None)
             if old and old.get("sites"):
                 record["lastKnownGoodSites"] = [
-                    {**site, "status": "stale", "samplePlaybackStatus": "stale-last-known-good",
-                     "verificationStatus": "stale-last-known-good", "disabled_by_default": True}
+                    {**site, "status": "stale", "samplePlaybackStatus": "not-tested", "mediaSampleStatus": "stale-last-known-good",
+                     "firstFrameStatus": "not-tested", "verificationStatus": "stale-last-known-good", "disabled_by_default": True}
                     for site in old["sites"]
                 ]
                 record["lastKnownGood"] = True
@@ -473,7 +484,7 @@ if __name__ == "__main__":
     OUTPUT.parent.mkdir(parents=True, exist_ok=True)
     document = build()
     OUTPUT.write_text(json.dumps(document, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-    total = sum(provider["verifiedSites"] for provider in document["providers"])
+    total = sum(provider["mediaReadableSites"] for provider in document["providers"])
     reachable = sum(provider["configStatus"] == "reachable" for provider in document["providers"])
     candidates = sum(provider["candidateSites"] for provider in document["providers"])
-    print(f"provider configs reachable={reachable}/{len(PROVIDERS)}, candidates={candidates}, sample-playback verified={total}")
+    print(f"provider configs reachable={reachable}/{len(PROVIDERS)}, candidates={candidates}, media byte-samples readable={total}, real first-frames verified=0")
