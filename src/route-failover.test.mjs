@@ -19,5 +19,6 @@ test('a new playback session can claim failover after reset',()=>{
 test('invalid session tokens cannot claim failover',()=>{
   const guard=createRouteFailureGuard()
   assert.equal(guard.claim(null),false)
+  assert.equal(guard.claim(0),false)
   assert.equal(guard.claim('1'),false)
 })
