@@ -187,7 +187,7 @@ function page(p){
  
  if(p==='电视直播'){liveAutoStartPending=true;loadLive(false,false);openLiveGuide()}
  if(p==='首页')renderHomeResumeShelf()
- if(p==='体育赛事'){liveAutoStartPending=false;loadLive(false,true)}
+ if(p==='体育赛事'){liveAutoStartPending=false;openLiveGuide();loadLive(false,true)}
 
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)))
