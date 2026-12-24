@@ -21,14 +21,21 @@ test("deletion whitelist excludes traversal and sibling private folders", () => 
   assert.equal(isInsideCache(root, "/Quark/VELA_Cache/../Private/a.mkv"), false);
   assert.equal(isInsideCache(root, "/Quark/VELA_Cache"), false);
 });
+test("OpenList credentials are restricted to customer LAN endpoints", () => {
+  assert.throws(() => new OpenListClient({ baseUrl: "https://openlist.example", token: "token" }), /局域网地址/);
+  assert.throws(() => new OpenListClient({ baseUrl: "https://8.8.8.8", token: "token" }), /局域网地址/);
+  assert.throws(() => new OpenListClient({ baseUrl: "https://fc-example.com", token: "token" }), /局域网地址/);
+  assert.doesNotThrow(() => new OpenListClient({ baseUrl: "https://192.168.50.220:5244", token: "token" }));
+  assert.doesNotThrow(() => new OpenListClient({ baseUrl: "http://nas.local:5244", token: "token" }));
+});
 test("share links require provider authorization, never fake SimpleHttp success", async () => {
-  const client = new OpenListClient({ baseUrl: "https://openlist.example", token: "token", fetchImpl: async () => { throw new Error("unexpected API call"); } });
+  const client = new OpenListClient({ baseUrl: "https://192.168.50.220:5244", token: "token", fetchImpl: async () => { throw new Error("unexpected API call"); } });
   const result = await client.enqueueDirectTransfer("/Quark", "https://pan.quark.cn/s/abc");
   assert.equal(result.status, "manual-required");
   assert.equal(result.provider, "quark");
 });
 test("cleanup refuses to run without verified quota metrics", async () => {
-  const client = new OpenListClient({ baseUrl: "https://openlist.example", token: "token" });
+  const client = new OpenListClient({ baseUrl: "https://192.168.50.220:5244", token: "token" });
   assert.equal((await client.cleanupCache("/Quark", null)).status, "skipped");
 });
 

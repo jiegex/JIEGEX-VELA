@@ -1,19 +1,173 @@
 const { app, BrowserWindow, shell, ipcMain } = require('electron')
 const path = require('node:path')
 const http = require('node:http')
+const https = require('node:https')
+const dns = require('node:dns').promises
+const net = require('node:net')
 const crypto = require('node:crypto')
 const os = require('node:os')
 const QRCode = require('qrcode')
 
 const allowedExternalProtocols = new Set(['https:', 'http:'])
 const lanSessions = new Map()
+const webDavSessions = new Map()
+const webDavStreams = new Map()
+let webDavProxyServer = null
+let webDavProxyPort = null
 const LAN_SESSION_MS = 5 * 60 * 1000
 const LAN_MAX_BODY = 5 * 1024 * 1024
 
 function isPrivateAddress(value) {
-  const ip = String(value || '').replace(/^::ffff:/, '')
-  return ip === '::1' || ip === '127.0.0.1' || /^10\./.test(ip) ||
-    /^192\.168\./.test(ip) || /^172\.(1[6-9]|2\d|3[01])\./.test(ip) || /^169\.254\./.test(ip)
+  const ip = String(value || '').replace(/^\[|\]$/g, '').split('%')[0].toLowerCase()
+  if (ip.startsWith('::ffff:')) return isPrivateAddress(ip.slice(7))
+  if (net.isIP(ip) === 4) {
+    const [a,b] = ip.split('.').map(Number)
+    return a === 10 || (a === 172 && b >= 16 && b <= 31) ||
+      (a === 192 && b === 168) || (a === 169 && b === 254) || a === 127
+  }
+  if (net.isIP(ip) === 6) {
+    return ip === '::1' || /^[fcfd]/.test(ip) || /^fe[89ab][0-9a-f]:/.test(ip)
+  }
+  return false
+}
+async function resolveLanAddresses(hostname) {
+  const host = String(hostname || '').replace(/^\[|\]$/g, '').split('%')[0]
+  const family = net.isIP(host)
+  const addresses = family ? [{address:host,family}] : await dns.lookup(host,{all:true,verbatim:true})
+  if (!addresses.length || addresses.some(item => !isPrivateAddress(item.address))) {
+    throw new Error('NAS 主机解析结果包含非局域网地址，已阻止连接')
+  }
+  return addresses
+}
+async function assertLanUrl(value) {
+  const url = value instanceof URL ? value : new URL(value)
+  if (!['http:','https:'].includes(url.protocol) || url.username || url.password || url.hash) {
+    throw new Error('WebDAV 仅允许不含内嵌凭据的 HTTP(S) 局域网地址')
+  }
+  await resolveLanAddresses(url.hostname)
+  return url
+}
+function assertWebDavPath(session, url) {
+  if (url.origin !== session.rootOrigin) throw new Error('WebDAV 跳转或目录目标跨越了原始 NAS 主机/端口，已拒绝')
+  const rootPath = session.rootPath.endsWith('/') ? session.rootPath : session.rootPath + '/'
+  if (url.pathname !== session.rootPath.replace(/\/$/,'') && !url.pathname.startsWith(rootPath)) {
+    throw new Error('WebDAV 目标超出已授权的挂载目录')
+  }
+}
+async function requestWebDav(session, value, method, headers = {}, body = null) {
+  let current = await assertLanUrl(value)
+  let currentMethod = method
+  let currentBody = body
+  for (let redirects = 0; redirects <= 5; redirects++) {
+    assertWebDavPath(session,current)
+    const addresses = await resolveLanAddresses(current.hostname)
+    const requestHeaders = {...headers}
+    if (current.origin === session.rootOrigin) {
+      requestHeaders.Authorization = 'Basic ' + Buffer.from(session.username + ':' + session.password,'utf8').toString('base64')
+    } else {
+      delete requestHeaders.Authorization
+      delete requestHeaders.authorization
+    }
+    const transport = current.protocol === 'https:' ? https : http
+    const response = await new Promise((resolve,reject) => {
+      const request = transport.request(current,{
+        method:currentMethod,
+        headers:requestHeaders,
+        lookup:(_hostname,options,callback) => {
+          if (options && options.all) callback(null,addresses)
+          else callback(null,addresses[0].address,addresses[0].family)
+        }
+      },resolve)
+      request.setTimeout(20000,()=>request.destroy(new Error('NAS 请求超时')))
+      request.once('error',reject)
+      if (currentBody) request.write(currentBody)
+      request.end()
+    })
+    if ([301,302,303,307,308].includes(response.statusCode)) {
+      const location = response.headers.location
+      response.resume()
+      if (!location) throw new Error('NAS 重定向缺少 Location')
+      if (redirects === 5) throw new Error('NAS 重定向超过 5 次，已停止')
+      const nextUrl = await assertLanUrl(new URL(location,current))
+      assertWebDavPath(session,nextUrl)
+      if (response.statusCode === 303) { currentMethod = 'GET'; currentBody = null }
+      current = nextUrl
+      continue
+    }
+    return {response,finalUrl:current.href}
+  }
+  throw new Error('NAS 重定向处理失败')
+}
+async function readWebDavXml(response) {
+  const chunks = []
+  let size = 0
+  for await (const chunk of response) {
+    size += chunk.length
+    if (size > 5 * 1024 * 1024) throw new Error('WebDAV 目录响应超过 5 MiB 限制')
+    chunks.push(chunk)
+  }
+  return Buffer.concat(chunks).toString('utf8')
+}
+function getWebDavSession(event,token) {
+  const owner = BrowserWindow.fromWebContents(event.sender)
+  const session = webDavSessions.get(String(token || ''))
+  if (!owner || !session || session.ownerWindowId !== owner.id) throw new Error('WebDAV 本机连接已失效，请重新连接')
+  return session
+}
+function stopWebDavSessionsForWindow(windowId) {
+  for (const [token,session] of webDavSessions) {
+    if (session.ownerWindowId !== windowId) continue
+    webDavSessions.delete(token)
+    for (const [streamId,stream] of webDavStreams) if (stream.sessionToken === token) webDavStreams.delete(streamId)
+  }
+}
+async function ensureWebDavProxy() {
+  if (webDavProxyServer && webDavProxyPort) return webDavProxyPort
+  webDavProxyServer = http.createServer(async (request,response) => {
+    response.setHeader('Access-Control-Allow-Origin','*')
+    response.setHeader('Access-Control-Allow-Methods','GET,HEAD,OPTIONS')
+    response.setHeader('Access-Control-Allow-Headers','Range,If-Range,If-Modified-Since,If-None-Match')
+    response.setHeader('Access-Control-Expose-Headers','Accept-Ranges,Content-Length,Content-Range,Content-Type,ETag,Last-Modified')
+    response.setHeader('Cache-Control','no-store')
+    if (request.method === 'OPTIONS') { response.writeHead(204); response.end(); return }
+    if (!['GET','HEAD'].includes(request.method)) { response.writeHead(405); response.end(); return }
+    if (!isPrivateAddress(request.socket.remoteAddress)) { response.writeHead(403); response.end('Loopback only'); return }
+    try {
+      const localUrl = new URL(request.url,'http://127.0.0.1')
+      const match = localUrl.pathname.match(/^\/media\/([A-Za-z0-9_-]+)\/(.*)$/)
+      if (!match) { response.writeHead(404); response.end('Not found'); return }
+      const stream = webDavStreams.get(match[1])
+      const session = stream && webDavSessions.get(stream.sessionToken)
+      if (!stream || !session) { response.writeHead(410); response.end('Playback session expired'); return }
+      const suffix = decodeURIComponent(match[2] || '')
+      const remote = suffix ? new URL(suffix,stream.remoteUrl) : new URL(stream.remoteUrl)
+      if (localUrl.search) remote.search = localUrl.search
+      else if (!remote.search) remote.search = new URL(stream.remoteUrl).search
+      assertWebDavPath(session,remote)
+      const forwarded = {}
+      for (const name of ['range','if-range','if-modified-since','if-none-match']) {
+        if (request.headers[name]) forwarded[name] = request.headers[name]
+      }
+      const upstream = await requestWebDav(session,remote.href,request.method,forwarded)
+      const source = upstream.response
+      response.statusCode = source.statusCode || 502
+      for (const name of ['content-type','content-length','content-range','accept-ranges','etag','last-modified']) {
+        if (source.headers[name]) response.setHeader(name,source.headers[name])
+      }
+      response.once('close',()=>source.destroy())
+      source.once('error',error=>{ if (!response.headersSent) response.writeHead(502); response.destroy(error) })
+      source.pipe(response)
+    } catch (error) {
+      if (!response.headersSent) response.writeHead(502,{'Content-Type':'text/plain; charset=utf-8'})
+      response.end(error.message || 'WebDAV proxy failed')
+    }
+  })
+  await new Promise((resolve,reject)=>{
+    webDavProxyServer.once('error',reject)
+    webDavProxyServer.listen(0,'127.0.0.1',resolve)
+  })
+  webDavProxyPort = webDavProxyServer.address().port
+  return webDavProxyPort
 }
 function localIpv4() {
   for (const entries of Object.values(os.networkInterfaces())) {
@@ -94,6 +248,56 @@ ipcMain.handle('vela:stop-lan-source-transfer', event => {
   if (window) stopLanSession(window.id)
   return true
 })
+ipcMain.handle('vela:webdav-connect', async (event,payload = {}) => {
+  const owner = BrowserWindow.fromWebContents(event.sender)
+  if (!owner || owner.isDestroyed()) throw new Error('VELA 窗口不可用')
+  const url = await assertLanUrl(String(payload.url || '').trim())
+  const username = String(payload.username || '')
+  const password = String(payload.password || '')
+  const provisional = {ownerWindowId:owner.id,rootOrigin:url.origin,rootPath:url.pathname,username,password}
+  const xmlBody = '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:displayname/><d:resourcetype/><d:getcontentlength/></d:prop></d:propfind>'
+  const result = await requestWebDav(provisional,url.href,'PROPFIND',{Depth:'1','Content-Type':'application/xml; charset=utf-8',Accept:'application/xml'},xmlBody)
+  if (![200,207].includes(result.response.statusCode)) {
+    result.response.resume()
+    throw new Error('WebDAV HTTP '+result.response.statusCode)
+  }
+  const xml = await readWebDavXml(result.response)
+  const finalUrl = new URL(result.finalUrl)
+  provisional.rootOrigin = finalUrl.origin
+  provisional.rootPath = finalUrl.pathname
+  provisional.rootUrl = finalUrl.href
+  provisional.token = crypto.randomBytes(24).toString('base64url')
+  webDavSessions.set(provisional.token,provisional)
+  return {token:provisional.token,url:provisional.rootUrl,xml}
+})
+ipcMain.handle('vela:webdav-list', async (event,payload = {}) => {
+  const session = getWebDavSession(event,payload.token)
+  const target = await assertLanUrl(String(payload.url || session.rootUrl))
+  assertWebDavPath(session,target)
+  const xmlBody = '<?xml version="1.0"?><d:propfind xmlns:d="DAV:"><d:prop><d:displayname/><d:resourcetype/><d:getcontentlength/></d:prop></d:propfind>'
+  const result = await requestWebDav(session,target.href,'PROPFIND',{Depth:'1','Content-Type':'application/xml; charset=utf-8',Accept:'application/xml'},xmlBody)
+  if (![200,207].includes(result.response.statusCode)) {
+    result.response.resume()
+    throw new Error('WebDAV HTTP '+result.response.statusCode)
+  }
+  return {url:result.finalUrl,xml:await readWebDavXml(result.response)}
+})
+ipcMain.handle('vela:webdav-play', async (event,payload = {}) => {
+  const session = getWebDavSession(event,payload.token)
+  const target = await assertLanUrl(String(payload.url || ''))
+  assertWebDavPath(session,target)
+  const streamId = crypto.randomBytes(18).toString('base64url')
+  webDavStreams.set(streamId,{sessionToken:session.token,remoteUrl:target.href})
+  const port = await ensureWebDavProxy()
+  const filename = target.pathname.split('/').pop() || 'media'
+  return {url:'http://127.0.0.1:'+port+'/media/'+streamId+'/'+filename+target.search}
+})
+ipcMain.handle('vela:webdav-close', (event,payload = {}) => {
+  const session = getWebDavSession(event,payload.token)
+  webDavSessions.delete(session.token)
+  for (const [streamId,stream] of webDavStreams) if (stream.sessionToken === session.token) webDavStreams.delete(streamId)
+  return true
+})
 ipcMain.handle('vela:enter-playback', event => {
   const window = BrowserWindow.fromWebContents(event.sender)
   if (!window || window.isDestroyed()) return null
@@ -124,7 +328,7 @@ function openWindow() {
     event.preventDefault()
     try { const parsed=new URL(url); if(allowedExternalProtocols.has(parsed.protocol)) shell.openExternal(parsed.href) } catch {}
   })
-  window.on('closed',()=>stopLanSession(window.id))
+  window.on('closed',()=>{stopLanSession(window.id);stopWebDavSessionsForWindow(window.id)})
   window.loadFile(path.join(__dirname,'..','dist','index.html'))
 }
 app.whenReady().then(()=>{
@@ -133,5 +337,7 @@ app.whenReady().then(()=>{
 })
 app.on('window-all-closed',()=>{
   for(const id of lanSessions.keys()) stopLanSession(id)
+  webDavSessions.clear();webDavStreams.clear()
+  if(webDavProxyServer){webDavProxyServer.close();webDavProxyServer=null;webDavProxyPort=null}
   if(process.platform!=='darwin') app.quit()
 })

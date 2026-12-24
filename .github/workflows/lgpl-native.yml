@@ -43,7 +43,7 @@ jobs:
           path: |
             ${{ runner.temp }}/vela-lgpl-native
             android/app/src/main/jniLibs
-          key: vela-native-${{ runner.os }}-ndk29-${{ hashFiles('scripts/build_lgpl_native.sh', 'scripts/patch_mpv_ffmpeg8.py') }}-armeabi-v7a-arm64-v8a
+          key: vela-native-rebuild-v2-${{ runner.os }}-ndk29-${{ hashFiles('scripts/build_lgpl_native.sh', 'scripts/patch_mpv_ffmpeg8.py') }}-armeabi-v7a-arm64-v8a
       - name: Diagnose restored LGPL native cache contents
         if: steps.native-cache.outputs.cache-hit == 'true'
         shell: bash

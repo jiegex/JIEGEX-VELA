@@ -701,6 +701,11 @@ class MainActivity : Activity() {
 
     private fun startMpvFallback(generation: Long, reason: String) {
         if (generation != sessionGeneration || activeSessionId == null) return
+        if (NetworkCompat.isWebDavSource(currentSourceId)) {
+            diagnostics.log(activeSessionId!!, "MPV_FALLBACK_BLOCKED", "WebDAV fallback requires per-hop LAN redirect validation")
+            failMpvFallback(generation, "WebDAV 线路仅允许受控 Media3 网络链路；已安全阻止未经逐跳校验的 libmpv 重定向")
+            return
+        }
         updatePlaybackState(PlaybackUiState.RECOVERING)
         if (usingMpvFallback) {
             failMpvFallback(generation, "libmpv 软解也未能出画")

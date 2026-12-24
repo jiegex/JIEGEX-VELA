@@ -9,6 +9,18 @@ const PROVIDERS = [
 ];
 const MEDIA_EXT = /\.(m3u8|mpd|mp4|m4v|mkv|ts|mov|webm)(?:$|[?#])/i;
 const GB = 1024 ** 3;
+function isCustomerLanHost(hostname) {
+  const host = String(hostname || "").replace(/^\[|\]$/g, "").toLowerCase();
+  if (host === "localhost" || host.endsWith(".local")) return true;
+  if (host === "::1" || (host.includes(":") && (/^[fcfd]/.test(host) || /^fe[89ab][0-9a-f]:/.test(host)))) return true;
+  if (host.startsWith("::ffff:")) return isCustomerLanHost(host.slice(7));
+  const parts = host.split(".");
+  if (parts.length !== 4) return false;
+  const octets = parts.map(part => /^(0|[1-9]\d{0,2})$/.test(part) && Number(part) <= 255 ? Number(part) : -1);
+  if (octets.some(value => value < 0)) return false;
+  const [a,b] = octets;
+  return a === 10 || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || (a === 169 && b === 254) || a === 127;
+}
 
 export function detectCloudProvider(value) {
   try { const url = new URL(value); return PROVIDERS.find(([, pattern]) => pattern.test(url.hostname))?.[0] || null; }
@@ -32,6 +44,7 @@ export class OpenListClient {
   constructor({ baseUrl, token, fetchImpl = fetch }) {
     const base = new URL(baseUrl);
     if (!["http:", "https:"].includes(base.protocol) || base.username || base.password || base.search || base.hash) throw new Error("OpenList base URL must be a clean HTTP(S) URL without embedded credentials");
+    if (!isCustomerLanHost(base.hostname)) throw new Error("OpenList 仅允许连接客户自己的局域网地址（RFC1918 / IPv6 ULA / .local）");
     if (!String(token || "").trim()) throw new Error("OpenList API token is required");
     this.baseUrl = base.toString().replace(/\/+$/, "");
     this.token = String(token).trim();
@@ -39,7 +52,8 @@ export class OpenListClient {
   }
   async request(endpoint, body) {
     const response = await this.fetchImpl(this.baseUrl + "/api/fs/" + endpoint, {
-      method: "POST", headers: { Authorization: this.token, "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body)
+      method: "POST", headers: { Authorization: this.token, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(body), redirect: "error"
     });
     if (!response.ok) throw new Error("OpenList HTTP " + response.status);
     const payload = await response.json();
