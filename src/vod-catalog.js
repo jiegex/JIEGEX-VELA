@@ -2,6 +2,17 @@ import { fetchTextCached } from './source-cache.js'
 import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 
 const STORE_KEY = 'vela-vod-local-sources'
+let dailyCatalogPromise
+async function loadDailyCatalog(){
+  if(!dailyCatalogPromise)dailyCatalogPromise=fetch('/data/daily-catalog.json',{headers:{Accept:'application/json'}}).then(response=>{if(!response.ok)throw new Error('每日目录读取失败：HTTP '+response.status);return response.json()}).then(payload=>payload?.categories&&typeof payload.categories==='object'?payload:null).catch(error=>{dailyCatalogPromise=null;throw error})
+  return dailyCatalogPromise
+}
+const DAILY_CATALOG_LABELS=['电影','电视剧','综艺','动漫','短剧']
+function renderDailyCatalogWall(categories,active='电影'){
+  const tabs=DAILY_CATALOG_LABELS.map(name=>'<button type="button" data-daily-category="'+name+'" class="'+(name===active?'active':'')+'">'+name+' <small>'+((categories[name]||[]).length)+'</small></button>').join('')
+  const rows=(categories[active]||[]).map(item=>'<article class="daily-catalog-card"><div class="daily-catalog-poster">'+(item.poster?'<img loading="lazy" decoding="async" src="'+esc(item.poster)+'" alt="">':'<span>VELA</span>')+'<small>播放待验证</small></div><b title="'+esc(item.title)+'">'+esc(item.title)+'</b><span>'+esc(item.year||'')+(item.rating?' · ★ '+esc(item.rating):'')+'</span></article>').join('')
+  return '<section class="daily-catalog-wall"><header><div><h3>每日精选目录</h3><p>目录资料可浏览；尚无对应播放地址或首帧验证，不代表当前可播放。</p></div><span>每日更新</span></header><nav class="daily-catalog-tabs" aria-label="每日目录分类">'+tabs+'</nav><div class="daily-catalog-grid">'+(rows||'<p class="vod-empty-inline">当前分类暂无目录资料。</p>')+'</div></section>'
+}
 // Only sources with an explicit real-device first-frame verification become built-in defaults.
 const verifiedBuiltinRows = [
   ...(sourceCatalog.publicCmsApis || []),
@@ -436,13 +447,17 @@ export function mountVodCatalog(category,root) {
   if(root.dataset.vodMounted===category){root._velaRefreshVodCatalog?.();if(window.velaPendingVodDetail&&typeof window.velaOpenVodDetail==='function'){const pending=window.velaPendingVodDetail;window.velaPendingVodDetail=null;window.velaOpenVodDetail(pending)}return}
   root._velaAbortController?.abort();root._velaQrUnsubscribe?.();root.dataset.qrListener='';window.velaWindow?.stopLanSourceTransfer?.();root.dataset.vodMounted=category
   const abortController=new AbortController();root._velaAbortController=abortController
-  root.innerHTML='<div class="vod-source-toolbar"><div class="vod-source-discovery"><label class="vod-search-box"><span aria-hidden="true">⌕</span><input type="search" data-vod-search placeholder="搜索片名 / 演员 / 年份" aria-label="搜索当前片单"></label><label class="vod-source-switch-wrap"><span>当前源</span><select data-vod-source-switch aria-label="切换当前影视源"><option value="all">全部已导入来源</option><option value="none">尚未添加来源</option></select></label></div><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 添加来源</button></div></div><div data-vod-source-health></div><p class="vod-compat-notice" data-vod-compat-notice hidden></p><div class="vod-category-menu" role="tablist" aria-label="当前生效源的真实分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div>'+sourceFormMarkup()+qrDialogMarkup()
+  root.innerHTML='<div class="vod-source-toolbar"><div class="vod-source-discovery"><label class="vod-search-box"><span aria-hidden="true">⌕</span><input type="search" data-vod-search placeholder="搜索片名 / 演员 / 年份" aria-label="搜索当前片单"></label><label class="vod-source-switch-wrap"><span>当前源</span><select data-vod-source-switch aria-label="切换当前影视源"><option value="all">全部已导入来源</option><option value="none">尚未添加来源</option></select></label></div><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 添加来源</button></div></div><div data-vod-source-health></div><p class="vod-compat-notice" data-vod-compat-notice hidden></p><div class="vod-category-menu" role="tablist" aria-label="当前生效源的真实分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div><div class="daily-catalog-host" aria-live="polite"></div>'+sourceFormMarkup()+qrDialogMarkup()
   root.querySelector('[data-vod-source-health]').innerHTML=renderSourceHealthPanel()
   root.parentElement?.classList.add('vod-experience-ready')
   window.velaOpenVodDetail=item=>openEpisodePicker(root,item)
   if(window.velaPendingVodDetail){const pending=window.velaPendingVodDetail;window.velaPendingVodDetail=null;Promise.resolve().then(()=>openEpisodePicker(root,pending))}
-  const menu=root.querySelector('.vod-category-menu'),status=root.querySelector('.vod-status'),content=root.querySelector('.vod-content-list')
+  const menu=root.querySelector('.vod-category-menu'),status=root.querySelector('.vod-status'),content=root.querySelector('.vod-content-list'),dailyHost=root.querySelector('.daily-catalog-host')
   const toolbar=root.querySelector('.vod-source-toolbar')
+  let dailyCategories={}
+  const dailyDefault=category==='电视剧'?'电视剧':category==='综艺'?'综艺':category==='动漫'?'动漫':category==='短剧'?'短剧':'电影'
+  loadDailyCatalog().then(data=>{dailyCategories=data.categories;dailyHost.innerHTML=renderDailyCatalogWall(dailyCategories,dailyDefault)}).catch(error=>{dailyHost.innerHTML='<p class="vod-empty-inline">每日目录暂不可用：'+esc(error.message)+'</p>'})
+  dailyHost.addEventListener('click',event=>{const tab=event.target.closest('[data-daily-category]');if(tab)dailyHost.innerHTML=renderDailyCatalogWall(dailyCategories,tab.dataset.dailyCategory)})
   const form=root.querySelector('.vod-import-panel'),qr=root.querySelector('.vod-qr-overlay')
   const showCatalogChrome=visible=>{toolbar.hidden=false;menu.hidden=!visible;status.hidden=false}
   let groups=[],selected=null,activeItems=[],qrStop=null,selectedSourceId=localStorage.getItem('vela-vod-active-source-'+category)||(BUILTIN_DEFAULT_SOURCES.find(source=>sourceForPage(source,category))?.id||'all')

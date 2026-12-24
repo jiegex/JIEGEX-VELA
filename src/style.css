@@ -328,7 +328,6 @@ html.live-playback-dock-hidden #app > #live-playback-dock{opacity:0;transform:tr
 .floating-dock button span{font-size:clamp(14px,1.35vw,22px)!important;white-space:nowrap!important}
 .floating-dock button b{font-size:clamp(8px,.72vw,12px)!important;white-space:nowrap!important}
 .floating-dock *{white-space:nowrap!important}
-html.live-playback .floating-dock{display:none!important}
 #app > #live-playback-dock #live-dock-channel{flex:0 1 auto;max-width:clamp(52px,15vw,190px);overflow:hidden;text-overflow:ellipsis;font-size:clamp(9px,.78vw,13px);white-space:nowrap}
 #app > #live-playback-dock #player-message{display:none!important}
 #app > #live-playback-dock .route-summary,#app > #live-playback-dock .route-mode{height:clamp(27px,2.4vw,34px);padding:0 clamp(6px,.7vw,11px);border:0;border-radius:999px;background:rgba(255,255,255,.1);color:#f4f7fb;font-size:clamp(8px,.68vw,11px);white-space:nowrap}
@@ -1510,8 +1509,6 @@ html.player-chrome-hidden #app > #live-playback-dock{opacity:0!important;transfo
 /* VELA-910: stable app layering and compact, predictable controls. */
 #app{position:relative;isolation:isolate;min-height:100vh}
 #home-resume-shelf[hidden]{display:none!important}
-#live-view .live-guide-edge{display:none!important}
-#live-view .live-guide{border-right:0!important;box-shadow:0 18px 60px rgba(18,48,59,.12)!important}
 #live-view #live-sidebar{border-right:0!important;box-shadow:none!important;background:transparent!important;padding-right:10px!important}
 #live-view .live-layout{gap:12px!important}
 #live-view .channel-empty-state{grid-column:1/-1;display:flex;min-height:150px;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px solid rgba(74,117,130,.16);border-radius:16px;background:rgba(255,255,255,.32);color:#41616b;text-align:center;padding:24px}
@@ -1671,4 +1668,55 @@ html.live-guide-over-player #live-view{z-index:80!important;pointer-events:none!
 #app > .floating-dock{z-index:10010!important;pointer-events:auto!important}
 
 /* While media is playing, only the dedicated playback Dock remains interactive. */
-#app:has(#player-overlay:not([hidden])) > .floating-dock{display:none!important;pointer-events:none!important}
+
+
+/* VELA web repair: keep page navigation and playback controls as separate surfaces. */
+#app > .floating-dock{z-index:10010!important;display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;bottom:16px!important}
+html.live-playback #app > .floating-dock{display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+#app > #live-playback-dock{bottom:calc(140px + env(safe-area-inset-bottom))!important;z-index:10020!important;overflow:visible!important;flex-wrap:nowrap!important;flex-direction:row!important;width:max-content!important;max-width:calc(100vw - 24px)!important}
+#app > #live-playback-dock .playback-module-dock{display:none!important}
+#app > #live-playback-dock .route-bar{overflow:visible!important;max-width:none!important}
+#player-overlay .route-options{position:fixed!important;z-index:10030!important;left:50%!important;right:auto!important;bottom:calc(140px + env(safe-area-inset-bottom) + 52px)!important;transform:translateX(-50%)!important;width:min(480px,calc(100vw - 24px))!important;max-height:min(52vh,420px)!important;overflow:auto!important;overscroll-behavior:contain!important}
+#live-view .live-guide{width:clamp(390px,38vw,680px)!important;min-width:min(390px,92vw)!important;max-width:min(680px,92vw)!important;border-right:1px solid rgba(201,163,110,.22)!important;box-shadow:18px 18px 60px rgba(18,48,59,.13)!important}
+#live-view .live-guide-edge{display:block!important;position:absolute!important;top:0!important;right:-44px!important;width:44px!important;height:100%!important;overflow:visible!important;pointer-events:none!important;z-index:2!important}
+#live-view .live-guide-edge .sail-fill{fill:rgba(238,247,246,.84)!important}
+#live-view .live-guide-edge .sail-edge{stroke:url(#sail-champagne)!important;stroke-width:1px!important;fill:none!important}
+#live-view .live-guide-edge .sail-glow{stroke:rgba(201,163,110,.18)!important;stroke-width:4px!important;fill:none!important;filter:url(#sail-glow)!important}
+#live-view .channel-play{gap:10px!important;padding:8px 10px!important}
+#live-view .channel-play b{flex:0 1 auto!important;min-width:0!important;max-width:calc(100% - 112px)!important}
+#live-view .channel-play .route-count{flex:0 0 auto!important;margin-left:8px!important}
+#live-view .channel-card{gap:4px!important}
+@media(max-width:760px){
+ #app > .floating-dock{bottom:8px!important}
+ #app > #live-playback-dock{bottom:calc(126px + env(safe-area-inset-bottom))!important;left:8px!important;right:8px!important;transform:none!important;width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;overflow:visible!important}
+ #player-overlay .route-options{bottom:calc(76px + env(safe-area-inset-bottom) + 48px)!important}
+ #live-view .live-guide{width:min(94vw,560px)!important;min-width:0!important;max-width:94vw!important}
+ #live-view .live-guide-edge{right:-32px!important;width:32px!important}
+}
+@media(max-width:620px){
+ #app > .floating-dock{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important}
+ #app > #live-playback-dock{flex-wrap:nowrap!important}
+}
+
+
+/* Daily catalog metadata is browse-only until a real playback URL and first frame are verified. */
+.daily-catalog-wall{margin:28px 0 48px;padding:22px;border:1px solid rgba(82,126,137,.16);border-radius:20px;background:rgba(255,255,255,.52);box-shadow:0 12px 34px rgba(38,76,87,.06)}
+.daily-catalog-wall>header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:16px}
+.daily-catalog-wall h3{margin:0 0 6px;font-size:20px;color:#244b58}
+.daily-catalog-wall p{margin:0;color:#718990;font-size:12px;line-height:1.6}
+.daily-catalog-wall>header>span{padding:6px 10px;border-radius:999px;background:rgba(224,238,237,.8);color:#56767c;font-size:11px;white-space:nowrap}
+.daily-catalog-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.daily-catalog-tabs button{border:1px solid rgba(89,132,142,.2);border-radius:999px;padding:7px 12px;background:rgba(255,255,255,.8);color:#496a73;font-size:12px}
+.daily-catalog-tabs button.active{background:#244b61;color:#fff;border-color:#244b61}
+.daily-catalog-tabs small{opacity:.72}
+.daily-catalog-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px 12px}
+.daily-catalog-card{display:flex;min-width:0;flex-direction:column;gap:6px}
+.daily-catalog-poster{position:relative;overflow:hidden;aspect-ratio:2/3;border-radius:11px;background:linear-gradient(145deg,#dce8e7,#b8ccce)}
+.daily-catalog-poster img{width:100%;height:100%;object-fit:cover;display:block}
+.daily-catalog-poster>span{display:grid;place-items:center;width:100%;height:100%;color:#46636c;font-weight:700}
+.daily-catalog-poster small{position:absolute;left:6px;right:6px;bottom:6px;padding:5px 6px;border-radius:7px;background:rgba(14,34,48,.82);color:#fff;text-align:center;font-size:10px}
+.daily-catalog-card>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#294c58;font-size:12px}
+.daily-catalog-card>span{color:#789097;font-size:10px}
+@media(max-width:1100px){.daily-catalog-grid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+@media(max-width:760px){.daily-catalog-wall{padding:14px}.daily-catalog-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 9px}}
+@media(max-width:420px){.daily-catalog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
