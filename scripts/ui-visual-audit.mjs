@@ -41,6 +41,11 @@ try {
     await page.route('https://**/*', route => route.abort())
     await page.goto(baseURL, { waitUntil: 'domcontentloaded' })
     await page.waitForTimeout(900)
+    const brandBox = await page.locator('.topbar .brand').boundingBox()
+    const toolsBox = await page.locator('.home-tools').boundingBox()
+    assert.ok(brandBox && toolsBox, 'Home brand and utility controls must be present')
+    assert.ok(brandBox.x + brandBox.width <= toolsBox.x + 1, 'Home brand must not overlap search/settings controls')
+    if (viewport.width <= 620) assert.ok(brandBox.width <= 150, 'Mobile wordmark must stay within its compact header lane')
     await page.screenshot({ path: `${output}/${viewport.name}-home.png`, fullPage: true })
     for (const target of pages.slice(1)) {
       await page.locator(`.floating-dock [data-home-page="${target.nav}"]`).evaluate(el => el.click())
