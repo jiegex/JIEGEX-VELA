@@ -167,6 +167,7 @@ function compareChannelNames(a,b){const parse=name=>{const m=String(name).match(
 function page(p){
  if(p==='影视点播')p='电影';if(p==='家庭云盘'||p==='本地与 NAS'||p==='家庭云港')p='我的网盘'
  currentPage=p
+ const liveGuideTitle=$('#live-guide .live-guide-brand b');if(liveGuideTitle)liveGuideTitle.textContent=p==='体育赛事'?'体育赛事':'电视直播'
  const homeShelf=$('#home-resume-shelf');if(homeShelf&&p!=='首页'){homeShelf.hidden=true;homeShelf.innerHTML=''}
  document.querySelectorAll('[data-playback-module]').forEach(button=>button.classList.toggle('active',button.dataset.playbackModule===({电视直播:'live',体育赛事:'sports',电影:'vod','我的网盘':'cloud'})[p]))
  document.documentElement.classList.toggle('secondary-page',p!=='首页')
