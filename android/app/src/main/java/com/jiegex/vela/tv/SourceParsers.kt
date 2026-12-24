@@ -297,6 +297,22 @@ object VodManifestParser {
                 else -> "候选待测"
             }
             lines += name + " · " + stage + " · 候选 " + candidates + " / 字节样本可读 " + readable + " / 首帧验证 " + verified
+            val pool = provider.optJSONArray("candidatePool")
+            if (pool != null) for (candidateIndex in 0 until minOf(pool.length(), 5)) {
+                val candidate = pool.optJSONObject(candidateIndex) ?: continue
+                val candidateName = candidate.optString("name").ifBlank { "未命名候选" }
+                val verification = candidate.optString("verificationStatus", "not-tested")
+                val candidateStage = when (verification) {
+                    "sample-verified", "first-frame-verified" -> "真实首帧已验证"
+                    "media-sample-readable" -> "媒体字节样本可读，真实首帧待测"
+                    "detail-unavailable-or-invalid", "detail-empty" -> "详情接口待验证"
+                    "detail-has-no-playback-url" -> "未返回播放地址"
+                    "list-unavailable-or-invalid", "list-empty" -> "分类列表待验证"
+                    "not-tested" -> "候选尚未探测"
+                    else -> "候选待核验"
+                }
+                lines += "  · " + candidateName + "： " + candidateStage
+            }
         }
         val public = root.optJSONArray("publicCmsApis")
         if (public != null) for (index in 0 until public.length()) {
