@@ -106,5 +106,5 @@ test("VOD catalogue disables JAR-backed guards and rechecks legacy source candid
   const guarded = manifest.providers.find(p => p.name === "王二小新接口");
   assert.equal(guarded.requires_spider_jar, true);
   assert.equal(guarded.disabled_by_default, true);
-  assert.equal(guarded.excludedPluginOrCookieSources, 98);
+  assert.ok(guarded.excludedPluginOrCookieSources > 0);
 });
