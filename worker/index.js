@@ -53,8 +53,8 @@ const VOD_UPSTREAMS = Object.freeze({
   "quantum": "https://cj.lziapi.com/api.php/provide/vod/",
 });
 
-function vodProxyError(message, status) {
-  return new Response(JSON.stringify({ error: message }), {
+function vodProxyError(message, status, details = {}) {
+  return new Response(JSON.stringify({ error: message, ...details }), {
     status,
     headers: { ...CORS, "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store" },
   });
@@ -101,7 +101,7 @@ async function handleVodSource(request, url, sourceId) {
       redirect: "error",
       signal: AbortSignal.timeout(15000),
     });
-    if (!upstream.ok) return vodProxyError("VOD source temporarily unavailable", 502, "application/json; charset=utf-8");
+    if (!upstream.ok) return vodProxyError("VOD source temporarily unavailable", 502, { upstreamStatus: upstream.status });
     const body = await upstream.text();
     if (body.length > 2_500_000) return vodProxyError("VOD source response is too large", 502, "application/json; charset=utf-8");
     let parsed;
@@ -117,8 +117,10 @@ async function handleVodSource(request, url, sourceId) {
     const response = new Response(body, { status: 200, headers });
     try { await caches.default.put(cacheKey, response.clone()); } catch {}
     return request.method === "HEAD" ? new Response(null, { status: 200, headers }) : response;
-  } catch {
-    return vodProxyError("VOD source request failed; retry or use another candidate", 502, "application/json; charset=utf-8");
+  } catch (error) {
+    const reason = error instanceof Error ? error.name : "UnknownError";
+    console.error("[vela-vod-proxy] upstream fetch failed", sourceId, reason, error instanceof Error ? error.message : String(error));
+    return vodProxyError("VOD source request failed; retry or use another candidate", 502, { reason });
   }
 }
 
