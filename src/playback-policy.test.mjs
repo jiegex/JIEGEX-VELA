@@ -25,10 +25,11 @@ test('unknown network uses a generic local bucket without IP geolocation', () =>
   assert.equal(networkBucket({}), 'general/unknown');
   assert.equal(networkBucket({ transport: 'other' }), 'general/unknown');
   assert.equal(networkBucket({ transport: 'wifi' }), 'wifi');
+  assert.equal(networkBucket({ transport: 'cellular' }), 'general/unknown');
   assert.equal(networkBucket({ transport: 'cellular', operatorLabel: 'Example Carrier' }), 'operator:example-carrier');
 });
 test('route memory is local, bucketed, precise by channel plus route, and reversible', () => {
-  const storage = memoryStorage(), store = new RoutePreferenceStore({ storage, bucket: 'wifi' });
+  const storage = memoryStorage(), store = new RoutePreferenceStore({ storage, bucket: 'wifi', preferenceTtlMs: 0 });
   store.rememberSuccess('cctv-1', 'route-a', { bucket: 'wifi', manual: false, at: 10 });
   assert.equal(store.preferredRoute('cctv-1', { bucket: 'wifi' }), 'route-a');
   assert.equal(store.preferredRoute('cctv-1', { bucket: 'cellular' }), null);
@@ -38,8 +39,16 @@ test('route memory is local, bucketed, precise by channel plus route, and revers
   assert.equal(store.isBlocked('cctv-2', 'route-a'), false);
   assert.equal(store.unblockRoute('cctv-1', 'route-a'), true);
   assert.equal(store.isBlocked('cctv-1', 'route-a'), false);
-  const restored = new RoutePreferenceStore({ storage, bucket: 'wifi' });
+  const restored = new RoutePreferenceStore({ storage, bucket: 'wifi', preferenceTtlMs: 0 });
   assert.equal(restored.preferredRoute('cctv-1', { bucket: 'wifi' }), 'route-a');
+});
+test('automatic route preference expires to retry primary, but manual preference stays pinned', () => {
+  const store = new RoutePreferenceStore({ storage: memoryStorage(), bucket: 'wifi', preferenceTtlMs: 100 });
+  const old = Date.now() - 1_000;
+  store.rememberSuccess('channel', 'backup', { at: old });
+  assert.equal(store.preferredRoute('channel'), null);
+  store.rememberSuccess('channel', 'manual-route', { manual: true, at: old });
+  assert.equal(store.preferredRoute('channel'), 'manual-route');
 });
 test('manual selection wins over remembered preference and blocked routes never return', () => {
   const store = new RoutePreferenceStore({ storage: memoryStorage(), bucket: 'wifi' });
