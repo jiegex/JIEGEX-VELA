@@ -40,4 +40,13 @@ jobs:
           git add sources/vod.json public/sources/vod.json
           git diff --cached --quiet && exit 0
           git commit -m "chore(vod): refresh source health catalogue"
-          git push
+          for attempt in 1 2 3; do
+            git fetch origin "$GITHUB_REF_NAME"
+            git rebase "origin/$GITHUB_REF_NAME"
+            if git push origin "HEAD:$GITHUB_REF_NAME"; then
+              exit 0
+            fi
+            sleep $((attempt * 2))
+          done
+          echo "Failed to publish source health catalogue after three fetch/rebase/push attempts."
+          exit 1
