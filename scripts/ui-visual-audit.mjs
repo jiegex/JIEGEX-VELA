@@ -29,7 +29,10 @@ const pages = [
   { name: 'live', nav: '电视直播' },
   { name: 'sports', nav: '体育赛事' },
   { name: 'vod', nav: '影视点播' },
+  { name: 'shortdrama', nav: '短剧' },
+  { name: 'youtube', nav: 'YouTube' },
   { name: 'cloud', nav: '家庭云港' },
+  { name: 'ktv', nav: 'KTV' },
 ]
 const failures = []
 try {
@@ -59,6 +62,8 @@ try {
     assert.ok(brandBox.x + brandBox.width <= toolsBox.x + 1, 'Home brand must not overlap search/settings controls')
     if (viewport.width <= 620) assert.ok(brandBox.width <= 150, 'Mobile wordmark must stay within its compact header lane')
     assert.ok(await page.locator('#home-resume-shelf').isVisible(), 'Home-only recent viewing shelf should appear when local history exists')
+    const dockLabels=await page.locator('.floating-dock button b').allTextContents()
+    assert.deepEqual(dockLabels,['电视直播','影视点播','短剧','YouTube','云盘','KTV'],'Home Dock must match the approved six-entry order and exclude sports')
     await page.screenshot({ path: `${output}/${viewport.name}-home.png`, fullPage: true })
     await page.locator('#home-settings').click()
     assert.ok(await page.locator('#more-view').isVisible(), 'Settings icon must open the settings hub')
@@ -73,7 +78,8 @@ try {
     await page.reload({waitUntil:'domcontentloaded'})
     await page.waitForTimeout(300)
     for (const target of pages.slice(1)) {
-      await page.locator(`.floating-dock [data-home-page="${target.nav}"]`).evaluate(el => el.click())
+      if(target.name==='sports')await page.locator('.nav-item[data-page="体育赛事"]').evaluate(el=>el.click())
+      else await page.locator(`.floating-dock [data-home-page="${target.nav}"]`).evaluate(el=>el.click())
       await page.waitForTimeout(350)
       assert.equal(await page.locator('#home-resume-shelf:visible').count(), 0, 'Recent viewing shelf must not leak onto secondary pages')
       const unnamedButtons=await page.locator('button:visible').evaluateAll(nodes=>nodes.filter(el=>!(el.getAttribute('aria-label')||el.getAttribute('title')||el.innerText||'').trim()).map(el=>el.outerHTML.slice(0,180)))
@@ -116,6 +122,21 @@ try {
       if (target.name === 'sports') {
         await page.locator('#channel-grid .channel-empty-state').waitFor({state:'visible',timeout:5000})
         assert.ok((await page.locator('#channel-grid').innerText()).includes('暂时没有可用赛事频道'),'Sports page must show an honest empty state when no sports channels are returned')
+      }
+      if (target.name === 'shortdrama') {
+        await page.locator('#catalog-view').waitFor({state:'visible',timeout:5000})
+        assert.equal(await page.locator('#catalog-title').innerText(),'短剧','Short-drama Dock entry must open the short-drama catalog')
+        await page.screenshot({path:`${output}/${viewport.name}-shortdrama.png`,fullPage:true})
+      }
+      if (target.name === 'youtube') {
+        assert.ok(await page.locator('#youtube-view').isVisible(),'YouTube Dock entry must open its search page')
+        assert.ok(await page.locator('#youtube-keyword').isVisible()&&await page.locator('#youtube-search-button').isVisible(),'YouTube page must expose its search controls')
+        await page.screenshot({path:`${output}/${viewport.name}-youtube.png`,fullPage:true})
+      }
+      if (target.name === 'ktv') {
+        assert.ok(await page.locator('#ktv-view').isVisible(),'KTV Dock entry must open the KTV module')
+        assert.ok((await page.locator('#ktv-view').innerText()).includes('KTV 曲库'),'KTV page must show an honest module status')
+        await page.screenshot({path:`${output}/${viewport.name}-ktv.png`,fullPage:true})
       }
       if (target.name === 'cloud') {
         assert.equal(await page.locator('#cloud-webdav-panel:visible').count(),0,'Advanced WebDAV form must be collapsed by default')
