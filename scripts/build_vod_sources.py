@@ -34,8 +34,33 @@ PROVIDERS = [
     ("摸鱼儿", "http://我不是.摸鱼儿.top"),
     ("王二小", "http://tvbox.王二小放牛娃.top"),
     ("王二小新接口", "https://9280.kstore.vip/newwex.json"),
+    ("动漫城配置", "https://www.yingm.cc/dm/dm.json"),
+    ("俊佬配置", "http://home.jundie.top:81/top98.json"),
+    ("道长配置", "https://cdn.gitmirror.com/bb/xduo/libs/master/index.json"),
+    ("南风配置", "https://raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json"),
+    ("菜妮丝配置", "https://tv.菜妮丝.top"),
+    ("HG 配置", "https://api.hgyx.vip/hgyx.json"),
+    ("dxawi 配置", "https://dxawi.github.io/0/0.json"),
+    ("小盒子单仓", "http://xhztv.top/xhz"),
+    ("小盒子4K", "http://xhztv.top/4k.json"),
+    ("香雅情配置", "https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json"),
+    ("宝盒VIP配置", "https://raw.githubusercontent.com/guot55/YGBH/main/vip2.json"),
+    ("真心配置", "https://www.252035.xyz/z/FongMi.json"),
+    ("高天流云配置（修正 URL）", "https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json"),
+    ("分享配置", "https://raw.githubusercontent.com/maoystv/6/main/000.json"),
+    ("短剧频道配置", "http://box.ufuzi.com/tv/qq/短剧频道/api.json"),
+    ("东篱线路配置", "https://raw.githubusercontent.com/chitue/dongliTV/main/api.json"),
+    ("嗷呜线路配置", "https://9763.kstore.vip/aowu.json"),
+    ("L佬线路配置", "https://android.lushunming.qzz.io/json/index.json"),
+    ("苹果CMS资源站配置", "https://pastebin.com/raw/gtbKvnE1"),
+    ("星光影库配置", "https://xkykmovie.com/api/tvbox/config"),
+    ("游魂多仓", "https://www.iyouhun.com/tv/dc"),
+    ("游魂多仓备用", "https://www.iyouhun.com/tv/yh"),
+    ("潇洒单仓", "https://9877.kstore.space/AnotherDS/api.json"),
+    ("小盒子多仓", "http://xhztv.top/dc/"),
+    ("小盒子多仓备用", "http://xhztv.top/DC.txt"),
+    ("拾光多仓", "http://xmbjm.fh4u.org/dc.txt"),
 ]
-OFFLINE_PROVIDERS = {"饭太硬", "饭太硬备用", "肥猫", "摸鱼儿", "王二小"}
 
 
 def is_spider_guard(item: Any) -> bool:
@@ -87,7 +112,22 @@ def cookie_required(item: dict[str, Any]) -> bool:
         return True
     if isinstance(cookie, (dict, list)) and cookie:
         return True
-    return bool(item.get("requiresCookie") or item.get("requires_cookie") or item.get("loginRequired"))
+    headers = item.get("header") or item.get("headers")
+    if isinstance(headers, dict):
+        sensitive = {"cookie", "authorization", "proxy-authorization", "x-api-key", "token", "auth"}
+        if any(str(key).strip().lower() in sensitive for key in headers):
+            return True
+    return bool(item.get("requiresCookie") or item.get("requires_cookie") or item.get("loginRequired") or item.get("requiresAuth"))
+
+
+def is_safe_public_api_url(value: Any, base_url: str = "") -> bool:
+    if not is_http_url(value, base_url):
+        return False
+    parsed = urllib.parse.urlsplit(urllib.parse.urljoin(base_url, str(value).strip()))
+    if parsed.username or parsed.password:
+        return False
+    sensitive = {"token", "access_token", "auth", "key", "api_key", "apikey", "password", "pwd", "cookie", "session"}
+    return not any(key.lower() in sensitive for key, _ in urllib.parse.parse_qsl(parsed.query, keep_blank_values=True))
 
 
 def normalize_site(item: Any, base_url: str) -> dict[str, Any] | None:
@@ -101,7 +141,7 @@ def normalize_site(item: Any, base_url: str) -> dict[str, Any] | None:
     if source_type not in ("0", "1", "cms", "json", "api"):
         return None
     api = item.get("api") or item.get("url") or item.get("source")
-    if not is_http_url(api, base_url):
+    if not is_safe_public_api_url(api, base_url):
         return None
     api = urllib.parse.urljoin(base_url, str(api).strip())
     name = str(item.get("name") or item.get("key") or item.get("title") or "未命名影视源").strip()
@@ -117,9 +157,6 @@ def normalize_site(item: Any, base_url: str) -> dict[str, Any] | None:
         "filterable": bool(item.get("filterable", True)),
         "cookieFree": True,
     }
-    ext = item.get("ext")
-    if isinstance(ext, str) and is_http_url(ext, base_url):
-        result["ext"] = urllib.parse.urljoin(base_url, ext.strip())
     return result
 
 
@@ -335,15 +372,6 @@ def build() -> dict[str, Any]:
 
     providers: list[dict[str, Any]] = []
     for name, url in PROVIDERS:
-        if name in OFFLINE_PROVIDERS:
-            providers.append({
-                "name": name, "configUrl": url, "status": "offline",
-                "disabled_by_default": True, "httpStatus": None,
-                "candidateSites": 0, "testedSites": 0, "deadSites": 0,
-                "untestedSites": 0, "cookieFreeSites": 0,
-                "excludedPluginOrCookieSources": 0, "sites": [],
-            })
-            continue
         status, content_type, payload, elapsed = fetch(url)
         candidates = collect_sites(payload, url) if payload is not None else []
         excluded_sources = collect_excluded_sources(payload) if payload is not None else []

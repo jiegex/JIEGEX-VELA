@@ -59,12 +59,14 @@ test("the approved VELA sail brand is retained while live playback stays waterma
   assert.doesNotMatch(web, /<span class="brand-mark">V<\/span>/);
 });
 
-test("VOD catalogue disables JAR-backed guards and excludes offline legacy providers", async () => {
+test("VOD catalogue disables JAR-backed guards and rechecks legacy source candidates", async () => {
   const builder = await readFile(new URL("../scripts/build_vod_sources.py", import.meta.url), "utf8");
   const manifest = JSON.parse(await readFile(new URL("../sources/vod.json", import.meta.url), "utf8"));
   assert.match(builder, /requires_spider_jar/);
   assert.match(builder, /disabled_by_default/);
-  assert.match(builder, /OFFLINE_PROVIDERS/);
+  assert.doesNotMatch(builder, /OFFLINE_PROVIDERS/);
+  assert.ok(builder.includes("for name, url in PROVIDERS:"));
+  assert.ok(builder.includes("status, content_type, payload, elapsed = fetch(url)"));
   assert.match(builder, /collect_excluded_sources/);
   assert.doesNotMatch(JSON.stringify(manifest), /parses|key=/i);
   for (const provider of manifest.providers.filter(p => ["饭太硬", "饭太硬备用", "肥猫", "摸鱼儿", "王二小"].includes(p.name))) {
