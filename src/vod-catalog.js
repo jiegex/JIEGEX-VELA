@@ -1,5 +1,6 @@
 import { fetchTextCached } from './source-cache.js'
 import sourceCatalog from '../sources/vod.json' with { type: 'json' }
+import { describeBrowserFetchFailure } from './browser-media-errors.js'
 
 const STORE_KEY = 'vela-vod-local-sources'
 let dailyCatalogPromise
@@ -158,14 +159,16 @@ function cmsApiUrl(api,params={}) {
   return url.href
 }
 async function fetchJson(url) {
-  const cached = await fetchTextCached(url,{validate:text=>!!safeJson(text),invalidMessage:'源返回的 JSON 格式无效'})
+  let cached
+  try{cached=await fetchTextCached(url,{validate:text=>!!safeJson(text),invalidMessage:'源返回的 JSON 格式无效'})}catch(error){throw new Error(describeBrowserFetchFailure(error,url,location.origin),{cause:error})}
   const payload = safeJson(cached.text)
   if (!payload || typeof payload !== 'object') throw new Error('源返回内容不是有效 JSON')
   return payload
 }
 async function fetchM3u(source) {
   if (source.contentId||source.id?.startsWith('m3u-')) return readText(source.contentId||source.id)
-  const cached = await fetchTextCached(source.url,{validate:text=>String(text).trimStart().startsWith('#EXTM3U'),invalidMessage:'不是有效 M3U 播放列表'})
+  let cached
+  try{cached=await fetchTextCached(source.url,{validate:text=>String(text).trimStart().startsWith('#EXTM3U'),invalidMessage:'不是有效 M3U 播放列表'})}catch(error){throw new Error(describeBrowserFetchFailure(error,source.url,location.origin),{cause:error})}
   return cached.text
 }
 function categorySort(name) {
@@ -176,7 +179,7 @@ function categorySort(name) {
 }
 function makeGroup(source, id, name, loader) {
   const board=source.boardExplicit?source.board:classifyBoard(source.name,name)
-  return {key:source.id+'::'+id,sourceId:source.id,sourceName:source.name||'本机源',id,name,board,loader}
+  return {key:source.id+'::'+id,sourceId:source.id,sourceName:source.name||'本机源',sourceUrl:source.api||source.url||source.baseUrl||'',id,name,board,loader}
 }
 async function cmsGroups(source) {
   const payload = await fetchJson(cmsApiUrl(source.api,{ac:'list',pg:1}))
@@ -284,7 +287,7 @@ async function groupsForSource(source) {
 async function mapLimit(items,limit,mapper) {
   const output=new Array(items.length);let next=0
   const workers=Array.from({length:Math.min(limit,items.length)},async()=>{
-    while(true){const index=next++;if(index>=items.length)return;try{output[index]=await mapper(items[index],index)}catch{output[index]=null}}
+    while(true){const index=next++;if(index>=items.length)return;try{output[index]=await mapper(items[index],index)}catch(error){if(error?.cause instanceof TypeError)throw error;output[index]=null}}
   })
   await Promise.all(workers);return output
 }
@@ -506,7 +509,7 @@ export function mountVodCatalog(category,root) {
       activeItems=items.filter(item=>Array.isArray(item.episodes)&&item.episodes.some(ep=>httpUrl(ep.url)))
       renderFilteredItems()
       setStatus(activeItems.length?'已读取 '+activeItems.length+' 条带真实播放地址的内容 · '+group.sourceName:'该分类暂未返回带真实播放地址的内容')
-    }catch(error){activeItems=[];content.innerHTML='<p class="vod-empty-inline">分类读取失败：'+esc(error.message)+'</p>';setStatus('源读取失败：'+error.message)}
+    }catch(error){activeItems=[];const reason=error?.cause?describeBrowserFetchFailure(error.cause,group.sourceUrl,location.origin):String(error?.message||'读取失败');content.innerHTML='<div class="vod-empty-inline vod-source-error"><b>当前来源暂时无法读取</b><p>'+esc(error?.message||reason)+'</p><small>浏览器跨域限制不代表媒体地址失效；原生端直连能力需在目标设备单独验证。</small></div>';setStatus('来源读取受限：'+reason)}
   }
   async function refreshSourceMenu(){
     syncSourceSwitch()
