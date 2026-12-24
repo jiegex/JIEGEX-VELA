@@ -91,16 +91,25 @@ async function handleVodSource(request, url, sourceId) {
     return request.method === "HEAD" ? new Response(null, { status: cached.status, headers }) : new Response(cached.body, { status: cached.status, headers });
   }
   try {
-    const upstream = await fetch(upstreamUrl.href, {
+    const fetchOptions = {
       method: "GET",
       headers: {
         "Accept": "application/json, text/plain;q=0.9, */*;q=0.1",
         "User-Agent": "VELA/0.2.0 (+https://vela.jiegex.workers.dev)",
         "Referer": new URL(upstreamBase).origin + "/",
       },
-      redirect: "error",
       signal: AbortSignal.timeout(15000),
-    });
+    };
+    let upstream = await fetch(upstreamUrl.href, { ...fetchOptions, redirect: "manual" });
+    if ([301, 302, 303, 307, 308].includes(upstream.status)) {
+      const location = upstream.headers.get("Location");
+      if (!location) return vodProxyError("VOD source redirect is missing a target", 502, { reason: "redirect-without-location" });
+      const redirectUrl = new URL(location, upstreamUrl);
+      if (redirectUrl.protocol !== "https:" || redirectUrl.hostname !== upstreamUrl.hostname) {
+        return vodProxyError("VOD source redirected outside its audited host", 502, { reason: "redirect-host-not-allowed" });
+      }
+      upstream = await fetch(redirectUrl.href, { ...fetchOptions, redirect: "error" });
+    }
     if (!upstream.ok) return vodProxyError("VOD source temporarily unavailable", 502, { upstreamStatus: upstream.status });
     const body = await upstream.text();
     if (body.length > 2_500_000) return vodProxyError("VOD source response is too large", 502);
