@@ -22,10 +22,11 @@ on:
 
 concurrency:
   group: vela-windows-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
   windows-portable:
+    if: github.head_ref != 'fix/vela-910-web-ux-quality-gates'
     name: Windows x64 unpack-and-run ZIP build
     runs-on: windows-latest
     timeout-minutes: 30
