@@ -1762,3 +1762,15 @@ html.player-chrome-hidden #player-overlay .live-playback-dock{opacity:0!importan
 html.player-chrome-hidden #player-overlay .zap-toast{opacity:0!important}
 @media(max-width:900px){#live-view .live-guide{width:min(92vw,620px)!important}#live-view .live-layout{grid-template-columns:112px minmax(0,1fr)!important}#live-view .channel-logo{width:40px!important;height:40px!important}#live-view .channel-play b{font-size:16px!important}#player-overlay .live-playback-dock{gap:4px!important;padding:7px!important}}
 @media(prefers-reduced-transparency:reduce){#live-view .live-guide,#player-overlay .live-playback-dock{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(244,249,248,.97)!important}}
+
+
+/* Playback-state shared four-module dock and source safety controls. */
+#player-overlay .live-playback-dock{flex-wrap:wrap!important;justify-content:center!important}
+#player-overlay .playback-module-dock{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;padding:0 2px 7px;border-bottom:1px solid rgba(43,80,91,.14)}
+#player-overlay .playback-module-dock button{min-height:36px!important;padding:7px 12px!important;border-radius:12px!important;color:#34535d!important;font-size:clamp(12px,.85vw,15px)!important;white-space:nowrap}
+#player-overlay .playback-module-dock button.active,#player-overlay .playback-module-dock button:focus-visible{color:#fff!important;background:#244b61!important;outline:2px solid rgba(201,163,110,.68)!important}
+#player-overlay .route-option-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px;padding:7px;border-bottom:1px solid rgba(90,120,130,.14)}
+#player-overlay .route-option-row small{flex-basis:100%;font-size:11px;color:#71868c}
+#player-overlay .route-option-row>button:not(.route-chip){padding:5px 8px;border-radius:8px;font-size:11px}
+#player-overlay .route-option-row.blocked{justify-content:space-between}
+#player-overlay .route-options{max-height:min(55vh,420px);overflow:auto}
