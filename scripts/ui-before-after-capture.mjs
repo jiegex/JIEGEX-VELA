@@ -32,11 +32,11 @@ async function capture(side,base,viewport,pageName){
  await page.goto(base,{waitUntil:'domcontentloaded'})
  await page.waitForTimeout(500)
  if(pageName==='live'){
-  await page.locator('.nav-item[data-page="电视直播"]').click()
+  await page.locator('.floating-dock [data-home-page="电视直播"]').click()
   await page.locator('#live-guide').waitFor({state:'visible',timeout:7000})
   await page.locator('.channel-card').first().waitFor({state:'visible',timeout:7000})
  }else if(pageName==='sports'){
-  await page.locator('.nav-item[data-page="体育赛事"]').click()
+  await page.locator('.floating-dock [data-home-page="体育赛事"]').click()
   await page.locator('#live-guide').waitFor({state:'visible',timeout:7000})
   await page.locator('.channel-card').first().waitFor({state:'visible',timeout:7000})
  }else if(pageName==='vod'||pageName==='vod-detail'){
