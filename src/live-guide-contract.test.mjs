@@ -19,7 +19,7 @@ test("live guide preserves all five production channel groups on web and Android
     assert.ok(android.includes(group), `Android TV live guide lost approved production group: ${group}`);
   }
   assert.ok(!android.includes("港澳频道"), "Android TV live guide must use the approved 国际频道 label");
-  assert.match(web, /channels\.filter\(c=>c\.group===selectedGroup/);
+  assert.match(web, /channels\.filter\(c=>\(sportsPage\?sportsCategory\(c\)===selectedGroup:c\.group===selectedGroup\)/);
   assert.match(android, /loadedLiveChannels\.filter \{ it\.channel\.group == groups\.getOrNull\(position\) \}/);
   assert.match(web, /\['国际频道','国际频道'\]/);
   assert.match(web, /return '国际频道'/);

@@ -34,7 +34,7 @@ test('sports page exposes football, basketball and other events as audience-firs
 test('playback main Dock is hidden until Back reveals it and posters clear the Dock', async () => {
   const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
   assert.match(shell, /player-main-dock-visible/)
-  assert.match(styles, /html\.live-playback #app > \.floating-dock\{display:none!important/)
+  assert.match(styles, /html\.playback-active #app > \.floating-dock\{display:none!important/)
   assert.match(styles, /#catalog-view\{padding-bottom:calc\(190px/)
 })
 
