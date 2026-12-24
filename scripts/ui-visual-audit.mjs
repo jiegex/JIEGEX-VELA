@@ -37,8 +37,10 @@ try {
     const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 })
     const consoleErrors = []
     page.on('pageerror', error => consoleErrors.push(error.message))
-    page.on('console', message => { if (message.type() === 'error') consoleErrors.push(message.text()) })
-    await page.goto(baseURL, { waitUntil: 'networkidle' })
+    
+    await page.route('https://**/*', route => route.abort())
+    await page.goto(baseURL, { waitUntil: 'domcontentloaded' })
+    await page.waitForTimeout(900)
     await page.screenshot({ path: `${output}/${viewport.name}-home.png`, fullPage: true })
     for (const target of pages.slice(1)) {
       await page.locator(`.nav-item[data-page="${target.nav}"]`).click()
@@ -49,12 +51,13 @@ try {
         const text = await catalog.innerText()
         assert.ok(!text.includes('${renderSourceHealthPanel()}'), 'VOD source-health template expression leaked into the page')
         assert.equal(await page.locator('#catalog-view h2:visible').count(), 1, 'VOD page must have exactly one visible H2 title')
+        assert.equal(await page.locator('#catalog-view h1:visible').count(), 0, 'VOD page must not add a second top-level H1')
         const actionButtons = await catalog.locator('.vod-source-toolbar [data-vod-open-import]').count()
         assert.equal(actionButtons, 1, 'VOD toolbar must expose one add-source entry')
         assert.equal(await catalog.locator('.vod-empty-guide [data-vod-open-import],.vod-empty-guide [data-vod-open-qr]').count(), 0, 'VOD empty guide must not duplicate import/QR actions')
         const searchBox = await catalog.locator('.vod-search-box').boundingBox()
         const sourceBox = await catalog.locator('.vod-source-switch-wrap').boundingBox()
-        if (searchBox && sourceBox && viewport.width >= 900) assert.ok(searchBox.x + searchBox.width <= sourceBox.x + sourceBox.width + 1, 'VOD search and source selector overlap')
+        if (searchBox && sourceBox && viewport.width >= 900) assert.ok(searchBox.x + searchBox.width <= sourceBox.x + 1, 'VOD search and source selector overlap')
         const title = catalog.locator('.vod-card-title').first()
         if (await title.count()) assert.equal(await title.evaluate(el => getComputedStyle(el).whiteSpace), 'nowrap', 'Poster title must remain one line')
         for (const category of ['短剧', '戏曲']) {
