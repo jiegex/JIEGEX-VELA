@@ -95,6 +95,7 @@ try {
         await page.waitForTimeout(120)
         const dockState=await page.locator('#live-playback-dock').evaluate(el=>({hidden:el.hidden,parent:el.parentElement.id,zIndex:getComputedStyle(el).zIndex,display:getComputedStyle(el).display,opacity:getComputedStyle(el).opacity,rect:(()=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})()}))
         assert.ok(dockState.parent==='app'&&Number(dockState.zIndex)>=10002&&await page.locator('#live-playback-dock').isVisible()&&dockState.opacity!=='0'&&dockState.rect.width>0&&dockState.rect.height>0,`Live playback Dock must be visible above the guide: ${JSON.stringify(dockState)}`)
+        if(viewport.width>=1000)assert.ok(dockState.rect.height<=110,`Desktop playback Dock must remain compact: ${JSON.stringify(dockState.rect)}`)
         await page.screenshot({path:`${output}/${viewport.name}-live-fullscreen.png`,fullPage:true})
         await page.locator('#live-home-button').click()
         await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
