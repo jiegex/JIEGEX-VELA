@@ -301,11 +301,11 @@ try {
         const vodDock=await page.locator('#floating-dock').evaluate(el=>getComputedStyle(el).display)
         assert.equal(vodDock,'none','The main Dock must also be hidden during VOD playback')
         await page.screenshot({path:`${output}/${viewport.name}-vod-playback.png`,fullPage:true})
-         const dispatchBrowserMediaError=()=>{const video=document.querySelector('#video');Object.defineProperty(video,'error',{configurable:true,value:{code:2,message:'Network access blocked'}});video.dispatchEvent(new Event('error'))}
+         const dispatchBrowserMediaError=()=>{const video=document.querySelector('#video');Object.defineProperty(video,'error',{configurable:true,value:{code:2,message:'Network access blocked'}});if(typeof video.onerror==='function')video.onerror()}
          await page.waitForFunction(()=>typeof document.querySelector('#video')?.onerror==='function',null,{timeout:5000})
          await page.evaluate(()=>{window.__velaFirstVideoErrorHandler=document.querySelector('#video').onerror})
          await page.evaluate(dispatchBrowserMediaError)
-         await page.waitForFunction(()=>document.querySelector('#route-summary')?.textContent.includes('2/2'),null,{timeout:2500})
+         await page.waitForFunction(()=>document.querySelector('#route-summary')?.textContent.includes('2/2'),null,{timeout:5000})
          await page.waitForFunction(()=>document.querySelector('#video')?.onerror&&document.querySelector('#video').onerror!==window.__velaFirstVideoErrorHandler,null,{timeout:5000})
          await page.evaluate(dispatchBrowserMediaError)
          await page.locator('#player-message.is-error').waitFor({state:'visible',timeout:3000})

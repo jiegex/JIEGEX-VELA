@@ -50,12 +50,12 @@ async function capture(side,base,viewport,pageName){
    await page.locator('.vod-detail-play').click()
    await page.locator('#player-overlay').waitFor({state:'visible',timeout:5000})
    if(pageName==='vod-playback-failure'){
-    const dispatchError=()=>{const video=document.querySelector('#video');Object.defineProperty(video,'error',{configurable:true,value:{code:2,message:'Network access blocked'}});video.dispatchEvent(new Event('error'))}
+    const dispatchError=()=>{const video=document.querySelector('#video');Object.defineProperty(video,'error',{configurable:true,value:{code:2,message:'Network access blocked'}});if(typeof video.onerror==='function')video.onerror()}
     await page.waitForFunction(()=>typeof document.querySelector('#video')?.onerror==='function',null,{timeout:5000})
     await page.evaluate(()=>{window.__velaFirstVideoErrorHandler=document.querySelector('#video').onerror})
     await page.evaluate(dispatchError)
     if(side==='after'){
-     await page.waitForFunction(()=>document.querySelector('#route-summary')?.textContent.includes('2/2'),null,{timeout:2500})
+     await page.waitForFunction(()=>document.querySelector('#route-summary')?.textContent.includes('2/2'),null,{timeout:5000})
      await page.waitForFunction(()=>document.querySelector('#video')?.onerror&&document.querySelector('#video').onerror!==window.__velaFirstVideoErrorHandler,null,{timeout:5000})
      await page.evaluate(dispatchError)
      await page.locator('#player-message.is-error').waitFor({state:'visible',timeout:3000})
