@@ -226,7 +226,7 @@ async function staticJsonGroups(source,payload) {
     }).filter(Boolean)
   }))
 }
-function classifyUzExtensions(sites) {
+export function classifyUzExtensions(sites) {
   const safe=[], blocked=[]
   for (const site of sites||[]) {
     if(!site||!site.api)continue
