@@ -1,0 +1,147 @@
+{
+  "schemaVersion": 1,
+  "description": "Reference-only UZ/CatPaw index.js.md5 subscriptions. VELA never executes remote JS or JAR/plugin code; credential-bearing URLs are intentionally omitted.",
+  "policy": {
+    "role": "extension-reference-only",
+    "defaultEnabled": false,
+    "remoteJavaScriptExecution": false,
+    "spiderJarExecution": false
+  },
+  "references": [
+    {
+      "name": "牛二猫源主力",
+      "url": "https://9280.kstore.vip/cat/index.js.md5",
+      "access": "direct",
+      "role": "reference-only",
+      "verified": false,
+      "executable": false
+    },
+    {
+      "name": "牛二猫源 GitHub 备份",
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/Darklessing/catvod/refs/heads/main/niuer/index.js.md5",
+      "access": "proxy",
+      "role": "reference-only",
+      "verified": false,
+      "executable": false
+    },
+    {
+      "name": "Lmentor 国内免翻",
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/Darklessing/catvod/refs/heads/main/lmentor/index.js.md5",
+      "access": "proxy",
+      "role": "reference-only",
+      "verified": false,
+      "executable": false
+    },
+    {
+      "name": "Lmentor 原始地址需代理",
+      "url": "https://raw.githubusercontent.com/Darklessing/catvod/refs/heads/main/lmentor/index.js.md5",
+      "access": "proxy",
+      "role": "reference-only",
+      "verified": false,
+      "executable": false
+    },
+    {
+      "name": "豆儿国内免翻",
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/Darklessing/catvod/refs/heads/main/douer/index.js.md5",
+      "access": "proxy",
+      "role": "reference-only",
+      "verified": false,
+      "executable": false
+    },
+    {
+      "name": "豆儿原始地址需代理",
+      "url": "https://raw.githubusercontent.com/Darklessing/catvod/refs/heads/main/douer/index.js.md5",
+      "access": "proxy",
+      "role": "reference-only",
+      "verified": false,
+      "executable": false
+    },
+    {
+      "name": "神秘猫源国内免翻",
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/Darklessing/catvod/refs/heads/main/smdl/index.js.md5",
+      "access": "proxy",
+      "role": "reference-only",
+      "verified": false,
+      "executable": false
+    },
+    {
+      "name": "神秘猫源原始地址需代理",
+      "url": "https://raw.githubusercontent.com/Darklessing/catvod/refs/heads/main/smdl/index.js.md5",
+      "access": "proxy",
+      "role": "reference-only",
+      "verified": false,
+      "executable": false
+    },
+    {
+      "name": "潇洒猫源国内免翻",
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/xiaosag/hmtv/main/index.js.md5",
+      "access": "proxy",
+      "role": "reference-only",
+      "verified": false,
+      "executable": false
+    },
+    {
+      "name": "潇洒猫源原始地址需代理",
+      "url": "https://raw.githubusercontent.com/xiaosag/hmtv/main/index.js.md5",
+      "access": "proxy",
+      "role": "reference-only",
+      "verified": false,
+      "executable": false
+    },
+    {
+      "name": "雪乃猫源国内免翻（原清单提示长期未更新）",
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/Darklessing/catvod/refs/heads/main/xuenai/index.js.md5",
+      "access": "proxy",
+      "role": "reference-only",
+      "verified": false,
+      "executable": false
+    },
+    {
+      "name": "泥譚纯采集国内免翻",
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/nitan-tv/nitan/refs/heads/main/js/index.js.md5",
+      "access": "proxy",
+      "role": "reference-only",
+      "verified": false,
+      "executable": false
+    },
+    {
+      "name": "乐播纯采集国内免翻",
+      "url": "https://ghfast.top/https://www.keleshare.cn/leboplay-control/line/vip/index.js.md5",
+      "access": "proxy",
+      "role": "reference-only",
+      "verified": false,
+      "executable": false
+    },
+    {
+      "name": "9+9 线路一",
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/fangkuia/XPTV/refs/heads/main/dist/index.js.md5",
+      "access": "proxy",
+      "role": "reference-only",
+      "verified": false,
+      "executable": false
+    },
+    {
+      "name": "9+9 线路二",
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/ggboomla/catpaw/refs/heads/x3/index.js.md5",
+      "access": "proxy",
+      "role": "reference-only",
+      "verified": false,
+      "executable": false
+    },
+    {
+      "name": "9+9 线路三",
+      "url": "https://ghfast.top/https://raw.githubusercontent.com/androwsc/catvod/refs/heads/main/ad/index.js.md5",
+      "access": "proxy",
+      "role": "reference-only",
+      "verified": false,
+      "executable": false
+    },
+    {
+      "name": "猫爪账号口令订阅（已省略明文凭据）",
+      "access": "omitted-credential-bearing",
+      "role": "reference-only",
+      "verified": false,
+      "executable": false
+    }
+  ]
+}
