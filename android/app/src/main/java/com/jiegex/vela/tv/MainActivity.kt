@@ -108,6 +108,8 @@ class MainActivity : Activity() {
     private var pendingZapTask: Runnable? = null
     private var pendingZapIndex = -1
     private var initialLiveAutostartDone = false
+    private var autoStartInProgress = false
+    private val autoStartFallbackQueue = mutableListOf<LiveChannelEntry>()
     private var routes: List<String> = emptyList()
     private var routeMetadata: List<ParsedRoute> = emptyList()
     private var httpDataSourceFactory: OkHttpDataSource.Factory? = null
@@ -612,8 +614,11 @@ class MainActivity : Activity() {
                 if (generation != sessionGeneration || activeSessionId == null) return
                 firstFrameRendered = true
                 routes.getOrNull(routeIndex)?.let { route -> routePreferenceStore.rememberSuccess(activeRouteChannelId, route, manualRouteSelectedForSession) }
-                if (livePlaybackSession) recordSuccessfulLiveChannel(currentPlaybackTitle)
-                else currentSourceId?.let { sourceId -> getSharedPreferences("vela_vod_preferences", MODE_PRIVATE).edit().putString("preferred_source_id", sourceId).apply() }
+                if (livePlaybackSession) {
+                    recordSuccessfulLiveChannel(currentPlaybackTitle)
+                    autoStartInProgress = false
+                    autoStartFallbackQueue.clear()
+                } else currentSourceId?.let { sourceId -> getSharedPreferences("vela_vod_preferences", MODE_PRIVATE).edit().putString("preferred_source_id", sourceId).apply() }
                 updatePlaybackState(PlaybackUiState.PLAYING)
                 if (pendingResumePositionMs > 0L) { exo.seekTo(pendingResumePositionMs); pendingResumePositionMs = 0L }
                 cancelFirstFrameTimeout()
@@ -661,6 +666,16 @@ class MainActivity : Activity() {
         stopMpvFallback()
         if (routeIndex !in routes.indices) {
             updatePlaybackState(PlaybackUiState.FAILED)
+            if (livePlaybackSession && autoStartInProgress && autoStartFallbackQueue.isNotEmpty()) {
+                val fallback = autoStartFallbackQueue.removeAt(0)
+                updateStatus("首选频道未能显示首帧，自动回退到：" + fallback.channel.name)
+                releasePlayerOnly()
+                activeSessionId = null
+                playLiveChannel(fallback.channel, fallback.sourceId, isAutoStartFallback = true)
+                return
+            }
+            autoStartInProgress = false
+            autoStartFallbackQueue.clear()
             updateStatus("所有线路均未能播放，请检查源地址或网络")
             releasePlayerOnly()
             activeSessionId = null
@@ -746,8 +761,11 @@ class MainActivity : Activity() {
                 if (generation == sessionGeneration && activeSessionId != null && usingMpvFallback) {
                     firstFrameRendered = true
                     routes.getOrNull(routeIndex)?.let { route -> routePreferenceStore.rememberSuccess(activeRouteChannelId, route, manualRouteSelectedForSession) }
-                    if (livePlaybackSession) recordSuccessfulLiveChannel(currentPlaybackTitle)
-                    else currentSourceId?.let { sourceId -> getSharedPreferences("vela_vod_preferences", MODE_PRIVATE).edit().putString("preferred_source_id", sourceId).apply() }
+                    if (livePlaybackSession) {
+                        recordSuccessfulLiveChannel(currentPlaybackTitle)
+                        autoStartInProgress = false
+                        autoStartFallbackQueue.clear()
+                    } else currentSourceId?.let { sourceId -> getSharedPreferences("vela_vod_preferences", MODE_PRIVATE).edit().putString("preferred_source_id", sourceId).apply() }
                     updatePlaybackState(PlaybackUiState.PLAYING)
                     if (pendingResumePositionMs > 0L) { mpvFallbackView?.seekTo(pendingResumePositionMs); pendingResumePositionMs = 0L }
                     mpvFallbackTimeout?.let(handler::removeCallbacks)
@@ -1769,11 +1787,16 @@ class MainActivity : Activity() {
                         initialLiveAutostartDone = true
                         val lastSuccessful = getSharedPreferences("vela_recent_live_channels", MODE_PRIVATE)
                             .getString("last_successful_channel", null)
-                        val target = aggregated.firstOrNull { it.channel.name == lastSuccessful }
-                            ?: aggregated.firstOrNull { normalizeChannelMatchKey(it.channel.name) == normalizeChannelMatchKey("CCTV-1") }
+                        val target = aggregated.firstOrNull { it.channel.name == lastSuccessful && it.channel.routes.isNotEmpty() }
+                            ?: aggregated.firstOrNull { normalizeChannelMatchKey(it.channel.name).startsWith(normalizeChannelMatchKey("CCTV-1")) && it.channel.routes.isNotEmpty() }
                             ?: aggregated.firstOrNull { it.channel.routes.isNotEmpty() }
                         target?.let { entry ->
-                            handler.post { if (activeSessionId == null && !isFinishing) playLiveChannel(entry.channel, entry.sourceId) }
+                            autoStartFallbackQueue.clear()
+                            autoStartFallbackQueue.addAll(aggregated.filter {
+                                normalizeChannelMatchKey(it.channel.name) != normalizeChannelMatchKey(entry.channel.name) && it.channel.routes.isNotEmpty()
+                            }.sortedByDescending { it.channel.routes.any { route -> route.latencyMs != null } })
+                            autoStartInProgress = true
+                            handler.post { if (activeSessionId == null && !isFinishing) playLiveChannel(entry.channel, entry.sourceId, isAutoStartFallback = true) }
                         }
                     }
                 }
@@ -2043,7 +2066,11 @@ class MainActivity : Activity() {
         }
     }
 
-    private fun playLiveChannel(channel: ParsedChannel, sourceId: String? = null) {
+    private fun playLiveChannel(channel: ParsedChannel, sourceId: String? = null, isAutoStartFallback: Boolean = false) {
+        if (!isAutoStartFallback) {
+            autoStartInProgress = false
+            autoStartFallbackQueue.clear()
+        }
         if (channel.routes.isEmpty()) return
         routeMetadata = channel.routes
         routeInput.setText(channel.routes.joinToString("\n") { it.url })
