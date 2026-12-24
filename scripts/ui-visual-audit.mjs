@@ -80,6 +80,14 @@ try {
     await page.waitForTimeout(300)
     for (const target of pages.slice(1)) {
       if(target.name==='sports')await page.locator('.nav-item[data-page="体育赛事"]').evaluate(el=>el.click())
+      else if(target.name==='shortdrama'){
+        await page.locator('.floating-dock [data-home-page="影视点播"]').click()
+        await page.locator('[data-catalog-subcategory="短剧"]').click()
+      }
+      else if(target.name==='youtube'||target.name==='ktv'){
+        await page.locator('#home-settings').evaluate(el=>el.click())
+        await page.locator(`[data-extension-page="${target.nav}"]`).evaluate(el=>el.click())
+      }
       else await page.locator(`.floating-dock [data-home-page="${target.nav}"]`).click()
       await page.waitForTimeout(350)
       assert.equal(await page.locator('#home-resume-shelf:visible').count(), 0, 'Recent viewing shelf must not leak onto secondary pages')
@@ -109,7 +117,7 @@ try {
           const mobileDock=await page.locator('#live-playback-dock').evaluate(el=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})
           assert.ok(mobileDock.height<=54&&mobileDock.width<=viewport.width-16,`Mobile playback Dock must remain a compact single row: ${JSON.stringify(mobileDock)}`)
           assert.ok(await page.locator('#live-dock-channel').isVisible()&&await page.locator('#route-summary').isVisible()&&await page.locator('#choose-other-channel').isVisible()&&await page.locator('#live-home-button').isVisible(),'Mobile playback Dock must retain channel, source, guide and home controls')
-          assert.ok(await page.locator('#playback-module-dock').isHidden(),'Mobile playback Dock should defer module navigation to the six-item home Dock')
+          assert.ok(await page.locator('#playback-module-dock').isHidden(),'Mobile playback Dock should defer module navigation to the four-item primary Dock')
         }
         await page.screenshot({path:`${output}/${viewport.name}-live-fullscreen.png`,fullPage:true})
         await page.locator('#live-home-button').click()
