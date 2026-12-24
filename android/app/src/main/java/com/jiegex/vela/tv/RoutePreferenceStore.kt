@@ -78,8 +78,11 @@ class RoutePreferenceStore(context: Context) {
         val route = routeHash(routeUrl)
         if (isBlocked(channel, route)) return
         val bucket = networkBucket()
+        val manualKey = "manual:" + channel + ":" + bucket
+        val keepManualPin = manual || (prefs.getBoolean(manualKey, false) &&
+            prefs.getString(preferenceKey(channel, bucket), null) == route)
         prefs.edit().putString(preferenceKey(channel, bucket), route)
-            .putBoolean("manual:" + channel + ":" + bucket, manual)
+            .putBoolean(manualKey, keepManualPin)
             .putLong("remembered-at:" + channel + ":" + bucket, System.currentTimeMillis()).apply()
     }
 
