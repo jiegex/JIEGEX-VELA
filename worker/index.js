@@ -47,6 +47,70 @@ function oauthJson(response) {
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
+
+const VOD_UPSTREAMS = Object.freeze({
+  "360": "https://360zy.com/api.php/seaxml/vod/",
+  "quantum": "https://cj.lziapi.com/api.php/provide/vod/",
+});
+
+async function handleVodSource(request, url, sourceId) {
+  const upstreamBase = VOD_UPSTREAMS[sourceId];
+  if (!upstreamBase || url.pathname !== "/vod-source/" + sourceId) return textError("VOD source not found", 404);
+  const allowed = new Set(["ac", "pg", "t", "ids", "wd", "h", "year"]);
+  for (const key of url.searchParams.keys()) {
+    if (!allowed.has(key)) return textError("Unsupported VOD query parameter", 400);
+  }
+  const action = url.searchParams.get("ac") || "list";
+  if (!["list", "detail", "search"].includes(action)) return textError("Unsupported VOD action", 400);
+  const page = url.searchParams.get("pg");
+  if (page && (!/^\\d{1,4}$/.test(page) || Number(page) < 1 || Number(page) > 1000)) {
+    return textError("Invalid VOD page number", 400);
+  }
+  for (const key of ["t", "ids", "wd", "h", "year"]) {
+    const value = url.searchParams.get(key);
+    if (value !== null && (value.length > 128 || /[\\u0000-\\u001f]/.test(value))) {
+      return textError("Invalid VOD query value", 400);
+    }
+  }
+  const upstreamUrl = new URL(upstreamBase);
+  for (const [key, value] of url.searchParams) upstreamUrl.searchParams.set(key, value);
+  const cacheKey = new Request(url.href, { method: "GET" });
+  let cached = null;
+  try { cached = await caches.default.match(cacheKey); } catch {}
+  if (cached) {
+    const headers = new Headers(cached.headers);
+    for (const [key, value] of Object.entries(CORS)) headers.set(key, value);
+    headers.set("X-VELA-Source-Proxy", sourceId);
+    return request.method === "HEAD" ? new Response(null, { status: cached.status, headers }) : new Response(cached.body, { status: cached.status, headers });
+  }
+  try {
+    const upstream = await fetch(upstreamUrl.href, {
+      method: "GET",
+      headers: { "Accept": "application/json, text/plain;q=0.9, */*;q=0.1" },
+      redirect: "error",
+      signal: AbortSignal.timeout(10000),
+    });
+    if (!upstream.ok) return textError("VOD source temporarily unavailable", 502, "application/json; charset=utf-8");
+    const body = await upstream.text();
+    if (body.length > 2_500_000) return textError("VOD source response is too large", 502, "application/json; charset=utf-8");
+    let parsed;
+    try { parsed = JSON.parse(body); } catch { return textError("VOD source returned invalid JSON", 502, "application/json; charset=utf-8"); }
+    if (!parsed || typeof parsed !== "object") return textError("VOD source returned invalid data", 502, "application/json; charset=utf-8");
+    const headers = new Headers({
+      ...CORS,
+      "Content-Type": "application/json; charset=utf-8",
+      "Cache-Control": "public, max-age=120, s-maxage=300",
+      "X-Content-Type-Options": "nosniff",
+      "X-VELA-Source-Proxy": sourceId,
+    });
+    const response = new Response(body, { status: 200, headers });
+    try { await caches.default.put(cacheKey, response.clone()); } catch {}
+    return request.method === "HEAD" ? new Response(null, { status: 200, headers }) : response;
+  } catch {
+    return textError("VOD source request failed; retry or use another candidate", 502, "application/json; charset=utf-8");
+  }
+}
+
 async function handleGoogleOAuth(request, env, pathname) {
   if (request.method !== "POST") return oauthError("Method Not Allowed", 405);
   if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
@@ -123,6 +187,11 @@ export default {
     }
     if (request.method !== "GET" && request.method !== "HEAD") {
       return textError("Method Not Allowed", 405);
+    }
+
+    if (host === "vela.jiegex.workers.dev" && url.pathname.startsWith("/vod-source/")) {
+      const sourceId = url.pathname.split("/")[2] || "";
+      return handleVodSource(request, url, sourceId);
     }
 
     const isTvHost = host === "velatv.jiegex.workers.dev";
