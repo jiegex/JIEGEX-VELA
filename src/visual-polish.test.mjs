@@ -76,3 +76,10 @@ test('revealing the playback main Dock preserves a separate control lane', async
   const styles = await read('./style.css')
   assert.match(styles, /html\.playback-active\.player-main-dock-visible #app > #live-playback-dock\{bottom:calc\(140px/)
 })
+
+test('one Back press reveals the playback main Dock; duplicate live brand is hidden only during playback', async () => {
+  const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
+  assert.match(shell, /if\(!document\.documentElement\.classList\.contains\('player-main-dock-visible'\)\)\{document\.documentElement\.classList\.add\('player-main-dock-visible'\);showPlayerChrome\(\);return\}if\(document\.documentElement\.classList\.contains\('player-chrome-hidden'\)\)/)
+  assert.match(styles, /html\.live-playback #live-view \.live-guide-head \.live-guide-brand img\{display:none!important/)
+  assert.doesNotMatch(styles, /#live-view \.live-guide-head \.live-guide-brand img\{display:none!important/)
+})

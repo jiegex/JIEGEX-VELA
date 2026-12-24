@@ -1731,7 +1731,7 @@ html.live-playback #app > .floating-dock{display:flex!important;visibility:visib
 #live-view.sports-view .channel-empty-state{grid-column:1/-1;min-height:220px;display:grid;place-content:center;text-align:center;gap:10px;color:rgba(245,249,250,.9)}
 #live-view.sports-view .channel-empty-state span{font-size:12px;color:rgba(221,233,236,.68)}
 #live-view:not(.sports-view) .live-guide{width:clamp(320px,34vw,560px)!important;min-width:min(320px,92vw)!important}
-#live-view .live-guide-head .live-guide-brand img{display:none!important}
+html.live-playback #live-view .live-guide-head .live-guide-brand img{display:none!important}
 #live-view .live-guide-edge{right:-44px!important;width:44px!important}
 #live-view .live-guide-edge .sail-edge{stroke:url(#sail-champagne)!important;stroke-width:1px!important}
 
