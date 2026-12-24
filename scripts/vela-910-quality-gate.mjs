@@ -14,6 +14,7 @@ const checks=[['home-only shelf',/if\(currentPage!==['"]首页['"]\)\s*\{shelf\.
 ['hidden live guide state',/#live-view \.live-guide\[hidden\]\{display:none!important\}/.test(css)],
 ['live Dock hidden outside playback',css.includes('#app > #live-playback-dock[hidden]{display:none!important}')],
 ['live route strip click-through',css.includes('#app > #live-playback-dock .route-bar{pointer-events:none!important}')&&css.includes('#app > #live-playback-dock .route-bar > #route-summary')],
-['global Dock above live guide',css.includes('#app > .floating-dock{z-index:10010!important;pointer-events:auto!important}')],['P0/P1 policy documented',/VELA-910 Web 与跨页面 P0\/P1 硬门禁/.test(docs)],['native packages excluded from web gate',/Windows \/ Android 安装包必须另行安排/.test(docs)]]
+['global Dock above live guide',css.includes('#app > .floating-dock{z-index:10010!important;pointer-events:auto!important}')],
+['home Dock hidden during playback',css.includes('#app:has(#player-overlay:not([hidden])) > .floating-dock{display:none!important;pointer-events:none!important}')],['P0/P1 policy documented',/VELA-910 Web 与跨页面 P0\/P1 硬门禁/.test(docs)],['native packages excluded from web gate',/Windows \/ Android 安装包必须另行安排/.test(docs)]]
 for(const [name,ok] of checks){assert.ok(ok,'VELA-910 gate failed: '+name);console.log('PASS '+name)}
 console.log('VELA-910 quality gate: '+checks.length+' checks passed')
