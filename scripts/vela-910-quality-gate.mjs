@@ -2,7 +2,9 @@ import {readFile} from 'node:fs/promises'
 import assert from 'node:assert/strict'
 const [main,css,vod,docs,worker,wranglerText]=await Promise.all([readFile('src/main.js','utf8'),readFile('src/style.css','utf8'),readFile('src/vod-catalog.js','utf8'),readFile('docs/06-回归测试与发布门禁.md','utf8'),readFile('worker/index.js','utf8'),readFile('wrangler.jsonc','utf8')])
 const wrangler=JSON.parse(wranglerText)
-const homeDock=main.match(/<nav class="floating-dock"[\\s\\S]*?<\\/nav>/)?.[0]||''
+const dockStart=main.indexOf('<nav class="floating-dock"')
+const dockEnd=main.indexOf('</nav>',dockStart)
+const homeDock=dockStart>=0&&dockEnd>=0?main.slice(dockStart,dockEnd+6):''
 const homeDockPages=[...homeDock.matchAll(/data-home-page="([^"]+)"/g)].map(match=>match[1])
 const checks=[['home-only shelf',/if\(currentPage!==['"]首页['"]\)\s*\{shelf\.hidden=true/.test(main)],
 ['approved six-item home Dock',JSON.stringify(homeDockPages)===JSON.stringify(['电视直播','影视点播','短剧','YouTube','家庭云港','KTV'])],
