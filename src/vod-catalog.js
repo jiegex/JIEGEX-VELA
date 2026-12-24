@@ -233,7 +233,7 @@ export function classifyUzExtensions(sites) {
     const api=String(site.api), ext=String(site.ext||site.js||'')
     const headers=site.header||site.headers||{}
     const hasAuth=Object.keys(headers).some(key=>/^(cookie|authorization|proxy-authorization|x-api-key|token|auth)$/i.test(key))
-    const hasScript=/^csp_/i.test(api)||/\\.js(?:$|[?#])/i.test(api)||/\\.jar(?:$|[?#])/i.test(api)||/\\.js(?:$|[?#])/i.test(ext)||/\\.jar(?:$|[?#])/i.test(ext)
+    const hasScript=/^csp_/i.test(api)||/\.js(?:$|[?#])/i.test(api)||/\.jar(?:$|[?#])/i.test(api)||/\.js(?:$|[?#])/i.test(ext)||/\.jar(?:$|[?#])/i.test(ext)
     const requiresAuth=!!(site.cookie||site.loginRequired||site.requiresCookie||site.requiresAuth||hasAuth)
     if(String(site.type??'1')==='3'||site.jar||site.spider||hasScript||requiresAuth)blocked.push(site)
     else safe.push(site)
