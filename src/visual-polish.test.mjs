@@ -71,3 +71,8 @@ test('VOD source failover keeps the current position and retries equivalent epis
   assert.match(shell, /const resumePosition=activePlaybackMode==='vod'\?/)
   assert.match(catalog, /const routes=episodes\.filter\(candidate=>String\(candidate\.name\|\|'\'\)\.split\(' · '\)\.at\(-1\)\.trim\(\)===episodeLabel\)/)
 })
+
+test('revealing the playback main Dock preserves a separate control lane', async () => {
+  const styles = await read('./style.css')
+  assert.match(styles, /html\.playback-active\.player-main-dock-visible #app > #live-playback-dock\{bottom:calc\(140px/)
+})
