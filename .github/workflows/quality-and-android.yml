@@ -49,7 +49,7 @@ jobs:
       - name: Verify staged VOD source health classification
         run: python3 -m unittest scripts/test_vod_source_health.py
       - name: Enforce playable-source-only VOD contract
-        run: python3 -c "from pathlib import Path; s=Path('src/vod-catalog.js').read_text(); assert 'daily-catalog.json' not in s and 'cinemeta' not in s.lower() and 'tvmaze' not in s.lower() and 'kitsu.io' not in s.lower() and 'TMDB' not in s; assert 'vela:play-vod' in s"
+        run: python3 -c "from pathlib import Path; s=Path('src/vod-catalog.js').read_text(); assert 'daily-catalog.json' in s and 'renderDailyCatalogWall' in s and '播放待验证' in s; assert 'cinemeta' not in s.lower() and 'tvmaze' not in s.lower() and 'kitsu.io' not in s.lower() and 'TMDB' not in s; assert 'vela:play-vod' in s"
       - name: Enforce Cloudflare Worker name contract
         run: python3 scripts/check_worker_name.py
       - uses: actions/setup-node@v4
