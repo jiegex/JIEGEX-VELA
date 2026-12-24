@@ -86,9 +86,13 @@ async function handleVodSource(request, url, sourceId) {
   try {
     const upstream = await fetch(upstreamUrl.href, {
       method: "GET",
-      headers: { "Accept": "application/json, text/plain;q=0.9, */*;q=0.1" },
+      headers: {
+        "Accept": "application/json, text/plain;q=0.9, */*;q=0.1",
+        "User-Agent": "VELA/0.2.0 (+https://vela.jiegex.workers.dev)",
+        "Referer": new URL(upstreamBase).origin + "/",
+      },
       redirect: "error",
-      signal: AbortSignal.timeout(10000),
+      signal: AbortSignal.timeout(15000),
     });
     if (!upstream.ok) return textError("VOD source temporarily unavailable", 502, "application/json; charset=utf-8");
     const body = await upstream.text();
