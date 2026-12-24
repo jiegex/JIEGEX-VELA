@@ -235,6 +235,18 @@ def extract_cms_play_urls(rows: list[dict[str, Any]]) -> list[str]:
     return candidates
 
 
+def cms_category_rows(payload: Any) -> list[dict[str, Any]]:
+    if not isinstance(payload, dict):
+        return []
+    data = payload.get("data") if isinstance(payload.get("data"), dict) else {}
+    for value in (payload.get("class"), payload.get("class_list"), data.get("class"), data.get("class_list"), payload.get("categories")):
+        if isinstance(value, list):
+            return [row for row in value if isinstance(row, dict)]
+        if isinstance(value, dict) and isinstance(value.get("list"), list):
+            return [row for row in value["list"] if isinstance(row, dict)]
+    return []
+
+
 def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any], int]:
     """Keep every safe candidate and record exactly how far verification progressed."""
     api = site["api"]
@@ -247,6 +259,10 @@ def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any], int]:
         "mediaSampleStatus": "not-tested",
         "firstFrameStatus": "not-tested",
         "verificationStatus": "candidate-unverified",
+        "categoryStatus": "not-tested",
+        "categoryCount": 0,
+        "detailStatus": "not-tested",
+        "playbackUrlStatus": "not-tested",
         "httpStatus": None,
         "samplePlaybackChecks": [],
     })
@@ -259,6 +275,9 @@ def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any], int]:
         checked["verificationStatus"] = "list-unavailable-or-invalid"
         return checked, elapsed
 
+    categories = cms_category_rows(payload)
+    checked["categoryCount"] = len(categories)
+    checked["categoryStatus"] = "readable" if categories else "not-exposed"
     rows = cms_rows(payload)
     if not rows:
         checked["verificationStatus"] = "list-empty"
@@ -270,16 +289,20 @@ def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any], int]:
 
     detail_status, _, detail_payload, detail_elapsed = fetch(cms_api_url(api, ac="detail", ids=vod_id))
     if not (200 <= detail_status < 300 and isinstance(detail_payload, dict)):
+        checked["detailStatus"] = "unavailable"
         checked["verificationStatus"] = "detail-unavailable-or-invalid"
         checked["responseMs"] = elapsed + detail_elapsed
         return checked, elapsed + detail_elapsed
     detail_rows = cms_rows(detail_payload)
     if not detail_rows:
+        checked["detailStatus"] = "empty"
         checked["verificationStatus"] = "detail-empty"
         checked["responseMs"] = elapsed + detail_elapsed
         return checked, elapsed + detail_elapsed
 
+    checked["detailStatus"] = "readable"
     candidates = extract_cms_play_urls(detail_rows)
+    checked["playbackUrlStatus"] = "present" if candidates else "absent"
     if not candidates:
         checked["verificationStatus"] = "detail-has-no-playback-url"
         checked["responseMs"] = elapsed + detail_elapsed
@@ -366,8 +389,12 @@ def probe_public_cms(entry: Any) -> dict[str, Any] | None:
         "status": "online" if 200 <= status < 400 and isinstance(payload, (dict, list)) else "unavailable",
         "httpStatus": status or None, "responseMs": elapsed, "contentType": content_type[:100],
         "cookieFree": True, "protocol": "MacCMS JSON API",
+        "categoryStatus": "not-tested", "categoryCount": 0, "detailStatus": "not-tested", "playbackUrlStatus": "not-tested",
         "samplePlaybackStatus": "not-tested", "mediaSampleStatus": "not-tested", "firstFrameStatus": "not-tested", "samplePlaybackChecks": [],
     }
+    categories = cms_category_rows(payload)
+    record["categoryCount"] = len(categories)
+    record["categoryStatus"] = "readable" if categories else "not-exposed"
     if not rows:
         record["note"] = "API list returned no sample items; playback has not been verified."
         return record
@@ -378,10 +405,13 @@ def probe_public_cms(entry: Any) -> dict[str, Any] | None:
     detail_status, _, detail_payload, _ = fetch(cms_api_url(api, ac="detail", ids=vod_id))
     detail_rows = cms_rows(detail_payload)
     if not (200 <= detail_status < 400 and detail_rows):
+        record["detailStatus"] = "unavailable"
         record["note"] = "API list works, but detail endpoint could not be verified."
         return record
+    record["detailStatus"] = "readable"
     play_data = str(detail_rows[0].get("vod_play_url") or "")
     candidates = extract_cms_play_urls(detail_rows)
+    record["playbackUrlStatus"] = "present" if candidates else "absent"
     checks = [probe_media_url(url) for url in candidates[:3]]
     record["samplePlaybackChecks"] = checks
     record["mediaSampleStatus"] = "byte-range-readable" if any(c.get("verified") for c in checks) else "not-readable"
@@ -444,6 +474,9 @@ def build() -> dict[str, Any]:
             "testedSites": len(probed),
             "verifiedSites": 0,
             "mediaReadableSites": len(sites),
+            "categoryReadableSites": sum(1 for site in candidate_records if site.get("categoryStatus") == "readable"),
+            "detailReadableSites": sum(1 for site in candidate_records if site.get("detailStatus") == "readable"),
+            "playbackUrlSites": sum(1 for site in candidate_records if site.get("playbackUrlStatus") == "present"),
             "unverifiedSites": sum(1 for site in candidate_records if site.get("mediaSampleStatus") != "byte-range-readable"),
             "interfaceUnreachableSites": sum(1 for site in candidate_records if site.get("configStatus") == "unreachable"),
             "deadSites": None,
