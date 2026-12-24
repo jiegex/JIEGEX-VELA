@@ -55,7 +55,7 @@ async function capture(side,base,viewport,pageName){
     await page.evaluate(()=>{window.__velaFirstVideoErrorHandler=document.querySelector('#video').onerror})
     await page.evaluate(dispatchError)
     if(side==='after'){
-     await page.waitForFunction(()=>document.querySelector('#route-summary')?.textContent.includes('2/2'),null,{timeout:5000})
+     await page.waitForFunction(()=>window.__velaPlaybackDebug?.url&&window.__velaPlaybackDebug.url!==window.__velaRouteFailureDebug?.failedRoute,null,{timeout:5000})
      await page.waitForFunction(()=>document.querySelector('#video')?.onerror&&document.querySelector('#video').onerror!==window.__velaFirstVideoErrorHandler,null,{timeout:5000})
      await page.evaluate(dispatchError)
      await page.locator('#player-message.is-error').waitFor({state:'visible',timeout:3000})

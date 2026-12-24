@@ -309,7 +309,7 @@ try {
          await page.waitForTimeout(180)
          const firstFailureState=await page.evaluate(()=>({errorCode:document.querySelector('#video')?.error?.code,handler:String(document.querySelector('#video')?.onerror),routeSummary:document.querySelector('#route-summary')?.textContent,playerMessage:document.querySelector('#player-message')?.textContent,playbackStatus:document.querySelector('#live-playback-dock .live-status')?.textContent,autoRoute:localStorage.getItem('vela-auto-route'),recovery:window.__velaRouteFailureDebug||null}))
          console.log('VOD_FIRST_FAILURE_STATE '+JSON.stringify(firstFailureState))
-         await page.waitForFunction(()=>document.querySelector('#route-summary')?.textContent.includes('2/2'),null,{timeout:5000})
+         await page.waitForFunction(()=>window.__velaPlaybackDebug?.url&&window.__velaPlaybackDebug.url!==window.__velaRouteFailureDebug?.failedRoute,null,{timeout:5000})
          await page.waitForFunction(()=>document.querySelector('#video')?.onerror&&document.querySelector('#video').onerror!==window.__velaFirstVideoErrorHandler,null,{timeout:5000})
          await page.evaluate(dispatchBrowserMediaError)
          await page.locator('#player-message.is-error').waitFor({state:'visible',timeout:3000})
