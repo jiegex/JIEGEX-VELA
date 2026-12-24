@@ -33,7 +33,14 @@
       "ipFamily": "ipv4",
       "proxyRequired": false,
       "verification": "candidate-unverified",
-      "enabledByDefault": false
+      "enabledByDefault": false,
+      "probeStatus": "playlist-readable-in-public-web-fetch",
+      "lastObservedAt": "2026-12-24",
+      "sourceSnapshotAt": "2026-08-27",
+      "freshness": "stale-snapshot",
+      "mediaStreamProbe": "not-performed",
+      "defaultPromotion": false,
+      "probeEnvironment": "public web retrieval outside Mainland China"
     },
     {
       "name": "Guovin IPv6",
@@ -41,7 +48,14 @@
       "ipFamily": "ipv6",
       "proxyRequired": false,
       "verification": "candidate-unverified",
-      "enabledByDefault": false
+      "enabledByDefault": false,
+      "probeStatus": "playlist-readable-in-public-web-fetch",
+      "lastObservedAt": "2026-12-24",
+      "sourceSnapshotAt": "2026-08-27",
+      "freshness": "stale-snapshot",
+      "mediaStreamProbe": "not-performed",
+      "defaultPromotion": false,
+      "probeEnvironment": "public web retrieval outside Mainland China"
     },
     {
       "name": "Guovin mixed",
@@ -49,7 +63,14 @@
       "ipFamily": "mixed",
       "proxyRequired": false,
       "verification": "candidate-unverified",
-      "enabledByDefault": false
+      "enabledByDefault": false,
+      "probeStatus": "playlist-readable-in-public-web-fetch",
+      "lastObservedAt": "2026-12-24",
+      "sourceSnapshotAt": "2026-08-27",
+      "freshness": "stale-snapshot",
+      "mediaStreamProbe": "not-performed",
+      "defaultPromotion": false,
+      "probeEnvironment": "public web retrieval outside Mainland China"
     },
     {
       "name": "myIPTV IPv4",
@@ -315,5 +336,17 @@
       "playlistRouteEntries": 3,
       "verification": "playlist-structure-confirmed; media-stream-unverified"
     }
-  ]
+  ],
+  "probeSummary": {
+    "observedAt": "2026-12-24",
+    "method": "public-web retrieval of playlist documents",
+    "readablePlaylists": [
+      "Guovin IPv4",
+      "Guovin IPv6",
+      "Guovin mixed"
+    ],
+    "mediaStreamPlaybackVerified": 0,
+    "mainlandDirectVerified": 0,
+    "policy": "Playlist HTTP readability does not prove channel stream playback; old 2026-08-27 source snapshot is stale and must not be promoted."
+  }
 }
