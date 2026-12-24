@@ -1559,7 +1559,7 @@ class MainActivity : Activity() {
                 val previousChannelName = channelList.selectedItem?.toString()?.substringBefore("  ·")
                 loadedLiveChannels = aggregated
                 refreshHomeShelves()
-                val groupOrder = listOf("📺 央视频道", "📡 卫视频道", "🌏 港澳频道", "🏅 体育频道", "⚽ 赛事直播")
+                val groupOrder = listOf("📺 央视频道", "📡 卫视频道", "🌏 国际频道", "🏅 体育频道", "⚽ 赛事直播")
                 val groups = groupOrder
                 groupList.adapter = remoteListAdapter(groups.map { group ->
                     "$group  ·  ${aggregated.count { it.channel.group == group }}"
@@ -1634,7 +1634,7 @@ class MainActivity : Activity() {
             setPadding(dp(6), dp(4), 0, dp(10))
         })
         val columns = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
-        val groups = listOf("📺 央视频道", "📡 卫视频道", "🌏 港澳频道", "🏅 体育频道", "⚽ 赛事直播")
+        val groups = listOf("📺 央视频道", "📡 卫视频道", "🌏 国际频道", "🏅 体育频道", "⚽ 赛事直播")
         val groupsView = ListView(this).apply {
             divider = null
             isFocusable = true
