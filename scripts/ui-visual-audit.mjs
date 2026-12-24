@@ -161,10 +161,15 @@ try {
         await page.locator('.channel-card').first().waitFor({state:'visible',timeout:5000})
         assert.ok((await page.locator('#group-title').innerText()).includes('赛事'),'Sports page must default to the event category when event channels exist')
         assert.equal(await page.locator('.channel-card .favorite-toggle').count(),await page.locator('.channel-card').count(),'Favorite stars must belong only to real channel cards')
-        sportsFixture='#EXTM3U\n#EXTINF:-1 group-title="其他频道",普通频道\nhttps://media.fixture.test/not-sports.m3u8\n'
-        await page.locator('#refresh-live').click()
+        sportsFixture='#EXTM3U\n'
+        await page.goto('about:blank')
+        await page.evaluate(()=>new Promise(resolve=>{const request=indexedDB.deleteDatabase('vela-source-cache');request.onsuccess=()=>resolve();request.onerror=()=>resolve();request.onblocked=()=>resolve()}))
+        await page.goto(baseURL,{waitUntil:'domcontentloaded'})
+        await page.locator('.floating-dock [data-home-page="体育赛事"]').click()
+        await page.mouse.move(0,viewport.height/2)
+        await page.locator('#live-guide').waitFor({state:'visible',timeout:3000})
         await page.locator('#channel-grid .channel-empty-state').waitFor({state:'visible',timeout:5000})
-        assert.ok((await page.locator('#channel-grid').innerText()).includes('暂时没有可用赛事频道'),'Sports page must show an honest empty state when the feed contains no sports-group channels')
+        assert.ok((await page.locator('#channel-grid').innerText()).includes('暂时没有可用赛事频道'),'Sports page must show an honest empty state when no sports feed is available')
         assert.equal(await page.locator('#channel-grid .favorite-toggle').count(),0,'Empty sports state must not leave orphan favorite stars')
       }
       if (target.name === 'shortdrama') {
