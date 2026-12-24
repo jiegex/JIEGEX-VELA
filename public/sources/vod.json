@@ -1,6 +1,12 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-23T11:39:07+00:00",
+  "updatedAt": "2026-12-24T09:51:13+00:00",
+  "probeEnvironment": {
+    "kind": "github-hosted-runner",
+    "region": "not-assumed",
+    "firstFrameTesting": "not-performed; requires real player/device verification",
+    "networkIdentity": "not-collected"
+  },
   "policy": {
     "defaultMode": "smart",
     "cookieRequiredSources": "excluded",
@@ -11,77 +17,161 @@
     {
       "name": "饭太硬",
       "configUrl": "http://www.饭太硬.net/tv",
-      "status": "offline",
+      "status": "unavailable",
+      "configStatus": "unreachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
       "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
       "httpStatus": null,
+      "responseMs": 1,
+      "contentType": "",
       "candidateSites": 0,
       "testedSites": 0,
-      "deadSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
       "untestedSites": 0,
       "cookieFreeSites": 0,
       "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
       "sites": []
     },
     {
       "name": "饭太硬备用",
       "configUrl": "http://fty.xxooo.cf/tv",
-      "status": "offline",
+      "status": "unavailable",
+      "configStatus": "unreachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
       "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
       "httpStatus": null,
+      "responseMs": 123,
+      "contentType": "",
       "candidateSites": 0,
       "testedSites": 0,
-      "deadSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
       "untestedSites": 0,
       "cookieFreeSites": 0,
       "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
       "sites": []
     },
     {
       "name": "肥猫",
       "configUrl": "http://肥猫.net",
-      "status": "offline",
+      "status": "unavailable",
+      "configStatus": "unreachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
       "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
       "httpStatus": null,
+      "responseMs": 0,
+      "contentType": "",
       "candidateSites": 0,
       "testedSites": 0,
-      "deadSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
       "untestedSites": 0,
       "cookieFreeSites": 0,
       "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
       "sites": []
     },
     {
       "name": "摸鱼儿",
       "configUrl": "http://我不是.摸鱼儿.top",
-      "status": "offline",
+      "status": "unavailable",
+      "configStatus": "unreachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
       "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
       "httpStatus": null,
+      "responseMs": 0,
+      "contentType": "",
       "candidateSites": 0,
       "testedSites": 0,
-      "deadSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
       "untestedSites": 0,
       "cookieFreeSites": 0,
       "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
       "sites": []
     },
     {
       "name": "王二小",
       "configUrl": "http://tvbox.王二小放牛娃.top",
-      "status": "offline",
+      "status": "unavailable",
+      "configStatus": "unreachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
       "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
       "httpStatus": null,
+      "responseMs": 0,
+      "contentType": "",
       "candidateSites": 0,
       "testedSites": 0,
-      "deadSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
       "untestedSites": 0,
       "cookieFreeSites": 0,
       "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
       "sites": []
     },
     {
       "name": "王二小新接口",
       "configUrl": "https://9280.kstore.vip/newwex.json",
       "status": "requires_spider_jar",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
       "disabled_by_default": true,
       "requires_spider_jar": true,
       "excludedSources": [
@@ -95,7 +185,7 @@
         },
         {
           "key": "Doubanaaaa",
-          "name": "🐮【更新日期:20261221】🐮",
+          "name": "🐮【更新日期:20261224】🐮",
           "api": "csp_NewDouBanGuard",
           "type": "3",
           "requires_spider_jar": true,
@@ -510,6 +600,14 @@
           "disabled_by_default": true
         },
         {
+          "key": "AnimeVivyTV",
+          "name": "🤡微微┃动漫🤡",
+          "api": "csp_AnimeVivyTVGuard",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
           "key": "AnimeXiFan",
           "name": "🤡稀饭┃动漫🤡",
           "api": "csp_AnimeXiFanGuard",
@@ -871,16 +969,5678 @@
         }
       ],
       "httpStatus": 200,
-      "responseMs": 764,
+      "responseMs": 854,
       "contentType": "application/json",
       "candidateSites": 0,
       "testedSites": 0,
-      "deadSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
       "untestedSites": 0,
       "cookieFreeSites": 0,
-      "excludedPluginOrCookieSources": 98,
+      "excludedPluginOrCookieSources": 99,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "动漫城配置",
+      "configUrl": "https://www.yingm.cc/dm/dm.json",
+      "status": "requires_spider_jar",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": true,
+      "excludedSources": [
+        {
+          "key": "58动漫网",
+          "name": "58┃动漫",
+          "api": "./js/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "次元城",
+          "name": "次元城",
+          "api": "csp_Cycdm",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "NyaFun",
+          "name": "NyaFun",
+          "api": "./js/drpy.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AGE动漫",
+          "name": "AGE动漫",
+          "api": "./js/drpy.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "csp_Dm84_3",
+          "name": "动漫巴士1",
+          "api": "csp_XBPQ",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "NT动漫",
+          "name": "NT┃动漫",
+          "api": "./js/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "csp_Anime1",
+          "name": "动漫┃系列",
+          "api": "csp_Anime1",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "妮可动漫",
+          "name": "妮可动漫",
+          "api": "./js/drpy.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_动漫岛",
+          "name": "动漫岛",
+          "api": "./js/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_路漫漫",
+          "name": "路漫漫",
+          "api": "./js/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "csp_Ysj",
+          "name": "异界动漫",
+          "api": "csp_Ysj",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "csp_Anime1",
+          "name": "日漫",
+          "api": "csp_Anime1",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "csp_Ying",
+          "name": "樱花动漫",
+          "api": "csp_Ying",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "动漫直链",
+          "name": "动漫┃直链",
+          "api": "csp_XPath",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "风车动漫",
+          "name": "风车动漫",
+          "api": "./js/drpy.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "去看吧",
+          "name": "去看吧",
+          "api": "./js/drpy.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_NyaFun",
+          "name": "动漫 | NyaFun[js]",
+          "api": "./js/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_爱弹幕",
+          "name": "动漫 | 爱弹幕[js]",
+          "api": "./js/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "nt动漫",
+          "name": "拿铁动漫",
+          "api": "./js/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "妮可",
+          "name": "妮可动漫",
+          "api": "./js/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "anfuns",
+          "name": "ANF动漫",
+          "api": "./js/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "怡萱动漫",
+          "name": "怡萱动漫",
+          "api": "./js/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "去看吧",
+          "name": "去看动漫",
+          "api": "csp_XBPQ",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_奇米动漫",
+          "name": "动漫 | 奇米动漫[js]",
+          "api": "./js/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_曲奇动漫",
+          "name": "动漫 | 曲奇动漫[js]",
+          "api": "./js/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "异世界",
+          "name": "异世界",
+          "api": "./js/drpy.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "维奇",
+          "name": "维奇动漫",
+          "api": "csp_XBPQ",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        }
+      ],
+      "httpStatus": 200,
+      "responseMs": 1047,
+      "contentType": "application/json",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 27,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "俊佬配置",
+      "configUrl": "http://home.jundie.top:81/top98.json",
+      "status": "unavailable",
+      "configStatus": "unreachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": null,
+      "responseMs": 748,
+      "contentType": "",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "道长配置",
+      "configUrl": "https://cdn.gitmirror.com/bb/xduo/libs/master/index.json",
+      "status": "unavailable",
+      "configStatus": "unreachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": null,
+      "responseMs": 53,
+      "contentType": "",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "南风配置",
+      "configUrl": "https://raw.githubusercontent.com/yoursmile66/TVBox/main/XC.json",
+      "status": "online",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": 200,
+      "responseMs": 19,
+      "contentType": "text/plain; charset=utf-8",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "菜妮丝配置",
+      "configUrl": "https://tv.菜妮丝.top",
+      "status": "unavailable",
+      "configStatus": "unreachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": null,
+      "responseMs": 0,
+      "contentType": "",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "HG 配置",
+      "configUrl": "https://api.hgyx.vip/hgyx.json",
+      "status": "unavailable",
+      "configStatus": "unreachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": null,
+      "responseMs": 8666,
+      "contentType": "",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "dxawi 配置",
+      "configUrl": "https://dxawi.github.io/0/0.json",
+      "status": "unavailable",
+      "configStatus": "unreachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": null,
+      "responseMs": 81,
+      "contentType": "",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "小盒子单仓",
+      "configUrl": "http://xhztv.top/xhz",
+      "status": "online",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": 200,
+      "responseMs": 388,
+      "contentType": "application/json",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "小盒子4K",
+      "configUrl": "http://xhztv.top/4k.json",
+      "status": "online",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": 200,
+      "responseMs": 225,
+      "contentType": "application/json",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "香雅情配置",
+      "configUrl": "https://raw.githubusercontent.com/xyq254245/xyqonlinerule/main/XYQTVBox.json",
+      "status": "online",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": 200,
+      "responseMs": 13,
+      "contentType": "text/plain; charset=utf-8",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "宝盒VIP配置",
+      "configUrl": "https://raw.githubusercontent.com/guot55/YGBH/main/vip2.json",
+      "status": "online",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": 200,
+      "responseMs": 50,
+      "contentType": "text/plain; charset=utf-8",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "真心配置",
+      "configUrl": "https://www.252035.xyz/z/FongMi.json",
+      "status": "online",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": 200,
+      "responseMs": 745,
+      "contentType": "application/json",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "高天流云配置（修正 URL）",
+      "configUrl": "https://raw.githubusercontent.com/gaotianliuyun/gao/master/js.json",
+      "status": "requires_spider_jar",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": true,
+      "excludedSources": [
+        {
+          "key": "drpy_js_豆瓣",
+          "name": "搜索 | 豆瓣[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_磁力熊搜索",
+          "name": "搜索 | 磁力熊[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "lf_js_search",
+          "name": "搜索 | 路飞[js]",
+          "api": "./lib/lf_search3_min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_荐片",
+          "name": "影视 | 荐片[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "lf_js_p2p",
+          "name": "路飞 | 磁力[js]",
+          "api": "./lib/lf_p2p2_min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "lf_js_lf_live",
+          "name": "电视 | 直播[js]",
+          "api": "./lib/lf_live_min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "豆瓣",
+          "name": "搜索 | 豆瓣[jar]",
+          "api": "csp_Douban",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "TGYunPanLocal",
+          "name": "搜索 | TG[jar]",
+          "api": "csp_TGYunPanLocal",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Youtube",
+          "name": "视频 | Youtube[jar]",
+          "api": "csp_Youtube",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "FirstAid",
+          "name": "科普 | 急救[jar]",
+          "api": "csp_FirstAid",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "配置中心",
+          "name": "配置 | 中心[jar]",
+          "api": "csp_Config",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "酷狗",
+          "name": "音频 | 酷狗[jar]",
+          "api": "csp_Kugou",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Iktv",
+          "name": "MV | KTV[jar]",
+          "api": "csp_Iktv",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Yinyuetai",
+          "name": "MV | 音悦台[jar]",
+          "api": "csp_Yinyuetai",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AliShareEBook",
+          "name": "书籍 | 分享[jar]",
+          "api": "csp_AliShare",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "荐片弹幕版",
+          "name": "弹幕 | 荐片[jar]",
+          "api": "csp_Jianpian",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Bdys_spider",
+          "name": "弹幕 | 哔滴[jar]",
+          "api": "csp_Bdys01",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "天天",
+          "name": "弹幕 | 天天[jar]",
+          "api": "csp_TTian",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "追剧",
+          "name": "弹幕 | 追剧[jar]",
+          "api": "csp_TTian",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "NanGua",
+          "name": "弹幕 | 南瓜[jar]",
+          "api": "csp_NanGua",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "PushShare",
+          "name": "弹幕 | 资源分享[jar]",
+          "api": "csp_PushShare",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "PikPakShare",
+          "name": "弹幕 | PikPak分享[jar]",
+          "api": "csp_PikPakShare",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AliShare",
+          "name": "弹幕 | 影视分享[jar]",
+          "api": "csp_AliShare",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "ThunderShare",
+          "name": "弹幕 | 迅雷分享[jar]",
+          "api": "csp_ThunderShare",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "QuarkShare",
+          "name": "弹幕 | 夸克分享[jar]",
+          "api": "csp_QuarkShare",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "115Share",
+          "name": "弹幕 | 115分享[jar]",
+          "api": "csp_P115Share",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "UCShare",
+          "name": "弹幕 | UC分享[jar]",
+          "api": "csp_UCShare",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "SambaShare",
+          "name": "弹幕 | Samba分享[jar]",
+          "api": "csp_SambaShare",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Wogg",
+          "name": "弹幕 | 玩偶[jar]",
+          "api": "csp_Wogg",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Wobg",
+          "name": "弹幕 | 表哥[jar]",
+          "api": "csp_Wobg",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "yydsys",
+          "name": "弹幕 | 老哥[jar]",
+          "api": "csp_Wobg",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "蜡笔网盘",
+          "name": "弹幕 | 蜡笔[jar]",
+          "api": "csp_Wobg",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Mogg",
+          "name": "网盘 | 木偶哥哥[jar]",
+          "api": "csp_Wobg",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "土豆",
+          "name": "网盘 | 土豆[jar]",
+          "api": "csp_Wobg",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "小米网盘",
+          "name": "网盘 | 小米[jar]",
+          "api": "csp_Wobg",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Xinshijue",
+          "name": "弹幕 | 新视觉[jar]",
+          "api": "csp_Xinshijue",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Moli",
+          "name": "弹幕 | HDmoli[jar]",
+          "api": "csp_Moli",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Bt0",
+          "name": "弹幕 | 不太灵[jar]",
+          "api": "csp_Bt0",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "ddys",
+          "name": "弹幕 | 低端[jar]",
+          "api": "csp_Ddys",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "美剧迷",
+          "name": "弹幕 | 美剧迷[jar]",
+          "api": "csp_Meijumi",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Ppxzy",
+          "name": "弹幕 | 皮皮虾[jar]",
+          "api": "csp_Ppxzy",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "新6V",
+          "name": "弹幕 | 新6V[jar]",
+          "api": "csp_Xb6v",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "4KHDR",
+          "name": "弹幕 | 4KHDR[jar]",
+          "api": "csp_FourKHDR",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "校长影视",
+          "name": "弹幕 | 校长[jar]",
+          "api": "csp_XiaoZhang",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "团长资源",
+          "name": "弹幕 | 团长[jar]",
+          "api": "csp_TZFile",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Hdhive",
+          "name": "弹幕 | 影巢[jar]",
+          "api": "csp_Hdh",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Panta",
+          "name": "弹幕 | 盘Ta[jar]",
+          "api": "csp_Panta",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "YunPan",
+          "name": "弹幕 | 云盘[jar]",
+          "api": "csp_YunPan",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Wo4k",
+          "name": "弹幕 | 玩偶4k[jar]",
+          "api": "csp_Wo4k",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Xpanpan",
+          "name": "弹幕 | 小盘盘[jar]",
+          "api": "csp_Xpanpan",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Gaoqing",
+          "name": "弹幕 | 高清网[jar]",
+          "api": "csp_Gaoqing",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "音范丝",
+          "name": "弹幕 | 音范丝[jar]",
+          "api": "csp_Gaoqing",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "TGYunPan",
+          "name": "网盘 | TG搜索[jar]",
+          "api": "csp_TGYunPan",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "YingSo",
+          "name": "磁力 | 影搜[jar]",
+          "api": "csp_YingSo",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "盘友圈",
+          "name": "网盘 | 盘友圈",
+          "api": "csp_Panyq",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "88Pan",
+          "name": "网盘 | 88网盘[jar]",
+          "api": "csp_EightEight",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "PikaSo",
+          "name": "网盘 | 皮卡搜[jar]",
+          "api": "csp_PikaSo",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "csp_HunHePan",
+          "name": "网盘 | 混合盘[jar]",
+          "api": "csp_HunHePan",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "秒搜",
+          "name": "网盘 | 秒搜[jar]",
+          "api": "csp_MiaoSou",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Libvio",
+          "name": "网盘 | LIBVIO[jar]",
+          "api": "csp_Libvio",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "DaPanSo",
+          "name": "网盘 | 大盘搜[jar]",
+          "api": "csp_DaPanSo",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Qianfan",
+          "name": "网盘 | 千帆[jar]",
+          "api": "csp_Qianfan",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "YunSo",
+          "name": "网盘 | 小云[jar]",
+          "api": "csp_YunSo",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "YunPanOne",
+          "name": "网盘 | 云盘[jar]",
+          "api": "csp_YunPanOne",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Gitcafe",
+          "name": "阿里 | 纸条[jar]",
+          "api": "csp_Gitcafe",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "小紙條",
+          "name": "阿里 | 小紙條[jar]",
+          "api": "csp_XiaoZhiTiao",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "七夜",
+          "name": "阿里 | 七夜[jar]",
+          "api": "csp_Dovx",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "盤搜索",
+          "name": "阿里 | 盤搜索[jar]",
+          "api": "csp_PanSearch",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "找資源",
+          "name": "阿里 | 找資源[jar]",
+          "api": "csp_Zhaozy",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "易搜",
+          "name": "阿里 | 易搜[jar]",
+          "api": "csp_YiSo",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "盘搜",
+          "name": "阿里 | 盘搜[jar]",
+          "api": "csp_PanSou",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "UP云搜",
+          "name": "阿里 | up云搜[jar]",
+          "api": "csp_UpYun",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Funletu",
+          "name": "夸克  | 趣盘搜[jar]",
+          "api": "csp_Funletu",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "QuarkPanso",
+          "name": "夸克 | 盘搜[jar]",
+          "api": "csp_QuarkPanso",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_酷云77",
+          "name": "影视 | 酷云77[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_快看",
+          "name": "影视 | 快看[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_爱看",
+          "name": "影视 | 爱看[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_低端",
+          "name": "影视 | 低端[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_南瓜影视",
+          "name": "影视 | 南瓜影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_Auete",
+          "name": "影视 | Auete[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_cokemv",
+          "name": "影视 | cokemv[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_LIBVIO",
+          "name": "影视 | LIBVIO[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_voflix",
+          "name": "影视 | voflix[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_两个BT",
+          "name": "影视 | 两个BT[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_量子影视",
+          "name": "影视 | 量子影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_农民",
+          "name": "影视 | 农民影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_在线之家",
+          "name": "影视 | 在线之家[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_量子资源",
+          "name": "影视 | 量子资源[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_369影视",
+          "name": "影视 | 369影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_热播库",
+          "name": "影视 | 热播库[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_蛋蛋剧",
+          "name": "影视 | 蛋蛋剧[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_B站影视",
+          "name": "影视 | B站影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_凌云影视",
+          "name": "影视 | 凌云影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_孜然影视",
+          "name": "影视 | 孜然影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_我爱跟剧",
+          "name": "影视 | 我爱跟剧[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_干饭影视",
+          "name": "影视 | 干饭影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_秋霞影视",
+          "name": "影视 | 秋霞影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_阿布影院",
+          "name": "影视 | 阿布影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_电影先生",
+          "name": "影视 | 电影先生[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_落攻阁影视",
+          "name": "影视 | 落攻阁影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_69美剧",
+          "name": "影视 | 69美剧[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_兄弟影视",
+          "name": "影视 | 兄弟影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_4k剧院",
+          "name": "影视 | 4k剧院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_爱迪影视",
+          "name": "影视 | 爱迪影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_539影视",
+          "name": "影视 | 539影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_333影视",
+          "name": "影视 | 333影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_996影视",
+          "name": "影视 | 996影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_188影视",
+          "name": "影视 | 188影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_哔嘀影视",
+          "name": "影视 | 哔嘀影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_7喜影院",
+          "name": "影视 | 7喜影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_18哈",
+          "name": "影视 | 18哈[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_567电影院",
+          "name": "影视 | 567电影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_Fun4K",
+          "name": "影视 | Fun4K[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_KOK影院",
+          "name": "影视 | KOK影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_TVB云播",
+          "name": "影视 | TVB云播[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_UrleBird[飞]",
+          "name": "影视 | UrleBird[飞][js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_爱看影院",
+          "name": "影视 | 爱看影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_北川影视",
+          "name": "影视 | 北川影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_尘落影视",
+          "name": "影视 | 尘落影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_达达龟",
+          "name": "影视 | 达达龟[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_蛋蛋赞",
+          "name": "影视 | 蛋蛋赞[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_多瑙影视",
+          "name": "影视 | 多瑙影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_剧迷su",
+          "name": "影视 | 剧迷su[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_看韩剧",
+          "name": "影视 | 看韩剧[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_看了么",
+          "name": "影视 | 看了么[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_蓝光影院",
+          "name": "影视 | 蓝光影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_首播影院",
+          "name": "影视 | 首播影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_小白菜电影",
+          "name": "影视 | 小白菜电影[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_影视工场",
+          "name": "影视 | 影视工场[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_影视之家[V2]",
+          "name": "影视 | 影视之家[V2][js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_悠久影院",
+          "name": "影视 | 悠久影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_中国人线上看",
+          "name": "影视 | 中国人线上看[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_555电影[V2]",
+          "name": "影视 | 555电影[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_69美剧[V2]",
+          "name": "影视 | 69美剧[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_cokemv[V2]",
+          "name": "影视 | cokemv[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_UM电影[V2]",
+          "name": "影视 | UM电影[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_爱迪[V2]",
+          "name": "影视 | 爱迪[V2][js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_宝片[V2]",
+          "name": "影视 | 宝片[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_刺桐[V2]",
+          "name": "影视 | 刺桐[V2][js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_咕噜[V2]",
+          "name": "影视 | 咕噜[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_吼吼[V2]",
+          "name": "影视 | 吼吼[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_曲奇影视[V2]",
+          "name": "影视 | 曲奇影视[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_影探[V2]",
+          "name": "影视 | 影探[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_北极狐[V2]",
+          "name": "影视 | 北极狐[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_大米星球[V2]",
+          "name": "影视 | 大米星球[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_奈飞狗[V2]",
+          "name": "影视 | 奈飞狗[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_思古影视[V2]",
+          "name": "影视 | 思古影视[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_映迷[V2]",
+          "name": "影视 | 映迷[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_美益达[V2]",
+          "name": "影视 | 美益达[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_落攻阁影视[V2]",
+          "name": "影视 | 落攻阁影视[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_西门[V2]",
+          "name": "影视 | 西门[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_路人甲[V2]",
+          "name": "影视 | 路人甲[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_鑫鑫[V2]",
+          "name": "影视 | 鑫鑫[V2]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_360影视",
+          "name": "官源 | 360[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_百忙无果",
+          "name": "官源 | 芒果[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_腾云驾雾",
+          "name": "官源 | 腾讯[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_奇珍异兽",
+          "name": "官源 | 爱奇艺[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_菜狗",
+          "name": "官源 | 搜狗[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_优酷",
+          "name": "官源 | 优酷[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_4KHDR",
+          "name": "磁力 | 4KHDR[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_极影网",
+          "name": "磁力 | 极影网[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_MP4US",
+          "name": "磁力 | MP4电影[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_电影港",
+          "name": "磁力 | 电影港[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_kuba",
+          "name": "磁力 | 酷吧[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_xb6v",
+          "name": "磁力 | 新版6v[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_美剧迷",
+          "name": "磁力 | 美剧迷[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_ddys",
+          "name": "影视 | 低端影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_libvio",
+          "name": "影视 | libvio[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_tzfile",
+          "name": "影视 | 团长影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_dydhhy",
+          "name": "影视 | dydhhy[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_97tvs",
+          "name": "影视 | 97tvs[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_rrdyw",
+          "name": "影视 | rrdyw[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_校长影视",
+          "name": "夸克 | 校长影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_yyets",
+          "name": "夸克 | 人人影视搜[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_奇妙搜[夸]",
+          "name": "夸克 | 奇妙搜[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_愛盤搜",
+          "name": "夸克 | 爱盘搜[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_趣盤搜",
+          "name": "夸克 | 趣盘搜[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_meow",
+          "name": "影视 | meow搜[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "push_quark",
+          "name": "夸克 | 推送",
+          "api": "csp_Quark",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "push_agent",
+          "name": "手机 | 推送[jar]",
+          "api": "csp_Push",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_磁力熊[磁]",
+          "name": "磁力 | 磁力熊[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_6V新版[磁]",
+          "name": "磁力 | 6V新版[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_童趣",
+          "name": "少儿 | 童趣[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_兔小贝",
+          "name": "少儿 | 兔小贝[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_有声绘本网",
+          "name": "少儿 | 有声绘本[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_我的哔哩",
+          "name": "弹幕 | 哔哩合集[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_哔哩直播",
+          "name": "弹幕 | 哔哩直播[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_哔哩影视",
+          "name": "弹幕 | 哔哩影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_JustLive",
+          "name": "弹幕 | JustLive[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_斗鱼直播",
+          "name": "直播 | 斗鱼[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_虎牙直播",
+          "name": "直播 | 虎牙[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_310直播",
+          "name": "体育 | 310直播[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_88看球",
+          "name": "体育 | 88看球[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_JRKAN直播",
+          "name": "体育 | JRKAN直播[js]",
+          "api": "./lib/drpy.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_抓饭体育",
+          "name": "体育 | 抓饭体育[js]",
+          "api": "./lib/drpy.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_好趣网",
+          "name": "电视 | 好趣网[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_相声随身听",
+          "name": "相声 | 相声随身听[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_评书随身听",
+          "name": "评书 | 评书随身听[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_武享吧",
+          "name": "格斗 | 武享吧[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_Alist",
+          "name": "网盘 | Alist[js]",
+          "api": "./lib/alist.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_58动漫",
+          "name": "动漫 | 58动漫[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_AGE动漫",
+          "name": "动漫 | AGE动漫[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_AnFuns",
+          "name": "动漫 | AnFuns[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_Anime1动畫",
+          "name": "动漫 | Anime1动畫[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_NT动漫",
+          "name": "动漫 | NT动漫[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_NyaFun",
+          "name": "动漫 | NyaFun[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_爱弹幕",
+          "name": "动漫 | 爱弹幕[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_动漫岛",
+          "name": "动漫 | 动漫岛[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_路漫漫",
+          "name": "动漫 | 路漫漫[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_喵次元",
+          "name": "影视 | 喵次元[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_奇米动漫",
+          "name": "动漫 | 奇米动漫[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_去看吧",
+          "name": "动漫 | 去看吧[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_曲奇动漫",
+          "name": "动漫 | 曲奇动漫[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_异世界动漫漫",
+          "name": "动漫 | 异世界动漫[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_怡萱动漫",
+          "name": "动漫 | 怡萱动漫[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_A8音乐",
+          "name": "音频 | A8音乐[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_DJ音乐",
+          "name": "音频 | DJ音乐[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_啦啦DJ",
+          "name": "音频 | 啦啦DJ[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_清风DJ",
+          "name": "音频 | 清风DJ[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_广播迷FM",
+          "name": "广播 | 广播迷FM[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_蜻蜓FM",
+          "name": "广播 | 蜻蜓FM[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_i275听书",
+          "name": "听书 | i275听书[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_爱上你听书网",
+          "name": "听书 | 爱上你听书[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_博看听书",
+          "name": "听书 | 博看听书[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_海洋听书",
+          "name": "听书 | 海洋听书[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_六月听书",
+          "name": "听书 | 六月听书[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_有声小说",
+          "name": "听书 | 有声小说[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_播客",
+          "name": "聚合 | 播客[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_短视频",
+          "name": "聚合 | 短视频[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_酷6网",
+          "name": "聚合 | 酷6网[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_网易公版影像",
+          "name": "聚合 | 网易公版[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_爱车MV",
+          "name": "MV | 爱车MV[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_酷奇MV",
+          "name": "MV | 酷奇[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_爱看机器人",
+          "name": "影视 | 爱看机器人[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_ikanbot2",
+          "name": "影视 | 爱看机器人2[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_ikanbot3",
+          "name": "影视 | 爱看机器人3[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_jsapi2",
+          "name": "影视 | 百度测试[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_139影视",
+          "name": "影视 | 139影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_348电影网",
+          "name": "影视 | 348电影网[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_4K电影网",
+          "name": "影视 | 4K电影网[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_8号影院",
+          "name": "影视 | 8号影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_JangoIndex",
+          "name": "影视 | JangoIndex[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_NY影院",
+          "name": "影视 | NY影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_被窝电影",
+          "name": "影视 | 被窝电影[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_厂长资源",
+          "name": "影视 | 厂长资源[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_楚门影院",
+          "name": "影视 | 楚门影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_大米星球",
+          "name": "影视 | 大米星球[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_飞兔影视",
+          "name": "影视 | 飞兔影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_海兔影院",
+          "name": "影视 | 海兔影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_花猫TV",
+          "name": "影视 | 花猫TV[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_花屋影院",
+          "name": "影视 | 花屋影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_开眼视频",
+          "name": "影视 | 开眼视频[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_看了么",
+          "name": "影视 | 看了么[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_徕米TV",
+          "name": "影视 | 徕米TV[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_乐鱼影视",
+          "name": "影视 | 乐鱼影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_美剧网",
+          "name": "影视 | 美剧网[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_美视网",
+          "name": "影视 | 美视网[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_米爱影视",
+          "name": "影视 | 米爱影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_免费看",
+          "name": "影视 | 免费看[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_奈飞中文",
+          "name": "影视 | 奈飞中文[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_欧帝影院",
+          "name": "影视 | 欧帝影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_皮皮鸭",
+          "name": "影视 | 皮皮鸭[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_朴樱影视",
+          "name": "影视 | 朴樱影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_秋霞影院",
+          "name": "影视 | 秋霞影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_热播之家",
+          "name": "影视 | 热播之家[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_人人影视",
+          "name": "影视 | 人人影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_骚火电影",
+          "name": "影视 | 骚火电影[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_时光影视",
+          "name": "影视 | 时光影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_思古影视",
+          "name": "影视 | 思古影视",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_私人影院",
+          "name": "影视 | 私人影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_素白白",
+          "name": "影视 | 素白白[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_网飞.TV",
+          "name": "影视 | 网飞.TV[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_西瓜影院",
+          "name": "影视 | 西瓜影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_蜥蜴影视",
+          "name": "影视 | 蜥蜴影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_小狗影院",
+          "name": "影视 | 小狗影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_新视觉影视",
+          "name": "影视 | 新视觉影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_星辰影院",
+          "name": "影视 | 星辰影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_玄天",
+          "name": "影视 | 玄天[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_映迷影院",
+          "name": "影视 | 映迷影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_中国人",
+          "name": "影视 | 中国人[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_追剧迷",
+          "name": "影视 | 追剧迷[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_子子影视",
+          "name": "影视 | 子子影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_大师兄影视",
+          "name": "起飞 | 大师兄影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_华乐影院",
+          "name": "起飞 | 华乐影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_天天视频",
+          "name": "起飞 | 天天视频[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_起飞影院",
+          "name": "起飞 | 起飞影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_兰花影院",
+          "name": "起飞 | 兰花影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_胖虎",
+          "name": "起飞 | 胖虎[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_555影视[飞]",
+          "name": "起飞 | 555影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_if101[飞]",
+          "name": "起飞 | if101[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_KUBO影视[飞]",
+          "name": "起飞 | KUBO影视[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_爱壹帆[飞]",
+          "name": "起飞 | 爱壹帆[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_独播库[飞]",
+          "name": "起飞 | 独播库[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_欧乐影院[飞]",
+          "name": "起飞 | 欧乐影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "drpy_js_小宝影院[飞]",
+          "name": "起飞 | 小宝影院[js]",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "應用商店",
+          "name": "應用商店",
+          "api": "csp_Market",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "bb",
+          "name": "配置接口完全免费",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "cc",
+          "name": "请勿相信视频中任何广告",
+          "api": "./lib/drpy2.min.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        }
+      ],
+      "httpStatus": 200,
+      "responseMs": 54,
+      "contentType": "text/plain; charset=utf-8",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 298,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "分享配置",
+      "configUrl": "https://raw.githubusercontent.com/maoystv/6/main/000.json",
+      "status": "online",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": 200,
+      "responseMs": 79,
+      "contentType": "text/plain; charset=utf-8",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "短剧频道配置",
+      "configUrl": "http://box.ufuzi.com/tv/qq/短剧频道/api.json",
+      "status": "unavailable",
+      "configStatus": "unreachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": null,
+      "responseMs": 0,
+      "contentType": "",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "东篱线路配置",
+      "configUrl": "https://raw.githubusercontent.com/chitue/dongliTV/main/api.json",
+      "status": "online",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "byte-range-readable",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [
+        {
+          "key": "Douban",
+          "name": "🌀｜剑澜｜青萍",
+          "api": "csp_Douban",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "配置",
+          "name": "⚔️｜配置｜中心",
+          "api": "csp_ConfigCenter",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "金牌影视",
+          "name": "💥｜金牌｜影视",
+          "api": "csp_Glod",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "山楂影视",
+          "name": "💥｜山楂 | 影视",
+          "api": "https://chigua.eu.org/py/山楂影视.py",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "瓜子影视",
+          "name": "💥｜瓜子 | 影视",
+          "api": "https://chigua.eu.org/py/瓜子影视.py",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "jianpian",
+          "name": "💥｜荐片｜P2P",
+          "api": "csp_Jianpian",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Xb6v",
+          "name": "💥｜新6V｜磁力",
+          "api": "csp_Xb6v",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "热播影视",
+          "name": "💥｜热播｜影视",
+          "api": "csp_AppRJ",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "wogg",
+          "name": "💗｜玩偶｜网盘",
+          "api": "csp_Wogg",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "木偶",
+          "name": "💗｜木偶｜网盘",
+          "api": "csp_MacCMS",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "蜡笔",
+          "name": "💗｜蜡笔｜网盘",
+          "api": "csp_MacCMS",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "至臻",
+          "name": "💗｜至臻｜网盘",
+          "api": "csp_MacCMS",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "多多",
+          "name": "💗｜多多｜网盘",
+          "api": "csp_MacCMS",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "欧哥",
+          "name": "💗｜欧哥｜网盘",
+          "api": "csp_MacCMS",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "二小",
+          "name": "💗｜二小｜网盘",
+          "api": "csp_MacCMS",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "虎斑",
+          "name": "💗｜虎斑｜网盘",
+          "api": "csp_MacCMS",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "老张",
+          "name": "💗｜老张｜网盘",
+          "api": "csp_MacCMS",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "小飒",
+          "name": "💗｜小飒｜网盘",
+          "api": "csp_MacCMS",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Libvio",
+          "name": "💗｜立播｜网盘",
+          "api": "csp_Libvio",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "KuaKeS",
+          "name": "💗｜夸社｜网盘",
+          "api": "csp_KuaKeS",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "人人",
+          "name": "💗｜人人｜网盘",
+          "api": "csp_RenRen",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "FourKZn",
+          "name": "💗｜指南｜网盘",
+          "api": "csp_FourKZn",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Huya",
+          "name": "🌇｜虎牙｜直播",
+          "api": "csp_Huya",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Douyu",
+          "name": "🌇｜斗鱼｜直播",
+          "api": "csp_Douyu",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "KuaiShou",
+          "name": "🌇｜快手｜直播",
+          "api": "csp_KuaiShou",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "BiliLive",
+          "name": "🌇｜哔哩｜直播",
+          "api": "csp_BiliLive",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "哔哩直播py",
+          "name": "🌇｜哔哩｜直播",
+          "api": "https://chigua.eu.org/py/哔哩直播.py",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "网络直播",
+          "name": "🌇｜网络｜直播",
+          "api": "https://chigua.eu.org/py/网络直播.py",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "腾腾视频",
+          "name": "🎇｜腾腾｜解析",
+          "api": "https://pan.vma.cc/pan/down.php/ec67b9045d393737f073d2c9365533f0.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "酷酷视频",
+          "name": "🎇｜酷酷｜解析",
+          "api": "https://pan.vma.cc/pan/down.php/ec67b9045d393737f073d2c9365533f0.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "果果视频",
+          "name": "🎇｜果果｜解析",
+          "api": "https://pan.vma.cc/pan/down.php/ec67b9045d393737f073d2c9365533f0.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "奇奇视频",
+          "name": "🎇｜奇奇｜解析",
+          "api": "https://pan.vma.cc/pan/down.php/ec67b9045d393737f073d2c9365533f0.js",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "360影视",
+          "name": "🎇｜六零｜影视",
+          "api": "csp_SP360",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "火狐",
+          "name": "💓｜火狐｜APP",
+          "api": "csp_AppGet",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "王子",
+          "name": "💓｜王子｜APP",
+          "api": "csp_AppGet",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "juheduanju",
+          "name": "🌟｜聚合｜短剧",
+          "api": "csp_JuheShortDrama",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "HeMa",
+          "name": "🌟｜盒马｜短剧",
+          "api": "csp_HeMa",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "七星短剧",
+          "name": "🌟丨七星丨短剧",
+          "api": "https://mpimg.cn/down.php/48e9d346cdf6da376c53136693bec95a.py",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "星芽短剧",
+          "name": "🌟丨星芽丨短剧",
+          "api": "https://chigua.eu.org/py/星芽短剧.py",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "xiqu",
+          "name": "♦｜戏曲┃大全",
+          "api": "csp_Xiqu",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "CNTV",
+          "name": "♦｜央视｜综合",
+          "api": "csp_CntvSpider",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "蜻蜓FM",
+          "name": "♦｜蜻蜓┃广播",
+          "api": "csp_QingTing",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "爱听音乐py",
+          "name": "♦｜爱听｜音乐",
+          "api": "https://chigua.eu.org/py/爱听音乐.py",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "tingchina",
+          "name": "📚｜海盗｜听书",
+          "api": "csp_TingChina",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "bilibili",
+          "name": "🌈｜哔哩｜合集",
+          "api": "csp_Bili",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "哔哩哔哩演唱会",
+          "name": "🌈｜哔哩｜音乐",
+          "api": "csp_Bili",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "哔哩哔哩听书",
+          "name": "🌈｜哔哩｜听书",
+          "api": "csp_Bili",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "哔哩哔哩相声",
+          "name": "🌈｜哔哩｜相声",
+          "api": "csp_Bili",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "哔哩哔哩小品",
+          "name": "🌈｜哔哩｜小品",
+          "api": "csp_Bili",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "哔哩哔哩戏曲",
+          "name": "🌈｜哔哩｜戏曲",
+          "api": "csp_Bili",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "少儿教育",
+          "name": "🌈｜少儿｜教育",
+          "api": "csp_Bili",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "小学课堂",
+          "name": "🌈｜小学｜课堂",
+          "api": "csp_Bili",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "初中课堂",
+          "name": "🌈｜初中｜课堂",
+          "api": "csp_Bili",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "高中课堂",
+          "name": "🌈｜高中｜课堂",
+          "api": "csp_Bili",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "哔哩影视",
+          "name": "🌈｜哔哩｜影视",
+          "api": "csp_BiliPGC",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Jzb",
+          "name": "⚽┃说球┃回放",
+          "api": "csp_Jzb",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "88看球",
+          "name": "⚽｜看球｜直播",
+          "api": "csp_Kanqiu",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "瓜子体育",
+          "name": "⚽｜瓜子｜体育",
+          "api": "csp_GuaziTY",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "csp_XYQHiker_兔小贝",
+          "name": "🐰｜小贝｜儿歌",
+          "api": "csp_XYQHiker",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "csp_XYQHiker_兔小贝2",
+          "name": "🐰｜贝贝｜儿歌",
+          "api": "csp_XYQHiker",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "csp_XYQHiker_age动漫",
+          "name": "☄️｜AGE｜动漫",
+          "api": "csp_XYQHiker",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "方舟动漫",
+          "name": "🌸｜方舟丨动漫",
+          "api": "csp_AppGet",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "曼波动漫",
+          "name": "🌸｜曼波｜动漫",
+          "api": "csp_AppGet",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "咕咕动漫",
+          "name": "🌸｜咕咕｜动漫",
+          "api": "csp_AppGet",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "DmBus",
+          "name": "🌸｜巴士｜动漫",
+          "api": "csp_DmBus",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "push_agent",
+          "name": "📢｜推送｜中心",
+          "api": "csp_Push",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "急救教学",
+          "name": "🚑｜急救｜教学",
+          "api": "csp_FirstAid",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "本地文件",
+          "name": "🗂️｜本地｜文件",
+          "api": "csp_Local",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "WebDAV",
+          "name": "🗂️┃Web┃DAV",
+          "api": "csp_WebDAV",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Samba",
+          "name": "🗂️┃SMB┃共享",
+          "api": "csp_Samba",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "localdb",
+          "name": "🗄️｜本地数据库",
+          "api": "csp_LocalDB",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "song_1a48b",
+          "name": "🗄️｜网络数据库KTV",
+          "api": "csp_KTV",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "networkdb",
+          "name": "🗄️｜网络数据库合集",
+          "api": "csp_NetworkDB",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "myuc",
+          "name": "❤️｜我的┃优囍",
+          "api": "csp_MyUC",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "myquark",
+          "name": "❤️｜我的┃夸氪",
+          "api": "csp_MyQuark",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "mybaidu",
+          "name": "❤️｜我的┃百度",
+          "api": "csp_MyBaiDu",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "myxunlei",
+          "name": "❤️｜我的┃迅雷",
+          "api": "csp_MyXunlei",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "myali",
+          "name": "❤️｜我的┃阿里",
+          "api": "csp_MyAli",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "mytianyi",
+          "name": "❤️｜我的┃天懿",
+          "api": "csp_MyTianYi",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "商店",
+          "name": "🏬｜商店｜更新",
+          "api": "csp_Market",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "PanSouQuark",
+          "name": "㊣｜夸克┃盘搜",
+          "api": "csp_PanSou",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "PanSouUc",
+          "name": "㊣｜优囍┃盘搜",
+          "api": "csp_PanSou",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "PanSouXunlei",
+          "name": "㊣｜迅雷┃盘搜",
+          "api": "csp_PanSou",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "PanSouAli",
+          "name": "㊣｜阿里┃盘搜",
+          "api": "csp_PanSou",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "PanSouBaidu",
+          "name": "㊣｜百度┃盘搜",
+          "api": "csp_PanSou",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "PanSou123",
+          "name": "㊣｜123┃盘搜",
+          "api": "csp_PanSou",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "PanSou189",
+          "name": "㊣｜天翼┃盘搜",
+          "api": "csp_PanSou",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "PanSou139",
+          "name": "㊣｜移动┃盘搜",
+          "api": "csp_PanSou",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "PanSouMagnet",
+          "name": "㊣｜磁力┃盘搜",
+          "api": "csp_PanSou",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        }
+      ],
+      "httpStatus": 200,
+      "responseMs": 48,
+      "contentType": "text/plain; charset=utf-8",
+      "candidateSites": 4,
+      "testedSites": 4,
+      "verifiedSites": 0,
+      "mediaReadableSites": 1,
+      "categoryReadableSites": 4,
+      "detailReadableSites": 4,
+      "playbackUrlSites": 4,
+      "unverifiedSites": 3,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 1,
+      "excludedPluginOrCookieSources": 89,
+      "candidatePool": [
+        {
+          "name": "🍀｜天堂｜采集",
+          "api": "http://caiji.dyttzyapi.com/api.php/provide/vod/from/dyttm3u8/at/m3u8/",
+          "type": "1",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true,
+          "status": "candidate",
+          "configStatus": "reachable",
+          "samplePlaybackStatus": "not-tested",
+          "mediaSampleStatus": "not-readable",
+          "firstFrameStatus": "not-tested",
+          "verificationStatus": "media-sample-not-readable",
+          "categoryStatus": "readable",
+          "categoryCount": 32,
+          "detailStatus": "readable",
+          "playbackUrlStatus": "present",
+          "httpStatus": 200,
+          "samplePlaybackChecks": [
+            {
+              "url": "https://vip.dytt-cinema.com/20250224/11203_c24c6525/index.m3u8",
+              "httpStatus": 0,
+              "verified": false,
+              "error": "HTTP Error 403: Forbidden"
+            },
+            {
+              "url": "https://vip.dytt-cinema.com/20250224/11197_ec47951a/index.m3u8",
+              "httpStatus": 0,
+              "verified": false,
+              "error": "HTTP Error 403: Forbidden"
+            },
+            {
+              "url": "https://vip.dytt-cinema.com/20250224/11198_6934456f/index.m3u8",
+              "httpStatus": 0,
+              "verified": false,
+              "error": "HTTP Error 403: Forbidden"
+            }
+          ],
+          "contentType": "text/html;charset=utf-8",
+          "responseMs": 6740,
+          "sampleTitle": "我是单身"
+        },
+        {
+          "name": "🍀｜360｜采集",
+          "api": "https://360zy.com/api.php/seaxml/vod/",
+          "type": "1",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true,
+          "status": "online",
+          "configStatus": "reachable",
+          "samplePlaybackStatus": "not-tested",
+          "mediaSampleStatus": "byte-range-readable",
+          "firstFrameStatus": "not-tested",
+          "verificationStatus": "media-sample-readable",
+          "categoryStatus": "readable",
+          "categoryCount": 51,
+          "detailStatus": "readable",
+          "playbackUrlStatus": "present",
+          "httpStatus": 200,
+          "samplePlaybackChecks": [
+            {
+              "url": "https://vod1.maowushi.com/20261222/QgBUDClF/index.m3u8",
+              "httpStatus": 200,
+              "contentType": "application/vnd.apple.mpegurl",
+              "sampleBytes": 118,
+              "verified": true,
+              "responseMs": 879
+            }
+          ],
+          "contentType": "text/html;charset=utf-8",
+          "responseMs": 2368,
+          "sampleTitle": "哑王的话痨娇妻      漫剧"
+        },
+        {
+          "name": "🍀｜非凡｜采集",
+          "api": "http://cj.ffzyapi.com/api.php/provide/vod/",
+          "type": "1",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true,
+          "status": "candidate",
+          "configStatus": "reachable",
+          "samplePlaybackStatus": "not-tested",
+          "mediaSampleStatus": "not-readable",
+          "firstFrameStatus": "not-tested",
+          "verificationStatus": "media-sample-not-readable",
+          "categoryStatus": "readable",
+          "categoryCount": 31,
+          "detailStatus": "readable",
+          "playbackUrlStatus": "present",
+          "httpStatus": 200,
+          "samplePlaybackChecks": [
+            {
+              "url": "https://setup.ffzy-ting.com/share/a620fe2c33c9580566adb1e9b61ffdbc",
+              "httpStatus": 0,
+              "verified": false,
+              "error": "HTTP Error 403: Forbidden"
+            },
+            {
+              "url": "https://setup.ffzy-ting.com/share/b83a52c035258ed43d787106b1765e35",
+              "httpStatus": 0,
+              "verified": false,
+              "error": "HTTP Error 403: Forbidden"
+            },
+            {
+              "url": "https://setup.ffzy-ting.com/share/c227cd00d37e42cdbeded78335f00433",
+              "httpStatus": 0,
+              "verified": false,
+              "error": "HTTP Error 403: Forbidden"
+            }
+          ],
+          "contentType": "text/html;charset=utf-8",
+          "responseMs": 6908,
+          "sampleTitle": "变身圣诞老人"
+        },
+        {
+          "name": "🍀｜量子｜采集",
+          "api": "https://cj.lziapi.com/api.php/provide/vod/",
+          "type": "1",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true,
+          "status": "candidate",
+          "configStatus": "reachable",
+          "samplePlaybackStatus": "not-tested",
+          "mediaSampleStatus": "not-readable",
+          "firstFrameStatus": "not-tested",
+          "verificationStatus": "media-sample-not-readable",
+          "categoryStatus": "readable",
+          "categoryCount": 40,
+          "detailStatus": "readable",
+          "playbackUrlStatus": "present",
+          "httpStatus": 200,
+          "samplePlaybackChecks": [
+            {
+              "url": "https://v.lzcdn27.com/share/0a46864eecae49a324586ad2e2a1d2a0",
+              "httpStatus": 0,
+              "verified": false,
+              "error": "HTTP Error 404: Not Found"
+            },
+            {
+              "url": "https://v.lzcdn27.com/share/a4ccc8719a8ba70adb84997ac4148048",
+              "httpStatus": 0,
+              "verified": false,
+              "error": "HTTP Error 404: Not Found"
+            },
+            {
+              "url": "https://v.lzcdn27.com/share/bc80ecf162f29b1afc2c38244c970619",
+              "httpStatus": 0,
+              "verified": false,
+              "error": "HTTP Error 404: Not Found"
+            }
+          ],
+          "contentType": "application/json; charset=utf-8",
+          "responseMs": 12797,
+          "sampleTitle": "时空爱戒"
+        }
+      ],
+      "sites": [
+        {
+          "name": "🍀｜360｜采集",
+          "api": "https://360zy.com/api.php/seaxml/vod/",
+          "type": "1",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true,
+          "status": "online",
+          "configStatus": "reachable",
+          "samplePlaybackStatus": "not-tested",
+          "mediaSampleStatus": "byte-range-readable",
+          "firstFrameStatus": "not-tested",
+          "verificationStatus": "media-sample-readable",
+          "categoryStatus": "readable",
+          "categoryCount": 51,
+          "detailStatus": "readable",
+          "playbackUrlStatus": "present",
+          "httpStatus": 200,
+          "samplePlaybackChecks": [
+            {
+              "url": "https://vod1.maowushi.com/20261222/QgBUDClF/index.m3u8",
+              "httpStatus": 200,
+              "contentType": "application/vnd.apple.mpegurl",
+              "sampleBytes": 118,
+              "verified": true,
+              "responseMs": 879
+            }
+          ],
+          "contentType": "text/html;charset=utf-8",
+          "responseMs": 2368,
+          "sampleTitle": "哑王的话痨娇妻      漫剧"
+        }
+      ]
+    },
+    {
+      "name": "嗷呜线路配置",
+      "configUrl": "https://9763.kstore.vip/aowu.json",
+      "status": "requires_spider_jar",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": true,
+      "excludedSources": [
+        {
+          "key": "Douban",
+          "name": "🔥┃豆瓣┃主线：http://嗷呜cc/tv",
+          "api": "csp_DoubanAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Y360",
+          "name": "更新日期:【侏罗纪】",
+          "api": "csp_Y360Amns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "MyConfig",
+          "name": "⚙️┃配置┃中心",
+          "api": "csp_AAConfigAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "MyAll",
+          "name": "📂️┃资源┃中心",
+          "api": "csp_MyAllAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Hgdh",
+          "name": "🔥┃短剧┃推荐",
+          "api": "csp_HgdhAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Xxxg",
+          "name": "🔥┃经典┃推荐",
+          "api": "csp_XxxgAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Xfdh",
+          "name": "🔥┃下饭┃推荐",
+          "api": "csp_XfdhAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "woWogg",
+          "name": "🌟┃玩偶┃4 K",
+          "api": "csp_WoggAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "moWobg",
+          "name": "🌟┃木偶┃4 K",
+          "api": "csp_WobgAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AppPtbJuzhi",
+          "name": "🍿┃橘汁┃4 K",
+          "api": "csp_AppPtbAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AppMq",
+          "name": "🍿┃梦栖┃4 K",
+          "api": "csp_AppMqAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AppV7Dsx",
+          "name": "📦┃师兄┃APP",
+          "api": "csp_AppV7Amns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AppV7Fz",
+          "name": "📦┃浮舟┃APP",
+          "api": "csp_AppV7Amns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AppV7Xy",
+          "name": "📦┃星野┃APP",
+          "api": "csp_AppV7Amns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AppV7Zjdr",
+          "name": "📦┃织锦┃APP",
+          "api": "csp_AppV7Amns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AppV7Xyz",
+          "name": "📦┃玄珠┃APP",
+          "api": "csp_AppV7Amns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AppV7Xnm",
+          "name": "📦┃衔梦┃APP",
+          "api": "csp_AppV7Amns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AppV7Mtq",
+          "name": "📦┃鸣泉┃APP",
+          "api": "csp_AppV7Amns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AppV7Llq",
+          "name": "📦┃琳琅┃APP",
+          "api": "csp_AppV7Amns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AppV7Xsz",
+          "name": "📦┃衔石┃APP",
+          "api": "csp_AppV7Amns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AppV7Xhr",
+          "name": "📦┃星海┃APP",
+          "api": "csp_AppV7Amns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "PanHj",
+          "name": "💎┃花卷┃4 K",
+          "api": "csp_PanHjAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "ddWobg",
+          "name": "💎┃多多┃4 K",
+          "api": "csp_WobgAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "hbWobg",
+          "name": "💎┃虎斑┃4 K",
+          "api": "csp_WobgAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "lbWobg",
+          "name": "💎┃蜡笔┃4 K",
+          "api": "csp_WobgAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "sdWobg",
+          "name": "💎️┃闪电┃4 K",
+          "api": "csp_WobgAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "SeedHub",
+          "name": "💎┃Sed┃4 K",
+          "api": "csp_SeedHubAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Gying",
+          "name": "💎┃观影┃4 K",
+          "api": "csp_GyingAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Qiwei",
+          "name": "💎┃七味┃4 K",
+          "api": "csp_QiweiAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Zhinan",
+          "name": "💎┃原盘┃4 K",
+          "api": "csp_ZhinanAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "SheQuyd",
+          "name": "💎┃逸动┃4 K",
+          "api": "csp_SheQuydAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "SheQu123",
+          "name": "💎┃123┃4 K",
+          "api": "csp_SheQu123Amns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "SheQuwon",
+          "name": "💎┃蜗牛┃4 K",
+          "api": "csp_SheQuwonAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Hxq",
+          "name": "🚀┃韩剧┃秒播",
+          "api": "csp_HxqAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Guazi",
+          "name": "🚀┃瓜子┃秒播",
+          "api": "csp_GuaziAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "JinPai",
+          "name": "🚀┃金牌┃秒播",
+          "api": "csp_JinPaiAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "NewGrV2",
+          "name": "🚀┃冬天┃秒播",
+          "api": "csp_NewGrV2Amns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "DMlmm",
+          "name": "🐱┃嗷嗚┃动漫",
+          "api": "csp_DMlmmAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "DMxifan",
+          "name": "🐱┃新帆┃动漫",
+          "api": "csp_DMxifanAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "DMox",
+          "name": "🐱┃牛来┃动漫",
+          "api": "csp_DMoxAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "DMbus",
+          "name": "🐱┃贝斯┃动漫",
+          "api": "csp_DMbusAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "DMxigua",
+          "name": "🐱┃冬瓜┃动漫",
+          "api": "csp_DMxiguaAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "DMmodu",
+          "name": "🐱┃魔都┃动漫",
+          "api": "csp_DMmoduAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Czzy",
+          "name": "🛸┃厂长┃蓝光",
+          "api": "csp_CzzyAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Libvio",
+          "name": "🛸┃LBV┃蓝光",
+          "api": "csp_LibvioAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "DjHggg",
+          "name": "📽️┃嗷嗚┃短剧",
+          "api": "csp_HgggAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "XfdjAmns",
+          "name": "📽️┃欢喜┃短剧",
+          "api": "csp_XfdjAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "HHkk",
+          "name": "📽️┃豪堪┃短剧",
+          "api": "csp_HHkkAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Hema",
+          "name": "📽️┃盒马┃短剧",
+          "api": "csp_HemaAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Bddj",
+          "name": "📽️┃拜拜┃短剧",
+          "api": "csp_BddjAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Wgdj",
+          "name": "📽️┃围观┃短剧",
+          "api": "csp_WgdjAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Qmdj",
+          "name": "📽️┃喵喵┃短剧",
+          "api": "csp_QmdjAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Xydj",
+          "name": "📽️┃星星┃短剧",
+          "api": "csp_XydjAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AppPtbXpguo",
+          "name": "🔆┃雪梨┃快速",
+          "api": "csp_AppPtbAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Rbys",
+          "name": "🔆┃热播┃快速",
+          "api": "csp_RbysAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Dubk",
+          "name": "🔆┃杜北┃快速",
+          "api": "csp_DubkAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "JPian",
+          "name": "🔆┃荐片┃快速",
+          "api": "csp_JPianAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AiBot",
+          "name": "🔆┃爱看┃采集",
+          "api": "csp_AiBotAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "AiGua",
+          "name": "🌍┃爱瓜┃墙外",
+          "api": "csp_AiGuaAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Ysp",
+          "name": "🌍┃U视┃墙外",
+          "api": "csp_YspAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Olyy",
+          "name": "🌍┃欧乐┃墙外",
+          "api": "csp_OlyyAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Aiyf",
+          "name": "🌍┃壹帆┃墙外",
+          "api": "csp_AiyfAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Bilive",
+          "name": "📡┃哔哩┃Live",
+          "api": "csp_BiliveAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "HuyaLive",
+          "name": "📡┃虎牙┃Live",
+          "api": "csp_HuyaLiveAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "GuaziLive",
+          "name": "🏆┃瓜子┃体育",
+          "api": "csp_GuaziLiveAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "FeiqLive",
+          "name": "🏆┃飞球┃体育",
+          "api": "csp_FeiqLiveAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "BbkqLive",
+          "name": "🏆┃叭叭┃体育",
+          "api": "csp_BbkqLiveAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "KafLive",
+          "name": "🏆┃咖啡┃体育",
+          "api": "csp_KafLiveAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "BiliYs",
+          "name": "🎉┃影视┃哔哩",
+          "api": "csp_BiliYsAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "BiliHeji",
+          "name": "🎉┃合集┃哔哩",
+          "api": "csp_BiliAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "BiliGequ",
+          "name": "🎉┃歌曲┃哔哩",
+          "api": "csp_BiliAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "BiliXiqu",
+          "name": "🎉┃戏曲┃哔哩",
+          "api": "csp_BiliAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "BiliSer",
+          "name": "📚┃少儿┃教育",
+          "api": "csp_BiliAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "BiliXxue",
+          "name": "📚┃小学┃教育",
+          "api": "csp_BiliAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "BiliCzong",
+          "name": "📚┃初中┃教育",
+          "api": "csp_BiliAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "BiliGzong",
+          "name": "📚┃高中┃教育",
+          "api": "csp_BiliAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "TSaowu",
+          "name": "📖┃嗷嗚┃听书",
+          "api": "csp_TSaowuAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "TSty",
+          "name": "📖┃富强┃听书",
+          "api": "csp_TStyAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "TStzg",
+          "name": "📖┃文明┃听书",
+          "api": "csp_TStzgAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Czyy",
+          "name": "🎸┃橙子┃音乐",
+          "api": "csp_CzyyAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "KuGou",
+          "name": "🎸┃酷狗┃音乐",
+          "api": "csp_KuGouAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Kuwo",
+          "name": "🎸┃酷听┃音乐",
+          "api": "csp_KuwoAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "QTfm",
+          "name": "🎸┃蜻蜓┃电台",
+          "api": "csp_QTfmAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Store",
+          "name": "🏪┃应用┃商店",
+          "api": "csp_StoreAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "WPbzm",
+          "name": "🏪┃壁纸┃商店",
+          "api": "csp_WPbzmAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "PSfish",
+          "name": "🔍┃飞鱼┃盘搜",
+          "api": "csp_PSfishAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "PSdju",
+          "name": "🔍┃觅寻┃盘搜",
+          "api": "csp_PSdjuAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "push_agent",
+          "name": "🛴┃推送┃播放",
+          "api": "csp_PushAmns",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        }
+      ],
+      "httpStatus": 200,
+      "responseMs": 541,
+      "contentType": "application/json",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 88,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "L佬线路配置",
+      "configUrl": "https://android.lushunming.qzz.io/json/index.json",
+      "status": "requires_spider_jar",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": true,
+      "excludedSources": [
+        {
+          "key": "Introduce",
+          "name": "Cookie设置",
+          "api": "csp_Introduce",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Douban",
+          "name": " 豆瓣仅推荐",
+          "api": "csp_Douban",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Jianpian",
+          "name": "荐片视频",
+          "api": "csp_Jianpian",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Wogg",
+          "name": "玩偶哥哥",
+          "api": "csp_Wogg",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Mogg",
+          "name": "木偶哥哥",
+          "api": "csp_Mogg",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "SeedHub",
+          "name": "SeedHub",
+          "api": "csp_SeedHub",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Dida",
+          "name": "嘀嗒影视",
+          "api": "csp_Dida",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "PanTa",
+          "name": "盘他|139Pan",
+          "api": "csp_PanTa",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "LeiJing",
+          "name": "雷鲸|189Pan",
+          "api": "csp_LeiJing",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "BiXin",
+          "name": "彼心|139Pan",
+          "api": "csp_BiXin",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Qupans",
+          "name": "Qupans|Pan",
+          "api": "csp_Qupans",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "TgSearchQuark",
+          "name": "☁TgSearchQuark┃网盘",
+          "api": "csp_TgSearchQuark",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "TgSearchBaidu",
+          "name": "☁TgSearchBaidu┃网盘",
+          "api": "csp_TgSearchBaidu",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "TgSearch123",
+          "name": "☁TgSearch123┃网盘",
+          "api": "csp_TgSearch123",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "TgSearch189",
+          "name": "☁TgSearch189┃网盘",
+          "api": "csp_TgSearch189",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "TgSearch139",
+          "name": "☁TgSearch139┃网盘",
+          "api": "csp_TgSearch139",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "TgSearchMagnet",
+          "name": "☁TgSearchMagnet┃网盘",
+          "api": "csp_TgSearchMagnet",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "KuaKeBa",
+          "name": "夸克吧",
+          "api": "csp_KuaKeBa",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "DianYingYunJi",
+          "name": "电影云集",
+          "api": "csp_DianYingYunJi",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "KuaKeS",
+          "name": "夸克网盘社",
+          "api": "csp_KuaKeS",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "ReBoYingShi",
+          "name": "热播影视4k",
+          "api": "csp_ReBoYingShi",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "XuanFeng",
+          "name": "旋风影视",
+          "api": "csp_XuanFeng",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "NCat",
+          "name": "网飞猫影视",
+          "api": "csp_NCat",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "ChangZhang",
+          "name": "厂长影视",
+          "api": "csp_ChangZhang",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Zxzj",
+          "name": "在线之家",
+          "api": "csp_Zxzj",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "TvDy",
+          "name": "电影天堂影视",
+          "api": "csp_TvDy",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "W55Movie",
+          "name": "555电影",
+          "api": "csp_W55Movie",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "DaGongRen",
+          "name": "打工人电影",
+          "api": "csp_DaGongRen",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "HkTv",
+          "name": "TVB云播影视",
+          "api": "csp_HkTv",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "NGkt",
+          "name": "瓜瓜",
+          "api": "csp_NG",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "JustLive",
+          "name": "JustLive直播",
+          "api": "csp_JustLive",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Xb6v",
+          "name": "新版6V视频",
+          "api": "csp_Xb6v",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "ikanbot",
+          "name": "爱看机器人",
+          "api": "csp_Ikanbot",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Libvio",
+          "name": "立播影视",
+          "api": "csp_Libvio",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Ddrk",
+          "name": "低端影视",
+          "api": "csp_Ddrk",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Ysj",
+          "name": "异世界动漫(不稳定)",
+          "api": "csp_Ysj",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "QxiTv",
+          "name": "七喜影视",
+          "api": "csp_QxiTv",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "glod",
+          "name": "金牌 | 影视",
+          "api": "csp_Glod",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "YunPanBa",
+          "name": "云盘吧",
+          "api": "csp_YunPanBa",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "QiLeSo",
+          "name": "奇乐搜┃搜索",
+          "api": "csp_QiLeSo",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "PanSearch",
+          "name": "盘搜┃搜索",
+          "api": "csp_PanSearch",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "TianYiSo",
+          "name": "天翼┃搜索",
+          "api": "csp_TianYiSo",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "local",
+          "name": "Local",
+          "api": "csp_Local",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "market",
+          "name": "Market",
+          "api": "csp_Market",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "push_agent",
+          "name": "Push",
+          "api": "csp_Push",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        }
+      ],
+      "httpStatus": 200,
+      "responseMs": 2321,
+      "contentType": "application/json",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 45,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "苹果CMS资源站配置",
+      "configUrl": "https://pastebin.com/raw/gtbKvnE1",
+      "status": "online",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": 200,
+      "responseMs": 45,
+      "contentType": "text/plain; charset=utf-8",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "星光影库配置",
+      "configUrl": "https://xkykmovie.com/api/tvbox/config",
+      "status": "requires_spider_jar",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": true,
+      "excludedSources": [
+        {
+          "key": "xkyk_csp",
+          "name": "星光",
+          "api": "csp_Xkyk",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "Config",
+          "name": "配置中心",
+          "api": "csp_Config",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        },
+        {
+          "key": "push_agent",
+          "name": "推送",
+          "api": "csp_Push",
+          "type": "3",
+          "requires_spider_jar": true,
+          "disabled_by_default": true
+        }
+      ],
+      "httpStatus": 200,
+      "responseMs": 125,
+      "contentType": "application/json; charset=utf-8",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 3,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "游魂多仓",
+      "configUrl": "https://www.iyouhun.com/tv/dc",
+      "status": "online",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": 200,
+      "responseMs": 1904,
+      "contentType": "text/html",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "游魂多仓备用",
+      "configUrl": "https://www.iyouhun.com/tv/yh",
+      "status": "online",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": 200,
+      "responseMs": 1331,
+      "contentType": "text/html",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "潇洒单仓",
+      "configUrl": "https://9877.kstore.space/AnotherDS/api.json",
+      "status": "unavailable",
+      "configStatus": "unreachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": null,
+      "responseMs": 492,
+      "contentType": "",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "小盒子多仓",
+      "configUrl": "http://xhztv.top/dc/",
+      "status": "online",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": 200,
+      "responseMs": 147,
+      "contentType": "application/json",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "小盒子多仓备用",
+      "configUrl": "http://xhztv.top/DC.txt",
+      "status": "online",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": 200,
+      "responseMs": 140,
+      "contentType": "text/plain",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
+      "sites": []
+    },
+    {
+      "name": "拾光多仓",
+      "configUrl": "http://xmbjm.fh4u.org/dc.txt",
+      "status": "online",
+      "configStatus": "reachable",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "disabled_by_default": true,
+      "requires_spider_jar": false,
+      "excludedSources": [],
+      "httpStatus": 200,
+      "responseMs": 333,
+      "contentType": "text/plain; charset=UTF-8",
+      "candidateSites": 0,
+      "testedSites": 0,
+      "verifiedSites": 0,
+      "mediaReadableSites": 0,
+      "categoryReadableSites": 0,
+      "detailReadableSites": 0,
+      "playbackUrlSites": 0,
+      "unverifiedSites": 0,
+      "interfaceUnreachableSites": 0,
+      "deadSites": null,
+      "untestedSites": 0,
+      "cookieFreeSites": 0,
+      "excludedPluginOrCookieSources": 0,
+      "candidatePool": [],
       "sites": []
     }
   ],
-  "publicCmsApis": []
+  "publicCmsApis": [
+    {
+      "name": "红牛",
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod",
+      "status": "online",
+      "httpStatus": 200,
+      "responseMs": 164,
+      "contentType": "text/html;charset=utf-8",
+      "cookieFree": true,
+      "protocol": "MacCMS JSON API",
+      "categoryStatus": "readable",
+      "categoryCount": 44,
+      "detailStatus": "readable",
+      "playbackUrlStatus": "present",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-readable",
+      "firstFrameStatus": "not-tested",
+      "samplePlaybackChecks": [
+        {
+          "url": "https://hn.bfvvs.com/play/BeXp97ge",
+          "httpStatus": 206,
+          "contentType": "text/html; charset=utf-8",
+          "sampleBytes": 1211,
+          "verified": false,
+          "responseMs": 1630
+        },
+        {
+          "url": "https://hn.bfvvs.com/play/QeZXRxQb",
+          "httpStatus": 206,
+          "contentType": "text/html; charset=utf-8",
+          "sampleBytes": 1211,
+          "verified": false,
+          "responseMs": 1046
+        },
+        {
+          "url": "https://hn.bfvvs.com/play/BeXXop5e",
+          "httpStatus": 206,
+          "contentType": "text/html; charset=utf-8",
+          "sampleBytes": 1211,
+          "verified": false,
+          "responseMs": 862
+        }
+      ],
+      "verificationStatus": "media-sample-not-readable",
+      "note": "Only sampled media URLs were probed; this does not guarantee every title or device can play."
+    },
+    {
+      "name": "魔都",
+      "api": "https://caiji.moduapi.cc/api.php/provide/vod",
+      "status": "online",
+      "httpStatus": 200,
+      "responseMs": 334,
+      "contentType": "text/html;charset=utf-8",
+      "cookieFree": true,
+      "protocol": "MacCMS JSON API",
+      "categoryStatus": "readable",
+      "categoryCount": 42,
+      "detailStatus": "readable",
+      "playbackUrlStatus": "present",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "byte-range-readable",
+      "firstFrameStatus": "not-tested",
+      "samplePlaybackChecks": [
+        {
+          "url": "https://play.modujx17.com/20261224/jJfryPU3/index.m3u8",
+          "httpStatus": 206,
+          "contentType": "application/vnd.apple.mpegurl",
+          "sampleBytes": 119,
+          "verified": true,
+          "responseMs": 548
+        }
+      ],
+      "verificationStatus": "media-sample-readable",
+      "note": "Only sampled media URLs were probed; this does not guarantee every title or device can play."
+    },
+    {
+      "name": "如意",
+      "api": "https://cj.rycjapi.com/api.php/provide/vod",
+      "status": "online",
+      "httpStatus": 200,
+      "responseMs": 1591,
+      "contentType": "text/html;charset=utf-8",
+      "cookieFree": true,
+      "protocol": "MacCMS JSON API",
+      "categoryStatus": "readable",
+      "categoryCount": 39,
+      "detailStatus": "readable",
+      "playbackUrlStatus": "present",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "byte-range-readable",
+      "firstFrameStatus": "not-tested",
+      "samplePlaybackChecks": [
+        {
+          "url": "https://cdn.ryplay11.com/20241011/2508_775b9c2c/index.m3u8",
+          "httpStatus": 200,
+          "contentType": "application/vnd.apple.mpegurl",
+          "sampleBytes": 96,
+          "verified": true,
+          "responseMs": 912
+        },
+        {
+          "url": "https://cdn.ryplay11.com/20241011/2507_2779169c/index.m3u8",
+          "httpStatus": 200,
+          "contentType": "application/vnd.apple.mpegurl",
+          "sampleBytes": 96,
+          "verified": true,
+          "responseMs": 425
+        },
+        {
+          "url": "https://cdn.ryplay11.com/20241011/2506_47624bd5/index.m3u8",
+          "httpStatus": 200,
+          "contentType": "application/vnd.apple.mpegurl",
+          "sampleBytes": 96,
+          "verified": true,
+          "responseMs": 497
+        }
+      ],
+      "verificationStatus": "media-sample-readable",
+      "note": "Only sampled media URLs were probed; this does not guarantee every title or device can play."
+    },
+    {
+      "name": "360zy",
+      "api": "https://360zy.com/api.php/provide/vod",
+      "status": "online",
+      "httpStatus": 200,
+      "responseMs": 447,
+      "contentType": "text/html;charset=utf-8",
+      "cookieFree": true,
+      "protocol": "MacCMS JSON API",
+      "categoryStatus": "readable",
+      "categoryCount": 51,
+      "detailStatus": "readable",
+      "playbackUrlStatus": "present",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "byte-range-readable",
+      "firstFrameStatus": "not-tested",
+      "samplePlaybackChecks": [
+        {
+          "url": "https://vod1.maowushi.com/20261222/QgBUDClF/index.m3u8",
+          "httpStatus": 200,
+          "contentType": "application/vnd.apple.mpegurl",
+          "sampleBytes": 118,
+          "verified": true,
+          "responseMs": 2100
+        }
+      ],
+      "verificationStatus": "media-sample-readable",
+      "note": "Only sampled media URLs were probed; this does not guarantee every title or device can play."
+    },
+    {
+      "name": "CK",
+      "api": "https://ckzy.me/api.php/provide/vod",
+      "status": "online",
+      "httpStatus": 200,
+      "responseMs": 182,
+      "contentType": "text/html;charset=utf-8",
+      "cookieFree": true,
+      "protocol": "MacCMS JSON API",
+      "categoryStatus": "readable",
+      "categoryCount": 2,
+      "detailStatus": "readable",
+      "playbackUrlStatus": "present",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "byte-range-readable",
+      "firstFrameStatus": "not-tested",
+      "samplePlaybackChecks": [
+        {
+          "url": "https://ckzy3.com/20260925/ebd64df6d94a352c/index.m3u8",
+          "httpStatus": 200,
+          "contentType": "application/vnd.apple.mpegurl",
+          "sampleBytes": 4096,
+          "verified": true,
+          "responseMs": 301
+        }
+      ],
+      "verificationStatus": "media-sample-readable",
+      "note": "Only sampled media URLs were probed; this does not guarantee every title or device can play."
+    },
+    {
+      "name": "厂长",
+      "api": "https://api.changzhang.tv/api.php/provide/vod",
+      "status": "online",
+      "httpStatus": 200,
+      "responseMs": 1568,
+      "contentType": "application/json; charset=utf-8",
+      "cookieFree": true,
+      "protocol": "MacCMS JSON API",
+      "categoryStatus": "readable",
+      "categoryCount": 43,
+      "detailStatus": "unavailable",
+      "playbackUrlStatus": "not-tested",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "samplePlaybackChecks": [],
+      "note": "API list works, but detail endpoint could not be verified."
+    },
+    {
+      "name": "DD",
+      "api": "https://dd.jzcbed.xyz/api.php/provide/vod",
+      "status": "online",
+      "httpStatus": 200,
+      "responseMs": 1341,
+      "contentType": "text/html;charset=utf-8",
+      "cookieFree": true,
+      "protocol": "MacCMS JSON API",
+      "categoryStatus": "readable",
+      "categoryCount": 6,
+      "detailStatus": "readable",
+      "playbackUrlStatus": "present",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "not-readable",
+      "firstFrameStatus": "not-tested",
+      "samplePlaybackChecks": [
+        {
+          "url": "https://www.iqiyi.com/v_25ntwnxrzms.html",
+          "httpStatus": 200,
+          "contentType": "text/html",
+          "sampleBytes": 4096,
+          "verified": false,
+          "responseMs": 1017
+        },
+        {
+          "url": "https://www.iqiyi.com/v_kylxid6tgg.html",
+          "httpStatus": 200,
+          "contentType": "text/html",
+          "sampleBytes": 4096,
+          "verified": false,
+          "responseMs": 751
+        },
+        {
+          "url": "https://www.iqiyi.com/v_26bjl35j7c0.html",
+          "httpStatus": 200,
+          "contentType": "text/html",
+          "sampleBytes": 4096,
+          "verified": false,
+          "responseMs": 1036
+        }
+      ],
+      "verificationStatus": "media-sample-not-readable",
+      "note": "Only sampled media URLs were probed; this does not guarantee every title or device can play."
+    },
+    {
+      "name": "魔都备用",
+      "api": "https://www.mdzyapi.com/api.php/provide/vod",
+      "status": "online",
+      "httpStatus": 200,
+      "responseMs": 361,
+      "contentType": "text/html;charset=utf-8",
+      "cookieFree": true,
+      "protocol": "MacCMS JSON API",
+      "categoryStatus": "readable",
+      "categoryCount": 42,
+      "detailStatus": "readable",
+      "playbackUrlStatus": "present",
+      "samplePlaybackStatus": "not-tested",
+      "mediaSampleStatus": "byte-range-readable",
+      "firstFrameStatus": "not-tested",
+      "samplePlaybackChecks": [
+        {
+          "url": "https://play.modujx17.com/20261224/jJfryPU3/index.m3u8",
+          "httpStatus": 206,
+          "contentType": "application/vnd.apple.mpegurl",
+          "sampleBytes": 119,
+          "verified": true,
+          "responseMs": 303
+        }
+      ],
+      "verificationStatus": "media-sample-readable",
+      "note": "Only sampled media URLs were probed; this does not guarantee every title or device can play."
+    }
+  ]
 }
