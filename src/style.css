@@ -1545,3 +1545,91 @@ body{
   font-size:14px!important;
   line-height:1.65!important;
 }
+
+
+/* PR #50 final polish: clean transparent wordmark and true edge-to-edge live stage. */
+.brand,.cinema-brand,.ambient-brand,.sports-brand{
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:transparent!important;
+ box-shadow:none!important;
+}
+.brand-logo,.cinema-brand img,.ambient-brand img,.sports-brand img{
+ display:block!important;
+ object-fit:contain!important;
+ filter:none!important;
+}
+html.live-playback .topbar{
+ display:none!important;
+}
+#player-overlay,#player-overlay .player-window{
+ position:fixed!important;
+ inset:0!important;
+ width:100vw!important;
+ height:100dvh!important;
+ min-height:100vh!important;
+ max-width:none!important;
+ max-height:none!important;
+ margin:0!important;
+ padding:0!important;
+ overflow:hidden!important;
+ border:0!important;
+ border-radius:0!important;
+ background:#000!important;
+ box-shadow:none!important;
+}
+#player-overlay video{
+ position:absolute!important;
+ inset:0!important;
+ display:block!important;
+ width:100vw!important;
+ height:100dvh!important;
+ max-height:none!important;
+ margin:0!important;
+ padding:0!important;
+ border:0!important;
+ border-radius:0!important;
+ background:#000!important;
+}
+html.live-playback #player-overlay .player-top{
+ display:none!important;
+ background:transparent!important;
+}
+#player-overlay .playback-brand{
+ position:absolute;
+ z-index:8;
+ top:clamp(16px,2.8vh,30px);
+ left:clamp(18px,3vw,42px);
+ display:none;
+ width:clamp(132px,12vw,176px);
+ height:46px;
+ align-items:center;
+ justify-content:flex-start;
+ opacity:1;
+ visibility:visible;
+ pointer-events:none;
+ transition:opacity .22s ease,transform .22s ease;
+}
+html.live-playback #player-overlay .playback-brand{display:flex}
+#player-overlay .playback-brand img{
+ position:absolute;
+ inset:0;
+ width:100%;
+ height:100%;
+ object-fit:contain;
+ object-position:left center;
+}
+#player-overlay .playback-brand-base{filter:brightness(0) invert(1)}
+#player-overlay .playback-brand-gold{
+ clip-path:inset(0 0 0 76%);
+ filter:none;
+}
+html.player-chrome-hidden #player-overlay .playback-brand{
+ opacity:0;
+ visibility:hidden;
+ transform:translateY(-5px);
+}
+@media(max-width:620px){
+ #player-overlay .playback-brand{top:14px;left:14px;width:116px;height:38px}
+}
