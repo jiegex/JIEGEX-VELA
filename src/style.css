@@ -1532,3 +1532,7 @@ html.live-guide-over-player #live-view{z-index:80!important;pointer-events:none!
 #catalog-content .vod-source-health-body{background:rgba(255,255,255,.45)!important;border:1px solid rgba(82,132,147,.12)!important;border-radius:12px;color:#607b86!important}#catalog-content .vod-verification-label{font-size:10px!important;color:#9a7847!important;letter-spacing:.02em}
 #catalog-content .vod-card{min-height:0!important}#catalog-content .vod-card-title{margin-top:2px}#catalog-content .vod-source-toolbar{gap:10px!important;margin-bottom:14px!important}#catalog-content .vod-search-box{max-width:420px!important}#catalog-content .vod-source-actions{gap:6px!important}
 @media(max-width:620px){.floating-dock{bottom:10px!important;padding:5px 6px!important}.floating-dock button{padding:5px 7px!important}.floating-dock button b{font-size:9px!important}#player-overlay .live-playback-dock{max-width:calc(100vw - 12px)!important}}
+
+/* The home utility buttons sit above the transparent header hit area, not beneath it. */
+#home-view .home-tools{position:absolute!important;z-index:130!important;pointer-events:auto!important}
+#home-view .home-tools .glass-tool{position:relative!important;z-index:131!important;pointer-events:auto!important}
