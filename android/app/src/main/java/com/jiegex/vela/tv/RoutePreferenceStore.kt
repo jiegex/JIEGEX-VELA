@@ -92,8 +92,8 @@ class RoutePreferenceStore(context: Context) {
             put("channelHash", channel); put("routeHash", route)
             put("reason", safeReason); put("blockedAtMs", System.currentTimeMillis())
         }
+        // Keep the preference record intact so an explicit unblock restores the prior choice.
         prefs.edit().putString(blockKey(channel, route), record.toString()).apply()
-        prefs.edit().remove(preferenceKey(channel, networkBucket())).apply()
     }
 
     private fun isBlocked(channelHash: String, routeHash: String): Boolean = prefs.contains(blockKey(channelHash, routeHash))
