@@ -1875,7 +1875,7 @@ class MainActivity : Activity() {
             channelsView.setOnItemClickListener { _, _, index, _ ->
                 rows.getOrNull(index)?.let { entry ->
                     liveDrawerDialog?.dismiss()
-                    playLiveChannel(entry.channel, entry.sourceId)
+                    queueLiveChannelZap(entry)
                 }
             }
             channelsView.setOnItemSelectedListener(object : android.widget.AdapterView.OnItemSelectedListener {
