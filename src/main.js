@@ -530,7 +530,7 @@ function failCurrentRoute(reason,sessionToken,kind='decoder-error'){
  if(!playbackSession.isCurrent(sessionToken)||!routeFailureGuard.claim(sessionToken))return
  if(!currentRoutes[currentRouteIndex])return
  const failedRoute=currentRoutes[currentRouteIndex]
- const recovery=routeRecovery.reportFailure({sessionId:routeRecoverySessionId,routeId:failedRoute,kind})
+ const recovery=routeRecovery.reportFailure({sessionId:routeRecoverySessionId,routeId:failedRoute,kind});window.__velaRouteFailureDebug={sessionId:routeRecoverySessionId,failedRoute,kind,state:routeRecovery.state,result:recovery,autoRoute}
  if(!recovery.advance){$('#player-message').textContent=reason+' 已保留你选择的线路；可手动切换或重试。';$('#player-message').classList.add('is-error');$('#live-playback-dock .live-status').textContent='● 暂不可播放';if(activePlaybackMode==='vod'){$('#retry-playback').hidden=false;$('#back-to-vod-detail').hidden=false}return}
  document.documentElement.classList.remove('first-frame-pending','first-frame-confirmed')
  clearPlaybackWatchdogs()
