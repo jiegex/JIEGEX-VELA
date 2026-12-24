@@ -40,6 +40,7 @@ test('source health panel separates readable bytes from real first-frame verific
       name:'东篱线路配置',configStatus:'reachable',candidateSites:4,categoryReadableSites:4,
       detailReadableSites:4,playbackUrlSites:4,mediaReadableSites:1,verifiedSites:0,
       samplePlaybackStatus:'not-tested',firstFrameStatus:'not-tested',
+      publicCmsApis:[{name:'公开接口 A',categoryStatus:'readable',detailStatus:'readable',playbackUrlStatus:'present',mediaSampleStatus:'not-readable',firstFrameStatus:'not-tested',samplePlaybackStatus:'not-tested'}],
       candidatePool:[{
         name:'候选站点 A',verificationStatus:'media-sample-readable',
         categoryStatus:'readable',detailStatus:'readable',playbackUrlStatus:'present',
@@ -48,6 +49,7 @@ test('source health panel separates readable bytes from real first-frame verific
     }]
   })
   assert.match(html,/来源健康度/)
+  assert.match(html,/公开 CMS 候选 1/)
   assert.match(html,/媒体字节样本可读，真实首帧待测/)
   assert.match(html,/首帧验证：0/)
   assert.match(html,/地区未假定/)
