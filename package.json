@@ -31,7 +31,8 @@
     "files": [
       "dist/**/*",
       "electron/main.cjs",
-      "electron/preload.cjs"
+      "electron/preload.cjs",
+      "build/icon.ico"
     ],
     "asar": true,
     "win": {

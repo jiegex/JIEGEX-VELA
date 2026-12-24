@@ -1,1 +1,7 @@
-<bitmap xmlns:android="http://schemas.android.com/apk/res/android" android:src="@drawable/jiegex_logo" android:gravity="center" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="1024" android:viewportHeight="1024">
+    <path android:fillColor="#0B192C" android:pathData="M230,0 L794,0 Q1024,0 1024,230 L1024,794 Q1024,1024 794,1024 L230,1024 Q0,1024 0,794 L0,230 Q0,0 230,0 Z"/>
+    <path android:fillColor="#E89B2D" android:pathData="M512,184 C536,184 555,199 567,225 L808,758 C820,785 801,812 771,812 L688,812 C669,812 653,801 645,784 L512,489 L379,784 C371,801 355,812 336,812 L253,812 C223,812 204,785 216,758 L457,225 C469,199 488,184 512,184 Z"/>
+    <path android:fillColor="#0B192C" android:pathData="M446,548 L650,662 L446,776 Z"/>
+</vector>
