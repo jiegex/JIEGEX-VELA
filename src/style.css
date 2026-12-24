@@ -1662,3 +1662,6 @@ html.live-guide-over-player #live-view{z-index:80!important;pointer-events:none!
   background:#fff!important;
   border-color:#68aaba!important;
 }
+
+/* The persistent home Dock must remain clickable above the open live guide. */
+#floating-dock{z-index:100!important;pointer-events:auto!important}
