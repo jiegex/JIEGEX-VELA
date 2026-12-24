@@ -275,6 +275,36 @@ object SourceHttp {
 data class VerifiedCmsSource(val name: String, val api: String)
 
 object VodManifestParser {
+    fun healthSummary(json: String): List<String> {
+        val root = JSONObject(json)
+        val lines = mutableListOf<String>()
+        val providers = root.optJSONArray("providers")
+        if (providers != null) for (index in 0 until providers.length()) {
+            val provider = providers.optJSONObject(index) ?: continue
+            val name = provider.optString("name").ifBlank { "未命名来源" }
+            val config = provider.optString("configStatus", provider.optString("status", "unknown"))
+            val sample = provider.optString("samplePlaybackStatus", "unverified")
+            val candidates = provider.optInt("candidateSites", 0)
+            val verified = provider.optInt("verifiedSites", provider.optInt("cookieFreeSites", 0))
+            val stage = when {
+                provider.optBoolean("requires_spider_jar") -> "依赖未启用的本地插件"
+                config == "unreachable" -> "接口不可访问"
+                verified > 0 && sample == "sample-verified" -> "样本媒体地址已验证"
+                config == "reachable" -> "接口可访问，媒体播放待验证"
+                else -> "候选待测"
+            }
+            lines += name + " · " + stage + " · 候选 " + candidates + " / 样本验证 " + verified
+        }
+        val public = root.optJSONArray("publicCmsApis")
+        if (public != null) for (index in 0 until public.length()) {
+            val item = public.optJSONObject(index) ?: continue
+            val name = item.optString("name").ifBlank { "公开 CMS" }
+            val stage = if (item.optString("samplePlaybackStatus") == "sample-verified") "样本媒体地址已验证" else "分类 / 详情 / 媒体待验证"
+            lines += name + " · " + stage
+        }
+        return lines
+    }
+
     fun parse(json: String): List<VerifiedCmsSource> {
         val root = JSONObject(json)
         val found = linkedMapOf<String, VerifiedCmsSource>()
