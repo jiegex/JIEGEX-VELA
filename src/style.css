@@ -1671,4 +1671,4 @@ html.live-guide-over-player #live-view{z-index:80!important;pointer-events:none!
 #app > .floating-dock{z-index:10010!important;pointer-events:auto!important}
 
 /* While media is playing, only the dedicated playback Dock remains interactive. */
-html.live-playback #app > .floating-dock{display:none!important;pointer-events:none!important}
+#app:has(#player-overlay:not([hidden])) > .floating-dock{display:none!important;pointer-events:none!important}
