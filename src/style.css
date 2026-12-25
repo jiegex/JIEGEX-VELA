@@ -2078,3 +2078,8 @@ html.live-page.live-playback #app > #live-playback-dock .route-feedback-menu but
   html.live-page.live-playback #app > #live-playback-dock #live-volume-toggle{height:28px!important;min-height:28px!important;padding:0 6px!important;font-size:10px!important}
   html.live-page.live-playback #app > #live-playback-dock #route-options{bottom:calc(60px + env(safe-area-inset-bottom))!important;width:calc(100vw - 20px)!important;max-width:calc(100vw - 20px)!important}
 }
+
+html.live-page.live-playback #app > #live-playback-dock.route-selection-error .live-status{
+  display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;
+  color:#f4c9a7!important;font-size:10px!important;font-weight:650!important;white-space:nowrap!important;
+}
