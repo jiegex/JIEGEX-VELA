@@ -42,6 +42,9 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.match(web, /if\(currentPage==='电视直播'\)document\.documentElement\.classList\.add\('live-dock-hidden'\)/, 'The primary Dock must hide immediately during full-screen live playback');
   assert.match(web, /play\(target\.routes\[0\],target\.name,target\.routes,'live',\{silentZap:true\}\)/, 'Blind channel zapping must not summon playback chrome');
   assert.match(web, /if\(meta\.silentZap===true\)\{document\.documentElement\.classList\.add\('player-chrome-hidden','live-playback-dock-hidden'\)/);
+  assert.match(web, /if\(manualRouteSelectionPending\|\|manualRouteSelectionFailed\)/, 'Manual TV route changes must keep the route menu open until success or failure');
+  assert.match(web, /manualRouteSelection:mode==='live'&&currentPage==='电视直播'/);
+  assert.match(style, /route-selection-error \.live-status/);
   assert.match(style, /html\.live-page #live-view:not\(\.sports-view\) \.live-guide/);
   assert.match(style, /html\.live-page\.live-playback #app > #live-playback-dock/);
   assert.match(web, /let chromeIdleTimer=null/);
