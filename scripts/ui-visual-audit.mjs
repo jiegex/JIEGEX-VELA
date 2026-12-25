@@ -321,10 +321,10 @@ try {
           await page.waitForTimeout(180)
           await page.screenshot({ path: `${output}/${viewport.name}-${category}.png`, fullPage: true })
         }
-        // Restore the all-movies view so the primary VOD screenshot documents the populated poster wall.
+        // Restore the all-movies view so the primary VOD screenshot documents the explicit B-grade backup results.
         await page.locator('[data-catalog-subcategory="影视点播"]').click()
         await page.waitForTimeout(350)
-        assert.ok(await catalog.locator('.vod-card').count()>0,'Returning to all movies must restore the poster wall')
+        assert.ok(await catalog.locator('.vod-card').count()>0,'Returning to all movies must restore the selected B-grade backup results')
         await page.screenshot({path:`${output}/${viewport.name}-vod.png`,fullPage:true})
         await page.locator('.vod-card').first().click()
         await page.locator('.vod-detail-overlay').waitFor({state:'visible',timeout:3000})
