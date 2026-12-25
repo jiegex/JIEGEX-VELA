@@ -538,10 +538,14 @@ export function mountVodCatalog(category,root) {
     const matches=[]
     rows.forEach((result,index)=>{if(result.status!=='fulfilled')return;for(const item of result.value){
       if(!Array.isArray(item.episodes)||!item.episodes.some(ep=>httpUrl(ep.url)))continue
-      if([item.title,item.year,item.group,item.source,allGroups[index].name].join(' ').toLocaleLowerCase().includes(query))matches.push({...item,source:item.source||allGroups[index].sourceName})
-    }})
-    activeItems=matches;content.innerHTML=renderSourceCards(matches);content.dataset.filteredCount=String(matches.length)
-    setStatus('跨源检索完成：'+matches.length+' 条匹配 · '+sources.length+' 个来源 · '+allGroups.length+' 个分类')
+       if([item.title,item.year,item.group,item.source,allGroups[index].name].join(' ').toLocaleLowerCase().includes(query)){
+         const sourceName=item.source||allGroups[index].sourceName||'备用来源'
+         const episodes=(item.episodes||[]).map(ep=>({...ep,name:sourceName+' · '+String(ep.name||'默认线路')}))
+         matches.push({...item,source:sourceName,episodes,grade:item.grade||allGroups[index].sourceGrade})
+       }
+     }})
+     activeItems=mergeDuplicateVodItems(matches);content.innerHTML=renderSourceCards(activeItems);content.dataset.filteredCount=String(activeItems.length)
+     setStatus('跨源检索完成：'+activeItems.length+' 条去重结果 · '+sources.length+' 个当前分级来源 · '+allGroups.length+' 个分类')
   }
   async function selectGroup(group){
     selected=group;sourceAccessNotice='';renderGroups();content.innerHTML='<p class="vod-loading">正在从「'+esc(group.sourceName)+'」读取真实片单并核验播放地址…</p>';setStatus('正在加载分类：'+group.name)
@@ -560,8 +564,9 @@ export function mountVodCatalog(category,root) {
     if(!sources.length){
       showCatalogChrome(false)
       menu.innerHTML=''
-      content.innerHTML=renderGuide('正在连接默认影视片源','VELA 正在读取仓库中已通过分类与详情接口检查的候选源。候选影片可浏览；实际播放首帧必须由当前设备验证。')
-      setStatus('默认候选源正在检查；不会把未验证的首帧标记为已验证。')
+       const backupCount=availableSources().filter(source=>source.grade==='B').length
+       content.innerHTML=renderGuide(backupCount?'当前暂无 A 级实测可播片源':'当前没有已验证的影视来源',backupCount?'B 级备用候选已收进上方“B 级备用候选”选择器；切换后可手动试播，但不会冒充 A 级实测内容。':'请导入本机来源，或等待新的真实首帧验证结果。')
+       setStatus(backupCount?'当前 A 级来源为 0；B 级备用候选 '+backupCount+' 条，需手动选择。':'当前 A 级默认来源为 0。')
       return
     }
     showCatalogChrome(true)
