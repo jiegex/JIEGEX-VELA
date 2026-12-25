@@ -40,6 +40,19 @@ async function capture(side,base,viewport,pageName){
  }else if(pageName==='live'){
   await page.locator('.floating-dock [data-home-page="电视直播"]').click()
   await page.locator('#live-guide').waitFor({state:'visible',timeout:7000})
+  await page.waitForFunction(()=>{
+   const player=document.querySelector('#player-overlay')
+   const cards=[...document.querySelectorAll('.channel-card')]
+   return (player&&!player.hidden)||cards.some(card=>card.getClientRects().length>0&&getComputedStyle(card).visibility!=='hidden')
+  },null,{timeout:10000})
+  if(!(await page.locator('.channel-card').first().isVisible().catch(()=>false))){
+   await page.locator('#player-overlay').waitFor({state:'visible',timeout:3000})
+   await page.keyboard.press('Escape')
+   await page.keyboard.press('Escape')
+   await page.locator('#player-overlay').waitFor({state:'hidden',timeout:5000})
+  }
+  await page.locator('#live-guide').waitFor({state:'visible',timeout:5000})
+  await page.locator('#floating-dock').waitFor({state:'visible',timeout:3000})
   await page.locator('.channel-card').first().waitFor({state:'visible',timeout:7000})
  }else if(pageName==='sports'){
    await page.locator('.nav-item[data-page="体育赛事"]').evaluate(el=>el.click())
