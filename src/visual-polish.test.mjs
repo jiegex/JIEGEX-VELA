@@ -144,7 +144,7 @@ test('live sidebar fits its title and six visible rows, then scrolls without dea
   const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
   assert.match(styles, /height:auto!important;min-height:0!important;max-height:calc\(100vh - 12px\)!important/)
   assert.match(styles, /max-height:265px!important;height:auto!important;overflow-y:auto!important/)
-  assert.match(styles, /grid-template-columns:minmax\(116px,42%\) minmax\(0,1fr\)!important/)
+  assert.match(styles, /grid-template-columns:minmax\(116px,min\(42%,180px\)\) minmax\(0,1fr\)!important/)
   assert.match(styles, /font-family:"Inter","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif!important/)
   assert.match(styles, /#refresh-live\{display:none!important\}/)
   assert.match(shell, /id="choose-other-channel" type="button" aria-expanded="false">收起选台/)
