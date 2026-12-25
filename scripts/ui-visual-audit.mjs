@@ -241,7 +241,7 @@ try {
         await emptySportsPage.route(/^http:\/\/(?!127\.0\.0\.1(?::4173)?(?:\/|$)).*/,route=>route.abort())
         await emptySportsPage.route('https://velatv.jiegex.workers.dev/sports.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:sportsFixture}))
         await emptySportsPage.goto(baseURL,{waitUntil:'domcontentloaded'})
-        await emptySportsPage.locator('.floating-dock [data-home-page="体育赛事"]').click()
+        await emptySportsPage.locator('.nav-item[data-page="体育赛事"]').evaluate(el=>el.click())
         await emptySportsPage.mouse.move(0,viewport.height/2)
         await emptySportsPage.locator('#live-guide').waitFor({state:'visible',timeout:3000})
         await emptySportsPage.locator('#channel-grid .channel-empty-state').waitFor({state:'visible',timeout:5000})
