@@ -2043,13 +2043,23 @@ class MainActivity : Activity() {
         Toast.makeText(this, "正在读取本机观看记录并恢复播放…", Toast.LENGTH_SHORT).show()
         io.execute {
             val result = runCatching {
-                val lines = CmsApiClient.detail(source.config.getString("url"), vodId, source.id)
-                val episodes = lines.flatMap { line -> line.episodes.map { it.second } }
-                check(episodes.isNotEmpty()) { "未找到可播放集数" }
-                val index = (record.episodeIndex - 1).coerceIn(0, episodes.lastIndex)
-                val url = runCatching { java.net.URL(java.net.URL(source.config.getString("url")), episodes[index]).toString() }.getOrDefault(episodes[index])
-                val allUrls = episodes.map { episode -> runCatching { java.net.URL(java.net.URL(source.config.getString("url")), episode).toString() }.getOrDefault(episode) }
-                Triple(index, url, allUrls)
+                val baseUrl = source.config.getString("url")
+                val lines = CmsApiClient.detail(baseUrl, vodId, source.id)
+                val episodeGroups = CmsEpisodeRouteGrouper.group(lines).map { group ->
+                    group.copy(routes = group.routes.map { (lineName, episodeUrl) ->
+                        val resolved = runCatching { java.net.URL(java.net.URL(baseUrl), episodeUrl).toString() }.getOrDefault(episodeUrl)
+                        lineName to resolved
+                    })
+                }
+                check(episodeGroups.isNotEmpty()) { "未找到可播放集数" }
+                val legacyEpisodeLabel = lines.flatMap { line -> line.episodes }.getOrNull(record.episodeIndex - 1)?.first
+                val legacyMappedIndex = legacyEpisodeLabel?.let { label ->
+                    episodeGroups.indexOfFirst { CmsEpisodeRouteGrouper.normalizeLabel(it.episodeName) == CmsEpisodeRouteGrouper.normalizeLabel(label) }
+                } ?: -1
+                val index = if (legacyMappedIndex >= 0) legacyMappedIndex else (record.episodeIndex - 1).coerceIn(0, episodeGroups.lastIndex)
+                val routeInput = episodeGroups[index].routeInput
+                val allUrls = episodeGroups.map { it.routeInput }
+                Triple(index, routeInput, allUrls)
             }
             runOnUiThread {
                 result.onSuccess { (index, url, allUrls) ->
