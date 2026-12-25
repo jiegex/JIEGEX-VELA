@@ -153,6 +153,7 @@ try {
         await page.keyboard.press('ArrowDown')
         await page.waitForTimeout(520)
         assert.equal(await page.locator('#live-dock-channel').innerText(),'CCTV-5','Rapid channel navigation must commit only the final target after the 480ms debounce')
+        assert.ok(await page.locator('html').evaluate(el=>el.classList.contains('player-chrome-hidden')),'Blind channel zapping must keep the playback controls tucked away')
         await page.keyboard.press('Escape')
         await page.locator('#floating-dock').waitFor({state:'visible',timeout:2000})
         const primaryDock=await page.locator('#floating-dock').boundingBox()
