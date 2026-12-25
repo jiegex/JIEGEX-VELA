@@ -15,7 +15,7 @@ data class CmsEpisodeRouteGroup(
 object CmsEpisodeRouteGrouper {
     private fun normalizeEpisodeKey(value: String): String {
         val compact = value.trim().replace(Regex("\\s+"), "")
-        return compact.replace(Regex("""第0+(\\d+)集""")) { "第${it.groupValues[1]}集" }
+        return compact.replace(Regex("""第0+(\d+)集""")) { "第${it.groupValues[1]}集" }
     }
 
     fun group(lines: List<CmsEpisodeLine>): List<CmsEpisodeRouteGroup> {
