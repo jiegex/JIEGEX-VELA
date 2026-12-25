@@ -148,7 +148,7 @@ function showBrand(){
   if(liveMode || !$('#player-overlay').hidden){document.documentElement.classList.add('brand-idle');return}
   brandTimer=setTimeout(()=>{
     document.documentElement.classList.add('brand-idle')
-    if(currentPage!=='首页'&&!document.activeElement?.closest('#floating-dock'))document.documentElement.classList.add('dock-idle')
+    if(currentPage!=='首页'&&currentPage!=='电视直播'&&!document.activeElement?.closest('#floating-dock'))document.documentElement.classList.add('dock-idle')
   },2500)
 }
 const playbackSession = createPlaybackSessionGuard()
