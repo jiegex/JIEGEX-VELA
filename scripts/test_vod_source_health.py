@@ -34,6 +34,8 @@ class SourceHealthStagesTest(unittest.TestCase):
         self.assertEqual(result["mediaSampleStatus"], "byte-range-readable")
         self.assertEqual(result["firstFrameStatus"], "not-tested")
         self.assertEqual(result["verificationStatus"], "media-sample-readable")
+        self.assertEqual(result["grade"], "B")
+        self.assertEqual(result["samplePlaybackChecks"][0]["grade"], "B")
         media.assert_called_once()
 
     @patch.object(health, "fetch", return_value=(0, "", None, 5))
@@ -42,6 +44,7 @@ class SourceHealthStagesTest(unittest.TestCase):
         self.assertEqual(result["configStatus"], "unreachable")
         self.assertEqual(result["samplePlaybackStatus"], "not-tested")
         self.assertEqual(result["verificationStatus"], "list-unavailable-or-invalid")
+        self.assertEqual(result["grade"], "C", "a single timeout is not enough to permanently delete a source")
 
     @patch.object(health, "fetch", return_value=(200, "application/json", {"list": []}, 5))
     def test_reachable_but_empty_list_is_not_playable(self, _fetch):
@@ -72,6 +75,16 @@ class SourceHealthStagesTest(unittest.TestCase):
         self.assertEqual(result["verificationStatus"], "media-sample-not-readable")
         self.assertEqual(result["playbackUrlStatus"], "present")
         self.assertEqual(result["samplePlaybackStatus"], "not-tested")
+        self.assertEqual(result["grade"], "C")
+
+    def test_A_requires_a_real_first_frame_not_byte_range(self):
+        self.assertEqual(health.source_grade({"firstFrameStatus": "verified", "samplePlaybackStatus": "first-frame-verified"} )[0], "A")
+        self.assertEqual(health.source_grade({"mediaSampleStatus": "byte-range-readable"})[0], "B")
+
+    def test_D_requires_an_explicit_not_found_response(self):
+        self.assertEqual(health.source_grade({"configStatus": "unreachable", "httpStatus": 404})[0], "D")
+        self.assertEqual(health.source_grade({"configStatus": "unreachable", "httpStatus": 403})[0], "C")
+        self.assertEqual(health.source_grade({"configStatus": "unreachable", "httpStatus": 0})[0], "C")
 
 
 if __name__ == "__main__":

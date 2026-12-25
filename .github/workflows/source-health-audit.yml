@@ -34,8 +34,18 @@ jobs:
           import json
           from pathlib import Path
           data = json.loads(Path("sources/vod.json").read_text(encoding="utf-8"))
+          from scripts.build_vod_sources import source_grade
           assert data["probeEnvironment"]["region"] == "not-assumed"
           assert data["probeEnvironment"]["firstFrameTesting"].startswith("not-performed")
+          grade_records = list(data.get("publicCmsApis", [])) + list(data["providers"])
+          grade_records += [site for provider in data["providers"] for site in provider.get("candidatePool", [])]
+          for record in grade_records:
+              assert record.get("grade") in {"A", "B", "C", "D"}, f"missing source grade: {record.get('name')}"
+              assert record["grade"] == source_grade(record)[0], f"grade does not match evidence: {record.get('name')}"
+              if record["grade"] == "A":
+                  assert record["firstFrameStatus"] == "verified" and record["samplePlaybackStatus"] == "first-frame-verified"
+              if record["grade"] == "B":
+                  assert record["mediaSampleStatus"] == "byte-range-readable" or record.get("mediaReadableSites", 0) > 0 or record.get("verified") is True
           for provider in data["providers"]:
               assert provider["verifiedSites"] == 0, "byte probes must not count as first-frame verification"
               assert provider["samplePlaybackStatus"] == "not-tested"
@@ -44,6 +54,16 @@ jobs:
               for candidate in provider["candidatePool"]:
                   assert candidate["samplePlaybackStatus"] == "not-tested"
                   assert candidate["firstFrameStatus"] == "not-tested"
+          grade_counts = {grade: sum(1 for record in grade_records if record["grade"] == grade) for grade in ("A", "B", "C", "D")}
+          sample_checks = [check for record in grade_records for check in record.get("samplePlaybackChecks", [])]
+          for check in sample_checks:
+              assert check.get("grade") in {"B", "C", "D"}
+              if check["grade"] == "B":
+                  assert check.get("verified") is True
+              if check["grade"] == "D":
+                  assert int(check.get("httpStatus") or 0) in (404, 410)
+          sample_grade_counts = {grade: sum(1 for check in sample_checks if check["grade"] == grade) for grade in ("B", "C", "D")}
+          print({"A/B/C/D source-entry counts": grade_counts, "B/C/D media-sample counts": sample_grade_counts})
           print({
               "provider_configs_reachable": sum(p["configStatus"] == "reachable" for p in data["providers"]),
               "candidate_sites": sum(p["candidateSites"] for p in data["providers"]),

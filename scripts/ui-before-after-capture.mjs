@@ -62,6 +62,11 @@ async function capture(side,base,viewport,pageName){
   await page.locator('.channel-card').first().waitFor({state:'visible',timeout:7000})
  }else if(['vod','vod-detail','vod-playback','vod-playback-failure'].includes(pageName)){
   await page.locator('.floating-dock [data-home-page="影视点播"]').click()
+  if(side==='after'){
+   await page.locator('[data-vod-source-switch]').selectOption('backup')
+   await page.locator('.vod-category-menu [data-vod-group]').first().waitFor({state:'visible',timeout:7000})
+   await page.locator('.vod-category-menu [data-vod-group]').first().click()
+  }
   await page.locator('.vod-card').first().waitFor({state:'visible',timeout:12000})
   if(['vod-detail','vod-playback','vod-playback-failure'].includes(pageName)){
    await page.locator('.vod-card').first().click()
@@ -95,7 +100,7 @@ async function capture(side,base,viewport,pageName){
   liveSidebarWidth:document.querySelector('#live-sidebar')?.getBoundingClientRect().width||0,
   sportsSidebarDisplay:getComputedStyle(document.querySelector('#live-sidebar')||document.body).display,
   sportsCardHeight:document.querySelector('.channel-card')?.getBoundingClientRect().height||0,
-  posterWallPadding:parseFloat(getComputedStyle(document.querySelector('.daily-catalog-wall')||document.body).paddingBottom)||0,
+  staticPosterWallPresent:!!document.querySelector('.daily-catalog-wall'),vodCardCount:document.querySelectorAll('.vod-card').length,
   playbackMessageVisible:!!document.querySelector('#player-message')&&getComputedStyle(document.querySelector('#player-message')).display!=='none'&&document.querySelector('#player-message').getBoundingClientRect().width>0,
   playbackMessage:document.querySelector('#player-message')?.textContent||'',
   playbackStatus:document.querySelector('#live-playback-dock .live-status')?.textContent||'',

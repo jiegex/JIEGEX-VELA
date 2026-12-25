@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { BUILTIN_BROWSE_SOURCES, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
+import { BUILTIN_BROWSE_SOURCES, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, gradeVodSource, mergeDuplicateVodItems, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
 import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 
 test('CMS V10 categories are read from class and class_list',()=>{
@@ -34,28 +34,51 @@ test('source board classification follows real category metadata before source l
   assert.equal(classifyBoard('标准 CMS 源'),'影视点播')
 })
 
-test('source health panel separates readable bytes from real first-frame verification',()=>{
+test('source health panel reports A/B/C/D without promoting byte reads to A',()=>{
   const html=renderSourceHealthPanel({
     probeEnvironment:{kind:'github-hosted-runner',region:'not-assumed',firstFrameTesting:'not-performed',networkIdentity:'not-collected'},
-    publicCmsApis:[{name:'公开接口 A',categoryStatus:'readable',detailStatus:'readable',playbackUrlStatus:'present',mediaSampleStatus:'not-readable',firstFrameStatus:'not-tested',samplePlaybackStatus:'not-tested'}],
+    publicCmsApis:[{name:'公开接口 C',api:'https://cms-c.example/api',categoryStatus:'readable',detailStatus:'readable',playbackUrlStatus:'present',mediaSampleStatus:'not-readable',firstFrameStatus:'not-tested',samplePlaybackStatus:'not-tested',samplePlaybackChecks:[{url:'https://media.example/dead.m3u8',httpStatus:404,verified:false}]}],
     providers:[{
       name:'东篱线路配置',configStatus:'reachable',candidateSites:4,categoryReadableSites:4,
       detailReadableSites:4,playbackUrlSites:4,mediaReadableSites:1,verifiedSites:0,
       samplePlaybackStatus:'not-tested',firstFrameStatus:'not-tested',
       candidatePool:[{
-        name:'候选站点 A',verificationStatus:'media-sample-readable',
-        categoryStatus:'readable',detailStatus:'readable',playbackUrlStatus:'present',
-        mediaSampleStatus:'byte-range-readable',samplePlaybackStatus:'not-tested',firstFrameStatus:'not-tested'
+        name:'候选站点 B',api:'https://360zy.com/api.php/seaxml/vod/',status:'online',cookieFree:true,
+        verificationStatus:'media-sample-readable',categoryStatus:'readable',detailStatus:'readable',
+        playbackUrlStatus:'present',mediaSampleStatus:'byte-range-readable',
+        samplePlaybackStatus:'not-tested',firstFrameStatus:'not-tested'
       }]
     }]
   })
-  assert.match(html,/播放来源说明/)
-  assert.match(html,/公开候选来源 1/)
-  assert.match(html,/播放待确认/)
-  assert.match(html,/已确认可播放 0/)
-  assert.match(html,/已经确认可播放的来源/)
-  assert.doesNotMatch(html,/地区未假定|未采集网络身份/)
-  assert.doesNotMatch(html,/真实首帧|媒体字节样本|分类可读|详情可读|首帧验证/)
+  assert.match(html,/播放来源分级/)
+  assert.match(html,/A 0 · B 1 · C 1 · D 0 · 死链样本 1/)
+  assert.match(html,/B级备用候选/)
+  assert.match(html,/C级异常隐藏/)
+  assert.match(html,/真实首帧验证后上墙/)
+  assert.doesNotMatch(html,/已确认可播放 1/)
+})
+
+test('source grading requires a real first frame for A and byte-readable evidence for B',()=>{
+  assert.equal(gradeVodSource({firstFrameStatus:'verified',samplePlaybackStatus:'first-frame-verified'}),'A')
+  assert.equal(gradeVodSource({mediaSampleStatus:'byte-range-readable',categoryStatus:'readable',detailStatus:'readable',playbackUrlStatus:'present'}),'B')
+  assert.equal(gradeVodSource({configStatus:'unreachable',httpStatus:403}),'C')
+  assert.equal(gradeVodSource({configStatus:'unreachable',httpStatus:404}),'D')
+  assert.equal(gradeVodSource({requires_spider_jar:true}),'C')
+})
+
+test('cross-source duplicate titles merge routes while preserving year and episode identity',()=>{
+  const merged=mergeDuplicateVodItems([
+    {title:'测试电影（2024） 1080P',year:'2024',group:'电影',source:'来源 A',grade:'B',episodes:[{name:'主线 · 第1集',url:'https://a.example/ep1.m3u8'}]},
+    {title:'测试电影 2024 HD',year:'2024',group:'电影',source:'来源 B',grade:'B',episodes:[{name:'主线 · 第1集',url:'https://b.example/ep1.m3u8'}]},
+    {title:'测试电影 2023',year:'2023',group:'电影',source:'来源 C',grade:'B',episodes:[{name:'主线 · 第1集',url:'https://c.example/ep1.m3u8'}]}
+  ])
+  assert.equal(merged.length,2)
+  const joined=merged.find(item=>item.year==='2024')
+  assert.equal(joined.sourceCount,2)
+  assert.equal(joined.episodes.length,2)
+  assert.ok(joined.episodes.some(ep=>ep.name.startsWith('来源 A · ')))
+  assert.ok(joined.episodes.some(ep=>ep.name.startsWith('来源 B · ')))
+  assert.equal(joined.verificationLabel,'B级备用候选 · 首帧待实测')
 })
 
 test('built-in source catalogue only admits real first-frame-verified cookie-free APIs', async()=>{
@@ -86,9 +109,9 @@ test('built-in sources are listed first without hiding imported sources',()=>{
 })
 
 test('default VOD browse candidates mirror the currently eligible HTTPS-audited catalogue entries',()=>{
-  const eligibleUpstreams=(sourceCatalog.providers||[]).flatMap(provider=>(provider.candidatePool||[])).filter(source=>source.api&&new URL(source.api).protocol==='https:'&&['360zy.com','cj.lziapi.com'].includes(new URL(source.api).hostname)&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.status==='candidate').map(source=>source.api).sort()
+  const eligibleUpstreams=(sourceCatalog.providers||[]).flatMap(provider=>(provider.candidatePool||[])).filter(source=>source.api&&new URL(source.api).protocol==='https:'&&['360zy.com','cj.lziapi.com'].includes(new URL(source.api).hostname)&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&['candidate','online'].includes(source.status)&&source.mediaSampleStatus==='byte-range-readable').map(source=>source.api).sort()
   assert.deepEqual(BUILTIN_BROWSE_SOURCES.map(source=>source.upstreamApi).sort(),eligibleUpstreams)
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.api.startsWith('/vod-source/')))
-  assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.firstFrameStatus==='pending-local-device'&&source.browseOnly===true))
+  assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.grade==='B'&&source.firstFrameStatus==='pending-local-device'&&source.browseOnly===true))
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.upstreamApi.startsWith('https://')))
 })

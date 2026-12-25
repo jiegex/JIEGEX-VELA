@@ -3,27 +3,27 @@ import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 import { describeBrowserFetchFailure } from './browser-media-errors.js'
 
 const STORE_KEY = 'vela-vod-local-sources'
-let dailyCatalogPromise
 let sourceAccessNotice=''
-async function loadDailyCatalog(){
-  if(!dailyCatalogPromise)dailyCatalogPromise=fetch('/data/daily-catalog.json',{headers:{Accept:'application/json'}}).then(response=>{if(!response.ok)throw new Error('每日目录读取失败：HTTP '+response.status);return response.json()}).then(payload=>payload?.categories&&typeof payload.categories==='object'?payload:null).catch(error=>{dailyCatalogPromise=null;throw error})
-  return dailyCatalogPromise
+
+export function gradeVodSource(source={}) {
+  if(source.firstFrameStatus==='verified'&&source.samplePlaybackStatus==='first-frame-verified')return 'A'
+  const status=Number(source.httpStatus||0)
+  if([404,410].includes(status)&&(source.url||source.configStatus==='unreachable'||source.status==='unavailable'))return 'D'
+  if(source.requires_spider_jar)return 'C'
+  if(source.verified===true||source.mediaSampleStatus==='byte-range-readable'||Number(source.mediaReadableSites||0)>0)return 'B'
+  return 'C'
 }
-const DAILY_CATALOG_LABELS=['电影','电视剧','综艺','动漫','短剧']
-function renderDailyCatalogWall(categories,active='电影'){
-  const tabs=DAILY_CATALOG_LABELS.map(name=>'<button type="button" data-daily-category="'+name+'" class="'+(name===active?'active':'')+'">'+name+' <small>'+((categories[name]||[]).length)+'</small></button>').join('')
-  const rows=(categories[active]||[]).map(item=>'<article class="daily-catalog-card"><div class="daily-catalog-poster">'+(item.poster?'<img loading="lazy" decoding="async" src="'+esc(item.poster)+'" alt="">':'<span>VELA</span>')+'<small>播放待验证</small></div><b title="'+esc(item.title)+'">'+esc(item.title)+'</b><span>'+esc(item.year||'')+(item.rating?' · ★ '+esc(item.rating):'')+'</span></article>').join('')
-  return '<section class="daily-catalog-wall"><header><div><h3>每日精选目录</h3><p>目录资料可浏览；尚无对应播放地址或首帧验证，不代表当前可播放。</p></div><span>每日更新</span></header><nav class="daily-catalog-tabs" aria-label="每日目录分类">'+tabs+'</nav><div class="daily-catalog-grid">'+(rows||'<p class="vod-empty-inline">当前分类暂无目录资料。</p>')+'</div></section>'
-}
-// Only sources with an explicit real-device first-frame verification become built-in defaults.
+
+// Only a real first-frame verification may enter the default playable source list.
 const verifiedBuiltinRows = [
   ...(sourceCatalog.publicCmsApis || []),
   ...(sourceCatalog.providers || []).flatMap(provider => (provider.sites || []).map(site => ({ ...site, name: site.name + ' · ' + provider.name }))),
-].filter(source => source.samplePlaybackStatus === 'first-frame-verified' && source.firstFrameStatus === 'verified' && source.api && source.cookieFree === true)
-export const BUILTIN_DEFAULT_SOURCES = verifiedBuiltinRows.map(source => ({id:'builtin-'+source.api,type:'cms',name:source.name,api:source.api,board:/短剧|微短剧/.test(source.name||'')?'短剧':'影视点播',boardExplicit:true,builtin:true}))
-// Interface-audited candidates are browseable; their first frame is not verified.
+].filter(source => gradeVodSource(source)==='A' && source.api && source.cookieFree === true)
+export const BUILTIN_DEFAULT_SOURCES = verifiedBuiltinRows.map(source => ({id:'builtin-'+source.api,type:'cms',name:source.name,api:source.api,board:/短剧|微短剧/.test(source.name||'')?'短剧':'影视点播',boardExplicit:true,builtin:true,grade:'A'}))
+
+// B-grade candidates are byte-range-readable backups, never default wall entries.
 const browseCandidateRows=(sourceCatalog.providers||[]).flatMap(provider=>(provider.candidatePool||[]).map(site=>({...site,name:site.name+' · '+provider.name})))
-export const BUILTIN_BROWSE_SOURCES=browseCandidateRows.filter(source=>source.api&&new URL(source.api).protocol==='https:'&&['360zy.com','cj.lziapi.com'].includes(new URL(source.api).hostname)&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.status==='candidate').map(source=>({id:'browse-'+source.api,type:'cms',name:source.name,api:'/vod-source/'+(new URL(source.api).hostname==='360zy.com'?'360':'quantum'),upstreamApi:source.api,board:'影视点播',boardExplicit:true,builtin:true,browseOnly:true,firstFrameStatus:'pending-local-device'}))
+export const BUILTIN_BROWSE_SOURCES=browseCandidateRows.filter(source=>source.api&&new URL(source.api).protocol==='https:'&&['360zy.com','cj.lziapi.com'].includes(new URL(source.api).hostname)&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&['candidate','online'].includes(source.status)&&source.mediaSampleStatus==='byte-range-readable'&&gradeVodSource(source)==='B').map(source=>({id:'browse-'+source.api,type:'cms',name:source.name,api:'/vod-source/'+(new URL(source.api).hostname==='360zy.com'?'360':'quantum'),upstreamApi:source.api,board:'影视点播',boardExplicit:true,builtin:true,browseOnly:true,grade:'B',gradeReason:source.gradeReason||'media-byte-range-readable; first-frame-not-tested',firstFrameStatus:'pending-local-device'}))
 export function combineSourceOptions(builtins=[], imported=[]) {
   return [...builtins, ...imported]
 }
@@ -201,7 +201,7 @@ async function cmsGroups(source) {
         try { episodes = extractCmsEpisodes(await fetchJson(cmsApiUrl(source.api,{ac:'detail',ids:id}))) } catch { return null }
       }
       if (!episodes.length) return null
-      return {id:String(row.vod_id??row.id??episodes[0].url),title:String(row.vod_name??row.title??'未命名影片'),year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',poster:httpUrl(row.vod_pic??row.pic),description:String(row.vod_content??row.vod_blurb??row.description??''),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),cast:String(row.vod_actor??row.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(row.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(row.vod_pic_slide??row.backdrop??row.vod_pic??row.pic),source:source.name,episodes,group:category.name,browseOnly:!!source.browseOnly,verificationLabel:source.browseOnly?'播放状态待确认':'已验证播放',fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
+      return {id:String(row.vod_id??row.id??episodes[0].url),title:String(row.vod_name??row.title??'未命名影片'),year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',poster:httpUrl(row.vod_pic??row.pic),description:String(row.vod_content??row.vod_blurb??row.description??''),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),cast:String(row.vod_actor??row.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(row.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(row.vod_pic_slide??row.backdrop??row.vod_pic??row.pic),source:source.name,episodes,group:category.name,browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),verificationLabel:source.grade==='A'?'A级实测可播':(source.grade==='B'||source.browseOnly?'B级备用候选 · 首帧待实测':'本机来源 · 首帧待实测'),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
     })
     return resolved.filter(Boolean)
   }))
@@ -304,6 +304,49 @@ function renderGuide(message,detail='') {
 function renderSourceCards(items) {
   if(!items.length)return '<p class="vod-empty-inline">当前分组没有解析到携带真实播放地址的内容。</p>'
   return '<div class="vod-grid">'+items.map((item,index)=>'<button type="button" class="vod-card" data-vod-item="'+index+'" aria-label="查看 '+esc(item.title)+' 详情"><span class="vod-poster">'+(item.poster?'<img loading="lazy" src="'+esc(item.poster)+'" alt="">':'<span class="vod-fallback">VELA</span>')+'</span><b class="vod-card-title" title="'+esc(item.title)+'">'+esc(item.title)+'</b><small class="vod-verification-label">'+esc(item.verificationLabel||'待本机首帧验证')+'</small></button>').join('')+'</div>'
+}
+
+function normalizeVodTitle(value){
+  return String(value||'').normalize('NFKC').toLocaleLowerCase()
+    .replace(/【[^】]*】|\[[^\]]*\]|（[^）]*）|\([^)]*\)/g,' ')
+    .replace(/(?:19|20)\d{2}/g,'').replace(/4k|2160p|1080p|720p|fhd|hdr|hd|蓝光|高清|超清|国语|中字|完整版/gi,'')
+    .replace(/[^a-z0-9\u4e00-\u9fff]/g,'')
+}
+export function mergeDuplicateVodItems(items=[]){
+  const merged=new Map()
+  for(const item of items){
+    const titleKey=normalizeVodTitle(item.title)
+    if(!titleKey)continue
+    const year=String(item.year||'').match(/\d{4}/)?.[0]||''
+    const group=normalizeVodTitle(item.group||'')
+    const sourceNames=String(item.source||'本机来源').split(' / ').map(name=>name.trim()).filter(Boolean)
+    const sourceName=sourceNames[0]||'本机来源'
+    const key=titleKey+'|'+(year||('source:'+sourceName))+'|'+group
+    const sourceGrade=item.grade||(item.browseOnly?'B':undefined)
+    const prefixed=(item.episodes||[]).filter(ep=>httpUrl(ep.url)).map(ep=>{
+      const raw=String(ep.name||'默认线路')
+      const prefix=sourceName+' · '
+      return {...ep,name:item.episodesHaveSourcePrefix||raw.startsWith(prefix)?raw:prefix+raw}
+    })
+    const current=merged.get(key)
+    if(!current){
+      merged.set(key,{...item,episodes:prefixed,episodesHaveSourcePrefix:true,_sourceNames:[...sourceNames],grade:sourceGrade})
+      continue
+    }
+    for(const name of sourceNames)if(!current._sourceNames.includes(name))current._sourceNames.push(name)
+    const seenUrls=new Set(current.episodes.map(ep=>String(ep.url)))
+    for(const episode of prefixed)if(!seenUrls.has(String(episode.url))){current.episodes.push(episode);seenUrls.add(String(episode.url))}
+    for(const field of ['poster','backdrop','description','synopsis','director','actors','cast','year'])if(!current[field]&&item[field])current[field]=item[field]
+    if(sourceGrade==='A')current.grade='A'
+    else if(sourceGrade==='B'&&current.grade!=='A')current.grade='B'
+    current.fallbackUrls=[...new Set([...(current.fallbackUrls||[]),...(item.fallbackUrls||[])])]
+  }
+  return [...merged.values()].map(item=>{
+    const names=item._sourceNames||[]
+    const grade=item.grade||'C'
+    const { _sourceNames,...result }=item
+    return {...result,source:names.join(' / '),sourceCount:names.length,episodesHaveSourcePrefix:true,verificationLabel:grade==='A'?'A级实测可播':(grade==='B'?'B级备用候选 · 首帧待实测':'本机来源 · 首帧待实测')}
+  })
 }
 function openEpisodePicker(root,item) {
   const old=root.querySelector('.vod-detail-overlay');old?.remove()
@@ -418,55 +461,53 @@ async function parseAndSaveImport({url='',content='',filename='',name='',forcedT
 export function renderSourceHealthPanel(catalog=sourceCatalog) {
   const providers=Array.isArray(catalog?.providers)?catalog.providers:[]
   const publicApis=Array.isArray(catalog?.publicCmsApis)?catalog.publicCmsApis:[]
-  const readyProviders=providers.filter(provider=>provider.firstFrameStatus==='verified'&&provider.samplePlaybackStatus==='first-frame-verified').length
-  const candidateCount=providers.reduce((sum,provider)=>sum+Number(provider.candidateSites||0),0)
-  const firstFrames=providers.reduce((sum,provider)=>sum+Number(provider.verifiedSites||0),0)
-  const stageLabel=provider=>{
-    if(provider.firstFrameStatus==='verified'&&provider.samplePlaybackStatus==='first-frame-verified')return '已确认可播放'
-    if(provider.requires_spider_jar)return '当前未启用'
-    return '播放待确认'
-  }
-  const candidateLabel=site=>{
-    if(site.verificationStatus==='first-frame-verified'&&site.firstFrameStatus==='verified')return '已确认可播放'
-    if(['detail-unavailable-or-invalid','detail-empty','detail-has-no-playback-url','list-unavailable-or-invalid','list-empty'].includes(site.verificationStatus))return '暂不可用'
-    return '播放待确认'
-  }
+  const gradeLabel=grade=>({A:'A级实测出画',B:'B级备用候选',C:'C级异常隐藏',D:'D级失效剔除'}[grade]||'C级异常隐藏')
+  const gradeRecords=[
+    ...publicApis,
+    ...providers.flatMap(provider=>(provider.candidatePool||[])),
+    ...providers.filter(provider=>!(provider.candidatePool||[]).length)
+  ]
+  const sampleChecks=gradeRecords.flatMap(record=>record.samplePlaybackChecks||[])
+  const deadSampleCount=sampleChecks.filter(check=>gradeVodSource(check)==='D').length
+  const rank={A:4,B:3,C:2,D:1}
+  const unique=new Map()
+  gradeRecords.forEach((record,index)=>{
+    const key=String(record.api||record.configUrl||record.name||('candidate-'+index)).trim().toLowerCase()
+    const previous=unique.get(key)
+    if(!previous||rank[gradeVodSource(record)]>rank[gradeVodSource(previous)])unique.set(key,record)
+  })
+  const counts={A:0,B:0,C:0,D:0}
+  for(const record of unique.values())counts[gradeVodSource(record)]++
+  const stageLabel=provider=>gradeLabel(gradeVodSource(provider))
+  const candidateLabel=site=>gradeLabel(gradeVodSource(site))
   const providerRows=providers.map(provider=>{
     const pool=Array.isArray(provider.candidatePool)?provider.candidatePool:[]
     const candidates=pool.map(site=>'<li><b>'+esc(site.name||'未命名来源')+'</b><span>'+esc(candidateLabel(site))+'</span></li>').join('')
     return '<li class="vod-health-provider"><div><b>'+esc(provider.name||'未命名来源')+'</b><span>'+esc(stageLabel(provider))+'</span></div>'+(candidates?'<ul class="vod-health-candidates">'+candidates+'</ul>':'')+'</li>'
   }).join('')
-  const publicRows=publicApis.map(api=>{
-    const label=api.firstFrameStatus==='verified'&&api.samplePlaybackStatus==='first-frame-verified'?'已确认可播放':'播放待确认'
-    return '<li><b>'+esc(api.name||'公开候选来源')+'</b><span>'+esc(label)+'</span></li>'
-  }).join('')
-  const pending=Math.max(0,candidateCount-firstFrames)
-  return '<details class="vod-source-health"><summary><span>播放来源说明</span><small>已确认可播放 '+firstFrames+' · 待确认候选 '+pending+' · 公开候选来源 '+publicApis.length+'</small></summary><div class="vod-source-health-body"><p>VELA 会优先尝试已经确认可播放的来源；遇到播放失败会自动尝试其他可用线路。尚未完成实际播放验证的来源不会被当成已验证。</p><ul class="vod-health-providers">'+(providerRows||'<li>暂无来源记录。</li>')+'</ul>'+(publicRows?'<h4>其他候选来源</h4><ul class="vod-health-public">'+publicRows+'</ul>':'')+'</div></details>'
+  const publicRows=publicApis.map(api=>'<li><b>'+esc(api.name||'公开候选来源')+'</b><span>'+esc(gradeLabel(gradeVodSource(api)))+'</span></li>').join('')
+  return '<details class="vod-source-health"><summary><span>播放来源分级</span><small>A '+counts.A+' · B '+counts.B+' · C '+counts.C+' · D '+counts.D+' · 死链样本 '+deadSampleCount+'</small></summary><div class="vod-source-health-body"><p>A 级只在真实首帧验证后上墙；B 级只作为备用候选；C 级隐藏；D 级失效剔除。HTTP 200、接口非空或媒体字节可读都不能代替真实首帧。</p><ul class="vod-health-providers">'+(providerRows||'<li>暂无来源记录。</li>')+'</ul>'+(publicRows?'<h4>公开 CMS 候选来源</h4><ul class="vod-health-public">'+publicRows+'</ul>':'')+'</div></details>'
 }
 
 export function mountVodCatalog(category,root) {
   if(root.dataset.vodMounted===category){root._velaRefreshVodCatalog?.();if(window.velaPendingVodDetail&&typeof window.velaOpenVodDetail==='function'){const pending=window.velaPendingVodDetail;window.velaPendingVodDetail=null;window.velaOpenVodDetail(pending)}return}
   root._velaAbortController?.abort();root._velaQrUnsubscribe?.();root.dataset.qrListener='';window.velaWindow?.stopLanSourceTransfer?.();root.dataset.vodMounted=category
   const abortController=new AbortController();root._velaAbortController=abortController
-  root.innerHTML='<div class="vod-source-toolbar"><div class="vod-source-discovery"><label class="vod-search-box"><span aria-hidden="true">⌕</span><input type="search" data-vod-search placeholder="搜索片名 / 演员 / 年份" aria-label="搜索当前片单"></label><label class="vod-source-switch-wrap"><span>当前源</span><select data-vod-source-switch aria-label="切换当前影视源"><option value="all">全部已导入来源</option><option value="none">尚未添加来源</option></select></label></div><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 添加来源</button></div></div><div data-vod-source-health></div><p class="vod-compat-notice" data-vod-compat-notice hidden></p><div class="vod-category-menu" role="tablist" aria-label="当前生效源的真实分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div><div class="daily-catalog-host" aria-live="polite"></div>'+sourceFormMarkup()+qrDialogMarkup()
+  root.innerHTML='<div class="vod-source-toolbar"><div class="vod-source-discovery"><label class="vod-search-box"><span aria-hidden="true">⌕</span><input type="search" data-vod-search placeholder="搜索片名 / 演员 / 年份" aria-label="搜索当前片单"></label><label class="vod-source-switch-wrap"><span>当前源</span><select data-vod-source-switch aria-label="切换当前影视源"><option value="all">全部已导入来源</option><option value="none">尚未添加来源</option></select></label></div><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 添加来源</button></div></div><div data-vod-source-health></div><p class="vod-compat-notice" data-vod-compat-notice hidden></p><div class="vod-category-menu" role="tablist" aria-label="当前生效源的真实分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div>'+sourceFormMarkup()+qrDialogMarkup()
   root.querySelector('[data-vod-source-health]').innerHTML=renderSourceHealthPanel()
   root.parentElement?.classList.add('vod-experience-ready')
   window.velaOpenVodDetail=item=>openEpisodePicker(root,item)
   if(window.velaPendingVodDetail){const pending=window.velaPendingVodDetail;window.velaPendingVodDetail=null;Promise.resolve().then(()=>openEpisodePicker(root,pending))}
-  const menu=root.querySelector('.vod-category-menu'),status=root.querySelector('.vod-status'),content=root.querySelector('.vod-content-list'),dailyHost=root.querySelector('.daily-catalog-host')
+  const menu=root.querySelector('.vod-category-menu'),status=root.querySelector('.vod-status'),content=root.querySelector('.vod-content-list')
   const toolbar=root.querySelector('.vod-source-toolbar')
-  let dailyCategories={}
-  const dailyDefault=category==='电视剧'?'电视剧':category==='综艺'?'综艺':category==='动漫'?'动漫':category==='短剧'?'短剧':'电影'
-  loadDailyCatalog().then(data=>{dailyCategories=data.categories;dailyHost.innerHTML=renderDailyCatalogWall(dailyCategories,dailyDefault)}).catch(error=>{dailyHost.innerHTML='<p class="vod-empty-inline">每日目录暂不可用：'+esc(error.message)+'</p>'})
-  dailyHost.addEventListener('click',event=>{const tab=event.target.closest('[data-daily-category]');if(tab)dailyHost.innerHTML=renderDailyCatalogWall(dailyCategories,tab.dataset.dailyCategory)})
   const form=root.querySelector('.vod-import-panel'),qr=root.querySelector('.vod-qr-overlay')
   const showCatalogChrome=visible=>{toolbar.hidden=false;menu.hidden=!visible;status.hidden=false}
   let groups=[],selected=null,activeItems=[],qrStop=null,selectedSourceId=localStorage.getItem('vela-vod-active-source-'+category)||(BUILTIN_DEFAULT_SOURCES.find(source=>sourceForPage(source,category))?.id||'all')
   const sourceSelect=root.querySelector('[data-vod-source-switch]'),searchInput=root.querySelector('[data-vod-search]')
   const allScopedSources=()=>readSources().filter(source=>sourceForPage(source,category))
   const availableSources=()=>combineSourceOptions([...BUILTIN_DEFAULT_SOURCES,...BUILTIN_BROWSE_SOURCES].filter(source=>sourceForPage(source,category)),allScopedSources())
-  const scopedSources=()=>{const ordered=availableSources();return selectedSourceId==='all'?ordered:ordered.filter(source=>source.id===selectedSourceId)}
-  function syncSourceSwitch(){const sources=availableSources();if(selectedSourceId!=='all'&&!sources.some(source=>source.id===selectedSourceId))selectedSourceId='all';sourceSelect.innerHTML='<option value="all">'+(allScopedSources().length?'全部内置 + 已导入来源':'全部内置来源')+'</option>'+sources.map(source=>'<option value="'+esc(source.id)+'">'+esc(source.name||'本机源')+'</option>').join('');sourceSelect.value=selectedSourceId;sourceSelect.disabled=sources.length===0;if(!sources.length)sourceSelect.innerHTML='<option value="all">尚未添加来源</option>'}
+   const scopedSources=()=>{const ordered=availableSources();if(selectedSourceId==='backup')return ordered.filter(source=>source.grade==='B');if(selectedSourceId==='all')return ordered.filter(source=>source.grade==='A'||!source.builtin);return ordered.filter(source=>source.id===selectedSourceId)}
+   function syncSourceSwitch(){const sources=availableSources(),hasBackups=sources.some(source=>source.grade==='B');if(selectedSourceId==='backup'&&!hasBackups)selectedSourceId='all';if(selectedSourceId!=='all'&&selectedSourceId!=='backup'&&!sources.some(source=>source.id===selectedSourceId))selectedSourceId='all';sourceSelect.innerHTML='<option value="all">'+'全部 A 级已验证 + 本机来源'+'</option>'+(hasBackups?'<option value="backup">B 级备用候选（首帧待实测）</option>':'')+sources.map(source=>'<option value="'+esc(source.id)+'">'+esc((source.grade==='B'?'B级备用 · ':'')+(source.name||'本机源'))+'</option>').join('');sourceSelect.value=selectedSourceId;sourceSelect.disabled=sources.length===0;if(!sources.length)sourceSelect.innerHTML='<option value="all">尚未添加可用来源</option>'}
   function setStatus(message){status.textContent=message}
   function showForm(){form.hidden=false;form.querySelector('#vod-source-url')?.focus({preventScroll:true})}
   function hideForm(){form.hidden=true}
@@ -489,8 +530,8 @@ export function mountVodCatalog(category,root) {
   async function searchAcrossEnabledSources(){
     const query=searchInput.value.trim().toLocaleLowerCase(),token=++globalSearchToken
     if(!query){if(selected)await selectGroup(selected);return}
-    const sources=combineSourceOptions([...BUILTIN_DEFAULT_SOURCES,...BUILTIN_BROWSE_SOURCES],readSources())
-    setStatus('正在跨 '+sources.length+' 个启用来源、全部分类检索…')
+     const sources=scopedSources()
+     setStatus('正在跨 '+sources.length+' 个当前分级来源、全部分类检索…')
     content.innerHTML='<p class="vod-loading">正在检索全部启用来源与分类…</p>'
     const loaded=await Promise.allSettled(sources.map(groupsForSource))
     if(token!==globalSearchToken)return
@@ -500,16 +541,19 @@ export function mountVodCatalog(category,root) {
     const matches=[]
     rows.forEach((result,index)=>{if(result.status!=='fulfilled')return;for(const item of result.value){
       if(!Array.isArray(item.episodes)||!item.episodes.some(ep=>httpUrl(ep.url)))continue
-      if([item.title,item.year,item.group,item.source,allGroups[index].name].join(' ').toLocaleLowerCase().includes(query))matches.push({...item,source:item.source||allGroups[index].sourceName})
-    }})
-    activeItems=matches;content.innerHTML=renderSourceCards(matches);content.dataset.filteredCount=String(matches.length)
-    setStatus('跨源检索完成：'+matches.length+' 条匹配 · '+sources.length+' 个来源 · '+allGroups.length+' 个分类')
+       if([item.title,item.year,item.group,item.source,allGroups[index].name].join(' ').toLocaleLowerCase().includes(query)){
+         const sourceName=item.source||allGroups[index].sourceName||'备用来源'
+         matches.push({...item,source:sourceName})
+       }
+     }})
+     activeItems=mergeDuplicateVodItems(matches);content.innerHTML=renderSourceCards(activeItems);content.dataset.filteredCount=String(activeItems.length)
+     setStatus('跨源检索完成：'+activeItems.length+' 条去重结果 · '+sources.length+' 个当前分级来源 · '+allGroups.length+' 个分类')
   }
   async function selectGroup(group){
     selected=group;sourceAccessNotice='';renderGroups();content.innerHTML='<p class="vod-loading">正在从「'+esc(group.sourceName)+'」读取真实片单并核验播放地址…</p>';setStatus('正在加载分类：'+group.name)
     try{
       const items=await group.loader()
-      activeItems=items.filter(item=>Array.isArray(item.episodes)&&item.episodes.some(ep=>httpUrl(ep.url)))
+      activeItems=mergeDuplicateVodItems(items.filter(item=>Array.isArray(item.episodes)&&item.episodes.some(ep=>httpUrl(ep.url))))
       renderFilteredItems()
       if(sourceAccessNotice)content.insertAdjacentHTML('afterbegin','<p class="vod-source-access-notice">'+esc(sourceAccessNotice)+' 原生端直连能力需在目标设备单独验证。</p>')
       setStatus((activeItems.length?'已读取 '+activeItems.length+' 条带真实播放地址的内容 · '+group.sourceName:'该分类暂未返回带真实播放地址的内容')+(sourceAccessNotice?' · 当前使用缓存，浏览器访问受限':''))
@@ -522,8 +566,9 @@ export function mountVodCatalog(category,root) {
     if(!sources.length){
       showCatalogChrome(false)
       menu.innerHTML=''
-      content.innerHTML=renderGuide('正在连接默认影视片源','VELA 正在读取仓库中已通过分类与详情接口检查的候选源。候选影片可浏览；实际播放首帧必须由当前设备验证。')
-      setStatus('默认候选源正在检查；不会把未验证的首帧标记为已验证。')
+       const backupCount=availableSources().filter(source=>source.grade==='B').length
+       content.innerHTML=renderGuide(backupCount?'当前暂无 A 级实测可播片源':'当前没有已验证的影视来源',backupCount?'B 级备用候选已收进上方“B 级备用候选”选择器；切换后可手动试播，但不会冒充 A 级实测内容。':'请导入本机来源，或等待新的真实首帧验证结果。')
+       setStatus(backupCount?'当前 A 级来源为 0；B 级备用候选 '+backupCount+' 条，需手动选择。':'当前 A 级默认来源为 0。')
       return
     }
     showCatalogChrome(true)
@@ -554,22 +599,13 @@ export function mountVodCatalog(category,root) {
         const results=await Promise.allSettled(group.loaders.map(load=>load()))
         const failed=results.map((result,index)=>result.status==='rejected'?{error:result.reason,url:group.sourceUrls[index]}:null).filter(Boolean)
         if(failed.length){const notices=failed.map(item=>describeBrowserFetchFailure(item.error?.cause||item.error,item.url,location.origin));sourceAccessNotice=[...new Set([sourceAccessNotice,...notices].filter(Boolean))].join('；')}
-        const all=results.flatMap(result=>result.status==='fulfilled'?result.value:[])
-        if(!all.length&&failed.length)throw failed[0].error
-        const mergedItems=new Map()
-        all.forEach(item=>{
-          const titleKey=String(item.title||'').toLowerCase().replace(/[\s·•:：,，.。!！?？'"“”‘’()（）【】\[\]_-]/g,'')+'_'+String(item.year||'');const key=titleKey
-          if(!mergedItems.has(key))mergedItems.set(key,{...item,episodes:[...item.episodes],fallbackUrls:[...new Set([...(item.fallbackUrls||[]),item.episodes?.[0]?.url].filter(Boolean))]})
-          else{
-            const current=mergedItems.get(key)
-            const urls=new Set(current.episodes.map(episode=>episode.url))
-            item.episodes.forEach(episode=>{if(!urls.has(episode.url)){current.episodes.push(episode);urls.add(episode.url)}})
-            current.fallbackUrls=[...new Set([...(current.fallbackUrls||[]),...(item.fallbackUrls||[]),item.episodes?.[0]?.url].filter(Boolean))]
-            current.verificationLabel='待本机首帧验证'
-            current.source=[...new Set(String(current.source||'').split(' / ').concat(item.source||[]))].filter(Boolean).join(' / ')
-          }
-        })
-        return [...mergedItems.values()]
+         const all=results.flatMap((result,index)=>{
+           if(result.status!=='fulfilled')return []
+           const sourceName=group.sourceNames[index]||group.sourceName||'备用来源'
+           return result.value.map(item=>({...item,source:sourceName,episodes:(item.episodes||[]).map(ep=>({...ep,name:sourceName+' · '+String(ep.name||'默认线路')})),episodesHaveSourcePrefix:true}))
+         })
+         if(!all.length&&failed.length)throw failed[0].error
+         return mergeDuplicateVodItems(all)
       }}))
       .sort((a,b)=>categorySort(a.name)-categorySort(b.name)||a.name.localeCompare(b.name,'zh-CN'))
     if(!groups.length){
