@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T16:29:36.619755+00:00",
+  "generatedAt": "2026-12-25T00:42:39.135381+00:00",
   "sourcePolicy": "public-no-key; empty means upstream unavailable",
   "sources": {
     "movies": "Cinemeta public top catalogue",
@@ -222,7 +222,7 @@
         "id": "tt36408401",
         "title": "The Further Mis-Adventures of Cliff Booth",
         "poster": "https://images.metahub.space/poster/small/tt36408401/img",
-        "rating": "",
+        "rating": "7.7",
         "year": "2026",
         "overview": "Showcases more of Cliff Booth's backstory in his new role as a Hollywood fixer."
       },
