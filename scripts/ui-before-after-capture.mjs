@@ -45,6 +45,7 @@ async function capture(side,base,viewport,pageName){
    const cards=[...document.querySelectorAll('.channel-card')]
    return (player&&!player.hidden)||cards.some(card=>card.getClientRects().length>0&&getComputedStyle(card).visibility!=='hidden')
   },null,{timeout:10000})
+  await page.waitForTimeout(1200)
   if(!(await page.locator('#player-overlay').evaluate(el=>el.hidden))){
    for(let back=0;back<4&&!(await page.locator('#player-overlay').evaluate(el=>el.hidden));back++){
     await page.keyboard.press('Escape')
