@@ -158,7 +158,7 @@ def source_grade(record: dict[str, Any]) -> tuple[str, str]:
         return "B", "media-byte-range-readable; first-frame-not-tested"
     http_status = int(record.get("httpStatus") or 0)
     unreachable = record.get("configStatus") == "unreachable" or record.get("status") == "unavailable"
-    if unreachable and http_status in (404, 410):
+    if (unreachable or record.get("url")) and http_status in (404, 410):
         return "D", "endpoint-returned-404-or-410"
     if record.get("requires_spider_jar"):
         return "C", "requires-disabled-spider-or-jar"
@@ -427,6 +427,8 @@ def probe_media_url(url: str) -> dict[str, Any]:
             return finalize_grade({"url": url, "httpStatus": status, "contentType": content_type[:100],
                     "sampleBytes": len(sample), "verified": status in (200, 206) and valid,
                     "responseMs": int((time.monotonic() - started) * 1000)})
+    except urllib.error.HTTPError as error:
+        return finalize_grade({"url": url, "httpStatus": int(error.code or 0), "verified": False, "error": str(error)[:200]})
     except (urllib.error.URLError, TimeoutError, OSError, ValueError) as error:
         return finalize_grade({"url": url, "httpStatus": 0, "verified": False, "error": str(error)[:200]})
 
