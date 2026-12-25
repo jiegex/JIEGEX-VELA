@@ -305,6 +305,48 @@ function renderSourceCards(items) {
   if(!items.length)return '<p class="vod-empty-inline">当前分组没有解析到携带真实播放地址的内容。</p>'
   return '<div class="vod-grid">'+items.map((item,index)=>'<button type="button" class="vod-card" data-vod-item="'+index+'" aria-label="查看 '+esc(item.title)+' 详情"><span class="vod-poster">'+(item.poster?'<img loading="lazy" src="'+esc(item.poster)+'" alt="">':'<span class="vod-fallback">VELA</span>')+'</span><b class="vod-card-title" title="'+esc(item.title)+'">'+esc(item.title)+'</b><small class="vod-verification-label">'+esc(item.verificationLabel||'待本机首帧验证')+'</small></button>').join('')+'</div>'
 }
+
+function normalizeVodTitle(value){
+  return String(value||'').normalize('NFKC').toLocaleLowerCase()
+    .replace(/【[^】]*】|\[[^\]]*\]|（[^）]*）|\([^)]*\)/g,' ')
+    .replace(/4k|2160p|1080p|720p|fhd|hdr|蓝光|高清|超清|国语|中字|完整版/gi,'')
+    .replace(/[^a-z0-9\u4e00-\u9fff]/g,'')
+}
+export function mergeDuplicateVodItems(items=[]){
+  const merged=new Map()
+  for(const item of items){
+    const titleKey=normalizeVodTitle(item.title)
+    if(!titleKey)continue
+    const year=String(item.year||'').match(/\d{4}/)?.[0]||''
+    const group=normalizeVodTitle(item.group||'')
+    const sourceName=String(item.source||'本机来源')
+    const key=titleKey+'|'+(year||('source:'+sourceName))+'|'+group
+    const sourceGrade=item.grade||(item.browseOnly?'B':undefined)
+    const prefixed=(item.episodes||[]).filter(ep=>httpUrl(ep.url)).map(ep=>{
+      const raw=String(ep.name||'默认线路')
+      const prefix=sourceName+' · '
+      return {...ep,name:raw.startsWith(prefix)?raw:prefix+raw}
+    })
+    const current=merged.get(key)
+    if(!current){
+      merged.set(key,{...item,episodes:prefixed,_sourceNames:[sourceName],grade:sourceGrade})
+      continue
+    }
+    if(!current._sourceNames.includes(sourceName))current._sourceNames.push(sourceName)
+    const seenUrls=new Set(current.episodes.map(ep=>String(ep.url)))
+    for(const episode of prefixed)if(!seenUrls.has(String(episode.url))){current.episodes.push(episode);seenUrls.add(String(episode.url))}
+    for(const field of ['poster','backdrop','description','synopsis','director','actors','cast','year'])if(!current[field]&&item[field])current[field]=item[field]
+    if(sourceGrade==='A')current.grade='A'
+    else if(sourceGrade==='B'&&current.grade!=='A')current.grade='B'
+    current.fallbackUrls=[...new Set([...(current.fallbackUrls||[]),...(item.fallbackUrls||[])])]
+  }
+  return [...merged.values()].map(item=>{
+    const names=item._sourceNames||[]
+    const grade=item.grade||'C'
+    const { _sourceNames,...result }=item
+    return {...result,source:names.join(' / '),sourceCount:names.length,verificationLabel:grade==='A'?'A级实测可播':(grade==='B'?'B级备用候选 · 首帧待实测':'本机来源 · 首帧待实测')}
+  })
+}
 function openEpisodePicker(root,item) {
   const old=root.querySelector('.vod-detail-overlay');old?.remove()
   window.velaLastVodDetail=item
