@@ -211,6 +211,7 @@ try {
         assert.ok(await page.locator('#live-playback-dock').isVisible(),'Live playback Dock must return after re-entry')
         for(let back=0;back<6&&!(await page.locator('#player-overlay').evaluate(el=>el.hidden));back++){await page.keyboard.press('Escape');await page.waitForTimeout(100)}
         await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
+        await page.locator('#floating-dock').waitFor({state:'visible',timeout:1000})
         const browseDock=await page.locator('#floating-dock').boundingBox()
         const browseDockState=await page.locator('#floating-dock').evaluate(el=>({hidden:el.hidden,display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility,opacity:getComputedStyle(el).opacity,htmlClasses:[...document.documentElement.classList],parentId:el.parentElement?.id,parentDisplay:getComputedStyle(el.parentElement).display}))
         assert.ok(browseDock&&await page.locator('#floating-dock').isVisible()&&browseDock.width<=Math.min(820,viewport.width-16),`The compact six-item Dock must stay visible while browsing live channels: ${JSON.stringify({browseDock,visible:await page.locator('#floating-dock').isVisible(),browseDockState,viewport})}`)
