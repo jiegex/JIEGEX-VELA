@@ -45,10 +45,11 @@ async function capture(side,base,viewport,pageName){
    const cards=[...document.querySelectorAll('.channel-card')]
    return (player&&!player.hidden)||cards.some(card=>card.getClientRects().length>0&&getComputedStyle(card).visibility!=='hidden')
   },null,{timeout:10000})
-  if(!(await page.locator('.channel-card').first().isVisible().catch(()=>false))){
-   await page.locator('#player-overlay').waitFor({state:'visible',timeout:3000})
-   await page.keyboard.press('Escape')
-   await page.keyboard.press('Escape')
+  if(!(await page.locator('#player-overlay').evaluate(el=>el.hidden))){
+   for(let back=0;back<4&&!(await page.locator('#player-overlay').evaluate(el=>el.hidden));back++){
+    await page.keyboard.press('Escape')
+    await page.waitForTimeout(100)
+   }
    await page.locator('#player-overlay').waitFor({state:'hidden',timeout:5000})
   }
   await page.locator('#live-guide').waitFor({state:'visible',timeout:5000})
