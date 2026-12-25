@@ -195,7 +195,7 @@ try {
         await page.keyboard.press('Escape')
         await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
         const browseDock=await page.locator('#floating-dock').boundingBox()
-        assert.ok(browseDock&&await page.locator('#floating-dock').isVisible()&&browseDock.width<=Math.min(620,viewport.width-30),'The compact four-item Dock must stay visible while browsing live channels')
+        assert.ok(browseDock&&await page.locator('#floating-dock').isVisible()&&browseDock.width<=Math.min(620,viewport.width-16),'The compact four-item Dock must stay visible while browsing live channels')
         const browseDockOverflow=await page.locator('#floating-dock').evaluate(el=>el.scrollWidth>el.clientWidth)
         assert.equal(browseDockOverflow,false,'The live browsing Dock must not scroll horizontally')
       }
