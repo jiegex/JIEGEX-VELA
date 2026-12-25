@@ -305,7 +305,7 @@ try {
         assert.equal(await catalog.locator('.daily-catalog-card').count(),50,'Daily series poster wall must show all 50 entries')
         await catalog.locator('[data-daily-category="电影"]').click()
         assert.ok(await catalog.locator('.vod-card').count()>0,'Default audited CMS candidates must populate the poster wall in the deterministic fixture')
-        assert.ok((await catalog.innerText()).includes('待本机首帧验证'),'Browse-only candidate cards must disclose pending local first-frame verification')
+        assert.equal(await catalog.locator('.vod-verification-label').first().innerText(),'播放状态待确认','Browse-only candidate cards must disclose that playback is not yet verified')
          const posterWallPadding=await catalog.locator('.daily-catalog-wall').evaluate(el=>parseFloat(getComputedStyle(el).paddingBottom))
          assert.ok(posterWallPadding>=140,'The poster wall must reserve a bottom safety lane above the floating Dock')
         const title = catalog.locator('.vod-card-title').first()
