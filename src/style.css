@@ -2094,12 +2094,12 @@ html.live-page #live-view:not(.sports-view) .channel-play b{
   text-align:left!important;
 }
 
-/* VELA TV-only sidebar refinement: half-height sail, full labels and six clean rows.
+/* VELA TV-only sidebar refinement: natural-height sail, full labels and six clean rows.
    Scope intentionally excludes sports, the home Dock and every other page. */
 html.live-page #live-view:not(.sports-view) .live-guide{
   left:0!important;right:auto!important;top:auto!important;bottom:0!important;inset:auto auto 0 0!important;
   width:22vw!important;min-width:260px!important;max-width:23vw!important;
-  height:50vh!important;min-height:240px!important;max-height:52vh!important;
+  height:auto!important;min-height:0!important;max-height:calc(100vh - 12px)!important;
   padding:12px 14px 10px 12px!important;border:0!important;border-radius:0 24px 0 0!important;
   background:linear-gradient(145deg,rgba(247,251,250,.94),rgba(228,239,238,.88))!important;
   color:#294957!important;box-shadow:10px -8px 38px rgba(17,48,59,.14),inset 0 1px rgba(255,255,255,.72)!important;
@@ -2180,7 +2180,7 @@ html.live-page #live-view:not(.sports-view) .live-guide-edge .sail-fill{fill:rgb
 html.live-page.live-playback #live-view:not(.sports-view) .live-guide-edge .sail-fill{fill:rgba(7,20,34,.88)!important}
 html.live-page #live-view:not(.sports-view) .live-guide-edge .sail-glow{display:none!important}
 @media(max-width:760px){
-  html.live-page #live-view:not(.sports-view) .live-guide{width:94vw!important;min-width:0!important;max-width:94vw!important;height:50vh!important;min-height:240px!important;max-height:52vh!important;padding:10px 12px 8px 10px!important}
+  html.live-page #live-view:not(.sports-view) .live-guide{width:94vw!important;min-width:0!important;max-width:94vw!important;height:auto!important;min-height:0!important;max-height:calc(100vh - 10px)!important;padding:10px 12px 8px 10px!important}
   html.live-page #live-view:not(.sports-view) .live-layout{grid-template-columns:minmax(84px,29%) minmax(0,1fr)!important;gap:8px!important}
   html.live-page #live-view:not(.sports-view) .group-button{font-size:11px!important;min-height:29px!important;height:29px!important}
   html.live-page #live-view:not(.sports-view) .channel-card{height:38px!important;min-height:38px!important}
