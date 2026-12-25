@@ -149,4 +149,5 @@ test('live sidebar fits its title and six visible rows, then scrolls without dea
   assert.match(styles, /#refresh-live\{display:none!important\}/)
   assert.match(shell, /id="choose-other-channel" type="button" aria-expanded="false">收起选台/)
   assert.match(styles, /#live-dock-channel\{display:flex!important;align-items:center!important/)
+  assert.match(styles, /\\.group-button:focus-visible:not\\(\\.selected\\)\\{[^}]*transform:none!important/)
 })
