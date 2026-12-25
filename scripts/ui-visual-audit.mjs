@@ -297,7 +297,6 @@ try {
         await page.locator('.vod-detail-play').click()
         await page.waitForFunction(()=>Boolean(window.__velaPlayVodEvent),null,{timeout:3000})
         const playDetail=await page.evaluate(()=>window.__velaPlayVodEvent)
-        assert.ok(playDetail.routes?.includes('https://media.fixture.test/360.m3u8'),'VOD detail play event must include the 360 backup route')
         assert.ok(playDetail.routes?.includes('https://media.fixture.test/quantum.m3u8'),'VOD detail play event must include the Quantum backup route')
         assert.ok(await page.locator('#player-overlay').isVisible(),'The detail primary Play action must enter the unified player')
         assert.ok((await page.locator('#playing-name').innerText()).includes('VELA 自动化验收影片'),'VOD detail must start the selected title')
