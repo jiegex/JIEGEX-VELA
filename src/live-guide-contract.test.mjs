@@ -107,6 +107,9 @@ test("live guide compact rows and refresh affordance remain crisp on the sea-mis
   assert.ok(style.includes("color:#285d6d!important;"));
   assert.ok(style.includes("top:70px!important;"));
   assert.ok(style.includes("stroke-width:1px!important;"));
+  assert.match(style, /html\\.live-page #live-view:not\\(\\.sports-view\\) \\.live-guide\\{[^}]*height:auto!important/);
+  assert.doesNotMatch(style, /html\\.live-page #live-view:not\\(\\.sports-view\\) \\.live-guide\\{[^}]*height:50vh!important/);
+  assert.ok(style.includes('font-family:"Inter","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif!important'));
 });
 
 test("VOD catalogue disables JAR-backed guards and rechecks legacy source candidates", async () => {
