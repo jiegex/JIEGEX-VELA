@@ -1992,6 +1992,9 @@ html.live-page.live-dock-active #app > .floating-dock button:hover{
 html.live-page.playback-active:not(.player-main-dock-visible) #app > .floating-dock{
   opacity:0!important;visibility:hidden!important;pointer-events:none!important;
 }
+html.live-page:not(.playback-active) #app > .floating-dock{
+  display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:translateX(-50%)!important;
+}
 /* Full-screen playback: a thin single row, centered under the picture. */
 html.live-page.live-playback #player-overlay .player-top,
 html.live-page.live-playback #player-overlay .playback-brand{display:none!important}
