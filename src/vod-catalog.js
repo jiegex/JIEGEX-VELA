@@ -543,8 +543,7 @@ export function mountVodCatalog(category,root) {
       if(!Array.isArray(item.episodes)||!item.episodes.some(ep=>httpUrl(ep.url)))continue
        if([item.title,item.year,item.group,item.source,allGroups[index].name].join(' ').toLocaleLowerCase().includes(query)){
          const sourceName=item.source||allGroups[index].sourceName||'备用来源'
-         const episodes=(item.episodes||[]).map(ep=>({...ep,name:sourceName+' · '+String(ep.name||'默认线路')}))
-         matches.push({...item,source:sourceName,episodes,grade:item.grade||allGroups[index].sourceGrade})
+         matches.push({...item,source:sourceName})
        }
      }})
      activeItems=mergeDuplicateVodItems(matches);content.innerHTML=renderSourceCards(activeItems);content.dataset.filteredCount=String(activeItems.length)
