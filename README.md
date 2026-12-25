@@ -1,5 +1,7 @@
 # JIEGEX · VELA
 
+> 产品体验的永久根本原则：每轮开工前必读 [docs/00-永久核心根本-体验内功与普通人优先.md](docs/00-永久核心根本-体验内功与普通人优先.md)。复杂留给系统，简单留给用户。
+
 A TV-first personal entertainment client for Android TV, browser-based big screens and Windows browsers.
 
 ## Current foundation
