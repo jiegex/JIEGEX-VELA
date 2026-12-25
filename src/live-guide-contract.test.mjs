@@ -21,7 +21,7 @@ test("live guide preserves all five production channel groups on web and Android
   assert.ok(!android.includes("港澳频道"), "Android TV live guide must use the approved 国际频道 label");
   assert.match(web, /import \{ isSportsChannel, sportsCategory, sportsGroups \} from '\.\/sports-view\.js'/);
   assert.match(web, /channels\.filter\(c=>\(sportsPage\?isSportsChannel\(c\)&&sportsCategory\(c\)===selectedGroup:c\.group===selectedGroup\)/);
-  assert.match(web, /groups\.filter\(\(\[key\]\)=>!\['体育频道','赛事'\]\.includes\(key\)\)/);
+  assert.match(web, /const all=sportsPage\?sportsGroups:groups/);
   assert.match(web, /sportsOnly\?\[sports,live,/);
   assert.match(android, /loadedLiveChannels\.filter \{ it\.channel\.group == groups\.getOrNull\(position\) \}/);
   assert.match(web, /\['国际频道','国际频道'\]/);
@@ -128,4 +128,26 @@ test("VOD catalogue disables JAR-backed guards and rechecks legacy source candid
   assert.equal(guarded.requires_spider_jar, true);
   assert.equal(guarded.disabled_by_default, true);
   assert.ok(guarded.excludedPluginOrCookieSources > 0);
+});
+
+
+test("TV-only live sidebar keeps full category names and a single active champagne underline", () => {
+  assert.match(web, /\['体育频道','体育频道'\],\['赛事','赛事直播'\]/);
+  assert.ok(!web.includes("groupShortLabels[g[0]]"));
+  assert.match(web, /sportsPage\?g\[1\].*?:g\[1\]/);
+  assert.ok(web.includes('id="live-updated"'));
+  assert.ok(style.includes("#live-view:not(.sports-view) #live-updated"));
+  assert.match(style, /\.group-button\.selected::after/);
+  assert.match(style, /\.group-button:focus-visible/);
+  assert.match(style, /#live-view:not\(\.sports-view\) #channel-grid\{[\s\S]*grid-template-columns:minmax\(0,1fr\)[\s\S]*6 \* 40px/);
+  assert.match(style, /#live-view:not\(\.sports-view\) \.channel-card\{[\s\S]*height:40px!important/);
+  assert.match(style, /vector-effect:non-scaling-stroke/);
+  assert.match(web, /list\.scrollTo\(\{top:Math\.max\(0,list\.scrollTop\+rowRect\.top/);
+});
+
+
+test("TV-only channel focus and sail edge do not alter sports navigation", () => {
+  assert.ok(web.includes("if(currentPage!=='电视直播')return"));
+  assert.ok(style.includes("html.live-page #live-view:not(.sports-view) .live-guide-edge"));
+  assert.ok(style.includes("html.live-page #live-view:not(.sports-view) .live-guide-edge{"));
 });

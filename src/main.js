@@ -17,9 +17,9 @@ const SPORTS_URL = 'https://velatv.jiegex.workers.dev/sports.m3u'
 const lanLiveSourceConfig = createEmptyLanLiveSourceConfig()
 const groups = [
   ['央视频道','央视频道'],['卫视频道','卫视频道'],['国际频道','国际频道'],
-  ['体育频道','体育频道'],['赛事','赛事']
+  ['体育频道','体育频道'],['赛事','赛事直播']
 ]
-const groupShortLabels = {'央视频道':'央视','卫视频道':'卫视','国际频道':'国际','体育频道':'🏅 体育频道','赛事':'⚽ 赛事直播'}
+const groupShortLabels = {'体育频道':'🏅 体育频道','赛事':'⚽ 赛事直播'}
 function normalizeChannelName(value){
  let name=String(value||'').trim().replace(/\s+/g,'')
  name=name.replace(/(高清|超清|FHD|HD|4K|备用)$/i,'')
@@ -421,14 +421,14 @@ window.addEventListener('beforeunload',()=>{if(webDavSessionToken&&window.velaWi
 $('#go-live').addEventListener('click',()=>page('电视直播'))
 function render(){
  const sportsPage=currentPage==='体育赛事'
- const all=sportsPage?sportsGroups:groups.filter(([key])=>!['体育频道','赛事'].includes(key))
+ const all=sportsPage?sportsGroups:groups
  const list=channels.filter(c=>(sportsPage?isSportsChannel(c)&&sportsCategory(c)===selectedGroup:c.group===selectedGroup)&&(!$('#search').value||c.name.toLowerCase().includes($('#search').value.toLowerCase()))).sort((a,b)=>Number(favorites.has(b.name))-Number(favorites.has(a.name))||compareChannelNames(a.name,b.name))
- $('#group-list').innerHTML=all.map(g=>'<button class="group-button '+(selectedGroup===g[0]?'selected':'')+'" data-group="'+g[0]+'">'+(sportsPage?g[1]+' <small>'+channels.filter(c=>sportsCategory(c)===g[0]).length+'</small>':groupShortLabels[g[0]])+'</button>').join('')
+ $('#group-list').innerHTML=all.map(g=>'<button class="group-button '+(selectedGroup===g[0]?'selected':'')+'" data-group="'+g[0]+'">'+(sportsPage?g[1]+' <small>'+channels.filter(c=>sportsCategory(c)===g[0]).length+'</small>':g[1])+'</button>').join('')
  document.querySelectorAll('[data-group]').forEach(b=>b.addEventListener('click',()=>{selectedGroup=b.dataset.group;render()}))
  $('#group-title').textContent=(all.find(g=>g[0]===selectedGroup)||all[0])[1];$('#channel-count').textContent=list.length+' 个频道'
  $('#channel-grid').innerHTML=list.length?list.map(c=>'<div class="channel-card"><button class="channel-play" data-name="'+escapeHtml(c.name)+'" data-routes="'+encodeURIComponent(JSON.stringify(c.routes))+'"><span class="channel-logo"><span class="logo-fallback">'+escapeHtml(channelMark(c.name))+'</span>'+((c.logo||resolveChannelLogo(c.name))?'<img data-logo-src="'+escapeHtml(c.logo||resolveChannelLogo(c.name))+'" data-logo-fallback="'+escapeHtml(c.logo&&resolveChannelLogo(c.name)?resolveChannelLogo(c.name):'')+'" alt="" loading="lazy" decoding="async">':'')+'</span><b>'+escapeHtml(c.name)+'</b>'+'</button>'+(sportsPage&&c.routes.length>1?'<small class="route-count">'+c.routes.length+'源</small>':'')+(sportsPage?'':'<button class="favorite-toggle" data-name="'+escapeHtml(c.name)+'" aria-label="收藏频道">'+(favorites.has(c.name)?'★':'☆')+'</button>')+'</div>').join(''):'<div class="channel-empty-state"><b>'+(sportsPage?'暂时没有可用赛事频道':'没有找到匹配频道')+'</b><span>'+(sportsPage?'该分类暂时没有可用赛事内容，请稍后刷新。':'试试其他关键词或切换频道分类。')+'</span></div>'
  hydrateChannelLogos($('#channel-grid'))
- document.querySelectorAll('.channel-play').forEach(b=>b.addEventListener('click',()=>{const routes=JSON.parse(decodeURIComponent(b.dataset.routes));closeLiveGuide();play(routes[0],b.dataset.name,routes)}))
+ document.querySelectorAll('.channel-play').forEach(b=>{b.addEventListener('focus',()=>{if(currentPage!=='电视直播')return;const list=$('#channel-grid'),row=b.closest('.channel-card');if(!list||!row)return;const rowRect=row.getBoundingClientRect(),listRect=list.getBoundingClientRect();list.scrollTo({top:Math.max(0,list.scrollTop+rowRect.top-listRect.top-(list.clientHeight-rowRect.height)/2),behavior:'smooth'})});b.addEventListener('click',()=>{const routes=JSON.parse(decodeURIComponent(b.dataset.routes));closeLiveGuide();play(routes[0],b.dataset.name,routes)})})
  document.querySelectorAll('.favorite-toggle').forEach(b=>b.addEventListener('click',()=>{const name=b.dataset.name;if(favorites.has(name))favorites.delete(name);else favorites.add(name);try{localStorage.setItem('vela-favorites',JSON.stringify([...favorites]))}catch{}render()}))
 }
 function maybeStartDefaultLive(){
@@ -484,9 +484,9 @@ async function loadLive(force=false,sportsOnly=false){
  if(cachedFeeds.length){
   const merged=mirrorCctvFiveIntoCctvGroup(mergeLiveFeeds(cachedFeeds.map(feed=>parseM3U(feed.text))))
    channels=sportsOnly?merged.filter(isSportsChannel):merged
+  $('#live-updated').textContent=formatLiveUpdateLabel(cachedFeeds)
   loadedFeedMode=mode
   selectedGroup=sportsOnly?'足球':groups[0][0]
-  $('#live-updated').textContent=formatLiveUpdateLabel(cachedFeeds)
   render();maybeStartDefaultLive()
  }else if(!channels.length){
   $('#channel-grid').innerHTML='<p>正在读取直播列表…</p>'
@@ -498,15 +498,16 @@ async function loadLive(force=false,sportsOnly=false){
  if(feeds.length){
   const merged=mirrorCctvFiveIntoCctvGroup(mergeLiveFeeds(feeds.map(feed=>parseM3U(feed.text))))
   channels=sportsOnly?merged.filter(isSportsChannel):merged
+  $('#live-updated').textContent=formatLiveUpdateLabel(feeds)
   if(!channels.length&&!sportsOnly)throw new Error('直播源没有解析到可用频道')
   loadedFeedMode=mode
   selectedGroup=sportsOnly?'足球':groups[0][0]
-  $('#live-updated').textContent=formatLiveUpdateLabel(feeds)
   render();maybeStartDefaultLive()
  }else if(sportsOnly){
   // Never leave the previous live-channel list on screen when the sports feed is empty or unavailable.
   channels=[]
   selectedGroup='其他赛事'
+  $('#live-updated').textContent='赛事源暂不可用或尚无可播放频道'
   loadedFeedMode=mode
   liveAutoStartPending=false
   $('#live-updated').textContent='赛事源暂不可用或尚无可播放频道'
