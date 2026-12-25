@@ -8,7 +8,7 @@ let sourceAccessNotice=''
 export function gradeVodSource(source={}) {
   if(source.firstFrameStatus==='verified'&&source.samplePlaybackStatus==='first-frame-verified')return 'A'
   const status=Number(source.httpStatus||0)
-  if((source.configStatus==='unreachable'||source.status==='unavailable')&&[404,410].includes(status))return 'D'
+  if([404,410].includes(status)&&(source.url||source.configStatus==='unreachable'||source.status==='unavailable'))return 'D'
   if(source.requires_spider_jar)return 'C'
   if(source.verified===true||source.mediaSampleStatus==='byte-range-readable'||Number(source.mediaReadableSites||0)>0)return 'B'
   return 'C'
@@ -466,6 +466,8 @@ export function renderSourceHealthPanel(catalog=sourceCatalog) {
     ...providers.flatMap(provider=>(provider.candidatePool||[])),
     ...providers.filter(provider=>!(provider.candidatePool||[]).length)
   ]
+  const sampleChecks=gradeRecords.flatMap(record=>record.samplePlaybackChecks||[])
+  const deadSampleCount=sampleChecks.filter(check=>gradeVodSource(check)==='D').length
   const rank={A:4,B:3,C:2,D:1}
   const unique=new Map()
   gradeRecords.forEach((record,index)=>{
@@ -483,7 +485,7 @@ export function renderSourceHealthPanel(catalog=sourceCatalog) {
     return '<li class="vod-health-provider"><div><b>'+esc(provider.name||'未命名来源')+'</b><span>'+esc(stageLabel(provider))+'</span></div>'+(candidates?'<ul class="vod-health-candidates">'+candidates+'</ul>':'')+'</li>'
   }).join('')
   const publicRows=publicApis.map(api=>'<li><b>'+esc(api.name||'公开候选来源')+'</b><span>'+esc(gradeLabel(gradeVodSource(api)))+'</span></li>').join('')
-  return '<details class="vod-source-health"><summary><span>播放来源分级</span><small>A '+counts.A+' · B '+counts.B+' · C '+counts.C+' · D '+counts.D+'</small></summary><div class="vod-source-health-body"><p>A 级只在真实首帧验证后上墙；B 级只作为备用候选；C 级隐藏；D 级失效剔除。HTTP 200、接口非空或媒体字节可读都不能代替真实首帧。</p><ul class="vod-health-providers">'+(providerRows||'<li>暂无来源记录。</li>')+'</ul>'+(publicRows?'<h4>公开 CMS 候选来源</h4><ul class="vod-health-public">'+publicRows+'</ul>':'')+'</div></details>'
+  return '<details class="vod-source-health"><summary><span>播放来源分级</span><small>A '+counts.A+' · B '+counts.B+' · C '+counts.C+' · D '+counts.D+' · 死链样本 '+deadSampleCount+'</small></summary><div class="vod-source-health-body"><p>A 级只在真实首帧验证后上墙；B 级只作为备用候选；C 级隐藏；D 级失效剔除。HTTP 200、接口非空或媒体字节可读都不能代替真实首帧。</p><ul class="vod-health-providers">'+(providerRows||'<li>暂无来源记录。</li>')+'</ul>'+(publicRows?'<h4>公开 CMS 候选来源</h4><ul class="vod-health-public">'+publicRows+'</ul>':'')+'</div></details>'
 }
 
 export function mountVodCatalog(category,root) {
