@@ -36,7 +36,7 @@ async function capture(side,base,viewport,pageName){
  if(pageName==='settings'){
   await page.locator('#home-settings').click()
   await page.locator('#more-view').waitFor({state:'visible',timeout:3000})
-  await page.locator('#lan-live-source-reservation').waitFor({state:'visible',timeout:3000})
+  if(side==='after')await page.locator('#lan-live-source-reservation').waitFor({state:'visible',timeout:3000})
  }else if(pageName==='live'){
   await page.locator('.floating-dock [data-home-page="电视直播"]').click()
   await page.locator('#live-guide').waitFor({state:'visible',timeout:7000})
