@@ -600,22 +600,13 @@ export function mountVodCatalog(category,root) {
         const results=await Promise.allSettled(group.loaders.map(load=>load()))
         const failed=results.map((result,index)=>result.status==='rejected'?{error:result.reason,url:group.sourceUrls[index]}:null).filter(Boolean)
         if(failed.length){const notices=failed.map(item=>describeBrowserFetchFailure(item.error?.cause||item.error,item.url,location.origin));sourceAccessNotice=[...new Set([sourceAccessNotice,...notices].filter(Boolean))].join('；')}
-        const all=results.flatMap(result=>result.status==='fulfilled'?result.value:[])
-        if(!all.length&&failed.length)throw failed[0].error
-        const mergedItems=new Map()
-        all.forEach(item=>{
-          const titleKey=String(item.title||'').toLowerCase().replace(/[\s·•:：,，.。!！?？'"“”‘’()（）【】\[\]_-]/g,'')+'_'+String(item.year||'');const key=titleKey
-          if(!mergedItems.has(key))mergedItems.set(key,{...item,episodes:[...item.episodes],fallbackUrls:[...new Set([...(item.fallbackUrls||[]),item.episodes?.[0]?.url].filter(Boolean))]})
-          else{
-            const current=mergedItems.get(key)
-            const urls=new Set(current.episodes.map(episode=>episode.url))
-            item.episodes.forEach(episode=>{if(!urls.has(episode.url)){current.episodes.push(episode);urls.add(episode.url)}})
-            current.fallbackUrls=[...new Set([...(current.fallbackUrls||[]),...(item.fallbackUrls||[]),item.episodes?.[0]?.url].filter(Boolean))]
-            current.verificationLabel='待本机首帧验证'
-            current.source=[...new Set(String(current.source||'').split(' / ').concat(item.source||[]))].filter(Boolean).join(' / ')
-          }
-        })
-        return [...mergedItems.values()]
+         const all=results.flatMap((result,index)=>{
+           if(result.status!=='fulfilled')return []
+           const sourceName=group.sourceNames[index]||group.sourceName||'备用来源'
+           return result.value.map(item=>({...item,source:sourceName,episodes:(item.episodes||[]).map(ep=>({...ep,name:sourceName+' · '+String(ep.name||'默认线路')})),episodesHaveSourcePrefix:true}))
+         })
+         if(!all.length&&failed.length)throw failed[0].error
+         return mergeDuplicateVodItems(all)
       }}))
       .sort((a,b)=>categorySort(a.name)-categorySort(b.name)||a.name.localeCompare(b.name,'zh-CN'))
     if(!groups.length){
