@@ -1545,6 +1545,23 @@ class MainActivity : Activity() {
                 }.show()
         }
     
+        private fun showMoreHub() {
+            val entries = arrayOf("短剧", "YouTube", "KTV", "源管理 / 设置")
+            AlertDialog.Builder(this)
+                .setTitle("更多 / 扩展")
+                .setItems(entries) { _, which ->
+                    when (which) {
+                        0 -> showCmsSourcePicker("短剧")
+                        1 -> showYouTubeHub()
+                        2 -> Toast.makeText(this, "KTV 曲库与点歌模块正在独立接入", Toast.LENGTH_LONG).show()
+                        3 -> showSourceManager()
+                    }
+                }
+                .setNegativeButton("关闭", null)
+                .show()
+                .also { styleDialog(it) }
+        }
+
         private fun showSourceManager() {
             val entries = sourceManager.all()
             val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(8), dp(16), dp(8)) }
