@@ -344,7 +344,7 @@ def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any], int]:
     vod_id = str(rows[0].get("vod_id") or rows[0].get("id") or "").strip()
     if not vod_id:
         checked["verificationStatus"] = "sample-missing-vod-id"
-        return checked, elapsed
+        return finalize_grade(checked), elapsed
 
     detail_status, _, detail_payload, detail_elapsed = fetch(cms_api_url(api, ac="detail", ids=vod_id))
     if not (200 <= detail_status < 300 and isinstance(detail_payload, dict)):
@@ -365,7 +365,7 @@ def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any], int]:
     if not candidates:
         checked["verificationStatus"] = "detail-has-no-playback-url"
         checked["responseMs"] = elapsed + detail_elapsed
-        return checked, elapsed + detail_elapsed
+        return finalize_grade(checked), elapsed + detail_elapsed
 
     checks = [probe_media_url(url) for url in candidates[:3]]
     total_ms = int((time.monotonic() - started) * 1000)
