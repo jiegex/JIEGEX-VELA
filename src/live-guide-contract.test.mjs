@@ -40,6 +40,8 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.doesNotMatch(web, /setTimeout\(hideLiveDock,2500\)/, 'The primary Dock must stay visible while browsing live channels');
   assert.match(web, /function armLiveDockTimer\(\)\{clearTimeout\(chromeIdleTimer\)\}/);
   assert.match(web, /if\(currentPage==='电视直播'\)document\.documentElement\.classList\.add\('live-dock-hidden'\)/, 'The primary Dock must hide immediately during full-screen live playback');
+  assert.match(web, /play\(target\.routes\[0\],target\.name,target\.routes,'live',\{silentZap:true\}\)/, 'Blind channel zapping must not summon playback chrome');
+  assert.match(web, /if\(meta\.silentZap===true\)\{document\.documentElement\.classList\.add\('player-chrome-hidden','live-playback-dock-hidden'\)/);
   assert.match(style, /html\.live-page #live-view:not\(\.sports-view\) \.live-guide/);
   assert.match(style, /html\.live-page\.live-playback #app > #live-playback-dock/);
   assert.match(web, /let chromeIdleTimer=null/);
