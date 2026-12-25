@@ -2186,3 +2186,5 @@ html.live-page #live-view:not(.sports-view) .live-guide-edge .sail-glow{display:
   html.live-page #live-view:not(.sports-view) .channel-card{height:38px!important;min-height:38px!important}
   html.live-page #live-view:not(.sports-view) .channel-play{height:36px!important;min-height:36px!important}
 }
+
+html.live-page #live-view:not(.sports-view) #live-updated{display:none!important}

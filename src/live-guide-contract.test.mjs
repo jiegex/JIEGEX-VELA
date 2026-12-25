@@ -135,7 +135,8 @@ test("TV-only live sidebar keeps full category names and a single active champag
   assert.match(web, /\['体育频道','体育频道'\],\['赛事','赛事直播'\]/);
   assert.ok(!web.includes("groupShortLabels[g[0]]"));
   assert.match(web, /sportsPage\?g\[1\].*?:g\[1\]/);
-  assert.doesNotMatch(web, /id="live-updated"/);
+  assert.ok(web.includes('id="live-updated"'));
+  assert.ok(style.includes("#live-view:not(.sports-view) #live-updated"));
   assert.match(style, /\.group-button\.selected::after/);
   assert.match(style, /\.group-button:focus-visible/);
   assert.match(style, /#live-view:not\(\.sports-view\) #channel-grid\{[\s\S]*grid-template-columns:minmax\(0,1fr\)[\s\S]*6 \* 40px/);

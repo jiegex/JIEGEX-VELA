@@ -125,7 +125,7 @@ try {
         assert.ok(sail.display!=='none'&&sail.width>=30&&parseFloat(sail.stroke)===1,'The live guide must retain its continuous 1px champagne sail edge')
         assert.deepEqual((await page.locator('#group-list .group-button').allTextContents()).map(value=>value.replace(/\s+\d+$/,'').trim()),['央视频道','卫视频道','国际频道','体育频道','赛事直播'],'The TV live drawer must show all five approved categories')
         assert.equal(await page.locator('.live-guide-brand img').count(),0,'The live drawer must not repeat the VELA wordmark beside the channel list')
-        assert.equal(await page.locator('#live-updated').count(),0,'The TV live guide must not display update metadata')
+        assert.equal(await page.locator('#live-updated').evaluate(el=>getComputedStyle(el).display),'none','The TV live guide must hide update metadata while preserving the sports page')
         const livePanel=await page.locator('#live-guide').boundingBox(),liveSide=await page.locator('#live-sidebar').boundingBox()
         if(viewport.width>=900)assert.ok(livePanel&&livePanel.width<=440&&liveSide&&liveSide.width<=100,'The live guide and its left rail must stay compact')
         assert.equal(await page.locator('.channel-card .route-count').count(),0,'TV channel cards must not expose engineering source-count badges')
