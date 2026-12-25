@@ -33,6 +33,8 @@ test("live guide preserves all five production channel groups on web and Android
 test("live guide remains a presentation overlay with the agreed hide and Back behavior", () => {
   assert.doesNotMatch(web, /setTimeout\(closeLiveGuide,3500\)/);
   assert.match(web, /#choose-other-channel.*openLiveGuide/);
+  assert.ok(web.includes('⌂ 回主页'));
+  assert.ok(web.includes('收起选台'));
   assert.match(web, /closeLiveGuide\(\);play\(routes\[0\]/);
   assert.match(web, /requestVideoFrameCallback/);
   assert.match(web, /first-frame-pending/);
