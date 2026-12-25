@@ -449,17 +449,18 @@ class MainActivity : Activity() {
             setPadding(0, 0, dp(18), 0)
         })
         header.addView(Button(this).apply {
-            text = "⚙"
+            text = "⋯"
+             contentDescription = "更多 / 扩展"
             isAllCaps = false
-            textSize = 18f
+            textSize = 24f
             setTextColor(Color.WHITE)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(Color.argb(90, 255, 255, 255))
                 setStroke(dp(1), Color.argb(90, 255, 255, 255))
             }
-            setOnClickListener { showSourceManager() }
-        }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { gravity = Gravity.END })
+            setOnClickListener { showMoreHub() }
+        }, LinearLayout.LayoutParams(dp(48), dp(44)).apply { gravity = Gravity.END })
         shellHeader = header
         shell.addView(header, LinearLayout.LayoutParams.MATCH_PARENT, dp(62))
         shell.addView(root, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -489,12 +490,10 @@ class MainActivity : Activity() {
                 marginStart = dp(4); marginEnd = dp(4)
             })
         }
-        dockItem("电视直播") { showLiveDrawer() }
-        dockItem("影视点播") { showCmsSourcePicker("电影") }
-        dockItem("短剧") { showCmsSourcePicker("短剧") }
-        dockItem("YouTube") { showYouTubeHub() }
-        dockItem("云盘") { showSourceManager() }
-        dockItem("KTV") { Toast.makeText(this, "KTV 曲库与点歌模块正在独立接入", Toast.LENGTH_LONG).show() }
+         dockItem("电视直播") { showLiveDrawer() }
+         dockItem("体育赛事") { showLiveDrawer("⚽ 赛事直播") }
+         dockItem("影视点播") { showCmsSourcePicker("电影") }
+         dockItem("家庭云港") { showSourceManager() }
         shellDock = dock
         shell.addView(dock, LinearLayout.LayoutParams.MATCH_PARENT, dp(68))
         setContentView(shell)
