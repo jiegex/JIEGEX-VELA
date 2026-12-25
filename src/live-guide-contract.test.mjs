@@ -45,6 +45,8 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.match(web, /if\(manualRouteSelectionPending\|\|manualRouteSelectionFailed\)/, 'Manual TV route changes must keep the route menu open until success or failure');
   assert.match(web, /manualRouteSelection:mode==='live'&&currentPage==='电视直播'/);
   assert.match(style, /route-selection-error \.live-status/);
+  assert.match(web, /if\(currentPage==='体育赛事'&&liveDockActive\(\)\)chromeIdleTimer=setTimeout\(hideLiveDock,2500\)/, 'Sports Dock timing must remain unchanged');
+  assert.match(web, /sportsPage&&c\.routes\.length>1/, 'Sports channel source labels must remain unchanged');
   assert.match(style, /html\.live-page #live-view:not\(\.sports-view\) \.live-guide/);
   assert.match(style, /html\.live-page\.live-playback #app > #live-playback-dock/);
   assert.match(web, /let chromeIdleTimer=null/);
