@@ -37,7 +37,11 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.match(web, /requestVideoFrameCallback/);
   assert.match(web, /first-frame-pending/);
   assert.equal((web.match(/id="fit-mode-[^"]+"/g)||[]).length, 2);
-  assert.match(web, /setTimeout\(hideLiveDock,2500\)/);
+  assert.doesNotMatch(web, /setTimeout\(hideLiveDock,2500\)/, 'The primary Dock must stay visible while browsing live channels');
+  assert.match(web, /function armLiveDockTimer\(\)\{clearTimeout\(chromeIdleTimer\)\}/);
+  assert.match(web, /if\(currentPage==='电视直播'\)document\.documentElement\.classList\.add\('live-dock-hidden'\)/, 'The primary Dock must hide immediately during full-screen live playback');
+  assert.match(style, /html\.live-page #live-view:not\(\.sports-view\) \.live-guide/);
+  assert.match(style, /html\.live-page\.live-playback #app > #live-playback-dock/);
   assert.match(web, /let chromeIdleTimer=null/);
   assert.match(web, /live-dock-hidden/);
   assert.match(web, /closeLiveGuide\(\);return/);
