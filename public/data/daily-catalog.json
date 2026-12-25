@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T09:11:14.606206+00:00",
+  "generatedAt": "2026-12-25T16:54:12.541767+00:00",
   "sourcePolicy": "public-no-key; empty means upstream unavailable",
   "sources": {
     "movies": "Cinemeta public top catalogue",
@@ -14,9 +14,9 @@
         "id": "tt18270542",
         "title": "Ray Gunn",
         "poster": "https://images.metahub.space/poster/small/tt18270542/img",
-        "rating": "",
+        "rating": "7.5",
         "year": "2026",
-        "overview": "The film is a passion project of Bird's that he's being trying to make for nearly 30 years. Originally created alongside Matthew Robbins, it's reportedly the story of the last human private detective, Raymund Gunn, in a future wor..."
+        "overview": "In Metropia, a gigantic city in an alternate future, private eye Raymond Gunn is drawn into a case involving aliens, murder and a multimedia star named Venus Nova."
       },
       {
         "id": "tt1160419",
@@ -943,14 +943,6 @@
         "overview": "Body Cam features the actual footage of the daily activities of law enforcement officers throughout the country. The video is combined with firsthand accounts to provide insight into the dangerous situations that officers encounte..."
       },
       {
-        "id": "tt2815522",
-        "title": "Southern Charm",
-        "poster": "https://images.metahub.space/poster/small/tt2815522/img",
-        "rating": "6.8",
-        "year": "2013",
-        "overview": "Let yourself be enchanted by the social scene, linked to tradition and splendor like no other culture in America, by a group of the city's most charismatic gentlemen and their equally charming Southern belles."
-      },
-      {
         "id": "tt32491422",
         "title": "Million Dollar Secret",
         "poster": "https://images.metahub.space/poster/small/tt32491422/img",
@@ -997,6 +989,14 @@
         "rating": "7.5",
         "year": "2013",
         "overview": "A young and single crew lives, loves and works aboard a luxurious yacht, meeting the ever-changing needs of demanding clients while visiting some of the world's most beautiful destinations."
+      },
+      {
+        "id": "tt44974627",
+        "title": "The Grand Tour",
+        "poster": "https://images.metahub.space/poster/small/tt44974627/img",
+        "rating": "8.2",
+        "year": "2026",
+        "overview": "The world's greatest motoring show returns with new presenters - Thomas Holland, James Engelsman and Francis Bourgeois - and its trademark blend of global adventure, incredible vehicles, epic stunts and strong opinions."
       },
       {
         "id": "tt7914040",
@@ -1135,14 +1135,6 @@
         "overview": "Superstars of World Wrestling Entertainment do battle in elaborate, long running rivalries in a weekly two-hour showdown."
       },
       {
-        "id": "tt35801873",
-        "title": "Badly in Love",
-        "poster": "https://live.metahub.space/poster/small/tt35801873/img",
-        "rating": "6.9",
-        "year": "2025",
-        "overview": "In Japan's first dating show for rebellious yankiis, 11 singles butt heads, forge bonds and live together for 14 days as they go all out to find the one."
-      },
-      {
         "id": "tt34877015",
         "title": "Extracted",
         "poster": "https://images.metahub.space/poster/small/tt34877015/img",
@@ -1157,6 +1149,14 @@
         "rating": "7.9",
         "year": "2023",
         "overview": "Each week, tough-love Taskmaster, Tom Gleeson, and his trusty sidekick Tom Cashman, set a panel of contestants a series of challenges, each more mind-bending and head-scratching than the last. Who will master the tasks?"
+      },
+      {
+        "id": "tt2815522",
+        "title": "Southern Charm",
+        "poster": "https://images.metahub.space/poster/small/tt2815522/img",
+        "rating": "6.8",
+        "year": "2013",
+        "overview": "Let yourself be enchanted by the social scene, linked to tradition and splendor like no other culture in America, by a group of the city's most charismatic gentlemen and their equally charming Southern belles."
       },
       {
         "id": "tt3725394",
