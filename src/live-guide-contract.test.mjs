@@ -143,3 +143,10 @@ test("TV-only live sidebar keeps full category names and a single active champag
   assert.match(style, /vector-effect:non-scaling-stroke/);
   assert.match(web, /list\.scrollTo\(\{top:Math\.max\(0,list\.scrollTop\+rowRect\.top/);
 });
+
+
+test("TV-only channel focus and sail edge do not alter sports navigation", () => {
+  assert.ok(web.includes("if(currentPage!=='电视直播')return"));
+  assert.ok(style.includes("html.live-page #live-view:not(.sports-view) .live-guide-edge"));
+  assert.ok(!style.includes("html.live-page #live-view .live-guide-edge{"));
+});

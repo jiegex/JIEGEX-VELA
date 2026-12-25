@@ -2174,11 +2174,11 @@ html.live-page #live-view:not(.sports-view) .channel-card:hover{border-color:rgb
 html.live-page.live-playback #live-view:not(.sports-view) .channel-card{border-color:rgba(232,239,242,.12)!important;background:rgba(255,255,255,.055)!important}
 html.live-page.live-playback #live-view:not(.sports-view) .channel-play,
 html.live-page.live-playback #live-view:not(.sports-view) .channel-play b{color:#f1f4f4!important}
-html.live-page #live-view .live-guide-edge{position:absolute!important;top:0!important;right:-44px!important;width:44px!important;height:100%!important;pointer-events:none!important;overflow:visible!important}
-html.live-page #live-view .live-guide-edge .sail-edge{stroke:url(#sail-champagne)!important;stroke-width:1px!important;fill:none!important;vector-effect:non-scaling-stroke!important}
-html.live-page #live-view .live-guide-edge .sail-fill{fill:rgba(247,251,250,.92)!important}
-html.live-page.live-playback #live-view .live-guide-edge .sail-fill{fill:rgba(7,20,34,.88)!important}
-html.live-page #live-view .live-guide-edge .sail-glow{display:none!important}
+html.live-page #live-view:not(.sports-view) .live-guide-edge{position:absolute!important;top:0!important;right:-44px!important;width:44px!important;height:100%!important;pointer-events:none!important;overflow:visible!important}
+html.live-page #live-view:not(.sports-view) .live-guide-edge .sail-edge{stroke:url(#sail-champagne)!important;stroke-width:1px!important;fill:none!important;vector-effect:non-scaling-stroke!important}
+html.live-page #live-view:not(.sports-view) .live-guide-edge .sail-fill{fill:rgba(247,251,250,.92)!important}
+html.live-page.live-playback #live-view:not(.sports-view) .live-guide-edge .sail-fill{fill:rgba(7,20,34,.88)!important}
+html.live-page #live-view:not(.sports-view) .live-guide-edge .sail-glow{display:none!important}
 @media(max-width:760px){
   html.live-page #live-view:not(.sports-view) .live-guide{width:94vw!important;min-width:0!important;max-width:94vw!important;height:50vh!important;min-height:240px!important;max-height:52vh!important;padding:10px 12px 8px 10px!important}
   html.live-page #live-view:not(.sports-view) .live-layout{grid-template-columns:minmax(84px,29%) minmax(0,1fr)!important;gap:8px!important}
