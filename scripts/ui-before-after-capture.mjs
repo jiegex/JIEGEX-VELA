@@ -33,7 +33,11 @@ async function capture(side,base,viewport,pageName){
  await page.route('https://poster.fixture.test/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:posterSvg}))
  await page.goto(base,{waitUntil:'domcontentloaded'})
  await page.waitForTimeout(500)
- if(pageName==='live'){
+ if(pageName==='settings'){
+  await page.locator('#home-settings').click()
+  await page.locator('#more-view').waitFor({state:'visible',timeout:3000})
+  if(side==='after')await page.locator('#lan-live-source-reservation').waitFor({state:'visible',timeout:3000})
+ }else if(pageName==='live'){
   await page.locator('.floating-dock [data-home-page="电视直播"]').click()
   await page.locator('#live-guide').waitFor({state:'visible',timeout:7000})
   await page.locator('.channel-card').first().waitFor({state:'visible',timeout:7000})
@@ -76,21 +80,23 @@ async function capture(side,base,viewport,pageName){
   playbackMessageVisible:!!document.querySelector('#player-message')&&getComputedStyle(document.querySelector('#player-message')).display!=='none'&&document.querySelector('#player-message').getBoundingClientRect().width>0,
   playbackMessage:document.querySelector('#player-message')?.textContent||'',
   playbackStatus:document.querySelector('#live-playback-dock .live-status')?.textContent||'',
-  routeSummary:document.querySelector('#route-summary')?.textContent||''
+  routeSummary:document.querySelector('#route-summary')?.textContent||'',
+  lanLiveSourceSlotVisible:!!document.querySelector('#lan-live-source-reservation')&&getComputedStyle(document.querySelector('#lan-live-source-reservation')).display!=='none',
+  lanLiveSourceSlotState:document.querySelector('#lan-live-source-reservation')?.dataset.enabled+' / '+document.querySelector('#lan-live-source-reservation')?.dataset.sourceCount
  }))
  await page.close()
  return {file,metrics}
 }
 try{
  for(const viewport of viewports){
-  for(const pageName of ['home','live','sports','vod','vod-detail','vod-playback','vod-playback-failure']){
+  for(const pageName of ['home','settings','live','sports','vod','vod-detail','vod-playback','vod-playback-failure']){
    const before=await capture('before',baselineUrl,viewport,pageName)
    const after=await capture('after',candidateUrl,viewport,pageName)
    captures.push({viewport:viewport.name,page:pageName,before,after})
   }
  }
 }finally{await browser.close();server.kill()}
-const cards=captures.map(item=>'<section><h2>'+item.viewport+' · '+item.page+'</h2><div class="pair"><figure><figcaption>Version 83 · 修改前</figcaption><img src="'+item.before.file+'"></figure><figure><figcaption>PR 候选 · 修改后</figcaption><img src="'+item.after.file+'"></figure></div><pre>'+JSON.stringify({before:item.before.metrics,after:item.after.metrics},null,2)+'</pre></section>').join('')
-const html='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>VELA Version 83 前后逐页对比</title><style>body{margin:0;padding:28px;background:#0b1927;color:#edf4f5;font:14px/1.5 system-ui}h1{font-size:24px}h2{font-size:17px;margin:28px 0 12px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}figure{margin:0;min-width:0}figcaption{padding:8px;color:#e9d4ad}img{display:block;width:100%;height:auto;border:1px solid #476171;border-radius:10px}pre{white-space:pre-wrap;background:#142b3c;padding:12px;border-radius:8px;color:#c8d7dc}@media(max-width:700px){body{padding:12px}.pair{grid-template-columns:1fr}}</style><h1>VELA Version 83 修改前 / PR 候选修改后</h1><p>同一浏览器、同一视口、同一组固定频道与片单数据；逐页并排截图，附页面几何数据。</p>'+cards+'</html>'
+const cards=captures.map(item=>'<section><h2>'+item.viewport+' · '+item.page+'</h2><div class="pair"><figure><figcaption>正式站当前版本 · 修改前</figcaption><img src="'+item.before.file+'"></figure><figure><figcaption>PR 候选 · 修改后</figcaption><img src="'+item.after.file+'"></figure></div><pre>'+JSON.stringify({before:item.before.metrics,after:item.after.metrics},null,2)+'</pre></section>').join('')
+const html='<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>VELA Version 83 前后逐页对比</title><style>body{margin:0;padding:28px;background:#0b1927;color:#edf4f5;font:14px/1.5 system-ui}h1{font-size:24px}h2{font-size:17px;margin:28px 0 12px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px}figure{margin:0;min-width:0}figcaption{padding:8px;color:#e9d4ad}img{display:block;width:100%;height:auto;border:1px solid #476171;border-radius:10px}pre{white-space:pre-wrap;background:#142b3c;padding:12px;border-radius:8px;color:#c8d7dc}@media(max-width:700px){body{padding:12px}.pair{grid-template-columns:1fr}}</style><h1>VELA 正式站与 PR 候选逐页对比</h1><p>同一浏览器、同一视口、同一组固定频道与片单数据；逐页并排截图，附页面几何数据。</p>'+cards+'</html>'
 await writeFile(output+'/index.html',html)
 console.log('Version 83 before/after comparison captured: '+captures.length+' page pairs')
