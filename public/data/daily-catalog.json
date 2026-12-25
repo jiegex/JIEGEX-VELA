@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T00:42:39.135381+00:00",
+  "generatedAt": "2026-12-25T09:11:14.606206+00:00",
   "sourcePolicy": "public-no-key; empty means upstream unavailable",
   "sources": {
     "movies": "Cinemeta public top catalogue",
@@ -935,6 +935,14 @@
         "overview": "Best known as one of The Real Housewives of Beverly Hills, Lisa Vanderpump opens the salacious kitchen doors of her exclusive Hollywood restaurant and lounge, SUR."
       },
       {
+        "id": "tt9425082",
+        "title": "Body Cam",
+        "poster": "https://images.metahub.space/poster/small/tt9425082/img",
+        "rating": "8.0",
+        "year": "2018",
+        "overview": "Body Cam features the actual footage of the daily activities of law enforcement officers throughout the country. The video is combined with firsthand accounts to provide insight into the dangerous situations that officers encounte..."
+      },
+      {
         "id": "tt2815522",
         "title": "Southern Charm",
         "poster": "https://images.metahub.space/poster/small/tt2815522/img",
@@ -1077,14 +1085,6 @@
         "rating": "6.4",
         "year": "2014",
         "overview": "Using a unique 90 Day Fiance visa, overseas fiances will travel to the US to live with their partners for the first time. Each couple will have just 90 days to decide to get married or send their international mate home."
-      },
-      {
-        "id": "tt11382554",
-        "title": "Canada's Drag Race",
-        "poster": "https://images.metahub.space/poster/small/tt11382554/img",
-        "rating": "7.4",
-        "year": "2020",
-        "overview": "12 drag queens compete to become Canada's Next Drag Superstar through challenges demonstrating their charisma, uniqueness, nerve and talent."
       },
       {
         "id": "tt39398809",
@@ -1339,14 +1339,6 @@
         "overview": "Phineas and Ferb invent, scheme, and stay one step ahead of their bratty sister. Meanwhile, their pet platypus plots against evil Dr. Doofenshmirtz."
       },
       {
-        "id": "tt12074628",
-        "title": "Smiling Friends",
-        "poster": "https://images.metahub.space/poster/small/tt12074628/img",
-        "rating": "8.5",
-        "year": "2020",
-        "overview": "In a colorful yet bizarre world, the employees at a small firm dedicated to making its customers smile discover that their jobs are rarely as simple as they seem."
-      },
-      {
         "id": "tt3061046",
         "title": "Steven Universe",
         "poster": "https://images.metahub.space/poster/small/tt3061046/img",
@@ -1483,14 +1475,6 @@
         "overview": "Following Inhuman Yo-Yo Rodriguez also known as 'Slingshot' on a personal Mission against time."
       },
       {
-        "id": "tt0892700",
-        "title": "The Penguins of Madagascar",
-        "poster": "https://images.metahub.space/poster/small/tt0892700/img",
-        "rating": "7.5",
-        "year": "2008",
-        "overview": "The daily adventures of penguins living in New York's Central Park Zoo."
-      },
-      {
         "id": "tt16350094",
         "title": "Diabolical",
         "poster": "https://images.metahub.space/poster/small/tt16350094/img",
@@ -1521,14 +1505,6 @@
         "rating": "6.9",
         "year": "2002",
         "overview": "A clueless yet clever loner bungles his way through life in London."
-      },
-      {
-        "id": "tt14877120",
-        "title": "Kiff",
-        "poster": "https://images.metahub.space/poster/small/tt14877120/img",
-        "rating": "7.8",
-        "year": "2023",
-        "overview": "Follows the adventures of best friends Kiff and Barry, an optimistic squirrel and a mellow bunny."
       },
       {
         "id": "tt1058776",
@@ -1697,6 +1673,30 @@
         "rating": "7.4",
         "year": "2009",
         "overview": "The friendship between fairy princess Holly and Ben Elf in the magical Kingdom of elves and fairies."
+      },
+      {
+        "id": "tt2140663",
+        "title": "When the Streetlights Go On",
+        "poster": "https://images.metahub.space/poster/small/tt2140663/img",
+        "rating": "6.6",
+        "year": "2017",
+        "overview": "The residents of a small town grapple with the ruthless killing of a young girl and a teacher."
+      },
+      {
+        "id": "tt0308974",
+        "title": "Angel Sanctuary",
+        "poster": "https://live.metahub.space/poster/small/tt0308974/img",
+        "rating": "6.3",
+        "year": "2000",
+        "overview": "Setsuna, a High School student, not only has to deal with bullies and more then appropiate feelings for his own sister, but also must come to terms with the fact that he is the reincarnation of the Organic Angel Alexiel who rebelled against God. Being thrust into a world he never knew existed he must believe that angels and demons exist for the sake of Heaven, Earth and even Hell."
+      },
+      {
+        "id": "tt0069627",
+        "title": "Schoolhouse Rock!",
+        "poster": "https://images.metahub.space/poster/small/tt0069627/img",
+        "rating": "8.2",
+        "year": "1973",
+        "overview": "A series of shorts illustrating various songs that teach multiplication tables, grammar, science, American history, computers, economics, and environmentalism."
       }
     ]
   }
