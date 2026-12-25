@@ -44,9 +44,9 @@ test('sports page exposes a full-width real-channel shelf and truthful categorie
   assert.match(shell, /'⚽ 赛事直播'/)
 })
 
-test('playback main Dock is hidden until Back reveals it and posters clear the Dock', async () => {
+test('playback main Dock remains hidden throughout playback and posters clear the Dock', async () => {
   const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
-  assert.match(shell, /player-main-dock-visible/)
+  assert.doesNotMatch(shell, /player-main-dock-visible/)
   assert.match(styles, /html\.playback-active #app > \.floating-dock\{display:none!important/)
   assert.match(styles, /#catalog-view\{padding-bottom:calc\(190px/)
 })
@@ -85,14 +85,15 @@ test('VOD source failover keeps the current position and retries equivalent epis
   assert.match(catalog, /const routes=episodes\.filter\(candidate=>String\(candidate\.name\|\|'\'\)\.split\(' · '\)\.at\(-1\)\.trim\(\)===episodeLabel\)/)
 })
 
-test('revealing the playback main Dock preserves a separate control lane', async () => {
+test('playback controls stay in their own lane while the primary Dock remains hidden', async () => {
   const styles = await read('./style.css')
-  assert.match(styles, /html\.playback-active\.player-main-dock-visible #app > #live-playback-dock\{bottom:calc\(140px/)
+  assert.match(styles, /html\.live-playback #app > #live-playback-dock\{bottom:calc\(16px/)
 })
 
-test('one Back press reveals the playback main Dock; duplicate live brand is hidden only during playback', async () => {
+test('Back restores playback controls without revealing the primary Dock; duplicate live brand is hidden only during playback', async () => {
   const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
-  assert.match(shell, /if\(!document\.documentElement\.classList\.contains\('player-main-dock-visible'\)\)\{document\.documentElement\.classList\.add\('player-main-dock-visible'\);showPlayerChrome\(\);return\}if\(document\.documentElement\.classList\.contains\('player-chrome-hidden'\)\)/)
+  assert.doesNotMatch(shell, /player-main-dock-visible/)
+  assert.match(shell, /if\(document\.documentElement\.classList\.contains\('player-chrome-hidden'\)\)\{showPlayerChrome\(\);return\}void close\(\);return/)
   assert.match(styles, /html\.live-playback #live-view \.live-guide-head \.live-guide-brand img\{display:none!important/)
   assert.doesNotMatch(styles, /(?:^|\n)#live-view \.live-guide-head \.live-guide-brand img\{display:none!important/)
 })

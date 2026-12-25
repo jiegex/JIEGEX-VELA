@@ -39,6 +39,8 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.equal((web.match(/id="fit-mode-[^"]+"/g)||[]).length, 2);
   assert.match(web, /function armLiveDockTimer\(\)\{clearTimeout\(chromeIdleTimer\);if\(currentPage==='体育赛事'&&liveDockActive\(\)\)chromeIdleTimer=setTimeout\(hideLiveDock,2500\)\}/, 'Only the sports page keeps its existing auto-hide timer; the TV live Dock stays visible while browsing');
   assert.match(web, /if\(currentPage==='电视直播'\)document\.documentElement\.classList\.add\('live-dock-hidden'\)/, 'The primary Dock must hide immediately during full-screen live playback');
+  assert.doesNotMatch(web, /player-main-dock-visible/, 'Back must never reveal the primary Dock over full-screen playback');
+  assert.ok(style.includes('html.playback-active #app > .floating-dock{display:none!important'), 'The primary Dock must remain fully hidden for the whole playback session');
   assert.match(web, /play\(target\.routes\[0\],target\.name,target\.routes,'live',\{silentZap:true\}\)/, 'Blind channel zapping must not summon playback chrome');
   assert.match(web, /if\(meta\.silentZap===true\)\{document\.documentElement\.classList\.add\('player-chrome-hidden','live-playback-dock-hidden'\)/);
   assert.match(web, /if\(manualRouteSelectionPending\|\|manualRouteSelectionFailed\)/, 'Manual TV route changes must keep the route menu open until success or failure');
@@ -77,7 +79,13 @@ test("the approved VELA sail brand is retained while live playback stays waterma
 
 test("four primary destinations and the Family Cloud Harbor label stay consistent", () => {
   assert.ok(web.includes("const pages = [['电视直播','◫'],['体育赛事','◎'],['影视点播','▱'],['家庭云港','▣']]"));
-  assert.ok(web.includes('data-home-page="家庭云港"><span>▥</span><b>家庭云港</b>'));
+  const dockStart = web.indexOf('<nav class="floating-dock"');
+  const dockEnd = web.indexOf('</nav>', dockStart);
+  const primaryDock = dockStart >= 0 && dockEnd > dockStart ? web.slice(dockStart, dockEnd) : '';
+  assert.ok(primaryDock, 'The primary Dock must exist as a dedicated navigation element');
+  assert.deepEqual([...primaryDock.matchAll(/<button data-home-page="([^"]+)"/g)].map(match => match[1]), ['电视直播','体育赛事','影视点播','家庭云港']);
+  assert.doesNotMatch(primaryDock, /data-home-page="(短剧|YouTube|KTV)"/);
+  assert.ok(web.includes('data-home-page="家庭云港"><svg'));
   assert.ok(web.includes('data-extension-page="YouTube"'));
   assert.ok(web.includes('data-extension-page="KTV"'));
   assert.ok(web.includes('data-catalog-subcategory="短剧"'));
