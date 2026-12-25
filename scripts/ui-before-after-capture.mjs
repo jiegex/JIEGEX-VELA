@@ -42,7 +42,7 @@ async function capture(side,base,viewport,pageName){
   await page.locator('#live-guide').waitFor({state:'visible',timeout:7000})
   await page.locator('.channel-card').first().waitFor({state:'visible',timeout:7000})
  }else if(pageName==='sports'){
-  await page.locator('.floating-dock [data-home-page="体育赛事"]').click()
+   await page.locator('.nav-item[data-page="体育赛事"]').evaluate(el=>el.click())
   await page.locator('#live-guide').waitFor({state:'visible',timeout:7000})
   await page.locator('.channel-card').first().waitFor({state:'visible',timeout:7000})
  }else if(['vod','vod-detail','vod-playback','vod-playback-failure'].includes(pageName)){
@@ -60,12 +60,15 @@ async function capture(side,base,viewport,pageName){
     await page.waitForFunction(()=>typeof document.querySelector('#video')?.onerror==='function',null,{timeout:5000})
     await page.evaluate(()=>{window.__velaFirstVideoErrorHandler=document.querySelector('#video').onerror})
     await page.evaluate(dispatchError)
-    if(side==='after'){
-     await page.waitForFunction(()=>window.__velaPlaybackDebug?.url&&window.__velaPlaybackDebug.url!==window.__velaRouteFailureDebug?.failedRoute,null,{timeout:5000})
-     await page.waitForFunction(()=>document.querySelector('#video')?.onerror&&document.querySelector('#video').onerror!==window.__velaFirstVideoErrorHandler,null,{timeout:5000})
-     await page.evaluate(dispatchError)
-     await page.locator('#player-message.is-error').waitFor({state:'visible',timeout:3000})
-    }else await page.waitForTimeout(250)
+     if(side==='after'){
+      const recovery=await page.evaluate(()=>window.__velaRouteFailureDebug)
+      if(recovery?.result?.advance===true&&(recovery.currentRoutes?.length||0)>1){
+       await page.waitForFunction(()=>window.__velaPlaybackDebug?.url&&window.__velaPlaybackDebug.url!==window.__velaRouteFailureDebug?.failedRoute,null,{timeout:5000})
+       await page.waitForFunction(()=>document.querySelector('#video')?.onerror&&document.querySelector('#video').onerror!==window.__velaFirstVideoErrorHandler,null,{timeout:5000})
+       await page.evaluate(dispatchError)
+       await page.locator('#player-message.is-error').waitFor({state:'visible',timeout:3000})
+      }else await page.waitForTimeout(300)
+     }else await page.waitForTimeout(250)
    }
   }
  }
