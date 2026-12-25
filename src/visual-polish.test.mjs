@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
+import { createEmptyLanLiveSourceConfig, LAN_LIVE_SOURCE_CONFIG_KEY } from './lan-live-source-config.js'
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8')
 
@@ -122,4 +123,18 @@ test('each playback session binds primary recovery to that session primary route
   const shell = await read('./main.js')
   assert.match(shell, /routeRecovery=createRouteRecovery\(\{primaryRouteId,cooldownMs:90_000\}\)/)
   assert.match(shell, /routeRecoverySessionId=routeRecovery\.begin\(primaryRouteId\)/)
+})
+
+
+test('LAN NAS live-source reservation stays disabled, empty and local-only', async () => {
+  const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
+  const config = createEmptyLanLiveSourceConfig()
+  assert.deepEqual(config, { schemaVersion: 1, enabled: false, scope: 'local-device-only', sources: [] })
+  assert.equal(LAN_LIVE_SOURCE_CONFIG_KEY, 'vela-lan-live-source-config')
+  assert.match(shell, /id="lan-live-source-reservation"/)
+  assert.match(shell, /data-enabled="\$\{lanLiveSourceConfig\.enabled\}"/)
+  assert.match(shell, /data-source-count="\$\{lanLiveSourceConfig\.sources\.length\}"/)
+  assert.match(shell, /不会扫描设备、连接 NAS 或读取播放列表/)
+  assert.match(shell, /不写入公共源文件或 VELA Worker/)
+  assert.match(styles, /\.lan-live-source-slot\{[^}]*border:1px solid/s)
 })
