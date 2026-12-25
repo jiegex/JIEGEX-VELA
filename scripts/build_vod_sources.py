@@ -154,6 +154,8 @@ def source_grade(record: dict[str, Any]) -> tuple[str, str]:
     """A requires a real first frame; B is byte-readable backup only."""
     if record.get("firstFrameStatus") == "verified" and record.get("samplePlaybackStatus") == "first-frame-verified":
         return "A", "real-first-frame-verified"
+    if record.get("verified") is True:
+        return "B", "media-byte-range-readable; first-frame-not-tested"
     http_status = int(record.get("httpStatus") or 0)
     unreachable = record.get("configStatus") == "unreachable" or record.get("status") == "unavailable"
     if unreachable and http_status in (404, 410):
