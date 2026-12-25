@@ -1986,7 +1986,7 @@ html.live-page.live-dock-active #app > .floating-dock button:hover{
   border-color:rgba(231,199,139,.32)!important;background:rgba(231,199,139,.12)!important;color:#f7e8cc!important;
 }
 html.live-page.playback-active #app > .floating-dock{
-  opacity:0!important;visibility:hidden!important;pointer-events:none!important;
+  display:none!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;
 }
 html.live-page:not(.playback-active) #app > .floating-dock{
   display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:translateX(-50%)!important;
