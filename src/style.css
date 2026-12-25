@@ -1694,7 +1694,7 @@ html.live-playback #app > .floating-dock{display:flex!important;visibility:visib
  #live-view .live-guide-edge{right:-32px!important;width:32px!important}
 }
 @media(max-width:620px){
- #app > .floating-dock{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important}
+ #app > .floating-dock{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important}
  #app > #live-playback-dock{flex-wrap:nowrap!important}
 }
 
