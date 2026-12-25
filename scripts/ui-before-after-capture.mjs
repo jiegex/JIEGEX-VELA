@@ -24,7 +24,7 @@ async function capture(side,base,viewport,pageName){
  await page.addInitScript(()=>localStorage.setItem('vela-playback-history',JSON.stringify([{kind:'live',title:'CCTV-1',url:'https://history.fixture.test/live.m3u',updatedAt:Date.now()}])))
  await page.route('https://**/*',route=>{try{if(new URL(route.request().url()).origin===origin)return route.continue()}catch{}return route.abort()})
  await page.route('http://**/*',route=>{try{if(new URL(route.request().url()).origin===origin)return route.continue()}catch{}return route.abort()})
- await page.route('https://media.fixture.test/*.m3u8',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:'#EXTM3U\\n#EXT-X-VERSION:3\\n#EXT-X-TARGETDURATION:60\\n#EXT-X-MEDIA-SEQUENCE:0\\n#EXTINF:60.0,\\nsegment.ts\\n'}))
+ await page.route('https://media.fixture.test/*.m3u8',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:'#EXTM3U\n#EXT-X-VERSION:3\n#EXT-X-TARGETDURATION:60\n#EXT-X-MEDIA-SEQUENCE:0\n#EXTINF:60.0,\nsegment.ts\n'}))
  await page.route('https://media.fixture.test/*.ts',route=>new Promise(()=>{}))
  await page.route(origin+'/vod-source/360**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/360.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
  await page.route(origin+'/vod-source/quantum**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/quantum.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
