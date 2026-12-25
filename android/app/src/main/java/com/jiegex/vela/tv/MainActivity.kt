@@ -1303,34 +1303,6 @@ class MainActivity : Activity() {
                 }
                 elevation = dp(12).toFloat()
             }
-            val moduleDock = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER
-            }
-            val actionRow = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER
-            }
-            controls.addView(moduleDock)
-            controls.addView(actionRow)
-            fun module(title: String, action: () -> Unit) {
-                val button = Button(this).apply {
-                    text = title
-                    isAllCaps = false
-                    textSize = 11f
-                    minHeight = dp(36)
-                    setPadding(dp(8), 0, dp(8), 0)
-                    setTextColor(Color.WHITE)
-                    setOnClickListener { resetPlaybackControlsTimer(); action() }
-                }
-                moduleDock.addView(button, LinearLayout.LayoutParams(0, dp(38), 1f).apply {
-                    marginStart = dp(3); marginEnd = dp(3)
-                })
-            }
-            module("电视直播") { showLiveDrawer() }
-            module("体育赛事") { showLiveDrawer("⚽ 赛事直播") }
-            module("影视点播") { showCmsSourcePicker("电影") }
-            module("家庭云港") { showSourceManager() }
 
             fun control(title: String, action: () -> Unit): Button {
                 val button = Button(this).apply {
