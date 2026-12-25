@@ -150,6 +150,41 @@ class SafePublicRedirectHandler(urllib.request.HTTPRedirectHandler):
 SAFE_PUBLIC_OPENER = urllib.request.build_opener(SafePublicRedirectHandler)
 
 
+def source_grade(record: dict[str, Any]) -> tuple[str, str]:
+    """A requires a real first frame; B is byte-readable backup only."""
+    if record.get("firstFrameStatus") == "verified" and record.get("samplePlaybackStatus") == "first-frame-verified":
+        return "A", "real-first-frame-verified"
+    http_status = int(record.get("httpStatus") or 0)
+    unreachable = record.get("configStatus") == "unreachable" or record.get("status") == "unavailable"
+    if unreachable and http_status in (404, 410):
+        return "D", "endpoint-returned-404-or-410"
+    if record.get("requires_spider_jar"):
+        return "C", "requires-disabled-spider-or-jar"
+    if record.get("mediaSampleStatus") == "byte-range-readable":
+        return "B", "metadata-and-media-byte-range-readable; first-frame-not-tested"
+    if int(record.get("mediaReadableSites") or 0) > 0:
+        return "B", "at-least-one-media-byte-sample-readable; first-frame-not-tested"
+    return "C", "reachable-but-incomplete-or-media-unverified"
+
+
+def finalize_grade(record: dict[str, Any]) -> dict[str, Any]:
+    grade, reason = source_grade(record)
+    record["grade"] = grade
+    record["gradeReason"] = reason
+    checks = record.get("samplePlaybackChecks")
+    if isinstance(checks, list):
+        for check in checks:
+            if not isinstance(check, dict):
+                continue
+            status = int(check.get("httpStatus") or 0)
+            check["grade"] = "B" if check.get("verified") else ("D" if status in (404, 410) else "C")
+            check["gradeReason"] = (
+                "media-byte-range-readable" if check.get("verified")
+                else ("sample-url-returned-404-or-410" if status in (404, 410) else "sample-not-readable-or-blocked")
+            )
+    return finalize_grade(record)
+
+
 def normalize_site(item: Any, base_url: str) -> dict[str, Any] | None:
     if not isinstance(item, dict) or item.get("disabled") is True or item.get("enabled") is False:
         return None
@@ -295,7 +330,7 @@ def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any], int]:
     checked["configStatus"] = "reachable" if 200 <= status < 400 else "unreachable"
     if not (200 <= status < 300 and isinstance(payload, dict)):
         checked["verificationStatus"] = "list-unavailable-or-invalid"
-        return checked, elapsed
+        return finalize_grade(checked), elapsed
 
     categories = cms_category_rows(payload)
     checked["categoryCount"] = len(categories)
@@ -314,7 +349,7 @@ def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any], int]:
         checked["detailStatus"] = "unavailable"
         checked["verificationStatus"] = "detail-unavailable-or-invalid"
         checked["responseMs"] = elapsed + detail_elapsed
-        return checked, elapsed + detail_elapsed
+        return finalize_grade(checked), elapsed + detail_elapsed
     detail_rows = cms_rows(detail_payload)
     if not detail_rows:
         checked["detailStatus"] = "empty"
@@ -345,7 +380,7 @@ def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any], int]:
     else:
         checked["mediaSampleStatus"] = "not-readable"
         checked["verificationStatus"] = "media-sample-not-readable"
-    return checked, total_ms
+    return finalize_grade(checked), total_ms
 
 
 
@@ -387,11 +422,11 @@ def probe_media_url(url: str) -> dict[str, Any]:
                 valid = bool(sample) and (sample[0] == 0x47 or (len(sample) > 188 and sample[188] == 0x47))
             else:
                 valid = status in (200, 206) and bool(sample) and "text/html" not in content_type
-            return {"url": url, "httpStatus": status, "contentType": content_type[:100],
+            return finalize_grade({"url": url, "httpStatus": status, "contentType": content_type[:100],
                     "sampleBytes": len(sample), "verified": status in (200, 206) and valid,
-                    "responseMs": int((time.monotonic() - started) * 1000)}
+                    "responseMs": int((time.monotonic() - started) * 1000)})
     except (urllib.error.URLError, TimeoutError, OSError, ValueError) as error:
-        return {"url": url, "httpStatus": 0, "verified": False, "error": str(error)[:200]}
+        return finalize_grade({"url": url, "httpStatus": 0, "verified": False, "error": str(error)[:200]})
 
 
 def probe_public_cms(entry: Any) -> dict[str, Any] | None:
@@ -476,7 +511,7 @@ def build() -> dict[str, Any]:
         untested = [
             {**site, "status": "candidate", "configStatus": "not-tested",
              "samplePlaybackStatus": "not-tested", "mediaSampleStatus": "not-tested", "firstFrameStatus": "not-tested", "verificationStatus": "not-tested",
-             "disabled_by_default": True}
+             "disabled_by_default": True, "grade": "C", "gradeReason": "not-probed"}
             for site in candidates[len(probed):]
         ]
         record: dict[str, Any] = {
@@ -516,11 +551,11 @@ def build() -> dict[str, Any]:
             if old and old.get("sites"):
                 record["lastKnownGoodSites"] = [
                     {**site, "status": "stale", "samplePlaybackStatus": "not-tested", "mediaSampleStatus": "stale-last-known-good",
-                     "firstFrameStatus": "not-tested", "verificationStatus": "stale-last-known-good", "disabled_by_default": True}
+                     "firstFrameStatus": "not-tested", "verificationStatus": "stale-last-known-good", "disabled_by_default": True, "grade": "C", "gradeReason": "stale-last-known-good"}
                     for site in old["sites"]
                 ]
                 record["lastKnownGood"] = True
-        providers.append(record)
+        providers.append(finalize_grade(record))
 
     public_cms = [record for entry in load_public_cms_manifest() if (record := probe_public_cms(entry)) is not None]
 
