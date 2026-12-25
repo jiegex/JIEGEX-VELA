@@ -143,6 +143,7 @@ try {
         assert.ok(await page.locator('[data-route-feedback-toggle]').count()>0,'Route menu must offer plain-language feedback without internal risk labels')
         await page.locator('[data-route-feedback-toggle]').first().click()
         assert.ok(await page.locator('[data-route-report]').count()>=4,'Route feedback must distinguish ads, promotions, watermark and playback problems')
+        await page.locator('[data-route-feedback-toggle]').first().click()
         assert.ok(await page.locator('#route-options .route-chip').count()>=2,'The live test fixture must expose a real backup line')
         await page.locator('#route-options .route-chip').nth(1).click()
         await page.locator('#route-options').waitFor({state:'visible',timeout:4000})
