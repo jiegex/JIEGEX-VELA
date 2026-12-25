@@ -443,6 +443,7 @@ function maybeStartDefaultLive(){
  const routes=Array.isArray(chosen.routes)&&chosen.routes.length?chosen.routes:[chosen.url]
  $('#live-empty').hidden=true
  play(routes[0],chosen.name,routes,'live')
+ closeLiveGuide()
  if(!remembered&&!cctvOne)$('#player-message').textContent='CCTV-1 暂不可用，已播放当前可用频道：'+chosen.name
 }
 function mergeLiveFeeds(feeds){
