@@ -52,7 +52,7 @@ async function capture(side,base,viewport,pageName){
    await page.locator('#player-overlay').waitFor({state:'hidden',timeout:5000})
   }
   await page.locator('#live-guide').waitFor({state:'visible',timeout:5000})
-  await page.locator('#floating-dock').waitFor({state:'visible',timeout:3000})
+  if(side==='after')await page.locator('#floating-dock').waitFor({state:'visible',timeout:3000})
   await page.locator('.channel-card').first().waitFor({state:'visible',timeout:7000})
  }else if(pageName==='sports'){
    await page.locator('.nav-item[data-page="体育赛事"]').evaluate(el=>el.click())
@@ -88,6 +88,7 @@ async function capture(side,base,viewport,pageName){
  const file=viewport.name+'-'+pageName+'-'+side+'.png'
  await page.screenshot({path:output+'/'+file,fullPage:true})
  const metrics=await page.evaluate(()=>({
+  floatingDockVisible:!!document.querySelector('#floating-dock')&&getComputedStyle(document.querySelector('#floating-dock')).visibility==='visible'&&getComputedStyle(document.querySelector('#floating-dock')).display!=='none',
   liveGuideWidth:document.querySelector('#live-guide')?.getBoundingClientRect().width||0,
   liveSidebarWidth:document.querySelector('#live-sidebar')?.getBoundingClientRect().width||0,
   sportsSidebarDisplay:getComputedStyle(document.querySelector('#live-sidebar')||document.body).display,
