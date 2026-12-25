@@ -2083,3 +2083,14 @@ html.live-page.live-playback #app > #live-playback-dock.route-selection-error .l
   display:inline-flex!important;align-items:center!important;flex:0 0 auto!important;
   color:#f4c9a7!important;font-size:10px!important;font-weight:650!important;white-space:nowrap!important;
 }
+
+html.live-page #live-view:not(.sports-view) .channel-play{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  writing-mode:horizontal-tb!important;white-space:nowrap!important;
+}
+html.live-page #live-view:not(.sports-view) .channel-play b{
+  display:block!important;flex:1 1 0!important;min-width:0!important;max-width:none!important;
+  writing-mode:horizontal-tb!important;white-space:nowrap!important;word-break:keep-all!important;
+  overflow-wrap:normal!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  text-align:left!important;
+}
