@@ -21,7 +21,7 @@ test("live guide preserves all five production channel groups on web and Android
   assert.ok(!android.includes("港澳频道"), "Android TV live guide must use the approved 国际频道 label");
   assert.match(web, /import \{ isSportsChannel, sportsCategory, sportsGroups \} from '\.\/sports-view\.js'/);
   assert.match(web, /channels\.filter\(c=>\(sportsPage\?isSportsChannel\(c\)&&sportsCategory\(c\)===selectedGroup:c\.group===selectedGroup\)/);
-  assert.match(web, /groups\.filter\(\(\[key\]\)=>!\['体育频道','赛事'\]\.includes\(key\)\)/);
+  assert.match(web, /const all=sportsPage\\?sportsGroups:groups/);
   assert.match(web, /sportsOnly\?\[sports,live,/);
   assert.match(android, /loadedLiveChannels\.filter \{ it\.channel\.group == groups\.getOrNull\(position\) \}/);
   assert.match(web, /\['国际频道','国际频道'\]/);

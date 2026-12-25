@@ -420,7 +420,7 @@ window.addEventListener('beforeunload',()=>{if(webDavSessionToken&&window.velaWi
 $('#go-live').addEventListener('click',()=>page('电视直播'))
 function render(){
  const sportsPage=currentPage==='体育赛事'
- const all=sportsPage?sportsGroups:groups.filter(([key])=>!['体育频道','赛事'].includes(key))
+ const all=sportsPage?sportsGroups:groups
  const list=channels.filter(c=>(sportsPage?isSportsChannel(c)&&sportsCategory(c)===selectedGroup:c.group===selectedGroup)&&(!$('#search').value||c.name.toLowerCase().includes($('#search').value.toLowerCase()))).sort((a,b)=>Number(favorites.has(b.name))-Number(favorites.has(a.name))||compareChannelNames(a.name,b.name))
  $('#group-list').innerHTML=all.map(g=>'<button class="group-button '+(selectedGroup===g[0]?'selected':'')+'" data-group="'+g[0]+'">'+(sportsPage?g[1]+' <small>'+channels.filter(c=>sportsCategory(c)===g[0]).length+'</small>':g[1])+'</button>').join('')
  document.querySelectorAll('[data-group]').forEach(b=>b.addEventListener('click',()=>{selectedGroup=b.dataset.group;render()}))
