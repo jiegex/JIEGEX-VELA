@@ -23,10 +23,22 @@ test('VOD discovery controls and empty-source guidance use customer-facing contr
 })
 
 
-test('sports page exposes football, basketball and other events as audience-first categories', async () => {
-  const shell = await read('./main.js')
-  assert.match(shell, /const sportsGroups =/)
-  assert.match(shell, /sportsCategory\(c\)===selectedGroup/)
+test('sports page exposes a full-width real-channel shelf and truthful categories', async () => {
+  const [shell, sports] = await Promise.all([read('./main.js'), read('./sports-view.js')])
+  assert.match(shell, /import \{ isSportsChannel, sportsCategory, sportsGroups \} from '\.\/sports-view\.js'/)
+  assert.match(shell, /sportsPage\?isSportsChannel\(c\)&&sportsCategory\(c\)===selectedGroup/)
+  assert.match(shell, /sportsOnly\?\[sports,live,/)
+  assert.match(shell, /classList\.toggle\('sports-view',p==='体育赛事'\)/)
+  assert.match(shell, /const firstFrameLimit=mode==='live'\?12000:10000/)
+  assert.match(shell, /'first-frame-timeout'/)
+  assert.match(shell, /mode==='live'\?'● 正在连接':'● 连接中'/)
+  assert.match(shell, /activePlaybackMode==='live'\?'● 直播中':'● 正在播放'/)
+  assert.match(shell, /Number\(v\.error\?\.code\)===2\?'http-error':'decoder-error'/)
+  assert.match(shell, /d\.type==='networkError'\?'http-error':'decoder-error'/)
+  assert.match(shell, /正在连接线路 .*等待首帧/)
+  assert.match(sports, /export const sportsGroups=/)
+  assert.match(sports, /export function isSportsChannel/)
+  assert.match(sports, /export function sportsCategory/)
   assert.match(shell, /'🏅 体育频道'/)
   assert.match(shell, /'⚽ 赛事直播'/)
 })

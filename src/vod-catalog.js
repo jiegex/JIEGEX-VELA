@@ -1,8 +1,10 @@
 import { fetchTextCached } from './source-cache.js'
 import sourceCatalog from '../sources/vod.json' with { type: 'json' }
+import { describeBrowserFetchFailure } from './browser-media-errors.js'
 
 const STORE_KEY = 'vela-vod-local-sources'
 let dailyCatalogPromise
+let sourceAccessNotice=''
 async function loadDailyCatalog(){
   if(!dailyCatalogPromise)dailyCatalogPromise=fetch('/data/daily-catalog.json',{headers:{Accept:'application/json'}}).then(response=>{if(!response.ok)throw new Error('每日目录读取失败：HTTP '+response.status);return response.json()}).then(payload=>payload?.categories&&typeof payload.categories==='object'?payload:null).catch(error=>{dailyCatalogPromise=null;throw error})
   return dailyCatalogPromise
@@ -158,14 +160,18 @@ function cmsApiUrl(api,params={}) {
   return url.href
 }
 async function fetchJson(url) {
-  const cached = await fetchTextCached(url,{validate:text=>!!safeJson(text),invalidMessage:'源返回的 JSON 格式无效'})
+  let cached
+  try{cached=await fetchTextCached(url,{validate:text=>!!safeJson(text),invalidMessage:'源返回的 JSON 格式无效'})}catch(error){throw new Error(describeBrowserFetchFailure(error,url,location.origin),{cause:error})}
+  if(cached.error)sourceAccessNotice=describeBrowserFetchFailure(cached.error,url,location.origin)
   const payload = safeJson(cached.text)
   if (!payload || typeof payload !== 'object') throw new Error('源返回内容不是有效 JSON')
   return payload
 }
 async function fetchM3u(source) {
   if (source.contentId||source.id?.startsWith('m3u-')) return readText(source.contentId||source.id)
-  const cached = await fetchTextCached(source.url,{validate:text=>String(text).trimStart().startsWith('#EXTM3U'),invalidMessage:'不是有效 M3U 播放列表'})
+  let cached
+  try{cached=await fetchTextCached(source.url,{validate:text=>String(text).trimStart().startsWith('#EXTM3U'),invalidMessage:'不是有效 M3U 播放列表'})}catch(error){throw new Error(describeBrowserFetchFailure(error,source.url,location.origin),{cause:error})}
+  if(cached.error)sourceAccessNotice=describeBrowserFetchFailure(cached.error,source.url,location.origin)
   return cached.text
 }
 function categorySort(name) {
@@ -176,7 +182,7 @@ function categorySort(name) {
 }
 function makeGroup(source, id, name, loader) {
   const board=source.boardExplicit?source.board:classifyBoard(source.name,name)
-  return {key:source.id+'::'+id,sourceId:source.id,sourceName:source.name||'本机源',id,name,board,loader}
+  return {key:source.id+'::'+id,sourceId:source.id,sourceName:source.name||'本机源',sourceUrl:source.api||source.url||source.baseUrl||'',id,name,board,loader}
 }
 async function cmsGroups(source) {
   const payload = await fetchJson(cmsApiUrl(source.api,{ac:'list',pg:1}))
@@ -284,7 +290,7 @@ async function groupsForSource(source) {
 async function mapLimit(items,limit,mapper) {
   const output=new Array(items.length);let next=0
   const workers=Array.from({length:Math.min(limit,items.length)},async()=>{
-    while(true){const index=next++;if(index>=items.length)return;try{output[index]=await mapper(items[index],index)}catch{output[index]=null}}
+    while(true){const index=next++;if(index>=items.length)return;try{output[index]=await mapper(items[index],index)}catch(error){if(error?.cause instanceof TypeError)throw error;output[index]=null}}
   })
   await Promise.all(workers);return output
 }
@@ -500,13 +506,14 @@ export function mountVodCatalog(category,root) {
     setStatus('跨源检索完成：'+matches.length+' 条匹配 · '+sources.length+' 个来源 · '+allGroups.length+' 个分类')
   }
   async function selectGroup(group){
-    selected=group;renderGroups();content.innerHTML='<p class="vod-loading">正在从「'+esc(group.sourceName)+'」读取真实片单并核验播放地址…</p>';setStatus('正在加载分类：'+group.name)
+    selected=group;sourceAccessNotice='';renderGroups();content.innerHTML='<p class="vod-loading">正在从「'+esc(group.sourceName)+'」读取真实片单并核验播放地址…</p>';setStatus('正在加载分类：'+group.name)
     try{
       const items=await group.loader()
       activeItems=items.filter(item=>Array.isArray(item.episodes)&&item.episodes.some(ep=>httpUrl(ep.url)))
       renderFilteredItems()
-      setStatus(activeItems.length?'已读取 '+activeItems.length+' 条带真实播放地址的内容 · '+group.sourceName:'该分类暂未返回带真实播放地址的内容')
-    }catch(error){activeItems=[];content.innerHTML='<p class="vod-empty-inline">分类读取失败：'+esc(error.message)+'</p>';setStatus('源读取失败：'+error.message)}
+      if(sourceAccessNotice)content.insertAdjacentHTML('afterbegin','<p class="vod-source-access-notice">'+esc(sourceAccessNotice)+' 原生端直连能力需在目标设备单独验证。</p>')
+      setStatus((activeItems.length?'已读取 '+activeItems.length+' 条带真实播放地址的内容 · '+group.sourceName:'该分类暂未返回带真实播放地址的内容')+(sourceAccessNotice?' · 当前使用缓存，浏览器访问受限':''))
+    }catch(error){activeItems=[];const reason=error?.cause?describeBrowserFetchFailure(error.cause,group.sourceUrl,location.origin):String(error?.message||'读取失败');content.innerHTML='<div class="vod-empty-inline vod-source-error"><b>当前来源暂时无法读取</b><p>'+esc(error?.message||reason)+'</p><small>浏览器跨域限制不代表媒体地址失效；原生端直连能力需在目标设备单独验证。</small></div>';setStatus('来源读取受限：'+reason)}
   }
   async function refreshSourceMenu(){
     syncSourceSwitch()
@@ -522,6 +529,8 @@ export function mountVodCatalog(category,root) {
     showCatalogChrome(true)
     setStatus('正在读取 '+sources.length+' 个本机来源的真实分类…')
     const loaded=await Promise.allSettled(sources.map(groupsForSource))
+    const sourceFailures=loaded.map((result,index)=>result.status==='rejected'?{source:sources[index],error:result.reason}:null).filter(Boolean)
+    const browserAccessNotice=[...new Set(sourceFailures.filter(item=>item.error?.cause instanceof TypeError).map(item=>describeBrowserFetchFailure(item.error.cause,item.source.api||item.source.url||'',location.origin)))].join('；')
     loaded.forEach((result,index)=>{if(result.status==='fulfilled')groups.push(...result.value);else setStatus(sources[index].name+' 分类读取失败：'+result.reason.message)})
     const pageBoard=category==='影视直播'?'影视直播':category==='短剧'?'短剧':'影视点播'
     groups=groups.filter(group=>group.board===pageBoard)
@@ -533,15 +542,20 @@ export function mountVodCatalog(category,root) {
     const merged=new Map()
     groups.forEach(group=>{
       const key=String(group.name||'').toLowerCase().replace(/[\s·•_-]/g,'')
-      if(!merged.has(key))merged.set(key,{...group,loaders:[group.loader],sourceNames:[group.sourceName]})
+      if(!merged.has(key))merged.set(key,{...group,loaders:[group.loader],sourceNames:[group.sourceName],sourceUrls:[group.sourceUrl]})
       else{
         const current=merged.get(key)
         current.loaders.push(group.loader)
+        current.sourceUrls.push(group.sourceUrl)
         if(!current.sourceNames.includes(group.sourceName))current.sourceNames.push(group.sourceName)
       }
     })
     groups=[...merged.values()].map(group=>({...group,sourceName:group.sourceNames.join(' / '),loader:async()=>{
-        const all=(await Promise.all(group.loaders.map(load=>load()))).flat()
+        const results=await Promise.allSettled(group.loaders.map(load=>load()))
+        const failed=results.map((result,index)=>result.status==='rejected'?{error:result.reason,url:group.sourceUrls[index]}:null).filter(Boolean)
+        if(failed.length){const notices=failed.map(item=>describeBrowserFetchFailure(item.error?.cause||item.error,item.url,location.origin));sourceAccessNotice=[...new Set([sourceAccessNotice,...notices].filter(Boolean))].join('；')}
+        const all=results.flatMap(result=>result.status==='fulfilled'?result.value:[])
+        if(!all.length&&failed.length)throw failed[0].error
         const mergedItems=new Map()
         all.forEach(item=>{
           const titleKey=String(item.title||'').toLowerCase().replace(/[\s·•:：,，.。!！?？'"“”‘’()（）【】\[\]_-]/g,'')+'_'+String(item.year||'');const key=titleKey
@@ -561,11 +575,12 @@ export function mountVodCatalog(category,root) {
     if(!groups.length){
       showCatalogChrome(false)
       menu.innerHTML=''
-      content.innerHTML=renderGuide('当前源没有返回可用分类','已保留导入、扫码与搜索入口。请检查源地址、HTTP 状态和 CMS / UZ 配置；不会用公开榜单图片替代真实片单。')
-      setStatus('已读取来源，但没有得到有效分类；未显示虚构内容。')
+      content.innerHTML=renderGuide('当前源没有返回可用分类',browserAccessNotice||'已保留导入、扫码与搜索入口。请检查源地址、HTTP 状态和 CMS / UZ 配置；不会用公开榜单图片替代真实片单。')
+      setStatus(browserAccessNotice?'浏览器无法读取部分来源响应；这不代表媒体地址失效。原生端直连需在目标设备单独验证。':'已读取来源，但没有得到有效分类；未显示虚构内容。')
       return
     }
     selected=groups[0];renderGroups();await selectGroup(selected)
+    if(browserAccessNotice){content.insertAdjacentHTML('afterbegin','<p class="vod-source-access-notice">部分来源无法由浏览器读取（可能是跨域或网络限制），不代表媒体源失效；原生端直连能力需在目标设备单独验证。 '+esc(browserAccessNotice)+'</p>');setStatus('已加载可用来源；另有来源受浏览器访问限制。')}
   }
   async function saveXtream(){
     let baseUrl=httpUrl(root.querySelector('#vod-source-url').value)

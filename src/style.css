@@ -1799,3 +1799,72 @@ html.playback-active.player-main-dock-visible #app > #live-playback-dock{bottom:
 
 #catalog-content .vod-detail-cast img{display:block;width:25px;height:25px;flex:0 0 25px;object-fit:cover;border-radius:50%;border:1px solid rgba(231,199,139,.42);background:#233b4c}
 #catalog-content .vod-detail-backdrop-image{width:100%;height:100%;object-fit:cover;object-position:center 35%}
+
+
+/* Version 83 follow-up: sports is a real channel shelf, not a second live drawer. */
+#live-view.sports-view .live-guide{left:50%!important;right:auto!important;top:7vh!important;inset:7vh auto auto 50%!important;transform:translateX(-50%)!important;width:min(1120px,92vw)!important;max-width:92vw!important;min-width:0!important;height:min(760px,86vh)!important;max-height:86vh!important;padding:22px 26px 24px!important;border-radius:24px!important;box-shadow:0 24px 80px rgba(12,37,49,.22)!important}
+#live-view.sports-view .live-guide-brand img{display:none!important}
+#live-view.sports-view .live-guide-brand{display:flex!important;align-items:center!important;gap:0!important}
+#live-view.sports-view .live-guide-brand b{font-size:24px!important;color:#234653!important}
+#live-view.sports-view .live-layout{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important;gap:14px!important;overflow:hidden!important}
+#live-view.sports-view #live-sidebar{display:contents!important}
+#live-view.sports-view #group-list{display:flex!important;flex-direction:row!important;align-items:center!important;gap:10px!important;width:100%!important;overflow-x:auto!important;overflow-y:hidden!important;padding:2px 2px 10px!important}
+#live-view.sports-view .group-button{width:auto!important;min-width:112px!important;min-height:42px!important;padding:9px 16px!important;border-radius:999px!important;justify-content:center!important;font-size:14px!important;white-space:nowrap!important}
+#live-view.sports-view .group-button small{display:inline!important;margin-left:7px!important;font-size:11px!important;color:inherit!important;opacity:.68!important}
+#live-view.sports-view .live-channels{min-height:0!important;overflow:auto!important;padding:0 2px 12px!important}
+#live-view.sports-view .channel-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;margin:2px 0 12px!important}
+#live-view.sports-view .channel-heading h3{margin:0!important;font-size:18px!important;color:#244653!important}
+#live-view.sports-view .channel-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))!important;grid-auto-rows:auto!important;gap:10px!important;align-content:start!important}
+#live-view.sports-view .channel-card{position:relative!important;aspect-ratio:auto!important;min-height:72px!important;height:auto!important;border-radius:14px!important;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(231,243,244,.88))!important;border:1px solid rgba(91,139,151,.2)!important;box-shadow:0 5px 18px rgba(34,74,84,.07)!important}
+#live-view.sports-view .channel-play{height:auto!important;min-height:72px!important;padding:10px 14px!important;gap:12px!important;flex-direction:row!important;justify-content:flex-start!important}
+#live-view.sports-view .channel-logo{width:42px!important;height:42px!important;flex:0 0 42px!important;border-radius:11px!important;background:rgba(255,255,255,.8)!important}
+#live-view.sports-view .channel-play b{font-size:15px!important;line-height:1.35!important;color:#193e4e!important;white-space:normal!important;text-align:left!important}
+#live-view.sports-view .channel-card .favorite-toggle,#live-view.sports-view .live-guide-edge{display:none!important}
+@media(max-width:760px){#live-view.sports-view .live-guide{top:76px!important;inset:76px 3vw auto!important;transform:none!important;width:94vw!important;max-width:94vw!important;height:calc(100dvh - 100px)!important;max-height:calc(100dvh - 100px)!important;padding:16px 14px 18px!important;border-radius:20px!important}#live-view.sports-view .group-button{min-width:100px!important;min-height:40px!important;padding:8px 12px!important;font-size:12px!important}#live-view.sports-view .channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#live-view.sports-view .channel-card,#live-view.sports-view .channel-play{min-height:66px!important}}
+@media(max-width:420px){#live-view.sports-view .channel-grid{grid-template-columns:1fr!important}}
+
+/* Live drawer: remove repeated sports categories and tighten the channel rail. */
+#live-view:not(.sports-view) .live-guide{width:min(468px,91vw)!important;max-width:91vw!important}
+#live-view:not(.sports-view) .live-layout{grid-template-columns:104px minmax(0,1fr)!important;gap:10px!important}
+#live-view:not(.sports-view) #live-sidebar{padding-right:7px!important;border-right:1px solid rgba(47,87,98,.14)!important}
+#live-view:not(.sports-view) #group-list{display:flex!important;flex-direction:column!important;gap:6px!important}
+#live-view:not(.sports-view) .group-button{min-height:40px!important;padding:9px 8px!important;font-size:13px!important}
+#live-view:not(.sports-view) .live-guide-brand img{display:none!important}
+#live-view:not(.sports-view) .live-guide-brand{display:flex!important;gap:0!important}
+#live-view:not(.sports-view) .live-guide-brand b{font-size:22px!important}
+#live-view .live-guide-edge{right:-44px!important;width:44px!important}
+#live-view .live-guide-edge .sail-edge{stroke:url(#sail-champagne)!important;stroke-width:1px!important;fill:none!important}
+@media(max-width:760px){#live-view:not(.sports-view) .live-guide{width:min(94vw,480px)!important;max-width:94vw!important}#live-view:not(.sports-view) .live-layout{grid-template-columns:94px minmax(0,1fr)!important;gap:8px!important}}
+
+/* Route selector labels stay on one line and never escape their glass capsule. */
+#app > #live-playback-dock .route-bar{position:relative!important;inset:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:0 1 auto!important;gap:6px!important;width:auto!important;min-width:0!important;max-width:min(220px,24vw)!important;min-height:30px!important;max-height:36px!important;padding:0 2px!important;overflow:visible!important;white-space:nowrap!important;box-sizing:border-box!important}
+#app > #live-playback-dock .route-summary,#app > #live-playback-dock .route-mode{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;min-width:0!important;width:auto!important;height:30px!important;min-height:30px!important;max-width:112px!important;padding:0 9px!important;box-sizing:border-box!important;line-height:1!important;font-size:11px!important;white-space:nowrap!important;word-break:keep-all!important;overflow:visible!important}
+#app > #live-playback-dock #route-options{max-width:min(320px,84vw)!important}
+#app > #live-playback-dock #player-message{display:none!important}
+html.playback-vod #app > #live-playback-dock #player-message{display:block!important;position:fixed!important;left:50vw!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;z-index:10005!important;width:max-content!important;max-width:min(88vw,720px)!important;padding:9px 14px!important;border:1px solid rgba(231,199,139,.3)!important;border-radius:12px!important;background:rgba(8,22,35,.9)!important;color:#f5f2ea!important;font-size:12px!important;line-height:1.5!important;white-space:normal!important;text-align:center!important;transform:translateX(-50%)!important;box-shadow:0 8px 28px rgba(0,0,0,.3)!important}
+html.playback-vod #app > #live-playback-dock #player-message.is-error{border-color:rgba(231,171,128,.72)!important;background:rgba(48,27,24,.94)!important;color:#fff0e8!important}
+@media(max-width:620px){#app > #live-playback-dock .route-bar{max-width:min(190px,38vw)!important;gap:4px!important}#app > #live-playback-dock .route-summary,#app > #live-playback-dock .route-mode{height:28px!important;min-height:28px!important;padding:0 7px!important;font-size:10px!important}html.playback-vod #app > #live-playback-dock #player-message{bottom:calc(64px + env(safe-area-inset-bottom))!important;max-width:92vw!important}}
+
+/* Keep the last poster row clear of the persistent floating Dock and device safe area. */
+#catalog-content .vod-grid{padding-bottom:clamp(150px,16vh,190px)!important}
+#catalog-content .daily-catalog-wall{margin-bottom:0!important;padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
+#catalog-content .daily-catalog-grid{padding-bottom:20px!important}
+#catalog-view{padding-bottom:calc(150px + env(safe-area-inset-bottom))!important}
+
+.vod-source-access-notice{margin:10px 0 14px;padding:12px 14px;border:1px solid rgba(180,133,77,.24);border-radius:12px;background:rgba(255,250,240,.78);color:#6e5940;font-size:12px;line-height:1.6}
+.vod-source-error{padding:18px!important;border:1px solid rgba(180,133,77,.24)!important;border-radius:14px!important;background:rgba(255,250,240,.78)!important;color:#574a3d!important}.vod-source-error b{display:block;margin-bottom:6px;color:#6a5136}.vod-source-error p{margin:0 0 8px}.vod-source-error small{color:#857663}
+
+/* Route menu is a viewport-level popover; the compact playback Dock must never clip it. */
+#app > #live-playback-dock #route-options{position:fixed!important;left:50vw!important;right:auto!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;transform:translateX(-50%)!important;z-index:10030!important;width:min(420px,calc(100vw - 24px))!important;min-width:0!important;max-width:calc(100vw - 24px)!important;max-height:min(52vh,420px)!important;overflow:auto!important;overscroll-behavior:contain!important}
+@media(max-width:760px){#app > #live-playback-dock #route-options{bottom:calc(64px + env(safe-area-inset-bottom))!important;width:min(360px,calc(100vw - 20px))!important;max-width:calc(100vw - 20px)!important;max-height:48vh!important}}
+
+/* Let the route popover escape the playback Dock scroll viewport while open. */
+#app > #live-playback-dock.route-menu-open{overflow:visible!important}
+#app > #live-playback-dock #route-options{position:fixed!important;left:50%!important;right:auto!important;bottom:calc(100% + 12px)!important;transform:translateX(-50%)!important;z-index:10030!important;width:min(420px,calc(100vw - 24px))!important;min-width:0!important;max-width:calc(100vw - 24px)!important;max-height:min(52vh,420px)!important;overflow:auto!important;overscroll-behavior:contain!important}
+@media(max-width:760px){#app > #live-playback-dock #route-options{width:min(360px,calc(100vw - 20px))!important;max-width:calc(100vw - 20px)!important;max-height:48vh!important}}
+
+/* VOD status is a sibling overlay, not a child clipped by the horizontally scrollable Dock. */
+#app > #player-message{display:none!important}
+html.playback-vod #app > #player-message{display:block!important;position:fixed!important;left:50vw!important;bottom:calc(74px + env(safe-area-inset-bottom))!important;z-index:10050!important;width:max-content!important;max-width:min(88vw,720px)!important;padding:9px 14px!important;border:1px solid rgba(231,199,139,.3)!important;border-radius:12px!important;background:rgba(8,22,35,.9)!important;color:#f5f2ea!important;font-size:12px!important;line-height:1.5!important;white-space:normal!important;text-align:center!important;transform:translateX(-50%)!important;box-shadow:0 8px 28px rgba(0,0,0,.3)!important;pointer-events:none!important}
+html.playback-vod #app > #player-message.is-error{border-color:rgba(231,171,128,.72)!important;background:rgba(48,27,24,.94)!important;color:#fff0e8!important}
+@media(max-width:620px){html.playback-vod #app > #player-message{bottom:calc(64px + env(safe-area-inset-bottom))!important;max-width:92vw!important}}
