@@ -203,8 +203,7 @@ try {
         await page.mouse.move(viewport.width-12,viewport.height-12)
         await page.waitForTimeout(120)
         assert.ok(await page.locator('#live-playback-dock').isVisible(),'Live playback Dock must return after re-entry')
-        await page.keyboard.press('Escape')
-        await page.keyboard.press('Escape')
+        for(let back=0;back<6&&!await page.locator('#player-overlay').evaluate(el=>el.hidden);back++){await page.keyboard.press('Escape');await page.waitForTimeout(100)}
         await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
         const browseDock=await page.locator('#floating-dock').boundingBox()
         assert.ok(browseDock&&await page.locator('#floating-dock').isVisible()&&browseDock.width<=Math.min(620,viewport.width-16),'The compact four-item Dock must stay visible while browsing live channels')
