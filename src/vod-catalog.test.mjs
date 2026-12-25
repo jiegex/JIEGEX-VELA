@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { BUILTIN_BROWSE_SOURCES, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
+import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 
 test('CMS V10 categories are read from class and class_list',()=>{
   assert.deepEqual(extractCmsCategories({class:[{type_id:1,type_name:'电影'},{type_id:2,type_name:'短剧'}]}),[
@@ -84,8 +85,9 @@ test('built-in sources are listed first without hiding imported sources',()=>{
   assert.deepEqual(rows.map(row=>row.id),['builtin-a','builtin-b','user-a','user-b'])
 })
 
-test('default VOD browse candidates are HTTPS-audited and explicitly pending local first-frame verification',()=>{
-  assert.equal(BUILTIN_BROWSE_SOURCES.length,2)
+test('default VOD browse candidates mirror the currently eligible HTTPS-audited catalogue entries',()=>{
+  const eligibleUpstreams=(sourceCatalog.providers||[]).flatMap(provider=>(provider.candidatePool||[])).filter(source=>source.api&&new URL(source.api).protocol==='https:'&&['360zy.com','cj.lziapi.com'].includes(new URL(source.api).hostname)&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.status==='candidate').map(source=>source.api).sort()
+  assert.deepEqual(BUILTIN_BROWSE_SOURCES.map(source=>source.upstreamApi).sort(),eligibleUpstreams)
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.api.startsWith('/vod-source/')))
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.firstFrameStatus==='pending-local-device'&&source.browseOnly===true))
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.upstreamApi.startsWith('https://')))

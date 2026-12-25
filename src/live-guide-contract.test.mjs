@@ -37,7 +37,17 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.match(web, /requestVideoFrameCallback/);
   assert.match(web, /first-frame-pending/);
   assert.equal((web.match(/id="fit-mode-[^"]+"/g)||[]).length, 2);
-  assert.match(web, /setTimeout\(hideLiveDock,2500\)/);
+  assert.match(web, /function armLiveDockTimer\(\)\{clearTimeout\(chromeIdleTimer\);if\(currentPage==='体育赛事'&&liveDockActive\(\)\)chromeIdleTimer=setTimeout\(hideLiveDock,2500\)\}/, 'Only the sports page keeps its existing auto-hide timer; the TV live Dock stays visible while browsing');
+  assert.match(web, /if\(currentPage==='电视直播'\)document\.documentElement\.classList\.add\('live-dock-hidden'\)/, 'The primary Dock must hide immediately during full-screen live playback');
+  assert.match(web, /play\(target\.routes\[0\],target\.name,target\.routes,'live',\{silentZap:true\}\)/, 'Blind channel zapping must not summon playback chrome');
+  assert.match(web, /if\(meta\.silentZap===true\)\{document\.documentElement\.classList\.add\('player-chrome-hidden','live-playback-dock-hidden'\)/);
+  assert.match(web, /if\(manualRouteSelectionPending\|\|manualRouteSelectionFailed\)/, 'Manual TV route changes must keep the route menu open until success or failure');
+  assert.match(web, /manualRouteSelection:mode==='live'&&currentPage==='电视直播'/);
+  assert.match(style, /route-selection-error \.live-status/);
+  assert.match(web, /if\(currentPage==='体育赛事'&&liveDockActive\(\)\)chromeIdleTimer=setTimeout\(hideLiveDock,2500\)/, 'Sports Dock timing must remain unchanged');
+  assert.match(web, /sportsPage&&c\.routes\.length>1/, 'Sports channel source labels must remain unchanged');
+  assert.match(style, /html\.live-page #live-view:not\(\.sports-view\) \.live-guide/);
+  assert.match(style, /html\.live-page\.live-playback #app > #live-playback-dock/);
   assert.match(web, /let chromeIdleTimer=null/);
   assert.match(web, /live-dock-hidden/);
   assert.match(web, /closeLiveGuide\(\);return/);

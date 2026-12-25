@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process'
 import { setTimeout as delay } from 'node:timers/promises'
 import { mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 
 const baseURL = process.env.VELA_PREVIEW_URL || 'http://127.0.0.1:4173'
 const output = process.env.VELA_SCREENSHOT_DIR || 'artifacts/ui-screenshots'
@@ -49,8 +50,8 @@ try {
     const cmsFixture={class:[{type_id:'1',type_name:'电影'}],list:[{vod_id:'vela-fixture-1',vod_name:'VELA 自动化验收影片',vod_year:'2026',vod_pic:'https://poster.fixture.test/poster.svg',vod_pic_slide:'https://poster.fixture.test/backdrop.svg',vod_actor_pic:'https://poster.fixture.test/actor.svg',vod_content:'这是一段自动化验收简介。',vod_director:'验收导演',vod_actor:'验收演员',vod_play_url:'第一集$https://media.fixture.test/demo.m3u8'}]}
     await page.route('http://127.0.0.1:4173/vod-source/360**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/360.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
     await page.route('http://127.0.0.1:4173/vod-source/quantum**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/quantum.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
-    const liveFixture='#EXTM3U\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live.m3u8\n#EXTINF:-1 tvg-name="CCTV-5" group-title="央视频道",CCTV-5\nhttps://media.fixture.test/cctv5.m3u8\n'
-    let sportsFixture='#EXTM3U\n#EXTINF:-1 group-title="赛事",英超赛事直播\nhttps://media.fixture.test/sports.m3u8\n#EXTINF:-1 group-title="体育频道",NBA赛事直播\nhttps://media.fixture.test/nba.m3u8\n'
+    const liveFixture='#EXTM3U\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live.m3u8\n#EXTINF:-1 tvg-name="CCTV-2" group-title="央视频道",CCTV-2\nhttps://media.fixture.test/cctv2.m3u8\n#EXTINF:-1 tvg-name="CCTV-5" group-title="央视频道",CCTV-5\nhttps://media.fixture.test/cctv5.m3u8\n'
+    let sportsFixture='#EXTM3U\n#EXTINF:-1 group-title="赛事",英超赛事直播\nhttps://media.fixture.test/sports.m3u8\n#EXTINF:-1 group-title="体育频道",NBA赛事直播\nhttps://media.fixture.test/nba.m3u8\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live-backup.m3u8\n'
     await page.route('https://velatv.jiegex.workers.dev/live.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:liveFixture}))
     await page.route('https://velatv.jiegex.workers.dev/sports.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:sportsFixture}))
     await page.route('https://poster.fixture.test/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#183247"/><text x="150" y="220" fill="#fff" text-anchor="middle" font-size="22">VELA QA</text></svg>'}))
@@ -66,7 +67,7 @@ try {
     assert.ok(await page.locator('#home-resume-shelf').isVisible(), 'Home-only recent viewing shelf should appear when local history exists')
     if(viewport.width<=620){const shelfCard=await page.locator('#home-resume-shelf .home-resume-card').first().boundingBox();const homeDock=await page.locator('#floating-dock').boundingBox();assert.ok(shelfCard&&homeDock&&shelfCard.y+shelfCard.height<=homeDock.y+1,`Mobile home Dock must not cover the recent-viewing card: ${JSON.stringify({shelfCard,homeDock})}`)}
     const dockLabels=await page.locator('.floating-dock button b').allTextContents()
-    assert.deepEqual(dockLabels,['电视直播','体育赛事','影视点播','家庭云港'],'Primary Dock must match the approved four-item order')
+    assert.deepEqual(dockLabels,['电视直播','影视点播','短剧','YouTube','云盘','KTV'],'Primary Dock must match the approved six-item order')
     await page.screenshot({ path: `${output}/${viewport.name}-home.png`, fullPage: true })
     await page.locator('#home-settings').click()
     assert.ok(await page.locator('#more-view').isVisible(), 'Settings icon must open the settings hub')
@@ -106,6 +107,7 @@ try {
       if (target.name === 'live') {
         await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
         assert.equal(await page.locator('#live-dock-channel').innerText(),'CCTV-1','Remembered live channel should auto-resume')
+        assert.equal(await page.locator('#live-guide').isVisible(),false,'Auto-start must settle into immersive playback with the guide tucked away')
         const playerBox=await page.locator('#player-overlay .player-window').boundingBox()
         assert.ok(playerBox&&playerBox.width>=viewport.width-1&&playerBox.height>=viewport.height-1,'Live player must cover the full viewport')
         if(await page.locator('#live-guide').isVisible()){
@@ -125,24 +127,55 @@ try {
         assert.equal(await page.locator('.live-guide-brand img').count(),0,'The live drawer must not repeat the VELA wordmark beside the channel list')
         assert.ok(!(await page.locator('#live-updated').innerText()).includes('源文件未提供'),'Missing update metadata must use neutral copy, not a raw source-file error')
         const livePanel=await page.locator('#live-guide').boundingBox(),liveSide=await page.locator('#live-sidebar').boundingBox()
-        if(viewport.width>=900)assert.ok(livePanel&&livePanel.width<=490&&liveSide&&liveSide.width<=110,'The live guide and its left rail must stay compact')
+        if(viewport.width>=900)assert.ok(livePanel&&livePanel.width<=440&&liveSide&&liveSide.width<=100,'The live guide and its left rail must stay compact')
+        assert.equal(await page.locator('.channel-card .route-count').count(),0,'TV channel cards must not expose engineering source-count badges')
+        const channelNameStyle=await page.locator('.channel-play b').first().evaluate(el=>({writingMode:getComputedStyle(el).writingMode,whiteSpace:getComputedStyle(el).whiteSpace,maxWidth:el.getBoundingClientRect().width}))
+        assert.ok(channelNameStyle.writingMode==='horizontal-tb'&&channelNameStyle.whiteSpace==='nowrap'&&channelNameStyle.maxWidth>28,'TV channel names must remain horizontal and readable: '+JSON.stringify(channelNameStyle))
+        const guideSurface=await page.locator('#live-guide').evaluate(el=>({background:getComputedStyle(el).backgroundColor,blur:getComputedStyle(el).backdropFilter}))
+        assert.ok(guideSurface.blur.includes('blur')&&!guideSurface.background.includes('247, 250, 249'),'The TV guide must use a dark translucent frosted surface')
+        const routeBeforeMenu=await page.evaluate(()=>window.__velaPlaybackDebug?.url||'')
         await page.locator('#route-summary').click()
+        assert.equal(await page.evaluate(()=>window.__velaPlaybackDebug?.url||''),routeBeforeMenu,'Opening the route menu must not interrupt or reload the current stream')
         const routeMenu=await page.locator('#route-options').boundingBox()
         assert.ok(routeMenu&&routeMenu.y>=0&&routeMenu.y+routeMenu.height<=viewport.height,'The route menu must open outside the playback Dock without being clipped')
-         const routeSummaryBox=await page.locator('#route-summary').boundingBox(),routeModeBox=await page.locator('#route-mode').boundingBox()
-         assert.ok(routeSummaryBox&&routeModeBox&&routeSummaryBox.x+routeSummaryBox.width<=routeModeBox.x+1,'The route count and Auto/Manual controls must not overlap')
+         const routeSummaryBox=await page.locator('#route-summary').boundingBox()
+         assert.ok(routeSummaryBox,'The compact playback row must retain a clear route-menu trigger')
+         assert.equal(await page.locator('#route-mode').evaluate(el=>getComputedStyle(el).display),'none','The live playback row must not expose a second engineering mode control')
+         const menuSurface=await page.locator('#route-options').evaluate(el=>({background:getComputedStyle(el).backgroundColor,color:getComputedStyle(el).color}))
+         assert.ok(menuSurface.background.includes('5, 15, 26')&&menuSurface.color.includes('244, 245, 243'),'The route menu must use a distinct high-contrast dark panel')
         assert.ok(await page.locator('[data-route-feedback-toggle]').count()>0,'Route menu must offer plain-language feedback without internal risk labels')
         await page.locator('[data-route-feedback-toggle]').first().click()
         assert.ok(await page.locator('[data-route-report]').count()>=4,'Route feedback must distinguish ads, promotions, watermark and playback problems')
-        await page.locator('#route-summary').click()
+        await page.locator('[data-route-feedback-toggle]').first().click()
+        assert.ok(await page.locator('#route-options .route-chip').count()>=2,'The live test fixture must expose a real backup line')
+        const alternateRoute=await page.evaluate(()=>{const debug=window.__velaPlaybackDebug||{},routes=debug.routes||[],index=routes.findIndex(route=>route!==debug.url);return {index,url:routes[index],hasBackup:routes.some(route=>route.includes('live-backup.m3u8'))}})
+        assert.ok(alternateRoute.index>=0&&alternateRoute.hasBackup,'The live route list must expose a distinct backup URL')
+        await page.locator('#route-options .route-chip').nth(alternateRoute.index).click()
+        await page.locator('#route-options').waitFor({state:'visible',timeout:4000})
+        await page.waitForFunction(target=>window.__velaPlaybackDebug?.url===target,alternateRoute.url,{timeout:4000})
+        await page.waitForFunction(()=>typeof document.querySelector('#video')?.onerror==='function',null,{timeout:4000})
+        await page.locator('#video').evaluate(el=>el.dispatchEvent(new Event('error')))
+        await page.waitForFunction(()=>{const menu=document.querySelector('#route-options');return menu&&!menu.hidden&&document.querySelector('#player-message')?.textContent.includes('手动选择的线路暂不可用')},null,{timeout:4000})
+        assert.ok(await page.locator('#route-options').isVisible(),'A failed manual line selection must leave the route menu open with feedback')
+        const failedRouteStatus=await page.locator('#live-playback-dock .live-status').evaluate(el=>({display:getComputedStyle(el).display,text:el.textContent}))
+        assert.ok(failedRouteStatus.display!=='none'&&failedRouteStatus.text.includes('线路切换失败'),'A failed manual line selection must show an explicit status in the playback row')
+        await page.keyboard.press('Escape')
+        assert.equal(await page.locator('#route-options').evaluate(el=>el.hidden),true,'Back must close the route menu before leaving playback')
+        assert.equal(await page.evaluate(()=>document.activeElement?.id),'route-summary','Back must restore focus to the route-menu trigger')
         assert.ok(dockState.parent==='app'&&Number(dockState.zIndex)>=10002&&await page.locator('#live-playback-dock').isVisible()&&dockState.opacity!=='0'&&dockState.rect.width>0&&dockState.rect.height>0,`Live playback Dock must be visible above the guide: ${JSON.stringify(dockState)}`)
         const hiddenPrimaryDock=await page.locator('#floating-dock').evaluate(el=>({display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility}))
-        assert.ok(hiddenPrimaryDock.display==='none'||hiddenPrimaryDock.visibility==='hidden','The four-item primary Dock must be hidden by default during playback')
+        assert.ok(hiddenPrimaryDock.display==='none'||hiddenPrimaryDock.visibility==='hidden','The six-item primary Dock must be hidden by default during playback')
         if(await page.locator('#live-guide').isVisible())await page.locator('#choose-other-channel').click()
+        await page.keyboard.press('ArrowDown')
+        await page.waitForTimeout(100)
+        await page.keyboard.press('ArrowDown')
+        await page.waitForTimeout(520)
+        assert.equal(await page.locator('#live-dock-channel').innerText(),'CCTV-5','Rapid channel navigation must commit only the final target after the 480ms debounce')
+        assert.ok(await page.locator('html').evaluate(el=>el.classList.contains('player-chrome-hidden')),'Blind channel zapping must keep the playback controls tucked away')
         await page.keyboard.press('Escape')
         await page.locator('#floating-dock').waitFor({state:'visible',timeout:2000})
         const primaryDock=await page.locator('#floating-dock').boundingBox()
-        assert.ok(primaryDock&&await page.locator('#floating-dock').isVisible(),'Back must reveal the four-item primary Dock on demand')
+        assert.ok(primaryDock&&await page.locator('#floating-dock').isVisible(),'Back must reveal the six-item primary Dock on demand')
         const playbackDockAfterBack=await page.locator('#live-playback-dock').boundingBox()
         assert.ok(playbackDockAfterBack&&primaryDock.y>playbackDockAfterBack.y+playbackDockAfterBack.height-2,`The revealed primary Dock and playback controls must occupy separate vertical lanes: ${JSON.stringify({primaryDock,playbackDock:playbackDockAfterBack})}`)
         if(viewport.width>=1000)assert.ok(dockState.rect.height<=110,`Desktop playback Dock must remain compact: ${JSON.stringify(dockState.rect)}`)
@@ -154,7 +187,7 @@ try {
         }
         await page.screenshot({path:`${output}/${viewport.name}-live-fullscreen.png`,fullPage:true})
         const assertPlayerExited=async label=>{await page.waitForFunction(()=>document.querySelector('#player-overlay')?.hidden===true,null,{timeout:4000});const state=await page.evaluate(()=>({dockHidden:document.querySelector('#live-playback-dock').hidden,channel:document.querySelector('#live-dock-channel').textContent,routeCount:document.querySelector('#route-bar').children.length,videoSrc:document.querySelector('#video').getAttribute('src'),liveClass:document.documentElement.classList.contains('live-playback'),overlay:document.querySelector('#player-overlay').hidden}));assert.ok(state.overlay&&state.dockHidden&&!state.channel&&!state.routeCount&&state.videoSrc===null&&!state.liveClass,`${label} must fully clear the player, old channel, route menu and video source: ${JSON.stringify(state)}`)}
-        await page.locator('.floating-dock [data-home-page="体育赛事"]').click()
+        await page.locator('.nav-item[data-page="体育赛事"]').evaluate(el=>el.click())
         await assertPlayerExited('Switching to sports')
         await page.locator('.floating-dock [data-home-page="电视直播"]').click()
         await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
@@ -176,10 +209,15 @@ try {
         await page.mouse.move(viewport.width-12,viewport.height-12)
         await page.waitForTimeout(120)
         assert.ok(await page.locator('#live-playback-dock').isVisible(),'Live playback Dock must return after re-entry')
-        await page.locator('#live-home-button').click()
+        for(let back=0;back<6&&!(await page.locator('#player-overlay').evaluate(el=>el.hidden));back++){await page.keyboard.press('Escape');await page.waitForTimeout(100)}
         await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
-        const reexitDock=await page.locator('#live-playback-dock').evaluate(el=>({hidden:el.hidden,display:getComputedStyle(el).display}))
-        assert.ok(reexitDock.hidden&&reexitDock.display==='none',`Live playback Dock must hide after second exit: ${JSON.stringify(reexitDock)}`)
+        await page.locator('#floating-dock').waitFor({state:'visible',timeout:1000})
+        const browseDock=await page.locator('#floating-dock').boundingBox()
+        const browseDockState=await page.locator('#floating-dock').evaluate(el=>({hidden:el.hidden,display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility,opacity:getComputedStyle(el).opacity,htmlClasses:[...document.documentElement.classList],parentId:el.parentElement?.id,parentDisplay:getComputedStyle(el.parentElement).display}))
+        assert.ok(browseDock&&await page.locator('#floating-dock').isVisible()&&browseDock.width<=Math.min(820,viewport.width-16),`The compact six-item Dock must stay visible while browsing live channels: ${JSON.stringify({browseDock,visible:await page.locator('#floating-dock').isVisible(),browseDockState,viewport})}`)
+        const browseDockOverflow=await page.locator('#floating-dock').evaluate(el=>el.scrollWidth>el.clientWidth)
+        assert.equal(browseDockOverflow,false,'The live browsing Dock must not scroll horizontally')
+        await page.screenshot({path:`${output}/${viewport.name}-live-browse.png`,fullPage:true})
       }
       if (target.name === 'sports') {
         await page.mouse.move(0,viewport.height/2)
@@ -205,7 +243,7 @@ try {
         await emptySportsPage.route(/^http:\/\/(?!127\.0\.0\.1(?::4173)?(?:\/|$)).*/,route=>route.abort())
         await emptySportsPage.route('https://velatv.jiegex.workers.dev/sports.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:sportsFixture}))
         await emptySportsPage.goto(baseURL,{waitUntil:'domcontentloaded'})
-        await emptySportsPage.locator('.floating-dock [data-home-page="体育赛事"]').click()
+        await emptySportsPage.locator('.nav-item[data-page="体育赛事"]').evaluate(el=>el.click())
         await emptySportsPage.mouse.move(0,viewport.height/2)
         await emptySportsPage.locator('#live-guide').waitFor({state:'visible',timeout:3000})
         await emptySportsPage.locator('#channel-grid .channel-empty-state').waitFor({state:'visible',timeout:5000})
@@ -270,7 +308,7 @@ try {
         assert.equal(await catalog.locator('.daily-catalog-card').count(),50,'Daily series poster wall must show all 50 entries')
         await catalog.locator('[data-daily-category="电影"]').click()
         assert.ok(await catalog.locator('.vod-card').count()>0,'Default audited CMS candidates must populate the poster wall in the deterministic fixture')
-        assert.ok((await catalog.innerText()).includes('待本机首帧验证'),'Browse-only candidate cards must disclose pending local first-frame verification')
+        assert.equal(await catalog.locator('.vod-verification-label').first().innerText(),'播放状态待确认','Browse-only candidate cards must disclose that playback is not yet verified')
          const posterWallPadding=await catalog.locator('.daily-catalog-wall').evaluate(el=>parseFloat(getComputedStyle(el).paddingBottom))
          assert.ok(posterWallPadding>=140,'The poster wall must reserve a bottom safety lane above the floating Dock')
         const title = catalog.locator('.vod-card-title').first()
@@ -297,8 +335,9 @@ try {
         await page.locator('.vod-detail-play').click()
         await page.waitForFunction(()=>Boolean(window.__velaPlayVodEvent),null,{timeout:3000})
         const playDetail=await page.evaluate(()=>window.__velaPlayVodEvent)
-        assert.ok(playDetail.routes?.includes('https://media.fixture.test/360.m3u8'),'VOD detail play event must include the 360 backup route')
-        assert.ok(playDetail.routes?.includes('https://media.fixture.test/quantum.m3u8'),'VOD detail play event must include the Quantum backup route')
+        const eligibleBrowseHosts=(sourceCatalog.providers||[]).flatMap(provider=>provider.candidatePool||[]).filter(source=>source.api&&new URL(source.api).protocol==='https:'&&['360zy.com','cj.lziapi.com'].includes(new URL(source.api).hostname)&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.status==='candidate').map(source=>new URL(source.api).hostname)
+        const expectedFixtureRoutes=eligibleBrowseHosts.map(host=>host==='360zy.com'?'https://media.fixture.test/360.m3u8':'https://media.fixture.test/quantum.m3u8').sort()
+        assert.deepEqual([...new Set(playDetail.routes||[])].sort(),expectedFixtureRoutes,'VOD detail play event must include exactly the fixture routes allowed by the current catalogue')
         assert.ok(await page.locator('#player-overlay').isVisible(),'The detail primary Play action must enter the unified player')
         assert.ok((await page.locator('#playing-name').innerText()).includes('VELA 自动化验收影片'),'VOD detail must start the selected title')
          const loadingState=await page.evaluate(()=>({message:document.querySelector('#player-message')?.textContent||'',display:getComputedStyle(document.querySelector('#player-message')).display,playerMode:document.documentElement.classList.contains('playback-vod'),status:document.querySelector('#live-playback-dock .live-status')?.textContent||''}))
@@ -319,13 +358,20 @@ try {
          console.log('VOD_FIRST_FAILURE_STATE '+JSON.stringify(firstFailureState))
          const firstFailedRoute=firstFailureState.recovery?.failedRoute
          assert.ok(firstFailedRoute,'The first VOD failure must identify the failed route')
-         await page.waitForFunction(failedRoute=>window.__velaPlaybackDebug?.url&&window.__velaPlaybackDebug.url!==failedRoute,firstFailedRoute,{timeout:5000})
-         await page.waitForFunction(()=>document.querySelector('#video')?.onerror&&document.querySelector('#video').onerror!==window.__velaFirstVideoErrorHandler,null,{timeout:5000})
-         const secondFailedRoute=await page.evaluate(()=>window.__velaPlaybackDebug?.url)
-         assert.ok(secondFailedRoute&&secondFailedRoute!==firstFailedRoute,'Automatic failover must advance to a different route')
-         await page.evaluate(dispatchBrowserMediaError)
-         await page.locator('#player-message.is-error').waitFor({state:'visible',timeout:3000})
-         assert.equal(await page.evaluate(()=>window.__velaPlaybackDebug?.url),secondFailedRoute,'A route already failed in this playback session must not be retried in a loop')
+         const availableFixtureRoutes=firstFailureState.recovery?.currentRoutes||[]
+         if(firstFailureState.recovery?.result?.advance===true&&availableFixtureRoutes.length>1){
+           await page.waitForFunction(failedRoute=>window.__velaPlaybackDebug?.url&&window.__velaPlaybackDebug.url!==failedRoute,firstFailedRoute,{timeout:5000})
+           await page.waitForFunction(()=>document.querySelector('#video')?.onerror&&document.querySelector('#video').onerror!==window.__velaFirstVideoErrorHandler,null,{timeout:5000})
+           const secondFailedRoute=await page.evaluate(()=>window.__velaPlaybackDebug?.url)
+           assert.ok(secondFailedRoute&&secondFailedRoute!==firstFailedRoute,'Automatic failover must advance when an eligible backup route exists')
+           await page.evaluate(dispatchBrowserMediaError)
+           await page.locator('#player-message.is-error').waitFor({state:'visible',timeout:3000})
+           assert.equal(await page.evaluate(()=>window.__velaPlaybackDebug?.url),secondFailedRoute,'A route already failed in this playback session must not be retried in a loop')
+         }else{
+           await page.waitForTimeout(300)
+           assert.equal(await page.evaluate(()=>window.__velaPlaybackDebug?.url),firstFailedRoute,'A manual selection or single-source catalogue must not invent a backup route or retry the same route')
+           assert.ok(firstFailureState.recovery?.result?.reason==='manual-route-has-priority'||availableFixtureRoutes.length===1,'No automatic failover is expected only when manual selection has priority or no eligible backup exists')
+         }
          assert.ok((await page.locator('#player-message').innerText()).includes('不能据此判定源已失效'),'Browser cross-origin media errors must not be treated as proof that the source is dead')
          assert.ok((await page.locator('#live-playback-dock .live-status').innerText()).includes('暂不可播放'),'VOD must not keep a false playing status after every route fails')
           assert.ok(await page.locator('#retry-playback').isVisible()&&await page.locator('#back-to-vod-detail').isVisible(),'VOD failure must offer retry and return-to-detail actions')
