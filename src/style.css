@@ -2152,8 +2152,8 @@ html.live-page #live-view:not(.sports-view) #channel-grid{
   display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:40px!important;grid-auto-flow:row!important;gap:5px!important;
   align-content:start!important;align-items:stretch!important;max-height:calc(6 * 40px + 5 * 5px)!important;height:auto!important;
   overflow-y:auto!important;overflow-x:hidden!important;padding:0 2px 4px 0!important;scrollbar-width:none!important;-ms-overflow-style:none!important;
-  scroll-padding-block:50%!important;scroll-snap-type:y proximity!important;mask-image:linear-gradient(to bottom,#000 0%,#000 91%,rgba(0,0,0,.78) 100%)!important;
-  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 91%,rgba(0,0,0,.78) 100%)!important;
+  scroll-padding-block:50%!important;scroll-snap-type:y proximity!important;mask-image:linear-gradient(to bottom,#000 0%,#000 96%,rgba(0,0,0,.90) 100%)!important;
+  -webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 96%,rgba(0,0,0,.90) 100%)!important;
 }
 html.live-page #live-view:not(.sports-view) #channel-grid::-webkit-scrollbar{display:none!important}
 html.live-page #live-view:not(.sports-view) .channel-card{
