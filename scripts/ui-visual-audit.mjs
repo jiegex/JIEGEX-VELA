@@ -88,7 +88,7 @@ try {
     await page.reload({waitUntil:'domcontentloaded'})
     await page.waitForTimeout(300)
     for (const target of pages.slice(1)) {
-      if(target.name==='sports')await page.locator('.nav-item[data-page="体育赛事"]').evaluate(el=>el.click())
+      if(target.name==='sports')await page.locator('.floating-dock [data-home-page="体育赛事"]').click()
       else if(target.name==='shortdrama'){
         await page.locator('.floating-dock [data-home-page="影视点播"]').click()
         await page.locator('[data-catalog-subcategory="短剧"]').click()
