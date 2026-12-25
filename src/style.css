@@ -1961,11 +1961,11 @@ html.live-page #live-view:not(.sports-view) .channel-card:hover{
   border-color:rgba(231,199,139,.4)!important;background:rgba(231,199,139,.11)!important;
 }
 html.live-page #live-view .live-guide-edge{right:-44px!important;width:44px!important;pointer-events:none!important}
-/* Browsing mode: the approved four-item Dock is short, centered and never horizontally scrolls. */
+/* Browsing mode: the approved six-item Dock is compact, centered and never horizontally scrolls. */
 html.live-page.live-dock-active #app > .floating-dock{
   display:flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;
   left:50%!important;right:auto!important;bottom:18px!important;transform:translateX(-50%)!important;
-  width:min(620px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;box-sizing:border-box!important;
+  width:min(820px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;box-sizing:border-box!important;
   min-height:0!important;height:auto!important;overflow:visible!important;flex-wrap:nowrap!important;
   justify-content:space-between!important;gap:6px!important;padding:7px 10px!important;
   border:1px solid rgba(231,199,139,.2)!important;border-radius:17px!important;
