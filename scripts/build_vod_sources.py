@@ -340,7 +340,7 @@ def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any], int]:
     rows = cms_rows(payload)
     if not rows:
         checked["verificationStatus"] = "list-empty"
-        return checked, elapsed
+        return finalize_grade(checked), elapsed
     vod_id = str(rows[0].get("vod_id") or rows[0].get("id") or "").strip()
     if not vod_id:
         checked["verificationStatus"] = "sample-missing-vod-id"
@@ -357,7 +357,7 @@ def probe_cms_site(site: dict[str, Any]) -> tuple[dict[str, Any], int]:
         checked["detailStatus"] = "empty"
         checked["verificationStatus"] = "detail-empty"
         checked["responseMs"] = elapsed + detail_elapsed
-        return checked, elapsed + detail_elapsed
+        return finalize_grade(checked), elapsed + detail_elapsed
 
     checked["detailStatus"] = "readable"
     candidates = extract_cms_play_urls(detail_rows)
