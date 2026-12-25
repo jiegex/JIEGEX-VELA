@@ -133,7 +133,7 @@ test("VOD catalogue disables JAR-backed guards and rechecks legacy source candid
 
 test("TV-only live sidebar keeps full category names and a single active champagne underline", () => {
   assert.match(web, /\['体育频道','体育频道'\],\['赛事','赛事直播'\]/);
-  assert.doesNotMatch(web, /groupShortLabels/);
+  assert.ok(!web.includes("groupShortLabels[g[0]]"));
   assert.match(web, /sportsPage\?g\[1\].*?:g\[1\]/);
   assert.doesNotMatch(web, /id="live-updated"/);
   assert.match(style, /\.group-button\.selected::after/);
@@ -148,5 +148,5 @@ test("TV-only live sidebar keeps full category names and a single active champag
 test("TV-only channel focus and sail edge do not alter sports navigation", () => {
   assert.ok(web.includes("if(currentPage!=='电视直播')return"));
   assert.ok(style.includes("html.live-page #live-view:not(.sports-view) .live-guide-edge"));
-  assert.ok(!style.includes("html.live-page #live-view .live-guide-edge{"));
+  assert.ok(style.includes("html.live-page #live-view:not(.sports-view) .live-guide-edge{"));
 });

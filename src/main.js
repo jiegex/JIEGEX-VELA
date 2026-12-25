@@ -19,6 +19,7 @@ const groups = [
   ['央视频道','央视频道'],['卫视频道','卫视频道'],['国际频道','国际频道'],
   ['体育频道','体育频道'],['赛事','赛事直播']
 ]
+const groupShortLabels = {'体育频道':'🏅 体育频道','赛事':'⚽ 赛事直播'}
 function normalizeChannelName(value){
  let name=String(value||'').trim().replace(/\s+/g,'')
  name=name.replace(/(高清|超清|FHD|HD|4K|备用)$/i,'')
