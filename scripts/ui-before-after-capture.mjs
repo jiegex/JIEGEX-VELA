@@ -70,7 +70,6 @@ async function capture(side,base,viewport,pageName){
      await page.locator('.vod-category-menu [data-vod-group]').first().click()
     }
    }
-  }
   await page.locator('.vod-card').first().waitFor({state:'visible',timeout:12000})
   if(['vod-detail','vod-playback','vod-playback-failure'].includes(pageName)){
    await page.locator('.vod-card').first().click()
