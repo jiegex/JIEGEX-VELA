@@ -128,6 +128,8 @@ try {
         const livePanel=await page.locator('#live-guide').boundingBox(),liveSide=await page.locator('#live-sidebar').boundingBox()
         if(viewport.width>=900)assert.ok(livePanel&&livePanel.width<=440&&liveSide&&liveSide.width<=100,'The live guide and its left rail must stay compact')
         assert.equal(await page.locator('.channel-card .route-count').count(),0,'TV channel cards must not expose engineering source-count badges')
+        const channelNameStyle=await page.locator('.channel-play b').first().evaluate(el=>({writingMode:getComputedStyle(el).writingMode,whiteSpace:getComputedStyle(el).whiteSpace,maxWidth:el.getBoundingClientRect().width}))
+        assert.ok(channelNameStyle.writingMode==='horizontal-tb'&&channelNameStyle.whiteSpace==='nowrap'&&channelNameStyle.maxWidth>28,'TV channel names must remain horizontal and readable: '+JSON.stringify(channelNameStyle))
         const guideSurface=await page.locator('#live-guide').evaluate(el=>({background:getComputedStyle(el).backgroundColor,blur:getComputedStyle(el).backdropFilter}))
         assert.ok(guideSurface.blur.includes('blur')&&!guideSurface.background.includes('247, 250, 249'),'The TV guide must use a dark translucent frosted surface')
         const routeBeforeMenu=await page.evaluate(()=>window.__velaPlaybackDebug?.url||'')
