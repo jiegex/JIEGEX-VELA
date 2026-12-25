@@ -3099,13 +3099,16 @@ class MainActivity : Activity() {
 
     /** Two-column detail view with the live player surface reparented into a small preview window. */
     private fun showCmsDetailPage(source: VelaSource, item: CmsVodItem, lines: List<CmsEpisodeLine>) {
-        val episodes = lines.flatMap { line -> line.episodes.map { Triple(line.lineName, it.first, it.second) } }
-        if (episodes.isEmpty()) {
+        val baseUrl = source.config.getString("url")
+        val episodeGroups = CmsEpisodeRouteGrouper.group(lines).map { group ->
+            group.copy(routes = group.routes.map { (lineName, episodeUrl) ->
+                val resolved = runCatching { java.net.URL(java.net.URL(baseUrl), episodeUrl).toString() }.getOrDefault(episodeUrl)
+                lineName to resolved
+            })
+        }
+        if (episodeGroups.isEmpty()) {
             Toast.makeText(this, "影片没有可播放集数", Toast.LENGTH_LONG).show()
             return
-        }
-        val resolvedEpisodes = episodes.map { episode ->
-            runCatching { java.net.URL(java.net.URL(source.config.getString("url")), episode.third).toString() }.getOrDefault(episode.third)
         }
         cmsDetailDialog?.dismiss()
         val originalParent = videoContainer.parent as? ViewGroup ?: return
@@ -3137,7 +3140,7 @@ class MainActivity : Activity() {
         left.addView(previewHolder, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, dp(250)))
         left.addView(label(item.name, 20, Color.rgb(35, 57, 63)).apply { setPadding(0, dp(12), 0, dp(5)) })
-        left.addView(label("${item.year.takeIf { it > 0 }?.toString().orEmpty()}  ·  ${item.remarks}  ·  ${episodes.size} 集",
+        left.addView(label("${item.year.takeIf { it > 0 }?.toString().orEmpty()}  ·  ${item.remarks}  ·  ${episodeGroups.size} 集",
             12, Color.rgb(112, 132, 136)))
         left.addView(Button(this).apply {
             text = "收起详情"
@@ -3150,15 +3153,15 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(8), dp(8), dp(8))
         }
-        right.addView(label("选集播放 · ${episodes.size} 集", 18, Color.rgb(35, 57, 63)).apply {
+        right.addView(label("选集播放 · ${episodeGroups.size} 集", 18, Color.rgb(35, 57, 63)).apply {
             setPadding(dp(4), dp(4), 0, dp(12))
         })
         val episodeList = ListView(this).apply {
             divider = null
             isFocusable = true
             isFocusableInTouchMode = true
-            adapter = remoteListAdapter(episodes.mapIndexed { index, ep ->
-                "${index + 1}. ${ep.second}    ·    ${ep.first}"
+            adapter = remoteListAdapter(episodeGroups.mapIndexed { index, group ->
+                "${index + 1}. ${group.episodeName}    ·    ${group.routes.size} 条线路"
             })
         }
         cmsEpisodeListView = episodeList
@@ -3184,20 +3187,21 @@ class MainActivity : Activity() {
             setDimAmount(0.2f)
         }
         episodeList.setOnItemClickListener { _, _, episodeIndex, _ ->
+            val selectedEpisode = episodeGroups[episodeIndex]
             routeMetadata = emptyList()
-            routeInput.setText(resolvedEpisodes[episodeIndex])
+            routeInput.setText(selectedEpisode.routeInput)
             userAgentInput.setText("")
             refererInput.setText(source.config.optString("referer"))
             currentPlaybackTitle = item.name
             currentVodId = item.id
             currentPlaybackYear = item.year
-            currentEpisodeUrls = resolvedEpisodes
+            currentEpisodeUrls = episodeGroups.map { it.routeInput }
             currentEpisodeIndex = episodeIndex + 1
             currentSourceId = source.id
             livePlaybackSession = false
             liveGuard.isChecked = false
             episodeList.setSelection(episodeIndex)
-            beginPlayback("${item.name} · ${episodes[episodeIndex].second}")
+            beginPlayback("${item.name} · ${selectedEpisode.episodeName}")
         }
         episodeList.setSelection(0)
         episodeList.requestFocus()
