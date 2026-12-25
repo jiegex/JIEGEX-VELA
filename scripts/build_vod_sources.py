@@ -182,7 +182,7 @@ def finalize_grade(record: dict[str, Any]) -> dict[str, Any]:
                 "media-byte-range-readable" if check.get("verified")
                 else ("sample-url-returned-404-or-410" if status in (404, 410) else "sample-not-readable-or-blocked")
             )
-    return finalize_grade(record)
+    return record
 
 
 def normalize_site(item: Any, base_url: str) -> dict[str, Any] | None:
@@ -456,17 +456,17 @@ def probe_public_cms(entry: Any) -> dict[str, Any] | None:
     record["categoryStatus"] = "readable" if categories else "not-exposed"
     if not rows:
         record["note"] = "API list returned no sample items; playback has not been verified."
-        return record
+        return finalize_grade(record)
     vod_id = str(rows[0].get("vod_id") or rows[0].get("id") or "").strip()
     if not vod_id:
         record["note"] = "API list is reachable but contains no usable vod_id."
-        return record
+        return finalize_grade(record)
     detail_status, _, detail_payload, _ = fetch(cms_api_url(api, ac="detail", ids=vod_id))
     detail_rows = cms_rows(detail_payload)
     if not (200 <= detail_status < 400 and detail_rows):
         record["detailStatus"] = "unavailable"
         record["note"] = "API list works, but detail endpoint could not be verified."
-        return record
+        return finalize_grade(record)
     record["detailStatus"] = "readable"
     play_data = str(detail_rows[0].get("vod_play_url") or "")
     candidates = extract_cms_play_urls(detail_rows)
@@ -478,7 +478,7 @@ def probe_public_cms(entry: Any) -> dict[str, Any] | None:
     record["firstFrameStatus"] = "not-tested"
     record["verificationStatus"] = "media-sample-readable" if record["mediaSampleStatus"] == "byte-range-readable" else "media-sample-not-readable"
     record["note"] = "Only sampled media URLs were probed; this does not guarantee every title or device can play."
-    return record
+    return finalize_grade(record)
 
 
 def load_public_cms_manifest() -> list[Any]:
