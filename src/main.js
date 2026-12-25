@@ -579,12 +579,14 @@ async function play(url,name,routes=[url],mode='live',meta={}){
  primaryRouteRecoveryProbeCount=0
  clearInterval(primaryRouteRecheckTimer);primaryRouteRecheckTimer=null
  currentRoutes=routePreferenceStore.orderRoutes(name,routes.length?routes:[url],{bucket:currentNetworkBucket,manualRouteId:forcePrimaryRoute?primaryRouteId:(autoRoute?null:url)})
- if(autoRoute)currentRoutes.sort((a,b)=>routeSafetyPenalty(safetyFor(name,a))-routeSafetyPenalty(safetyFor(name,b))||(routeLatencies.get(a)??Number.MAX_SAFE_INTEGER)-(routeLatencies.get(b)??Number.MAX_SAFE_INTEGER))
+ if(autoRoute&&!meta.forceRoute)currentRoutes.sort((a,b)=>routeSafetyPenalty(safetyFor(name,a))-routeSafetyPenalty(safetyFor(name,b))||(routeLatencies.get(a)??Number.MAX_SAFE_INTEGER)-(routeLatencies.get(b)??Number.MAX_SAFE_INTEGER))
  if(!currentRoutes.length){$('#player-message').textContent='该频道的线路均已被本机精准屏蔽；可在线路菜单撤销屏蔽。';return}
  const rememberedRoute=routePreferenceStore.preferredRoute(name,{bucket:currentNetworkBucket})
  if(autoRoute&&!forcePrimaryRoute&&!meta.forceRoute&&rememberedRoute&&currentRoutes.includes(rememberedRoute))url=rememberedRoute
  if(forcePrimaryRoute)url=primaryRouteId
  if(!currentRoutes.includes(url))url=currentRoutes[0]
+ // A failover target is an explicit route choice: keep it first so the next failure advances to the remaining fallback, not back to the failed route.
+ if(meta.forceRoute)currentRoutes=[url,...currentRoutes.filter(route=>route!==url)]
  currentRouteIndex=Math.max(0,currentRoutes.indexOf(url));window.__velaPlaybackDebug={url,currentRouteIndex,routes:[...currentRoutes]};routeRecovery.activate(url);if(!autoRoute||routePreferenceStore.isManuallyPinned(name,{bucket:currentNetworkBucket}))routeRecovery.selectManually(url);renderRouteBar()
  // After a backup has played steadily, probe the original primary twice before trying a position-preserving recovery.
  if(primaryRouteId&&currentRoutes.includes(primaryRouteId)&&currentRoutes.length>1&&url!==primaryRouteId&&autoRoute&&!routePreferenceStore.isManuallyPinned(name,{bucket:currentNetworkBucket})&&routeSafetyPenalty(safetyFor(name,primaryRouteId))===0)primaryRouteRecheckTimer=setInterval(async()=>{
@@ -597,13 +599,13 @@ async function play(url,name,routes=[url],mode='live',meta={}){
   renderRouteBar()
  },30000)
  const routesForProbe=[...currentRoutes]
- if(autoRoute&&routesForProbe.length>1){
+ if(autoRoute&&!meta.forceRoute&&routesForProbe.length>1){
   Promise.all(routesForProbe.map(async route=>{if(!routeLatencies.has(route)){const ms=await probeRoute(route);if(ms!==null)routeLatencies.set(route,ms)}})).then(()=>{
    if(!playbackSession.isCurrent(sessionToken))return
    routesForProbe.sort((a,b)=>routeSafetyPenalty(safetyFor(name,a))-routeSafetyPenalty(safetyFor(name,b))||(routeLatencies.get(a)??99999)-(routeLatencies.get(b)??99999))
    currentRoutes=routesForProbe
    const best=currentRoutes[0];currentRouteIndex=currentRoutes.indexOf(url);renderRouteBar()
-   if(autoRoute&&best&&best!==url&&$('#player-overlay').hidden===false)play(best,name,currentRoutes,mode)
+   if(autoRoute&&!meta.forceRoute&&best&&best!==url&&$('#player-overlay').hidden===false)play(best,name,currentRoutes,mode)
    else if(best===url&&!firstFrameSeen&&!/手动启动播放|暂未允许播放/.test($('#player-message').textContent))$('#player-message').textContent='测速完成，已优选线路 · 等待首帧…'
   })
  }
