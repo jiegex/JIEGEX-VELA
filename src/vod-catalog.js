@@ -3,27 +3,27 @@ import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 import { describeBrowserFetchFailure } from './browser-media-errors.js'
 
 const STORE_KEY = 'vela-vod-local-sources'
-let dailyCatalogPromise
 let sourceAccessNotice=''
-async function loadDailyCatalog(){
-  if(!dailyCatalogPromise)dailyCatalogPromise=fetch('/data/daily-catalog.json',{headers:{Accept:'application/json'}}).then(response=>{if(!response.ok)throw new Error('每日目录读取失败：HTTP '+response.status);return response.json()}).then(payload=>payload?.categories&&typeof payload.categories==='object'?payload:null).catch(error=>{dailyCatalogPromise=null;throw error})
-  return dailyCatalogPromise
+
+export function gradeVodSource(source={}) {
+  if(source.firstFrameStatus==='verified'&&source.samplePlaybackStatus==='first-frame-verified')return 'A'
+  const status=Number(source.httpStatus||0)
+  if((source.configStatus==='unreachable'||source.status==='unavailable')&&[404,410].includes(status))return 'D'
+  if(source.requires_spider_jar)return 'C'
+  if(source.verified===true||source.mediaSampleStatus==='byte-range-readable'||Number(source.mediaReadableSites||0)>0)return 'B'
+  return 'C'
 }
-const DAILY_CATALOG_LABELS=['电影','电视剧','综艺','动漫','短剧']
-function renderDailyCatalogWall(categories,active='电影'){
-  const tabs=DAILY_CATALOG_LABELS.map(name=>'<button type="button" data-daily-category="'+name+'" class="'+(name===active?'active':'')+'">'+name+' <small>'+((categories[name]||[]).length)+'</small></button>').join('')
-  const rows=(categories[active]||[]).map(item=>'<article class="daily-catalog-card"><div class="daily-catalog-poster">'+(item.poster?'<img loading="lazy" decoding="async" src="'+esc(item.poster)+'" alt="">':'<span>VELA</span>')+'<small>播放待验证</small></div><b title="'+esc(item.title)+'">'+esc(item.title)+'</b><span>'+esc(item.year||'')+(item.rating?' · ★ '+esc(item.rating):'')+'</span></article>').join('')
-  return '<section class="daily-catalog-wall"><header><div><h3>每日精选目录</h3><p>目录资料可浏览；尚无对应播放地址或首帧验证，不代表当前可播放。</p></div><span>每日更新</span></header><nav class="daily-catalog-tabs" aria-label="每日目录分类">'+tabs+'</nav><div class="daily-catalog-grid">'+(rows||'<p class="vod-empty-inline">当前分类暂无目录资料。</p>')+'</div></section>'
-}
-// Only sources with an explicit real-device first-frame verification become built-in defaults.
+
+// Only a real first-frame verification may enter the default playable source list.
 const verifiedBuiltinRows = [
   ...(sourceCatalog.publicCmsApis || []),
   ...(sourceCatalog.providers || []).flatMap(provider => (provider.sites || []).map(site => ({ ...site, name: site.name + ' · ' + provider.name }))),
-].filter(source => source.samplePlaybackStatus === 'first-frame-verified' && source.firstFrameStatus === 'verified' && source.api && source.cookieFree === true)
-export const BUILTIN_DEFAULT_SOURCES = verifiedBuiltinRows.map(source => ({id:'builtin-'+source.api,type:'cms',name:source.name,api:source.api,board:/短剧|微短剧/.test(source.name||'')?'短剧':'影视点播',boardExplicit:true,builtin:true}))
-// Interface-audited candidates are browseable; their first frame is not verified.
+].filter(source => gradeVodSource(source)==='A' && source.api && source.cookieFree === true)
+export const BUILTIN_DEFAULT_SOURCES = verifiedBuiltinRows.map(source => ({id:'builtin-'+source.api,type:'cms',name:source.name,api:source.api,board:/短剧|微短剧/.test(source.name||'')?'短剧':'影视点播',boardExplicit:true,builtin:true,grade:'A'}))
+
+// B-grade candidates are byte-range-readable backups, never default wall entries.
 const browseCandidateRows=(sourceCatalog.providers||[]).flatMap(provider=>(provider.candidatePool||[]).map(site=>({...site,name:site.name+' · '+provider.name})))
-export const BUILTIN_BROWSE_SOURCES=browseCandidateRows.filter(source=>source.api&&new URL(source.api).protocol==='https:'&&['360zy.com','cj.lziapi.com'].includes(new URL(source.api).hostname)&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.status==='candidate').map(source=>({id:'browse-'+source.api,type:'cms',name:source.name,api:'/vod-source/'+(new URL(source.api).hostname==='360zy.com'?'360':'quantum'),upstreamApi:source.api,board:'影视点播',boardExplicit:true,builtin:true,browseOnly:true,firstFrameStatus:'pending-local-device'}))
+export const BUILTIN_BROWSE_SOURCES=browseCandidateRows.filter(source=>source.api&&new URL(source.api).protocol==='https:'&&['360zy.com','cj.lziapi.com'].includes(new URL(source.api).hostname)&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&['candidate','online'].includes(source.status)&&gradeVodSource(source)==='B').map(source=>({id:'browse-'+source.api,type:'cms',name:source.name,api:'/vod-source/'+(new URL(source.api).hostname==='360zy.com'?'360':'quantum'),upstreamApi:source.api,board:'影视点播',boardExplicit:true,builtin:true,browseOnly:true,grade:'B',gradeReason:source.gradeReason||'media-byte-range-readable; first-frame-not-tested',firstFrameStatus:'pending-local-device'}))
 export function combineSourceOptions(builtins=[], imported=[]) {
   return [...builtins, ...imported]
 }
