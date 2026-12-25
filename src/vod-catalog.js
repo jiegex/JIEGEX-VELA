@@ -309,7 +309,7 @@ function renderSourceCards(items) {
 function normalizeVodTitle(value){
   return String(value||'').normalize('NFKC').toLocaleLowerCase()
     .replace(/【[^】]*】|\[[^\]]*\]|（[^）]*）|\([^)]*\)/g,' ')
-    .replace(/(?:19|20)\d{2}/g,'').replace(/4k|2160p|1080p|720p|fhd|hdr|蓝光|高清|超清|国语|中字|完整版/gi,'')
+    .replace(/(?:19|20)\d{2}/g,'').replace(/4k|2160p|1080p|720p|fhd|hdr|hd|蓝光|高清|超清|国语|中字|完整版/gi,'')
     .replace(/[^a-z0-9\u4e00-\u9fff]/g,'')
 }
 export function mergeDuplicateVodItems(items=[]){
