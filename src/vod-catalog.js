@@ -418,30 +418,30 @@ async function parseAndSaveImport({url='',content='',filename='',name='',forcedT
 export function renderSourceHealthPanel(catalog=sourceCatalog) {
   const providers=Array.isArray(catalog?.providers)?catalog.providers:[]
   const publicApis=Array.isArray(catalog?.publicCmsApis)?catalog.publicCmsApis:[]
-  const readyProviders=providers.filter(provider=>provider.firstFrameStatus==='verified'&&provider.samplePlaybackStatus==='first-frame-verified').length
-  const candidateCount=providers.reduce((sum,provider)=>sum+Number(provider.candidateSites||0),0)
-  const firstFrames=providers.reduce((sum,provider)=>sum+Number(provider.verifiedSites||0),0)
-  const stageLabel=provider=>{
-    if(provider.firstFrameStatus==='verified'&&provider.samplePlaybackStatus==='first-frame-verified')return '已确认可播放'
-    if(provider.requires_spider_jar)return '当前未启用'
-    return '播放待确认'
-  }
-  const candidateLabel=site=>{
-    if(site.verificationStatus==='first-frame-verified'&&site.firstFrameStatus==='verified')return '已确认可播放'
-    if(['detail-unavailable-or-invalid','detail-empty','detail-has-no-playback-url','list-unavailable-or-invalid','list-empty'].includes(site.verificationStatus))return '暂不可用'
-    return '播放待确认'
-  }
+  const gradeLabel=grade=>({A:'A级实测出画',B:'B级备用候选',C:'C级异常隐藏',D:'D级失效剔除'}[grade]||'C级异常隐藏')
+  const gradeRecords=[
+    ...publicApis,
+    ...providers.flatMap(provider=>(provider.candidatePool||[])),
+    ...providers.filter(provider=>!(provider.candidatePool||[]).length)
+  ]
+  const rank={A:4,B:3,C:2,D:1}
+  const unique=new Map()
+  gradeRecords.forEach((record,index)=>{
+    const key=String(record.api||record.configUrl||record.name||('candidate-'+index)).trim().toLowerCase()
+    const previous=unique.get(key)
+    if(!previous||rank[gradeVodSource(record)]>rank[gradeVodSource(previous)])unique.set(key,record)
+  })
+  const counts={A:0,B:0,C:0,D:0}
+  for(const record of unique.values())counts[gradeVodSource(record)]++
+  const stageLabel=provider=>gradeLabel(gradeVodSource(provider))
+  const candidateLabel=site=>gradeLabel(gradeVodSource(site))
   const providerRows=providers.map(provider=>{
     const pool=Array.isArray(provider.candidatePool)?provider.candidatePool:[]
     const candidates=pool.map(site=>'<li><b>'+esc(site.name||'未命名来源')+'</b><span>'+esc(candidateLabel(site))+'</span></li>').join('')
     return '<li class="vod-health-provider"><div><b>'+esc(provider.name||'未命名来源')+'</b><span>'+esc(stageLabel(provider))+'</span></div>'+(candidates?'<ul class="vod-health-candidates">'+candidates+'</ul>':'')+'</li>'
   }).join('')
-  const publicRows=publicApis.map(api=>{
-    const label=api.firstFrameStatus==='verified'&&api.samplePlaybackStatus==='first-frame-verified'?'已确认可播放':'播放待确认'
-    return '<li><b>'+esc(api.name||'公开候选来源')+'</b><span>'+esc(label)+'</span></li>'
-  }).join('')
-  const pending=Math.max(0,candidateCount-firstFrames)
-  return '<details class="vod-source-health"><summary><span>播放来源说明</span><small>已确认可播放 '+firstFrames+' · 待确认候选 '+pending+' · 公开候选来源 '+publicApis.length+'</small></summary><div class="vod-source-health-body"><p>VELA 会优先尝试已经确认可播放的来源；遇到播放失败会自动尝试其他可用线路。尚未完成实际播放验证的来源不会被当成已验证。</p><ul class="vod-health-providers">'+(providerRows||'<li>暂无来源记录。</li>')+'</ul>'+(publicRows?'<h4>其他候选来源</h4><ul class="vod-health-public">'+publicRows+'</ul>':'')+'</div></details>'
+  const publicRows=publicApis.map(api=>'<li><b>'+esc(api.name||'公开候选来源')+'</b><span>'+esc(gradeLabel(gradeVodSource(api)))+'</span></li>').join('')
+  return '<details class="vod-source-health"><summary><span>播放来源分级</span><small>A '+counts.A+' · B '+counts.B+' · C '+counts.C+' · D '+counts.D+'</small></summary><div class="vod-source-health-body"><p>A 级只在真实首帧验证后上墙；B 级只作为备用候选；C 级隐藏；D 级失效剔除。HTTP 200、接口非空或媒体字节可读都不能代替真实首帧。</p><ul class="vod-health-providers">'+(providerRows||'<li>暂无来源记录。</li>')+'</ul>'+(publicRows?'<h4>公开 CMS 候选来源</h4><ul class="vod-health-public">'+publicRows+'</ul>':'')+'</div></details>'
 }
 
 export function mountVodCatalog(category,root) {
