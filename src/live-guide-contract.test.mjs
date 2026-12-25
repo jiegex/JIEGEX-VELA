@@ -33,6 +33,8 @@ test("live guide preserves all five production channel groups on web and Android
 test("live guide remains a presentation overlay with the agreed hide and Back behavior", () => {
   assert.doesNotMatch(web, /setTimeout\(closeLiveGuide,3500\)/);
   assert.match(web, /#choose-other-channel.*openLiveGuide/);
+  assert.ok(web.includes('⌂ 回主页'));
+  assert.ok(web.includes('收起选台'));
   assert.match(web, /closeLiveGuide\(\);play\(routes\[0\]/);
   assert.match(web, /requestVideoFrameCallback/);
   assert.match(web, /first-frame-pending/);
@@ -48,7 +50,7 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.match(style, /route-selection-error \.live-status/);
   assert.match(web, /if\(currentPage==='体育赛事'&&liveDockActive\(\)\)chromeIdleTimer=setTimeout\(hideLiveDock,2500\)/, 'Sports Dock timing must remain unchanged');
   assert.match(web, /sportsPage&&c\.routes\.length>1/, 'Sports channel source labels must remain unchanged');
-  assert.match(style, /html\.live-page #live-view:not\(\.sports-view\) \.live-guide/);
+  assert.ok(style.includes('height:auto!important;min-height:0!important;max-height:calc(100vh - 12px)!important;'), 'The TV guide must size to its content rather than a half-screen height');
   assert.match(style, /html\.live-page\.live-playback #app > #live-playback-dock/);
   assert.match(web, /let chromeIdleTimer=null/);
   assert.match(web, /live-dock-hidden/);
@@ -107,6 +109,9 @@ test("live guide compact rows and refresh affordance remain crisp on the sea-mis
   assert.ok(style.includes("color:#285d6d!important;"));
   assert.ok(style.includes("top:70px!important;"));
   assert.ok(style.includes("stroke-width:1px!important;"));
+  assert.ok(style.includes('html.live-page #live-view:not(.sports-view) .live-guide{'));
+  assert.ok(!style.includes('height:50vh!important;min-height:240px!important;max-height:52vh!important;'), 'The TV guide must not retain stale 50vh constraints');
+  assert.ok(style.includes('font-family:"Inter","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif!important'));
 });
 
 test("VOD catalogue disables JAR-backed guards and rechecks legacy source candidates", async () => {
