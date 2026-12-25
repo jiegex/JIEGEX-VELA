@@ -319,20 +319,21 @@ export function mergeDuplicateVodItems(items=[]){
     if(!titleKey)continue
     const year=String(item.year||'').match(/\d{4}/)?.[0]||''
     const group=normalizeVodTitle(item.group||'')
-    const sourceName=String(item.source||'本机来源')
+    const sourceNames=String(item.source||'本机来源').split(' / ').map(name=>name.trim()).filter(Boolean)
+    const sourceName=sourceNames[0]||'本机来源'
     const key=titleKey+'|'+(year||('source:'+sourceName))+'|'+group
     const sourceGrade=item.grade||(item.browseOnly?'B':undefined)
     const prefixed=(item.episodes||[]).filter(ep=>httpUrl(ep.url)).map(ep=>{
       const raw=String(ep.name||'默认线路')
       const prefix=sourceName+' · '
-      return {...ep,name:raw.startsWith(prefix)?raw:prefix+raw}
+      return {...ep,name:item.episodesHaveSourcePrefix||raw.startsWith(prefix)?raw:prefix+raw}
     })
     const current=merged.get(key)
     if(!current){
-      merged.set(key,{...item,episodes:prefixed,_sourceNames:[sourceName],grade:sourceGrade})
+      merged.set(key,{...item,episodes:prefixed,episodesHaveSourcePrefix:true,_sourceNames:[...sourceNames],grade:sourceGrade})
       continue
     }
-    if(!current._sourceNames.includes(sourceName))current._sourceNames.push(sourceName)
+    for(const name of sourceNames)if(!current._sourceNames.includes(name))current._sourceNames.push(name)
     const seenUrls=new Set(current.episodes.map(ep=>String(ep.url)))
     for(const episode of prefixed)if(!seenUrls.has(String(episode.url))){current.episodes.push(episode);seenUrls.add(String(episode.url))}
     for(const field of ['poster','backdrop','description','synopsis','director','actors','cast','year'])if(!current[field]&&item[field])current[field]=item[field]
@@ -344,7 +345,7 @@ export function mergeDuplicateVodItems(items=[]){
     const names=item._sourceNames||[]
     const grade=item.grade||'C'
     const { _sourceNames,...result }=item
-    return {...result,source:names.join(' / '),sourceCount:names.length,verificationLabel:grade==='A'?'A级实测可播':(grade==='B'?'B级备用候选 · 首帧待实测':'本机来源 · 首帧待实测')}
+    return {...result,source:names.join(' / '),sourceCount:names.length,episodesHaveSourcePrefix:true,verificationLabel:grade==='A'?'A级实测可播':(grade==='B'?'B级备用候选 · 首帧待实测':'本机来源 · 首帧待实测')}
   })
 }
 function openEpisodePicker(root,item) {
