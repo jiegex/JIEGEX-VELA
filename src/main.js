@@ -535,12 +535,14 @@ function failCurrentRoute(reason,sessionToken,kind='decoder-error'){
  document.documentElement.classList.remove('first-frame-pending','first-frame-confirmed')
  clearPlaybackWatchdogs()
  routeLatencies.set(failedRoute,Number.MAX_SAFE_INTEGER)
- if(currentRouteIndex+1<currentRoutes.length){
-  const next=currentRouteIndex+1
+ const attemptedRoutes=[...new Set([...(currentPlaybackMeta?.attemptedRoutes||[]),failedRoute])]
+ const nextRoute=currentRoutes.find(route=>!attemptedRoutes.includes(route))
+ if(nextRoute){
+  const next=currentRoutes.indexOf(nextRoute)
   $('#player-message').textContent=reason+' 正在自动切换到第 '+(next+1)+' 条线路…';$('#live-playback-dock .live-status').textContent='● 正在换线'
   const resumePosition=activePlaybackMode==='vod'?(Number($('#video').currentTime)||Number(currentPlaybackMeta?.resumePosition)||0):0
-  const retryMeta=activePlaybackMode==='vod'?{...(currentPlaybackMeta||{}),resumePosition,forceRoute:true}:{forceRoute:true}
-  play(currentRoutes[next],$('#playing-name').textContent,currentRoutes,activePlaybackMode,retryMeta)
+  const retryMeta=activePlaybackMode==='vod'?{...(currentPlaybackMeta||{}),resumePosition,forceRoute:true,attemptedRoutes}:{...(currentPlaybackMeta||{}),forceRoute:true,attemptedRoutes}
+  play(nextRoute,$('#playing-name').textContent,currentRoutes,activePlaybackMode,retryMeta)
  }else{$('#player-message').textContent=reason+' 已尝试其他可用线路。';$('#player-message').classList.add('is-error');$('#live-playback-dock .live-status').textContent='● 暂不可播放';if(activePlaybackMode==='vod'){$('#retry-playback').hidden=false;$('#back-to-vod-detail').hidden=false}}
 }
 function formatRouteLatency(value){
@@ -570,7 +572,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
  if(!Object.keys(meta).length&&currentPlaybackMeta&&currentPlaybackMeta.kind===(mode==='live'?'live':'vod'))meta=currentPlaybackMeta
  const forcePrimaryRoute=meta.forcePrimaryRoute===true
  const primaryRouteId=Array.isArray(routes)&&routes.includes(meta.primaryRouteId)?meta.primaryRouteId:(routes?.[0]||url)
- currentPlaybackMeta={kind:mode==='live'?'live':'vod',title:mode==='live'?String(name||''):String(meta.title||name||''),url:String(url),primaryRouteId,poster:meta.poster||'',year:meta.year||'',episode:meta.episode||'',episodes:Array.isArray(meta.episodes)?meta.episodes.slice(0,80):[],adSegments:Array.isArray(meta.adSegments)?meta.adSegments.filter(item=>item&&Number.isFinite(item.start)&&Number.isFinite(item.end)&&item.end>item.start).slice(0,100):[],source:meta.source||'',resumePosition:Number(meta.resumePosition)||0,duration:0,position:0,updatedAt:Date.now()}
+ currentPlaybackMeta={kind:mode==='live'?'live':'vod',title:mode==='live'?String(name||''):String(meta.title||name||''),url:String(url),primaryRouteId,poster:meta.poster||'',year:meta.year||'',episode:meta.episode||'',episodes:Array.isArray(meta.episodes)?meta.episodes.slice(0,80):[],adSegments:Array.isArray(meta.adSegments)?meta.adSegments.filter(item=>item&&Number.isFinite(item.start)&&Number.isFinite(item.end)&&item.end>item.start).slice(0,100):[],source:meta.source||'',attemptedRoutes:Array.isArray(meta.attemptedRoutes)?[...new Set(meta.attemptedRoutes.filter(route=>typeof route==='string'))]:[],resumePosition:Number(meta.resumePosition)||0,duration:0,position:0,updatedAt:Date.now()}
  clearPlaybackWatchdogs()
  activePlaybackMode=mode
  const sessionToken=playbackSession.begin()
