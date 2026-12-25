@@ -37,7 +37,7 @@ test('source board classification follows real category metadata before source l
 test('source health panel reports A/B/C/D without promoting byte reads to A',()=>{
   const html=renderSourceHealthPanel({
     probeEnvironment:{kind:'github-hosted-runner',region:'not-assumed',firstFrameTesting:'not-performed',networkIdentity:'not-collected'},
-    publicCmsApis:[{name:'公开接口 C',api:'https://cms-c.example/api',categoryStatus:'readable',detailStatus:'readable',playbackUrlStatus:'present',mediaSampleStatus:'not-readable',firstFrameStatus:'not-tested',samplePlaybackStatus:'not-tested'}],
+    publicCmsApis:[{name:'公开接口 C',api:'https://cms-c.example/api',categoryStatus:'readable',detailStatus:'readable',playbackUrlStatus:'present',mediaSampleStatus:'not-readable',firstFrameStatus:'not-tested',samplePlaybackStatus:'not-tested',samplePlaybackChecks:[{url:'https://media.example/dead.m3u8',httpStatus:404,verified:false}]}],
     providers:[{
       name:'东篱线路配置',configStatus:'reachable',candidateSites:4,categoryReadableSites:4,
       detailReadableSites:4,playbackUrlSites:4,mediaReadableSites:1,verifiedSites:0,
@@ -51,7 +51,7 @@ test('source health panel reports A/B/C/D without promoting byte reads to A',()=
     }]
   })
   assert.match(html,/播放来源分级/)
-  assert.match(html,/A 0 · B 1 · C 1 · D 0/)
+  assert.match(html,/A 0 · B 1 · C 1 · D 0 · 死链样本 1/)
   assert.match(html,/B级备用候选/)
   assert.match(html,/C级异常隐藏/)
   assert.match(html,/真实首帧验证后上墙/)
