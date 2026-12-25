@@ -48,7 +48,7 @@ try {
     await page.route('https://media.fixture.test/*.ts',route=>new Promise(()=>{}))
     await page.route(/^http:\/\/(?!127\.0\.0\.1(?::4173)?(?:\/|$)).*/, route => route.abort())
     const cmsFixture={class:[{type_id:'1',type_name:'电影'}],list:[{vod_id:'vela-fixture-1',vod_name:'VELA 自动化验收影片',vod_year:'2026',vod_pic:'https://poster.fixture.test/poster.svg',vod_pic_slide:'https://poster.fixture.test/backdrop.svg',vod_actor_pic:'https://poster.fixture.test/actor.svg',vod_content:'这是一段自动化验收简介。',vod_director:'验收导演',vod_actor:'验收演员',vod_play_url:'第一集$https://media.fixture.test/demo.m3u8'}]}
-    await page.route('http://127.0.0.1:4173/vod-source/360**',route=>{console.log('VOD_FIXTURE_REQUEST '+route.request().url());const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/360.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
+    await page.route('http://127.0.0.1:4173/vod-source/360**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/360.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
     await page.route('http://127.0.0.1:4173/vod-source/quantum**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/quantum.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
     const liveFixture='#EXTM3U\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live.m3u8\n#EXTINF:-1 tvg-name="CCTV-2" group-title="央视频道",CCTV-2\nhttps://media.fixture.test/cctv2.m3u8\n#EXTINF:-1 tvg-name="CCTV-5" group-title="央视频道",CCTV-5\nhttps://media.fixture.test/cctv5.m3u8\n'
     let sportsFixture='#EXTM3U\n#EXTINF:-1 group-title="赛事",英超赛事直播\nhttps://media.fixture.test/sports.m3u8\n#EXTINF:-1 group-title="体育频道",NBA赛事直播\nhttps://media.fixture.test/nba.m3u8\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live-backup.m3u8\n'
@@ -310,8 +310,8 @@ try {
          assert.ok(await catalog.locator('.vod-empty-guide').count()>0,'A view with no A-grade sources must explain the empty playable catalogue')
          assert.equal(await catalog.locator('[data-vod-source-switch] option[value="backup"]').count(),1,'B-grade sources must be available only through the explicit backup selector')
          await catalog.locator('[data-vod-source-switch]').selectOption('backup')
-         await catalog.locator('.vod-category-menu [data-group]').first().waitFor({state:'visible',timeout:5000})
-         await catalog.locator('.vod-category-menu [data-group]').first().click()
+         await catalog.locator('.vod-category-menu [data-vod-group]').first().waitFor({state:'visible',timeout:5000})
+         await catalog.locator('.vod-category-menu [data-vod-group]').first().click()
          await catalog.locator('.vod-card').first().waitFor({state:'visible',timeout:5000})
          assert.equal(await catalog.locator('.vod-verification-label').first().innerText(),'B级备用候选 · 首帧待实测','B-grade backup cards must not be presented as A-grade verified playback')
         const title = catalog.locator('.vod-card-title').first()
