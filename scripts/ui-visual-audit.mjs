@@ -43,6 +43,7 @@ try {
     
     await page.addInitScript(() => {localStorage.setItem('vela-playback-history', JSON.stringify([{kind:'live',title:'CCTV-1',url:'https://history.fixture.test/live.m3u',updatedAt:Date.now()}]));window.addEventListener('vela:play-vod',event=>{window.__velaPlayVodEvent=event.detail})})
     await page.route('https://**/*', route => route.abort())
+    await page.route('https://media.fixture.test/**',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:'#EXTM3U\\n#EXT-X-VERSION:3\\n#EXT-X-TARGETDURATION:60\\n#EXT-X-MEDIA-SEQUENCE:0\\n'}))
     await page.route(/^http:\/\/(?!127\.0\.0\.1(?::4173)?(?:\/|$)).*/, route => route.abort())
     const cmsFixture={class:[{type_id:'1',type_name:'电影'}],list:[{vod_id:'vela-fixture-1',vod_name:'VELA 自动化验收影片',vod_year:'2026',vod_pic:'https://poster.fixture.test/poster.svg',vod_pic_slide:'https://poster.fixture.test/backdrop.svg',vod_actor_pic:'https://poster.fixture.test/actor.svg',vod_content:'这是一段自动化验收简介。',vod_director:'验收导演',vod_actor:'验收演员',vod_play_url:'第一集$https://media.fixture.test/demo.m3u8'}]}
     await page.route('http://127.0.0.1:4173/vod-source/360**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/360.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
