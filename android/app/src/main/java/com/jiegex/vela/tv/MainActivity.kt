@@ -1303,6 +1303,11 @@ class MainActivity : Activity() {
                 }
                 elevation = dp(12).toFloat()
             }
+            val actionRow = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER
+            }
+            controls.addView(actionRow)
 
             fun control(title: String, action: () -> Unit): Button {
                 val button = Button(this).apply {
