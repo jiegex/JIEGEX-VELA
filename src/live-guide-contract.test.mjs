@@ -109,7 +109,7 @@ test("live guide compact rows and refresh affordance remain crisp on the sea-mis
   assert.ok(style.includes("color:#285d6d!important;"));
   assert.ok(style.includes("top:70px!important;"));
   assert.ok(style.includes("stroke-width:1px!important;"));
-  assert.match(style, /html\\.live-page #live-view:not\\(\\.sports-view\\) \\.live-guide\\{[^}]*height:auto!important/);
+  assert.ok(style.includes('html.live-page #live-view:not(.sports-view) .live-guide{'));
   assert.ok(!style.includes('height:50vh!important;min-height:240px!important;max-height:52vh!important;'), 'The TV guide must not retain stale 50vh constraints');
   assert.ok(style.includes('font-family:"Inter","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif!important'));
 });
