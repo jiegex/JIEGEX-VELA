@@ -85,7 +85,7 @@ test('built-in sources are listed first without hiding imported sources',()=>{
 })
 
 test('default VOD browse candidates are HTTPS-audited and explicitly pending local first-frame verification',()=>{
-  assert.ok(BUILTIN_BROWSE_SOURCES.length>0,'At least one eligible browse candidate must be available; candidate count follows the audited source catalogue')
+  assert.equal(BUILTIN_BROWSE_SOURCES.length,2)
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.api.startsWith('/vod-source/')))
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.firstFrameStatus==='pending-local-device'&&source.browseOnly===true))
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.upstreamApi.startsWith('https://')))
