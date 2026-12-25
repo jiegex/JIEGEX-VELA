@@ -2122,7 +2122,7 @@ html.live-page #live-view:not(.sports-view) #refresh-live{
 }
 html.live-page.live-playback #live-view:not(.sports-view) #refresh-live{color:#d6e0e4!important;background:rgba(255,255,255,.07)!important;border-color:rgba(255,255,255,.13)!important}
 html.live-page #live-view:not(.sports-view) .live-layout{
-  display:grid!important;grid-template-columns:minmax(94px,29%) minmax(0,1fr)!important;gap:10px!important;width:100%!important;
+  display:grid!important;grid-template-columns:96px minmax(0,1fr)!important;gap:10px!important;width:100%!important;
   height:calc(100% - 50px)!important;min-height:0!important;max-height:none!important;overflow:hidden!important;
 }
 html.live-page #live-view:not(.sports-view) #live-sidebar{min-width:0!important;min-height:0!important;overflow:hidden!important;padding:2px 6px 0 0!important;border:0!important}
