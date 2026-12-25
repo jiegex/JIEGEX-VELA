@@ -129,3 +129,17 @@ test("VOD catalogue disables JAR-backed guards and rechecks legacy source candid
   assert.equal(guarded.disabled_by_default, true);
   assert.ok(guarded.excludedPluginOrCookieSources > 0);
 });
+
+
+test("TV-only live sidebar keeps full category names and a single active champagne underline", () => {
+  assert.match(web, /\['体育频道','体育频道'\],\['赛事','赛事直播'\]/);
+  assert.doesNotMatch(web, /groupShortLabels/);
+  assert.match(web, /sportsPage\?g\[1\].*?:g\[1\]/);
+  assert.doesNotMatch(web, /id="live-updated"/);
+  assert.match(style, /\.group-button\.selected::after/);
+  assert.match(style, /\.group-button:focus-visible/);
+  assert.match(style, /#live-view:not\(\.sports-view\) #channel-grid\{[\s\S]*grid-template-columns:minmax\(0,1fr\)[\s\S]*6 \* 40px/);
+  assert.match(style, /#live-view:not\(\.sports-view\) \.channel-card\{[\s\S]*height:40px!important/);
+  assert.match(style, /vector-effect:non-scaling-stroke/);
+  assert.match(web, /list\.scrollTo\(\{top:Math\.max\(0,list\.scrollTop\+rowRect\.top/);
+});
