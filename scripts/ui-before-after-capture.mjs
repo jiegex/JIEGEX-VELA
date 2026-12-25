@@ -70,12 +70,17 @@ async function capture(side,base,viewport,pageName){
      await page.locator('.vod-category-menu [data-vod-group]').first().click()
     }
    }
-  await page.locator('.vod-card').first().waitFor({state:'visible',timeout:12000})
-  if(['vod-detail','vod-playback','vod-playback-failure'].includes(pageName)){
-   await page.locator('.vod-card').first().click()
-   await page.locator('.vod-detail-overlay').waitFor({state:'visible',timeout:5000})
-  }
-  if(pageName==='vod-playback'||pageName==='vod-playback-failure'){
+   const firstVodCard=page.locator('.vod-card').first()
+   const hasVodCard=await firstVodCard.waitFor({state:'visible',timeout:8000}).then(()=>true).catch(()=>false)
+   if(!hasVodCard){
+    await page.locator('.vod-empty-guide, .vod-empty-state, .daily-catalog-wall').first().waitFor({state:'visible',timeout:3000}).catch(()=>{})
+    console.log('VOD_CAPTURE_EMPTY '+JSON.stringify({side,viewport:viewport.name,page:pageName}))
+   }
+   if(hasVodCard&&['vod-detail','vod-playback','vod-playback-failure'].includes(pageName)){
+    await firstVodCard.click()
+    await page.locator('.vod-detail-overlay').waitFor({state:'visible',timeout:5000})
+   }
+   if(hasVodCard&&(pageName==='vod-playback'||pageName==='vod-playback-failure')){
    await page.locator('.vod-detail-play').click()
    await page.locator('#player-overlay').waitFor({state:'visible',timeout:5000})
    if(pageName==='vod-playback-failure'){
