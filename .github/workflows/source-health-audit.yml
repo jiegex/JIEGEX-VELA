@@ -55,7 +55,15 @@ jobs:
                   assert candidate["samplePlaybackStatus"] == "not-tested"
                   assert candidate["firstFrameStatus"] == "not-tested"
           grade_counts = {grade: sum(1 for record in grade_records if record["grade"] == grade) for grade in ("A", "B", "C", "D")}
-          print({"A/B/C/D evidence counts": grade_counts})
+          sample_checks = [check for record in grade_records for check in record.get("samplePlaybackChecks", [])]
+          for check in sample_checks:
+              assert check.get("grade") in {"B", "C", "D"}
+              if check["grade"] == "B":
+                  assert check.get("verified") is True
+              if check["grade"] == "D":
+                  assert int(check.get("httpStatus") or 0) in (404, 410)
+          sample_grade_counts = {grade: sum(1 for check in sample_checks if check["grade"] == grade) for grade in ("B", "C", "D")}
+          print({"A/B/C/D source-entry counts": grade_counts, "B/C/D media-sample counts": sample_grade_counts})
           print({
               "provider_configs_reachable": sum(p["configStatus"] == "reachable" for p in data["providers"]),
               "candidate_sites": sum(p["candidateSites"] for p in data["providers"]),
