@@ -187,7 +187,7 @@ try {
         }
         await page.screenshot({path:`${output}/${viewport.name}-live-fullscreen.png`,fullPage:true})
         const assertPlayerExited=async label=>{await page.waitForFunction(()=>document.querySelector('#player-overlay')?.hidden===true,null,{timeout:4000});const state=await page.evaluate(()=>({dockHidden:document.querySelector('#live-playback-dock').hidden,channel:document.querySelector('#live-dock-channel').textContent,routeCount:document.querySelector('#route-bar').children.length,videoSrc:document.querySelector('#video').getAttribute('src'),liveClass:document.documentElement.classList.contains('live-playback'),overlay:document.querySelector('#player-overlay').hidden}));assert.ok(state.overlay&&state.dockHidden&&!state.channel&&!state.routeCount&&state.videoSrc===null&&!state.liveClass,`${label} must fully clear the player, old channel, route menu and video source: ${JSON.stringify(state)}`)}
-        await page.locator('.floating-dock [data-home-page="体育赛事"]').click()
+        await page.locator('.nav-item[data-page="体育赛事"]').evaluate(el=>el.click())
         await assertPlayerExited('Switching to sports')
         await page.locator('.floating-dock [data-home-page="电视直播"]').click()
         await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
