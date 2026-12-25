@@ -50,7 +50,7 @@ try {
     await page.route('http://127.0.0.1:4173/vod-source/360**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/360.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
     await page.route('http://127.0.0.1:4173/vod-source/quantum**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/quantum.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
     const liveFixture='#EXTM3U\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live.m3u8\n#EXTINF:-1 tvg-name="CCTV-2" group-title="央视频道",CCTV-2\nhttps://media.fixture.test/cctv2.m3u8\n#EXTINF:-1 tvg-name="CCTV-5" group-title="央视频道",CCTV-5\nhttps://media.fixture.test/cctv5.m3u8\n'
-    let sportsFixture='#EXTM3U\n#EXTINF:-1 group-title="赛事",英超赛事直播\nhttps://media.fixture.test/sports.m3u8\n#EXTINF:-1 group-title="体育频道",NBA赛事直播\nhttps://media.fixture.test/nba.m3u8\n'
+    let sportsFixture='#EXTM3U\n#EXTINF:-1 group-title="赛事",英超赛事直播\nhttps://media.fixture.test/sports.m3u8\n#EXTINF:-1 group-title="体育频道",NBA赛事直播\nhttps://media.fixture.test/nba.m3u8\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live-backup.m3u8\n'
     await page.route('https://velatv.jiegex.workers.dev/live.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:liveFixture}))
     await page.route('https://velatv.jiegex.workers.dev/sports.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:sportsFixture}))
     await page.route('https://poster.fixture.test/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#183247"/><text x="150" y="220" fill="#fff" text-anchor="middle" font-size="22">VELA QA</text></svg>'}))
@@ -130,7 +130,9 @@ try {
         assert.equal(await page.locator('.channel-card .route-count').count(),0,'TV channel cards must not expose engineering source-count badges')
         const guideSurface=await page.locator('#live-guide').evaluate(el=>({background:getComputedStyle(el).backgroundColor,blur:getComputedStyle(el).backdropFilter}))
         assert.ok(guideSurface.blur.includes('blur')&&!guideSurface.background.includes('247, 250, 249'),'The TV guide must use a dark translucent frosted surface')
+        const routeBeforeMenu=await page.evaluate(()=>window.__velaPlaybackDebug?.url||'')
         await page.locator('#route-summary').click()
+        assert.equal(await page.evaluate(()=>window.__velaPlaybackDebug?.url||''),routeBeforeMenu,'Opening the route menu must not interrupt or reload the current stream')
         const routeMenu=await page.locator('#route-options').boundingBox()
         assert.ok(routeMenu&&routeMenu.y>=0&&routeMenu.y+routeMenu.height<=viewport.height,'The route menu must open outside the playback Dock without being clipped')
          const routeSummaryBox=await page.locator('#route-summary').boundingBox()
@@ -141,6 +143,13 @@ try {
         assert.ok(await page.locator('[data-route-feedback-toggle]').count()>0,'Route menu must offer plain-language feedback without internal risk labels')
         await page.locator('[data-route-feedback-toggle]').first().click()
         assert.ok(await page.locator('[data-route-report]').count()>=4,'Route feedback must distinguish ads, promotions, watermark and playback problems')
+        assert.ok(await page.locator('#route-options .route-chip').count()>=2,'The live test fixture must expose a real backup line')
+        await page.locator('#route-options .route-chip').nth(1).click()
+        await page.waitForFunction(()=>window.__velaPlaybackDebug?.url?.includes('live-backup.m3u8'),null,{timeout:4000})
+        await page.waitForFunction(()=>typeof document.querySelector('#video')?.onerror==='function',null,{timeout:4000})
+        await page.locator('#video').evaluate(el=>el.dispatchEvent(new Event('error')))
+        await page.waitForFunction(()=>{const menu=document.querySelector('#route-options');return menu&&!menu.hidden&&document.querySelector('#player-message')?.textContent.includes('手动选择的线路暂不可用')},null,{timeout:4000})
+        assert.ok(await page.locator('#route-options').isVisible(),'A failed manual line selection must leave the route menu open with feedback')
         await page.keyboard.press('Escape')
         assert.equal(await page.locator('#route-options').evaluate(el=>el.hidden),true,'Back must close the route menu before leaving playback')
         assert.equal(await page.evaluate(()=>document.activeElement?.id),'route-summary','Back must restore focus to the route-menu trigger')
