@@ -139,3 +139,15 @@ test('LAN NAS live-source reservation stays disabled, empty and local-only', asy
   assert.match(shell, /不写入公共源文件或 VELA Worker/)
   assert.match(styles, /\.lan-live-source-slot\{[^}]*border:1px solid/s)
 })
+
+test('live sidebar fits its title and six visible rows, then scrolls without dead bottom space', async () => {
+  const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
+  assert.match(styles, /height:auto!important;min-height:0!important;max-height:calc\(100vh - 12px\)!important/)
+  assert.match(styles, /max-height:265px!important;height:auto!important;overflow-y:auto!important/)
+  assert.match(styles, /grid-template-columns:minmax\(116px,min\(42%,180px\)\) minmax\(0,1fr\)!important/)
+  assert.match(styles, /font-family:"Inter","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif!important/)
+  assert.match(styles, /#refresh-live\{display:none!important\}/)
+  assert.match(shell, /id="choose-other-channel" type="button" aria-expanded="false">收起选台/)
+  assert.match(styles, /#live-dock-channel\{display:flex!important;align-items:center!important/)
+  assert.ok(styles.includes('.group-button:focus-visible:not(.selected){color:#536b73!important;transform:none!important;'))
+})
