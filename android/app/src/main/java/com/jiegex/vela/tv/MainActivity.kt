@@ -449,17 +449,18 @@ class MainActivity : Activity() {
             setPadding(0, 0, dp(18), 0)
         })
         header.addView(Button(this).apply {
-            text = "⚙"
+            text = "⋯"
+             contentDescription = "更多 / 扩展"
             isAllCaps = false
-            textSize = 18f
+            textSize = 24f
             setTextColor(Color.WHITE)
             background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(Color.argb(90, 255, 255, 255))
                 setStroke(dp(1), Color.argb(90, 255, 255, 255))
             }
-            setOnClickListener { showSourceManager() }
-        }, LinearLayout.LayoutParams(dp(44), dp(44)).apply { gravity = Gravity.END })
+            setOnClickListener { showMoreHub() }
+        }, LinearLayout.LayoutParams(dp(48), dp(44)).apply { gravity = Gravity.END })
         shellHeader = header
         shell.addView(header, LinearLayout.LayoutParams.MATCH_PARENT, dp(62))
         shell.addView(root, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f))
@@ -489,12 +490,10 @@ class MainActivity : Activity() {
                 marginStart = dp(4); marginEnd = dp(4)
             })
         }
-        dockItem("电视直播") { showLiveDrawer() }
-        dockItem("影视点播") { showCmsSourcePicker("电影") }
-        dockItem("短剧") { showCmsSourcePicker("短剧") }
-        dockItem("YouTube") { showYouTubeHub() }
-        dockItem("云盘") { showSourceManager() }
-        dockItem("KTV") { Toast.makeText(this, "KTV 曲库与点歌模块正在独立接入", Toast.LENGTH_LONG).show() }
+         dockItem("电视直播") { showLiveDrawer() }
+         dockItem("体育赛事") { showLiveDrawer("⚽ 赛事直播") }
+         dockItem("影视点播") { showCmsSourcePicker("电影") }
+         dockItem("家庭云港") { showSourceManager() }
         shellDock = dock
         shell.addView(dock, LinearLayout.LayoutParams.MATCH_PARENT, dp(68))
         setContentView(shell)
@@ -1304,34 +1303,11 @@ class MainActivity : Activity() {
                 }
                 elevation = dp(12).toFloat()
             }
-            val moduleDock = LinearLayout(this).apply {
-                orientation = LinearLayout.HORIZONTAL
-                gravity = Gravity.CENTER
-            }
             val actionRow = LinearLayout(this).apply {
                 orientation = LinearLayout.HORIZONTAL
                 gravity = Gravity.CENTER
             }
-            controls.addView(moduleDock)
             controls.addView(actionRow)
-            fun module(title: String, action: () -> Unit) {
-                val button = Button(this).apply {
-                    text = title
-                    isAllCaps = false
-                    textSize = 11f
-                    minHeight = dp(36)
-                    setPadding(dp(8), 0, dp(8), 0)
-                    setTextColor(Color.WHITE)
-                    setOnClickListener { resetPlaybackControlsTimer(); action() }
-                }
-                moduleDock.addView(button, LinearLayout.LayoutParams(0, dp(38), 1f).apply {
-                    marginStart = dp(3); marginEnd = dp(3)
-                })
-            }
-            module("电视直播") { showLiveDrawer() }
-            module("体育赛事") { showLiveDrawer("⚽ 赛事直播") }
-            module("影视点播") { showCmsSourcePicker("电影") }
-            module("家庭云港") { showSourceManager() }
 
             fun control(title: String, action: () -> Unit): Button {
                 val button = Button(this).apply {
@@ -1569,6 +1545,23 @@ class MainActivity : Activity() {
                 }.show()
         }
     
+        private fun showMoreHub() {
+            val entries = arrayOf("短剧", "YouTube", "KTV", "源管理 / 设置")
+            AlertDialog.Builder(this)
+                .setTitle("更多 / 扩展")
+                .setItems(entries) { _, which ->
+                    when (which) {
+                        0 -> showCmsSourcePicker("短剧")
+                        1 -> showYouTubeHub()
+                        2 -> Toast.makeText(this, "KTV 曲库与点歌模块正在独立接入", Toast.LENGTH_LONG).show()
+                        3 -> showSourceManager()
+                    }
+                }
+                .setNegativeButton("关闭", null)
+                .show()
+                .also { styleDialog(it) }
+        }
+
         private fun showSourceManager() {
             val entries = sourceManager.all()
             val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(8), dp(16), dp(8)) }
@@ -2050,13 +2043,23 @@ class MainActivity : Activity() {
         Toast.makeText(this, "正在读取本机观看记录并恢复播放…", Toast.LENGTH_SHORT).show()
         io.execute {
             val result = runCatching {
-                val lines = CmsApiClient.detail(source.config.getString("url"), vodId, source.id)
-                val episodes = lines.flatMap { line -> line.episodes.map { it.second } }
-                check(episodes.isNotEmpty()) { "未找到可播放集数" }
-                val index = (record.episodeIndex - 1).coerceIn(0, episodes.lastIndex)
-                val url = runCatching { java.net.URL(java.net.URL(source.config.getString("url")), episodes[index]).toString() }.getOrDefault(episodes[index])
-                val allUrls = episodes.map { episode -> runCatching { java.net.URL(java.net.URL(source.config.getString("url")), episode).toString() }.getOrDefault(episode) }
-                Triple(index, url, allUrls)
+                val baseUrl = source.config.getString("url")
+                val lines = CmsApiClient.detail(baseUrl, vodId, source.id)
+                val episodeGroups = CmsEpisodeRouteGrouper.group(lines).map { group ->
+                    group.copy(routes = group.routes.map { (lineName, episodeUrl) ->
+                        val resolved = runCatching { java.net.URL(java.net.URL(baseUrl), episodeUrl).toString() }.getOrDefault(episodeUrl)
+                        lineName to resolved
+                    })
+                }
+                check(episodeGroups.isNotEmpty()) { "未找到可播放集数" }
+                val legacyEpisodeLabel = lines.flatMap { line -> line.episodes }.getOrNull(record.episodeIndex - 1)?.first
+                val legacyMappedIndex = legacyEpisodeLabel?.let { label ->
+                    episodeGroups.indexOfFirst { CmsEpisodeRouteGrouper.normalizeLabel(it.episodeName) == CmsEpisodeRouteGrouper.normalizeLabel(label) }
+                } ?: -1
+                val index = if (legacyMappedIndex >= 0) legacyMappedIndex else (record.episodeIndex - 1).coerceIn(0, episodeGroups.lastIndex)
+                val routeInput = episodeGroups[index].routeInput
+                val allUrls = episodeGroups.map { it.routeInput }
+                Triple(index, routeInput, allUrls)
             }
             runOnUiThread {
                 result.onSuccess { (index, url, allUrls) ->
@@ -3096,13 +3099,16 @@ class MainActivity : Activity() {
 
     /** Two-column detail view with the live player surface reparented into a small preview window. */
     private fun showCmsDetailPage(source: VelaSource, item: CmsVodItem, lines: List<CmsEpisodeLine>) {
-        val episodes = lines.flatMap { line -> line.episodes.map { Triple(line.lineName, it.first, it.second) } }
-        if (episodes.isEmpty()) {
+        val baseUrl = source.config.getString("url")
+        val episodeGroups = CmsEpisodeRouteGrouper.group(lines).map { group ->
+            group.copy(routes = group.routes.map { (lineName, episodeUrl) ->
+                val resolved = runCatching { java.net.URL(java.net.URL(baseUrl), episodeUrl).toString() }.getOrDefault(episodeUrl)
+                lineName to resolved
+            })
+        }
+        if (episodeGroups.isEmpty()) {
             Toast.makeText(this, "影片没有可播放集数", Toast.LENGTH_LONG).show()
             return
-        }
-        val resolvedEpisodes = episodes.map { episode ->
-            runCatching { java.net.URL(java.net.URL(source.config.getString("url")), episode.third).toString() }.getOrDefault(episode.third)
         }
         cmsDetailDialog?.dismiss()
         val originalParent = videoContainer.parent as? ViewGroup ?: return
@@ -3134,7 +3140,7 @@ class MainActivity : Activity() {
         left.addView(previewHolder, LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, dp(250)))
         left.addView(label(item.name, 20, Color.rgb(35, 57, 63)).apply { setPadding(0, dp(12), 0, dp(5)) })
-        left.addView(label("${item.year.takeIf { it > 0 }?.toString().orEmpty()}  ·  ${item.remarks}  ·  ${episodes.size} 集",
+        left.addView(label("${item.year.takeIf { it > 0 }?.toString().orEmpty()}  ·  ${item.remarks}  ·  ${episodeGroups.size} 集",
             12, Color.rgb(112, 132, 136)))
         left.addView(Button(this).apply {
             text = "收起详情"
@@ -3147,15 +3153,15 @@ class MainActivity : Activity() {
             orientation = LinearLayout.VERTICAL
             setPadding(dp(16), dp(8), dp(8), dp(8))
         }
-        right.addView(label("选集播放 · ${episodes.size} 集", 18, Color.rgb(35, 57, 63)).apply {
+        right.addView(label("选集播放 · ${episodeGroups.size} 集", 18, Color.rgb(35, 57, 63)).apply {
             setPadding(dp(4), dp(4), 0, dp(12))
         })
         val episodeList = ListView(this).apply {
             divider = null
             isFocusable = true
             isFocusableInTouchMode = true
-            adapter = remoteListAdapter(episodes.mapIndexed { index, ep ->
-                "${index + 1}. ${ep.second}    ·    ${ep.first}"
+            adapter = remoteListAdapter(episodeGroups.mapIndexed { index, group ->
+                "${index + 1}. ${group.episodeName}    ·    ${group.routes.size} 条线路"
             })
         }
         cmsEpisodeListView = episodeList
@@ -3181,20 +3187,21 @@ class MainActivity : Activity() {
             setDimAmount(0.2f)
         }
         episodeList.setOnItemClickListener { _, _, episodeIndex, _ ->
+            val selectedEpisode = episodeGroups[episodeIndex]
             routeMetadata = emptyList()
-            routeInput.setText(resolvedEpisodes[episodeIndex])
+            routeInput.setText(selectedEpisode.routeInput)
             userAgentInput.setText("")
             refererInput.setText(source.config.optString("referer"))
             currentPlaybackTitle = item.name
             currentVodId = item.id
             currentPlaybackYear = item.year
-            currentEpisodeUrls = resolvedEpisodes
+            currentEpisodeUrls = episodeGroups.map { it.routeInput }
             currentEpisodeIndex = episodeIndex + 1
             currentSourceId = source.id
             livePlaybackSession = false
             liveGuard.isChecked = false
             episodeList.setSelection(episodeIndex)
-            beginPlayback("${item.name} · ${episodes[episodeIndex].second}")
+            beginPlayback("${item.name} · ${selectedEpisode.episodeName}")
         }
         episodeList.setSelection(0)
         episodeList.requestFocus()
