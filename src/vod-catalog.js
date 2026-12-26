@@ -683,7 +683,7 @@ export function mountVodCatalog(category,root) {
     const content=file?await file.text():''
     return parseAndSaveImport({url,content,filename:file?.name||'',name,forcedType,forcedBoard})
   }
-  sourceSelect.addEventListener('change',()=>{selectedSourceId=sourceSelect.value;localStorage.setItem('vela-vod-active-source-'+category,selectedSourceId);void refreshSourceMenu()})
+  sourceSelect?.addEventListener('change',()=>{selectedSourceId=sourceSelect.value;localStorage.setItem('vela-vod-active-source-'+category,selectedSourceId);void refreshSourceMenu()})
   let searchDebounceTimer
   searchInput.addEventListener('input',()=>{clearTimeout(searchDebounceTimer);searchDebounceTimer=setTimeout(()=>{if(searchInput.value.trim())void searchAcrossEnabledSources();else if(selected)void selectGroup(selected)},180)})
   root._velaRefreshVodCatalog=refreshSourceMenu
