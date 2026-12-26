@@ -2268,4 +2268,4 @@ html.live-page #live-view:not(.sports-view) .route-option-row .route-chip{
 }
 
 /* Keep the five-category rail readable when the content-fit drawer hugs its text. */
-#live-sidebar{min-width:64px!important}
+#live-sidebar{display:block!important;width:auto!important;min-width:64px!important}
