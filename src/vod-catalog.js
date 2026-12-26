@@ -588,7 +588,7 @@ export function mountVodCatalog(category,root) {
     const token=++globalSearchToken
     setStatus('正在汇集真实影片海报…')
     content.innerHTML='<p class="vod-loading">正在汇集可用来源的真实影片与海报…</p>'
-    const results=await mapLimit(groups,3,group=>group.loader())
+    const results=await mapLimit(groups,3,async group=>{try{return await group.loader()}catch{return null}})
     if(token!==globalSearchToken)return
     const rows=results.flatMap(result=>Array.isArray(result)?result:[])
     activeItems=mergeDuplicateVodItems(rows.filter(item=>isPosterUrl(item.poster)&&String(item.title||'').trim()))
