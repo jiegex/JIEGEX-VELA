@@ -362,17 +362,24 @@ try {
          assert.ok(firstFailedRoute,'The first VOD failure must identify the failed route')
          const availableFixtureRoutes=firstFailureState.recovery?.currentRoutes||[]
          if(firstFailureState.recovery?.result?.advance===true&&availableFixtureRoutes.length>1){
-           await page.waitForFunction(failedRoute=>window.__velaPlaybackDebug?.url&&window.__velaPlaybackDebug.url!==failedRoute,firstFailedRoute,{timeout:5000})
-           await page.waitForFunction(()=>document.querySelector('#video')?.onerror&&document.querySelector('#video').onerror!==window.__velaFirstVideoErrorHandler,null,{timeout:5000})
-           const secondFailedRoute=await page.evaluate(()=>window.__velaPlaybackDebug?.url)
-           assert.ok(secondFailedRoute&&secondFailedRoute!==firstFailedRoute,'Automatic failover must advance when an eligible backup route exists')
-           await page.evaluate(dispatchBrowserMediaError)
-           await page.locator('#player-message.is-error').waitFor({state:'visible',timeout:3000})
-           assert.equal(await page.evaluate(()=>window.__velaPlaybackDebug?.url),secondFailedRoute,'A route already failed in this playback session must not be retried in a loop')
+           const attemptedRoutes=[firstFailedRoute]
+           for(let nextIndex=1;nextIndex<availableFixtureRoutes.length;nextIndex++){
+             const failedRoute=attemptedRoutes[attemptedRoutes.length-1]
+             await page.waitForFunction(route=>window.__velaPlaybackDebug?.url&&window.__velaPlaybackDebug.url!==route,failedRoute,{timeout:5000})
+             await page.waitForFunction(()=>document.querySelector('#video')?.onerror&&document.querySelector('#video').onerror!==window.__velaFirstVideoErrorHandler,null,{timeout:5000})
+             const nextRoute=await page.evaluate(()=>window.__velaPlaybackDebug?.url)
+             assert.ok(nextRoute&&!attemptedRoutes.includes(nextRoute),'Automatic failover must advance to a new route without retry loops')
+             attemptedRoutes.push(nextRoute)
+             await page.evaluate(()=>{window.__velaFirstVideoErrorHandler=document.querySelector('#video').onerror})
+             await page.evaluate(dispatchBrowserMediaError)
+           }
+           await page.locator('#player-message.is-error').waitFor({state:'visible',timeout:5000})
+           assert.equal(new Set(attemptedRoutes).size,availableFixtureRoutes.length,'Every available VOD route must be attempted at most once before the final error')
+           assert.equal(await page.evaluate(()=>window.__velaPlaybackDebug?.url),attemptedRoutes[attemptedRoutes.length-1],'The final failed route must remain selected after all backups are exhausted')
          }else{
            await page.waitForTimeout(300)
-           assert.equal(await page.evaluate(()=>window.__velaPlaybackDebug?.url),firstFailedRoute,'A manual selection or single-source catalogue must not invent a backup route or retry the same route')
-           assert.ok(firstFailureState.recovery?.result?.reason==='manual-route-has-priority'||availableFixtureRoutes.length===1,'No automatic failover is expected only when manual selection has priority or no eligible backup exists')
+           assert.equal(await page.evaluate(()=>window.__velaPlaybackDebug?.url),firstFailedRoute,'A manually selected route or single-source catalogue must not invent another route')
+           assert.ok(firstFailureState.recovery?.result?.reason==='manual-route-has-priority'||availableFixtureRoutes.length===1,'No automatic failover is expected only for an explicit manual route selection or a single-source catalogue')
          }
          assert.ok((await page.locator('#player-message').innerText()).includes('不能据此判定源已失效'),'Browser cross-origin media errors must not be treated as proof that the source is dead')
          assert.ok((await page.locator('#live-playback-dock .live-status').innerText()).includes('暂不可播放'),'VOD must not keep a false playing status after every route fails')
