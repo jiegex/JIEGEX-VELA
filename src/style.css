@@ -2813,7 +2813,7 @@ html.live-page.live-playback #live-view:not(.sports-view)::after{content:none!im
   min-width:680px!important;
   max-width:calc(100vw - 6vw)!important;
   height:86vh!important;
-  padding:24px clamp(78px,7.8vw,150px) 26px 28px!important;
+  padding:24px clamp(110px,8.7vw,170px) 26px 28px!important;
   overflow:hidden!important;
   border:0!important;
   border-radius:30px 46px 46px 30px!important;
@@ -3042,7 +3042,7 @@ html.live-page.live-playback #live-view:not(.sports-view)::after{content:none!im
 }
 #live-view .route-count{display:none!important}
 @media(max-width:900px) and (min-width:761px){
-  #live-view .live-guide{width:58vw!important;min-width:640px!important;padding-right:clamp(74px,8vw,112px)!important}
+  #live-view .live-guide{width:58vw!important;min-width:640px!important;padding-right:clamp(108px,12vw,128px)!important}
   #live-view .live-layout{grid-template-columns:138px minmax(0,1fr)!important;gap:14px!important}
   #live-view #live-sidebar{padding-right:10px!important}
   #live-view .group-button{font-size:13px!important;padding-left:15px!important}
