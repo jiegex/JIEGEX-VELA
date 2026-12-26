@@ -38,7 +38,7 @@ const browseCandidateRows=[
   ...(sourceCatalog.publicCmsApis||[]),
 ]
 export const BUILTIN_BROWSE_SOURCES=[...new Map(browseCandidateRows
-  .filter(source=>source.api&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.mediaSampleStatus==='byte-range-readable'&&gradeVodSource(source)==='B'&&auditedVodProxyId(source.api))
+  .filter(source=>source.api&&new URL(source.api).protocol==='https:'&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.mediaSampleStatus==='byte-range-readable'&&gradeVodSource(source)==='B'&&auditedVodProxyId(source.api))
   .map(source=>{const proxyId=auditedVodProxyId(source.api);return [source.api,{id:'browse-'+proxyId,type:'cms',name:source.name,api:'/vod-source/'+proxyId,upstreamApi:source.api,board:'影视点播',boardExplicit:true,builtin:true,browseOnly:true,grade:'B',firstFrameStatus:'pending-local-device'}]})).values()]
 export function combineSourceOptions(builtins=[], imported=[]) {
   return [...builtins, ...imported]
