@@ -48,8 +48,7 @@ try {
     await page.route('https://media.fixture.test/*.ts',route=>new Promise(()=>{}))
     await page.route(/^http:\/\/(?!127\.0\.0\.1(?::4173)?(?:\/|$)).*/, route => route.abort())
     const cmsFixture={class:[{type_id:'1',type_name:'电影'}],list:[{vod_id:'vela-fixture-1',vod_name:'VELA 自动化验收影片',vod_year:'2026',vod_pic:'https://poster.fixture.test/poster.svg',vod_pic_slide:'https://poster.fixture.test/backdrop.svg',vod_actor_pic:'https://poster.fixture.test/actor.svg',vod_content:'这是一段自动化验收简介。',vod_director:'验收导演',vod_actor:'验收演员',vod_play_url:'第一集$https://media.fixture.test/demo.m3u8'}]}
-    await page.route('http://127.0.0.1:4173/vod-source/360**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/360.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
-    await page.route('http://127.0.0.1:4173/vod-source/quantum**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/quantum.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
+    await page.route('http://127.0.0.1:4173/vod-source/**',route=>{const id=new URL(route.request().url()).pathname.split('/').pop();const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/'+id+'.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
     const liveFixture='#EXTM3U\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live.m3u8\n#EXTINF:-1 tvg-name="CCTV-2" group-title="央视频道",CCTV-2\nhttps://media.fixture.test/cctv2.m3u8\n#EXTINF:-1 tvg-name="CCTV-5" group-title="央视频道",CCTV-5\nhttps://media.fixture.test/cctv5.m3u8\n'
     let sportsFixture='#EXTM3U\n#EXTINF:-1 group-title="赛事",英超赛事直播\nhttps://media.fixture.test/sports.m3u8\n#EXTINF:-1 group-title="体育频道",NBA赛事直播\nhttps://media.fixture.test/nba.m3u8\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live-backup.m3u8\n'
     await page.route('https://velatv.jiegex.workers.dev/live.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:liveFixture}))
@@ -307,13 +306,13 @@ try {
         await page.waitForTimeout(500)
          assert.equal(await catalog.locator('.daily-catalog-wall').count(),0,'The unplayable static poster wall must be retired')
          assert.equal(await catalog.locator('.daily-catalog-card').count(),0,'Static metadata posters must not be presented as playable content')
-         assert.ok(await catalog.locator('.vod-empty-guide').count()>0,'A view with no A-grade sources must explain the empty playable catalogue')
-         assert.equal(await catalog.locator('[data-vod-source-switch] option[value="backup"]').count(),1,'B-grade sources must be available only through the explicit backup selector')
-         await catalog.locator('[data-vod-source-switch]').selectOption('backup')
-         await catalog.locator('.vod-category-menu [data-vod-group]').first().waitFor({state:'visible',timeout:5000})
+         assert.equal(await catalog.locator('.vod-empty-guide').count(),0,'Default VOD entry must not be blocked by a large empty-state panel')
+         assert.equal(await catalog.locator('[data-vod-source-switch] option[value="backup"]').count(),0,'The viewer must not need to manually enable a backup-only mode')
+         assert.equal(await catalog.locator('[data-vod-source-health]').count(),0,'Engineering source grades must stay out of the viewer page')
+         await catalog.locator('.vod-category-menu [data-vod-group]').first().waitFor({state:'visible',timeout:10000})
          await catalog.locator('.vod-category-menu [data-vod-group]').first().click()
-         await catalog.locator('.vod-card').first().waitFor({state:'visible',timeout:5000})
-         assert.equal(await catalog.locator('.vod-verification-label').first().innerText(),'B级备用候选 · 首帧待实测','B-grade backup cards must not be presented as A-grade verified playback')
+         await catalog.locator('.vod-card').first().waitFor({state:'visible',timeout:10000})
+         assert.equal(await catalog.locator('.vod-verification-label').count(),0,'Viewer poster cards must not expose internal source grades')
         const title = catalog.locator('.vod-card-title').first()
         if (await title.count()) assert.equal(await title.evaluate(el => getComputedStyle(el).whiteSpace), 'nowrap', 'Poster title must remain one line')
         for (const category of ['短剧', '戏曲']) {
@@ -321,7 +320,7 @@ try {
           await page.waitForTimeout(180)
           await page.screenshot({ path: `${output}/${viewport.name}-${category}.png`, fullPage: true })
         }
-        // Restore the all-movies view so the primary VOD screenshot documents the explicit B-grade backup results.
+        // Restore the all-movies view so the primary screenshot documents the default real-source poster wall.
         await page.locator('[data-catalog-subcategory="影视点播"]').click()
         await page.waitForTimeout(350)
         assert.ok(await catalog.locator('.vod-card').count()>0,'Returning to all movies must restore the selected B-grade backup results')
@@ -338,8 +337,8 @@ try {
         await page.locator('.vod-detail-play').click()
         await page.waitForFunction(()=>Boolean(window.__velaPlayVodEvent),null,{timeout:3000})
         const playDetail=await page.evaluate(()=>window.__velaPlayVodEvent)
-        const eligibleBrowseHosts=(sourceCatalog.providers||[]).flatMap(provider=>provider.candidatePool||[]).filter(source=>source.api&&new URL(source.api).protocol==='https:'&&['360zy.com','cj.lziapi.com'].includes(new URL(source.api).hostname)&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&['candidate','online'].includes(source.status)&&source.mediaSampleStatus==='byte-range-readable').map(source=>new URL(source.api).hostname)
-        const expectedFixtureRoutes=eligibleBrowseHosts.map(host=>host==='360zy.com'?'https://media.fixture.test/360.m3u8':'https://media.fixture.test/quantum.m3u8').sort()
+        const eligibleBrowseIds=['360','modu','ruyi','360cms','ck','mdzy']
+        const expectedFixtureRoutes=eligibleBrowseIds.map(id=>'https://media.fixture.test/'+id+'.m3u8').sort()
         assert.deepEqual([...new Set(playDetail.routes||[])].sort(),expectedFixtureRoutes,'VOD detail play event must include exactly the fixture routes allowed by the current catalogue')
         assert.ok(await page.locator('#player-overlay').isVisible(),'The detail primary Play action must enter the unified player')
         assert.ok((await page.locator('#playing-name').innerText()).includes('VELA 自动化验收影片'),'VOD detail must start the selected title')
