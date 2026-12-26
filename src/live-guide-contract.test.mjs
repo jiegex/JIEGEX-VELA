@@ -156,3 +156,20 @@ test("TV-only channel focus and sail edge do not alter sports navigation", () =>
   assert.ok(style.includes("html.live-page #live-view:not(.sports-view) .live-guide-edge"));
   assert.ok(style.includes("html.live-page #live-view:not(.sports-view) .live-guide-edge{"));
 });
+
+
+test("TV route picker renders only one compact selectable item per available route", () => {
+  const routeRenderer = web.slice(web.indexOf("function renderRouteBar(){"), web.indexOf("async function probeRoute("));
+  assert.match(routeRenderer, /currentRoutes\.map\(\(route,i\)=>/);
+  assert.match(routeRenderer, /data-route="'\+i\+'">线路 '\+\(i\+1\)/);
+  assert.doesNotMatch(routeRenderer, /正在使用|可切换线路|反馈问题|暂不使用/);
+  assert.doesNotMatch(routeRenderer, /data-route-feedback-toggle|data-block-route|data-restore-route/);
+});
+
+test("TV sidebar hugs actual channel text without changing its anchored sail outline", () => {
+  assert.ok(style.includes(".live-guide{\n  width:max-content!important;"));
+  assert.ok(style.includes(".channel-card{\n  width:max-content!important;"));
+  assert.ok(style.includes(".channel-play b{\n  flex:0 0 auto!important;width:max-content!important;"));
+  assert.ok(style.includes("right:-44px!important;width:44px!important;"));
+  assert.ok(style.includes("bottom:0!important;top:auto!important;"));
+});
