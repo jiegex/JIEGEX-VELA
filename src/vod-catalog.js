@@ -51,6 +51,7 @@ export function normalizeVodImageUrl(value) {
   try { const url=new URL(raw); return ['http:','https:'].includes(url.protocol)&&!url.username&&!url.password?url.href:'' } catch { return '' }
 }
 const httpUrl = value => normalizeVodImageUrl(value)
+const isPosterUrl = value => !!httpUrl(value) || /^\\/vod-image\\/[a-z0-9-]+\\?url=/i.test(String(value||''))
 function posterForSource(value,source={}) {
   const poster=httpUrl(value)
   if(!poster)return ''
@@ -331,7 +332,7 @@ function renderGuide(message,detail='') {
   return '<p class="vod-empty-inline">'+esc(message)+(detail?' · '+esc(detail):'')+'</p>'
 }
 function renderSourceCards(items) {
-  const posterItems=items.map((item,index)=>({item,index})).filter(({item})=>httpUrl(item.poster)&&String(item.title||'').trim())
+  const posterItems=items.map((item,index)=>({item,index})).filter(({item})=>isPosterUrl(item.poster)&&String(item.title||'').trim())
   if(!posterItems.length)return '<p class="vod-empty-inline">暂时没有读取到真实海报片单。</p>'
   return '<div class="vod-grid">'+posterItems.map(({item,index})=>'<button type="button" class="vod-card" data-vod-item="'+index+'" aria-label="查看 '+esc(item.title)+' 详情"><span class="vod-poster"><img loading="'+(index<12?'eager':'lazy')+'" decoding="async" referrerpolicy="no-referrer" src="'+esc(item.poster)+'" alt=""></span><b class="vod-card-title" title="'+esc(item.title)+'">'+esc(item.title)+'</b></button>').join('')+'</div>'
 }
@@ -588,7 +589,7 @@ export function mountVodCatalog(category,root) {
     const results=await Promise.allSettled(groups.map(group=>group.loader()))
     if(token!==globalSearchToken)return
     const rows=results.flatMap(result=>result.status==='fulfilled'?result.value:[])
-    activeItems=mergeDuplicateVodItems(rows.filter(item=>httpUrl(item.poster)&&String(item.title||'').trim()))
+    activeItems=mergeDuplicateVodItems(rows.filter(item=>isPosterUrl(item.poster)&&String(item.title||'').trim()))
     renderFilteredItems()
     const failed=results.filter(result=>result.status==='rejected').length
     setStatus(activeItems.length?'已汇集 '+activeItems.length+' 部真实海报影片'+(failed?' · '+failed+' 个分类源暂不可用':''):'当前来源暂未返回可展示的真实海报影片；没有使用占位内容。')
@@ -606,7 +607,7 @@ export function mountVodCatalog(category,root) {
     if(token!==globalSearchToken)return
     const matches=[]
     rows.forEach((result,index)=>{if(result.status!=='fulfilled')return;for(const item of result.value){
-      if(!httpUrl(item.poster)||!String(item.title||'').trim())continue
+      if(!isPosterUrl(item.poster)||!String(item.title||'').trim())continue
        if([item.title,item.year,item.group,item.source,allGroups[index].name].join(' ').toLocaleLowerCase().includes(query)){
          const sourceName=item.source||allGroups[index].sourceName||'备用来源'
          matches.push({...item,source:sourceName})
@@ -619,7 +620,7 @@ export function mountVodCatalog(category,root) {
     selected=group;sourceAccessNotice='';renderGroups();content.innerHTML='<p class="vod-loading">正在读取真实影片海报与片名…</p>';setStatus('正在加载分类：'+group.name)
     try{
       const items=await group.loader()
-      activeItems=mergeDuplicateVodItems(items.filter(item=>httpUrl(item.poster)&&String(item.title||'').trim()))
+      activeItems=mergeDuplicateVodItems(items.filter(item=>isPosterUrl(item.poster)&&String(item.title||'').trim()))
       renderFilteredItems()
       if(sourceAccessNotice)content.insertAdjacentHTML('afterbegin','<p class="vod-source-access-notice">'+esc(sourceAccessNotice)+' 原生端直连能力需在目标设备单独验证。</p>')
       setStatus((activeItems.length?'已读取 '+activeItems.length+' 部真实影片 · '+group.sourceName:'该分类暂未返回真实海报影片')+(sourceAccessNotice?' · 当前使用缓存，浏览器访问受限':''))
