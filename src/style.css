@@ -2296,7 +2296,7 @@ html.live-page #live-view:not(.sports-view) .route-option-row .route-chip{min-wi
 .vela-vod-light .vod-category-menu{display:flex;gap:10px;flex-wrap:wrap;border:0;margin:14px 0 20px}
 .vela-vod-light .vod-category-menu button{background:#fff;color:#52677b;border:1px solid #dce5ec;border-radius:18px;padding:9px 16px}
 .vela-vod-light .vod-category-menu button.active{background:#e2edf4;color:#173a57;border-color:#a9c1d2}
-.vela-vod-light .vod-category-menu small,.vela-vod-light .vod-source-switch-wrap{display:none!important}
+.vela-vod-light .vod-category-menu small,
 .vela-vod-light .vod-status{color:#74889a}
 .vela-vod-light .vod-card{color:#26394b;background:transparent;border:0}
 .vela-vod-light .vod-poster{border-radius:13px;box-shadow:0 8px 24px #26394b18}
