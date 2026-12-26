@@ -155,7 +155,7 @@ test('LAN NAS live-source reservation stays disabled, empty and local-only', asy
 
 test('live sidebar keeps six visible rows and scrolls the complete canonical channel feed', async () => {
  const [shell,styles]=await Promise.all([read('./main.js'),read('./style.css')])
- assert.match(styles,/grid-template-rows:repeat\(6,minmax\(0,1fr\)\)!important/)
+ assert.match(styles,/grid-template-rows:repeat\(6,32px\)!important;[\s\S]*?grid-auto-rows:32px!important/)
  assert.match(styles,/height:min\(34vh,220px\)!important;[\s\S]*?max-height:min\(34vh,220px\)!important;[\s\S]*?overflow-y:auto!important/s)
  assert.match(styles,/scrollbar-width:none!important/)
  assert.match(styles,/#channel-grid::-webkit-scrollbar\{display:none!important/)
