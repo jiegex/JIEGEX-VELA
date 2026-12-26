@@ -15,7 +15,7 @@ test('live guide sail fills the half-screen panel and leaves the outer arc side 
  assert.match(styles,/width:50vw!important;[\s\S]*?height:50vh!important;[\s\S]*?min-height:46vh!important;[\s\S]*?max-height:52vh!important/)
  assert.match(styles,/\.live-guide-edge\{[\s\S]*?inset:0!important;[\s\S]*?width:100%!important;height:100%!important/s)
  assert.match(styles,/stroke-width:1\.5px!important/)
- assert.match(styles,/grid-template-rows:repeat\(6,minmax\(0,1fr\)\)!important/)
+ assert.match(styles,/grid-template-rows:repeat\(6,32px\)!important/)
  assert.match(styles,/height:min\(34vh,220px\)!important;[\s\S]*?overflow-y:auto!important;[\s\S]*?scrollbar-width:none!important/s)
  assert.match(styles,/\.channel-play b\{[\s\S]*?text-overflow:clip!important;white-space:nowrap!important/s)
  assert.match(styles,/#group-list \.group-button\{[\s\S]*?border-radius:999px!important/s)
