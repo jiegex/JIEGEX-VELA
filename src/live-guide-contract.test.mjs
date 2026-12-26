@@ -174,6 +174,11 @@ test("VOD playback automatically advances to the next route even when live mode 
   assert.match(web, /const modeControl=activePlaybackMode==='live'\?/);
 });
 
+test("manual VOD line changes preserve the selected episode and playback position", () => {
+  assert.ok(web.includes("routeMeta={...(currentPlaybackMeta||{}),manualRouteSelection:true,resumePosition:activePlaybackMode==='vod'?"));
+  assert.ok(web.includes("play(route,channel,currentRoutes,activePlaybackMode,routeMeta)"));
+});
+
 test("TV sidebar hugs actual channel text without changing its anchored sail outline", () => {
   assert.ok(style.includes(".live-guide{\n  width:max-content!important;"));
   assert.ok(style.includes(".channel-card{\n  width:max-content!important;"));
