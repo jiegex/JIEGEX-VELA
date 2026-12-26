@@ -5,14 +5,15 @@ import { createEmptyLanLiveSourceConfig, LAN_LIVE_SOURCE_CONFIG_KEY } from './la
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8')
 
-test('compact live guide keeps a broad convex sail and crisp prompt text', async () => {
+test('compact live guide uses one 280x540 convex SVG path with no rectangular outer skin', async () => {
   const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
-  assert.match(shell, /viewBox="0 0 48 1000"/)
-  assert.equal((shell.match(/C40 130 48 300 45 500 C42 700 34 870 0 1000/g) || []).length, 4, 'the SVG clip path, fill, glow and 1px edge must share the same Bézier silhouette')
-  assert.match(shell, /<clipPath id="sail-clip"><path d="M0 0 C40 130 48 300 45 500 C42 700 34 870 0 1000 Z"\/>/)
-  assert.match(styles, /#live-view \.live-empty\{color:rgba\(248,250,252,\.97\)!important;text-shadow:none!important/)
-  assert.match(styles, /html\.live-page #live-view:not\(\.sports-view\) \.live-guide-edge\{[\s\S]*?width:44px!important/)
-  assert.match(styles, /html\.live-page #live-view:not\(\.sports-view\) \.live-guide-edge \.sail-edge\{[\s\S]*?stroke:url\(#sail-champagne\)!important;stroke-width:1px!important/)
+  const path = 'M0 0 H215 C254 0 274 121 274 270 C274 419 254 540 215 540 H0 Z'
+  assert.match(shell, /viewBox="0 0 280 540"/)
+  assert.equal((shell.match(new RegExp(path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length, 3, 'fill, soft glow and champagne edge must use the exact same convex path')
+  assert.match(styles, /\.live-guide\{[\s\S]*?background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important/s)
+  assert.match(styles, /\.live-guide-edge\{[\s\S]*?inset:0 auto 0 0!important;[\s\S]*?width:100%!important/s)
+  assert.match(styles, /\.sail-edge\{[\s\S]*?stroke-width:1\.5px!important/s)
+  assert.match(styles, /#live-view #live-sidebar|#live-view:not\(\.sports-view\) #live-sidebar/)
   assert.match(styles, /#group-list \.group-button\.selected\{[\s\S]*?border:1px solid rgba\(224,194,145,\.82\)!important/)
 })
 
