@@ -48,10 +48,25 @@ for(let attempt=0;attempt<3&&!liveFixture;attempt++){
   assert.ok(entries.length>=17,'Real live M3U must contain the full central-channel feed, not a six-row test fixture; received '+entries.length+' entries')
   assert.ok(hasCctv17,'Real live M3U must include CCTV-17 so the full-list scroll path is exercised')
   liveFixture=body
-  console.log('REAL_LIVE_SOURCE_METRICS '+JSON.stringify({url:liveSourceUrl,entries:entries.length,hasCctv17}))
+  console.log('REAL_LIVE_SOURCE_METRICS '+JSON.stringify({url:liveSourceUrl,entries:entries.length,hasCctv17,cctv5Entries:entries.filter(line=>/CCTV[-_ ]?5(?![0-9])/i.test(line)).slice(0,12)}))
  }catch(error){liveFetchError=error;if(attempt<2)await delay(1200)}
 }
 assert.ok(liveFixture,'Unable to retrieve the real full VELA live M3U after three attempts: '+(liveFetchError?.message||'unknown error'))
+const sportsSourceUrl=process.env.VELA_SPORTS_SOURCE_URL||'https://velatv.jiegex.workers.dev/sports.m3u'
+let sportsFixture='',sportsFetchError=null
+for(let attempt=0;attempt<3&&!sportsFixture;attempt++){
+ try{
+  const response=await fetch(sportsSourceUrl,{headers:{'user-agent':'VELA-Playwright-Real-Live-Feed-Audit/1.0'},signal:AbortSignal.timeout(20000)})
+  assert.ok(response.ok,'Real VELA sports M3U returned HTTP '+response.status)
+  const body=await response.text()
+  assert.ok(body.trimStart().startsWith('#EXTM3U'),'Real VELA sports endpoint did not return an M3U playlist')
+  const entries=body.split(/\r?\n/).filter(line=>line.trim().startsWith('#EXTINF:'))
+  assert.ok(entries.length>0,'Real VELA sports M3U must contain actual source entries')
+  sportsFixture=body
+  console.log('REAL_SPORTS_SOURCE_METRICS '+JSON.stringify({url:sportsSourceUrl,entries:entries.length,cctv5Entries:entries.filter(line=>/CCTV[-_ ]?5(?![0-9])/i.test(line)).slice(0,12)}))
+ }catch(error){sportsFetchError=error;if(attempt<2)await delay(1200)}
+}
+assert.ok(sportsFixture,'Unable to retrieve the real VELA sports M3U after three attempts: '+(sportsFetchError?.message||'unknown error'))
 const browser = await chromium.launch({ headless: true })
 try {
   for (const viewport of viewports) {
@@ -67,7 +82,7 @@ try {
     const cmsFixture={class:[{type_id:'1',type_name:'电影'}],list:[{vod_id:'vela-fixture-1',vod_name:'VELA 自动化验收影片',vod_year:'2026',vod_pic:'https://poster.fixture.test/poster.svg',vod_pic_slide:'https://poster.fixture.test/backdrop.svg',vod_actor_pic:'https://poster.fixture.test/actor.svg',vod_content:'这是一段自动化验收简介。',vod_director:'验收导演',vod_actor:'验收演员',vod_play_url:'第一集$https://media.fixture.test/demo.m3u8'}]}
     await page.route('http://127.0.0.1:4173/vod-source/**',route=>{const id=new URL(route.request().url()).pathname.split('/').pop();const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/'+id+'.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
     // The live route is fulfilled with the real full production M3U fetched above.
-    let sportsFixture='#EXTM3U\n#EXTINF:-1 group-title="赛事",英超赛事直播\nhttps://media.fixture.test/sports.m3u8\n#EXTINF:-1 group-title="体育频道",NBA赛事直播\nhttps://media.fixture.test/nba.m3u8\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live-backup.m3u8\n'
+    // Both live and sports routes below use their real production M3U responses.
     await page.route('https://velatv.jiegex.workers.dev/live.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:liveFixture}))
     await page.route('https://velatv.jiegex.workers.dev/sports.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:sportsFixture}))
     await page.route('https://poster.fixture.test/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#183247"/><text x="150" y="220" fill="#fff" text-anchor="middle" font-size="22">VELA QA</text></svg>'}))
