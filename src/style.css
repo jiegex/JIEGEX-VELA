@@ -2327,3 +2327,11 @@ html.live-page #live-view:not(.sports-view) .route-option-row .route-chip{min-wi
 html.playback-vod.player-chrome-hidden .vod-player-controls{opacity:0;pointer-events:none;transform:translateY(10px)}
 html.playback-vod #app > .floating-dock{display:none!important}
 @media(max-width:680px){.vod-player-controls{left:10px;right:10px;bottom:10px;padding:10px;border-radius:14px}.vod-player-actions{gap:6px}.vod-player-actions button,.vod-player-actions select{min-height:32px;padding:5px 8px;font-size:11px}}
+
+.vela-vod-light .vod-sort-tabs{display:flex;gap:8px;margin:8px 0 16px}
+.vela-vod-light .vod-sort-tabs button{border:1px solid #dce5ec;border-radius:16px;padding:7px 15px;background:#fff;color:#64798c;font:inherit}
+.vela-vod-light .vod-sort-tabs button[aria-pressed="true"]{background:#e6eff5;color:#183e5c;border-color:#b7cbd9}
+.vela-vod-light .vod-sort-note{color:#74889a;font-size:12px;margin:8px 0 14px}
+.catalog-subnav{display:flex;gap:8px;flex-wrap:wrap}
+.catalog-subnav button{border:1px solid #dce5ec;border-radius:18px;padding:8px 15px;background:#fff;color:#52677b}
+.catalog-subnav button:focus-visible,.catalog-subnav button:hover{background:#e2edf4;color:#173a57}
