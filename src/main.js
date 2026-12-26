@@ -595,8 +595,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
  if(playbackAutoFailover&&!forcePrimaryRoute&&!meta.forceRoute&&rememberedRoute&&currentRoutes.includes(rememberedRoute))url=rememberedRoute
  if(forcePrimaryRoute)url=primaryRouteId
  if(!currentRoutes.includes(url))url=currentRoutes[0]
- // A failover target is an explicit route choice: keep it first so the next failure advances to the remaining fallback, not back to the failed route.
- if(meta.forceRoute)currentRoutes=[url,...currentRoutes.filter(route=>route!==url)]
+ // Keep the original route order so the selector shows the real line number; attemptedRoutes prevents retry loops.
  currentRouteIndex=Math.max(0,currentRoutes.indexOf(url));window.__velaPlaybackDebug={url,currentRouteIndex,routes:[...currentRoutes]};routeRecovery.activate(url);if(!playbackAutoFailover)routeRecovery.selectManually(url);renderRouteBar()
  // After a backup has played steadily, probe the original primary twice before trying a position-preserving recovery.
  if(primaryRouteId&&currentRoutes.includes(primaryRouteId)&&currentRoutes.length>1&&url!==primaryRouteId&&playbackAutoFailover&&routeSafetyPenalty(safetyFor(name,primaryRouteId))===0)primaryRouteRecheckTimer=setInterval(async()=>{
