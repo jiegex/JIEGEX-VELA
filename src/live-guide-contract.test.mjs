@@ -47,7 +47,8 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.match(web, /play\(target\.routes\[0\],target\.name,target\.routes,'live',\{silentZap:true\}\)/, 'Blind channel zapping must not summon playback chrome');
   assert.match(web, /if\(meta\.silentZap===true\)\{document\.documentElement\.classList\.add\('player-chrome-hidden','live-playback-dock-hidden'\)/);
   assert.match(web, /if\(manualRouteSelectionPending\|\|manualRouteSelectionFailed\)/, 'Manual TV route changes must keep the route menu open until success or failure');
-  assert.match(web, /manualRouteSelection:mode==='live'&&currentPage==='电视直播'/);
+  assert.match(web, /manualRouteSelectionPending=mode==='live'&&currentPage==='电视直播'&&meta\.manualRouteSelection===true/);
+  assert.match(web, /manualRouteSelection:meta\.manualRouteSelection===true/);
   assert.match(style, /route-selection-error \.live-status/);
   assert.match(web, /if\(currentPage==='体育赛事'&&liveDockActive\(\)\)chromeIdleTimer=setTimeout\(hideLiveDock,2500\)/, 'Sports Dock timing must remain unchanged');
   assert.match(web, /sportsPage&&c\.routes\.length>1/, 'Sports channel source labels must remain unchanged');
@@ -165,6 +166,12 @@ test("TV route picker renders only one compact selectable item per available rou
   assert.match(routeRenderer, /data-route="'\+i\+'">线路 '\+\(i\+1\)/);
   assert.doesNotMatch(routeRenderer, /正在使用|可切换线路|反馈问题|暂不使用/);
   assert.doesNotMatch(routeRenderer, /data-route-feedback-toggle|data-block-route|data-restore-route/);
+});
+
+test("VOD playback automatically advances to the next route even when live mode is manual", () => {
+  assert.match(web, /const playbackAutoFailover=mode==='vod'\?\(meta\.manualRouteSelection!==true&&!manuallyPinned\):\(autoRoute&&!manuallyPinned\)/);
+  assert.match(web, /routeRecovery\.activate\(url\);if\(!playbackAutoFailover\)routeRecovery\.selectManually\(url\)/);
+  assert.match(web, /const modeControl=activePlaybackMode==='live'\?/);
 });
 
 test("TV sidebar hugs actual channel text without changing its anchored sail outline", () => {
