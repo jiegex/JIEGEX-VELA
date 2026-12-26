@@ -97,7 +97,7 @@ html.live-page #app #live-view:not(.sports-view) #live-guide{
   color:#203e4b!important;
   isolation:isolate!important;
 }
-html.live-page #app #live-view:not(.sports-view) #live-guide-edge{
+#app #live-view .live-guide-edge{
   position:absolute!important;
   z-index:0!important;
   inset:0!important;
@@ -110,26 +110,26 @@ html.live-page #app #live-view:not(.sports-view) #live-guide-edge{
   box-shadow:none!important;
   filter:none!important;
 }
-html.live-page #app #live-view:not(.sports-view) #live-guide-edge .sail-fill{
+#app #live-view .live-guide-edge .sail-fill{
   fill:rgba(250,253,252,.965)!important;
   stroke:rgba(117,158,166,.20)!important;
   stroke-width:.35!important;
 }
-html.live-page #app #live-view:not(.sports-view) #live-guide-edge .sail-edge{
+#app #live-view .live-guide-edge .sail-edge{
   fill:none!important;
   stroke:url(#sail-champagne)!important;
   stroke-width:1.5px!important;
   stroke-linecap:round!important;
   stroke-linejoin:round!important;
 }
-html.live-page #app #live-view:not(.sports-view) #live-guide-edge .sail-shoulder-highlight{
+#app #live-view .live-guide-edge .sail-shoulder-highlight{
   fill:none!important;
   stroke:url(#sail-shoulder)!important;
   stroke-width:2.2px!important;
   stroke-linecap:round!important;
 }
-html.live-page #app #live-view:not(.sports-view) #live-guide>*:not(.live-guide-edge){position:relative;z-index:1}
-html.live-page #app #live-view:not(.sports-view) #live-guide-head{
+#app #live-view .live-guide>*:not(.live-guide-edge){position:relative;z-index:1}
+#app #live-view .live-guide-head{
   height:62px!important;
   min-height:62px!important;
   margin:0 0 18px!important;
@@ -138,8 +138,8 @@ html.live-page #app #live-view:not(.sports-view) #live-guide-head{
   align-items:center!important;
   border-bottom:1px solid rgba(75,119,130,.15)!important;
 }
-html.live-page #app #live-view:not(.sports-view) #live-guide-brand{display:flex;flex-direction:column;gap:5px;min-width:0}
-html.live-page #app #live-view:not(.sports-view) #live-guide-brand b{
+#app #live-view .live-guide-brand{display:flex;flex-direction:column;gap:5px;min-width:0}
+#app #live-view .live-guide-brand b{
   color:#193b49!important;
   font-size:clamp(19px,1.35vw,25px)!important;
   font-weight:650!important;
@@ -331,8 +331,8 @@ html.live-page #app #live-view:not(.sports-view) #live-guide-brand b{
     padding:15px clamp(60px,18vw,70px) 17px 15px!important;
     border-radius:22px 36px 36px 22px!important;
   }
-  html.live-page #app #live-view:not(.sports-view) #live-guide-head{height:48px!important;min-height:48px!important;margin-bottom:10px!important;padding-bottom:9px!important}
-  html.live-page #app #live-view:not(.sports-view) #live-guide-brand b{font-size:19px!important}
+  #app #live-view .live-guide-head{height:48px!important;min-height:48px!important;margin-bottom:10px!important;padding-bottom:9px!important}
+  #app #live-view .live-guide-brand b{font-size:19px!important}
   #app #live-view .live-layout{display:flex!important;flex-direction:column!important;gap:9px!important;height:calc(100% - 58px)!important}
   #app #live-view #live-sidebar{border:0!important;padding:0!important;overflow:visible!important}
   #app #live-view #group-list{
