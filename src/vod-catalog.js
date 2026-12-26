@@ -209,15 +209,13 @@ async function cmsGroups(source) {
     if (category.id !== 'all') params.t = category.id
     const result = await fetchJson(cmsApiUrl(source.api,params))
     const rows = rowsOf(result)
-    const resolved = await mapLimit(rows.slice(0,120),4,async row=>{
-      let episodes = extractCmsEpisodes(row)
-      if (!episodes.length) {
-        const id = String(row.vod_id??row.id??'')
-        if (!id) return null
-        try { episodes = extractCmsEpisodes(await fetchJson(cmsApiUrl(source.api,{ac:'detail',ids:id}))) } catch { return null }
-      }
-      if (!episodes.length) return null
-      return {id:String(row.vod_id??row.id??episodes[0].url),title:String(row.vod_name??row.title??'未命名影片'),year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',poster:httpUrl(row.vod_pic??row.pic),description:String(row.vod_content??row.vod_blurb??row.description??''),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),cast:String(row.vod_actor??row.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(row.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(row.vod_pic_slide??row.backdrop??row.vod_pic??row.pic),source:source.name,episodes,group:category.name,browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
+    const resolved = rows.slice(0,120).map(row=>{
+      const vodId=String(row.vod_id??row.id??'')
+      const episodes=extractCmsEpisodes(row)
+      const title=String(row.vod_name??row.title??'').trim()
+      const poster=httpUrl(row.vod_pic??row.pic)
+      if(!title||!poster)return null
+      return {id:vodId||title,title,year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',poster,description:String(row.vod_content??row.vod_blurb??row.description??''),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),cast:String(row.vod_actor??row.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(row.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(row.vod_pic_slide??row.backdrop??row.vod_pic??row.pic),source:source.name,sourceApi:source.api,vodId,episodes,group:category.name,browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
     })
     return resolved.filter(Boolean)
   }))
@@ -318,8 +316,8 @@ function renderGuide(message,detail='') {
   return '<p class="vod-empty-inline">'+esc(message)+(detail?' · '+esc(detail):'')+'</p>'
 }
 function renderSourceCards(items) {
-  const posterItems=items.map((item,index)=>({item,index})).filter(({item})=>httpUrl(item.poster)&&Array.isArray(item.episodes)&&item.episodes.some(ep=>httpUrl(ep.url)))
-  if(!posterItems.length)return '<p class="vod-empty-inline">暂时没有带真实海报和播放地址的影片。</p>'
+  const posterItems=items.map((item,index)=>({item,index})).filter(({item})=>httpUrl(item.poster)&&String(item.title||'').trim())
+  if(!posterItems.length)return '<p class="vod-empty-inline">暂时没有读取到真实海报片单。</p>'
   return '<div class="vod-grid">'+posterItems.map(({item,index})=>'<button type="button" class="vod-card" data-vod-item="'+index+'" aria-label="查看 '+esc(item.title)+' 详情"><span class="vod-poster"><img loading="lazy" src="'+esc(item.poster)+'" alt=""></span><b class="vod-card-title" title="'+esc(item.title)+'">'+esc(item.title)+'</b></button>').join('')+'</div>'
 }
 
@@ -369,7 +367,21 @@ function openEpisodePicker(root,item) {
   const old=root.querySelector('.vod-detail-overlay');old?.remove()
   window.velaLastVodDetail=item
   const episodes=Array.isArray(item.episodes)?item.episodes.filter(ep=>httpUrl(ep.url)):[]
-  if(!episodes.length)return
+  if(!episodes.length){
+    const loading=root.querySelector('.vod-detail-overlay');loading?.remove()
+    if(!item.sourceApi||!item.vodId)return
+    const token=String(item.vodId)
+    root.insertAdjacentHTML('beforeend','<div class="vod-detail-overlay"><section class="vod-detail-panel"><div class="vod-detail-copy"><h2>'+esc(item.title)+'</h2><p>正在读取影片详情与选集…</p></div></section></div>')
+    const overlay=root.querySelector('.vod-detail-overlay')
+    fetchJson(cmsApiUrl(item.sourceApi,{ac:'detail',ids:token})).then(payload=>{
+      const detail=rowsOf(payload)[0]||payload?.data?.vod||payload?.data||payload?.vod||payload
+      const next={...item,description:String(detail?.vod_content??detail?.vod_blurb??detail?.description??item.description??''),director:String(detail?.vod_director??detail?.director??item.director??''),actors:String(detail?.vod_actor??detail?.actors??item.actors??''),episodes:extractCmsEpisodes(payload)}
+      overlay.remove()
+      if(next.episodes.length)openEpisodePicker(root,next)
+      else root.insertAdjacentHTML('beforeend','<div class="vod-detail-overlay"><section class="vod-detail-panel"><div class="vod-detail-copy"><h2>'+esc(item.title)+'</h2><p>该影片暂未取得有效播放选集。</p><button type="button" data-episode-close>返回</button></div></section></div>')
+    }).catch(error=>{overlay.querySelector('.vod-detail-copy').innerHTML='<h2>'+esc(item.title)+'</h2><p>暂时无法读取影片选集：'+esc(error.message)+'</p><button type="button" data-episode-close>返回</button>'})
+    return
+  }
   const routes=new Map()
   episodes.forEach((episode,index)=>{const raw=String(episode.name||('第 '+(index+1)+' 集'));const split=raw.indexOf(' · ');const route=split>0?raw.slice(0,split):'默认线路';const label=split>0?raw.slice(split+3):raw;if(!routes.has(route))routes.set(route,[]);routes.get(route).push({episode,index,label})})
   const first=episodes[0]
@@ -556,23 +568,23 @@ export function mountVodCatalog(category,root) {
     if(token!==globalSearchToken)return
     const matches=[]
     rows.forEach((result,index)=>{if(result.status!=='fulfilled')return;for(const item of result.value){
-      if(!Array.isArray(item.episodes)||!item.episodes.some(ep=>httpUrl(ep.url)))continue
+      if(!httpUrl(item.poster)||!String(item.title||'').trim())continue
        if([item.title,item.year,item.group,item.source,allGroups[index].name].join(' ').toLocaleLowerCase().includes(query)){
          const sourceName=item.source||allGroups[index].sourceName||'备用来源'
          matches.push({...item,source:sourceName})
        }
      }})
      activeItems=mergeDuplicateVodItems(matches);content.innerHTML=renderSourceCards(activeItems);content.dataset.filteredCount=String(activeItems.length)
-     setStatus('搜索完成：'+activeItems.length+' 条去重结果 · '+sources.length+' 个来源 · '+allGroups.length+' 个分类')
+     setStatus('搜索完成：'+activeItems.length+' 部真实海报影片')
   }
   async function selectGroup(group){
-    selected=group;sourceAccessNotice='';renderGroups();content.innerHTML='<p class="vod-loading">正在从「'+esc(group.sourceName)+'」读取真实片单并核验播放地址…</p>';setStatus('正在加载分类：'+group.name)
+    selected=group;sourceAccessNotice='';renderGroups();content.innerHTML='<p class="vod-loading">正在读取真实影片海报与片名…</p>';setStatus('正在加载分类：'+group.name)
     try{
       const items=await group.loader()
-      activeItems=mergeDuplicateVodItems(items.filter(item=>Array.isArray(item.episodes)&&item.episodes.some(ep=>httpUrl(ep.url))))
+      activeItems=mergeDuplicateVodItems(items.filter(item=>httpUrl(item.poster)&&String(item.title||'').trim()))
       renderFilteredItems()
       if(sourceAccessNotice)content.insertAdjacentHTML('afterbegin','<p class="vod-source-access-notice">'+esc(sourceAccessNotice)+' 原生端直连能力需在目标设备单独验证。</p>')
-      setStatus((activeItems.length?'已读取 '+activeItems.length+' 条带真实播放地址的内容 · '+group.sourceName:'该分类暂未返回带真实播放地址的内容')+(sourceAccessNotice?' · 当前使用缓存，浏览器访问受限':''))
+      setStatus((activeItems.length?'已读取 '+activeItems.length+' 部真实影片 · '+group.sourceName:'该分类暂未返回真实海报影片')+(sourceAccessNotice?' · 当前使用缓存，浏览器访问受限':''))
     }catch(error){activeItems=[];const reason=error?.cause?describeBrowserFetchFailure(error.cause,group.sourceUrl,location.origin):String(error?.message||'读取失败');content.innerHTML='<div class="vod-empty-inline vod-source-error"><b>当前来源暂时无法读取</b><p>'+esc(error?.message||reason)+'</p><small>浏览器跨域限制不代表媒体地址失效；原生端直连能力需在目标设备单独验证。</small></div>';setStatus('来源读取受限：'+reason)}
   }
   async function refreshSourceMenu(){
