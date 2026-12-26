@@ -100,23 +100,23 @@ test('Back restores playback controls without revealing the primary Dock; duplic
   assert.doesNotMatch(styles, /(?:^|\n)#live-view \.live-guide-head \.live-guide-brand img\{display:none!important/)
 })
 
-test('shared route policy ranks dirty sources, exposes plain-language feedback and restores a recovered primary', async () => {
+test('shared route policy ranks dirty sources and restores a recovered primary without cluttering the route picker', async () => {
   const shell = await read('./main.js')
+  const routeRenderer = shell.slice(shell.indexOf('function renderRouteBar(){'), shell.indexOf('async function probeRoute('))
   assert.match(shell, /routeSafetyPenalty\(safetyFor\(name,a\)\)/)
-  assert.match(shell, /data-route-feedback-toggle/)
-  assert.match(shell, /data-report="suspectedAd"/)
-  assert.match(shell, /疑似广告不会被自动跳过/)
+  assert.doesNotMatch(routeRenderer, /data-route-feedback-toggle|data-report=|反馈问题|正在使用|可切换线路|暂不使用/)
+  assert.match(routeRenderer, /currentRoutes\.map\(\(route,i\)=>/)
   assert.match(shell, /routeRecovery\.canProbePrimary\(\)/)
   assert.match(shell, /forcePrimaryRoute:true/)
   assert.match(shell, /routePreferenceStore\.isManuallyPinned/)
 })
 
-test('shared route policy ranks dirty sources, exposes plain-language feedback and restores a recovered primary', async () => {
+test('shared route policy ranks dirty sources and restores a recovered primary without cluttering the route picker', async () => {
   const shell = await read('./main.js')
+  const routeRenderer = shell.slice(shell.indexOf('function renderRouteBar(){'), shell.indexOf('async function probeRoute('))
   assert.match(shell, /routeSafetyPenalty\(safetyFor\(name,a\)\)/)
-  assert.match(shell, /data-route-feedback-toggle/)
-  assert.match(shell, /data-report="suspectedAd"/)
-  assert.match(shell, /疑似广告不会被自动跳过/)
+  assert.doesNotMatch(routeRenderer, /data-route-feedback-toggle|data-report=|反馈问题|正在使用|可切换线路|暂不使用/)
+  assert.match(routeRenderer, /currentRoutes\.map\(\(route,i\)=>/)
   assert.match(shell, /routeRecovery\.canProbePrimary\(\)/)
   assert.match(shell, /forcePrimaryRoute:true/)
   assert.match(shell, /routePreferenceStore\.isManuallyPinned/)
