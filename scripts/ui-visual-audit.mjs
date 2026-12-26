@@ -18,7 +18,6 @@ if (!process.env.VELA_PREVIEW_URL) {
   }
   assert.ok(ready, 'Vite preview server did not become ready')
 }
-const browser = await chromium.launch({ headless: true })
 const viewports = [
   { name: '1920x1080', width: 1920, height: 1080 },
   { name: '1280x720', width: 1280, height: 720 },
@@ -53,6 +52,7 @@ for(let attempt=0;attempt<3&&!liveFixture;attempt++){
  }catch(error){liveFetchError=error;if(attempt<2)await delay(1200)}
 }
 assert.ok(liveFixture,'Unable to retrieve the real full VELA live M3U after three attempts: '+(liveFetchError?.message||'unknown error'))
+const browser = await chromium.launch({ headless: true })
 try {
   for (const viewport of viewports) {
     const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 })
