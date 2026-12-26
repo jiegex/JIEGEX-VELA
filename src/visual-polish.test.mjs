@@ -11,8 +11,9 @@ test('compact live guide keeps a broad convex sail and crisp prompt text', async
   assert.equal((shell.match(/C40 130 48 300 45 500 C42 700 34 870 0 1000/g) || []).length, 4, 'the SVG clip path, fill, glow and 1px edge must share the same Bézier silhouette')
   assert.match(shell, /<clipPath id="sail-clip"><path d="M0 0 C40 130 48 300 45 500 C42 700 34 870 0 1000 Z"\/>/)
   assert.match(styles, /#live-view \.live-empty\{color:rgba\(248,250,252,\.97\)!important;text-shadow:none!important/)
-  assert.match(styles, /#live-view \.live-guide-edge\{right:-44px!important;width:44px!important\}/)
-  assert.match(styles, /stroke:url\(#sail-champagne\)!important;stroke-width:1px!important/)
+  assert.match(styles, /html\.live-page #live-view:not\(\.sports-view\) \.live-guide-edge\{[\s\S]*?width:44px!important/)
+  assert.match(styles, /html\.live-page #live-view:not\(\.sports-view\) \.live-guide-edge \.sail-edge\{[\s\S]*?stroke:url\(#sail-champagne\)!important;stroke-width:1px!important/)
+  assert.match(styles, /#group-list \.group-button\.selected\{[\s\S]*?border:1px solid rgba\(224,194,145,\.82\)!important/)
 })
 
 test('VOD opens a real six-source poster wall without exposing internal source grades', async () => {
