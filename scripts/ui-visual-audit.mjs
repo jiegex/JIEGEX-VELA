@@ -36,6 +36,23 @@ const pages = [
   { name: 'ktv', nav: 'KTV' },
 ]
 const failures = []
+const liveSourceUrl=process.env.VELA_LIVE_SOURCE_URL||'https://velatv.jiegex.workers.dev/live.m3u'
+let liveFixture='',liveFetchError=null
+for(let attempt=0;attempt<3&&!liveFixture;attempt++){
+ try{
+  const response=await fetch(liveSourceUrl,{headers:{'user-agent':'VELA-Playwright-Real-Live-Feed-Audit/1.0'},signal:AbortSignal.timeout(20000)})
+  assert.ok(response.ok,'Real VELA live M3U returned HTTP '+response.status)
+  const body=await response.text()
+  assert.ok(body.trimStart().startsWith('#EXTM3U'),'Real VELA live endpoint did not return an M3U playlist')
+  const entries=body.split(/\r?\n/).filter(line=>line.trim().startsWith('#EXTINF:'))
+  const hasCctv17=entries.some(line=>/CCTV[-_ ]?17/i.test(line))
+  assert.ok(entries.length>=17,'Real live M3U must contain the full central-channel feed, not a six-row test fixture; received '+entries.length+' entries')
+  assert.ok(hasCctv17,'Real live M3U must include CCTV-17 so the full-list scroll path is exercised')
+  liveFixture=body
+  console.log('REAL_LIVE_SOURCE_METRICS '+JSON.stringify({url:liveSourceUrl,entries:entries.length,hasCctv17}))
+ }catch(error){liveFetchError=error;if(attempt<2)await delay(1200)}
+}
+assert.ok(liveFixture,'Unable to retrieve the real full VELA live M3U after three attempts: '+(liveFetchError?.message||'unknown error'))
 try {
   for (const viewport of viewports) {
     const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 })
@@ -49,7 +66,7 @@ try {
     await page.route(/^http:\/\/(?!127\.0\.0\.1(?::4173)?(?:\/|$)).*/, route => route.abort())
     const cmsFixture={class:[{type_id:'1',type_name:'电影'}],list:[{vod_id:'vela-fixture-1',vod_name:'VELA 自动化验收影片',vod_year:'2026',vod_pic:'https://poster.fixture.test/poster.svg',vod_pic_slide:'https://poster.fixture.test/backdrop.svg',vod_actor_pic:'https://poster.fixture.test/actor.svg',vod_content:'这是一段自动化验收简介。',vod_director:'验收导演',vod_actor:'验收演员',vod_play_url:'第一集$https://media.fixture.test/demo.m3u8'}]}
     await page.route('http://127.0.0.1:4173/vod-source/**',route=>{const id=new URL(route.request().url()).pathname.split('/').pop();const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/'+id+'.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
-    const liveFixture='#EXTM3U\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live.m3u8\n#EXTINF:-1 tvg-name="CCTV-2" group-title="央视频道",CCTV-2\nhttps://media.fixture.test/cctv2.m3u8\n#EXTINF:-1 tvg-name="CCTV-3" group-title="央视频道",CCTV-3\nhttps://media.fixture.test/cctv3.m3u8\n#EXTINF:-1 tvg-name="CCTV-4" group-title="央视频道",CCTV-4\nhttps://media.fixture.test/cctv4.m3u8\n#EXTINF:-1 tvg-name="CCTV-5" group-title="央视频道",CCTV-5\nhttps://media.fixture.test/cctv5.m3u8\n#EXTINF:-1 tvg-name="CCTV-5+" group-title="央视频道",CCTV-5+\nhttps://media.fixture.test/cctv5plus.m3u8\n'
+    // The live route is fulfilled with the real full production M3U fetched above.
     let sportsFixture='#EXTM3U\n#EXTINF:-1 group-title="赛事",英超赛事直播\nhttps://media.fixture.test/sports.m3u8\n#EXTINF:-1 group-title="体育频道",NBA赛事直播\nhttps://media.fixture.test/nba.m3u8\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live-backup.m3u8\n'
     await page.route('https://velatv.jiegex.workers.dev/live.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:liveFixture}))
     await page.route('https://velatv.jiegex.workers.dev/sports.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:sportsFixture}))
