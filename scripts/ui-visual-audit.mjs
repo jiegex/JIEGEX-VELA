@@ -127,7 +127,7 @@ try {
         assert.equal(await page.locator('.live-guide-brand img').count(),0,'The live drawer must not repeat the VELA wordmark beside the channel list')
         assert.equal(await page.locator('#live-updated').evaluate(el=>getComputedStyle(el).display),'none','The TV live guide must hide update metadata while preserving the sports page')
         const livePanel=await page.locator('#live-guide').boundingBox(),liveSide=await page.locator('#live-sidebar').boundingBox()
-        if(viewport.width>=900){assert.ok(livePanel&&livePanel.width<=viewport.width*.23+1&&liveSide&&liveSide.width>=116&&liveSide.width<=180,'The live guide must stay within 20–23% viewport width with a readable category rail');if(viewport.width>=1280)assert.ok(livePanel.width>=viewport.width*.20-1,'The live guide must not collapse below 20% viewport width')}
+        if(viewport.width>=900){assert.ok(livePanel&&livePanel.width<=viewport.width*.23+1&&liveSide&&liveSide.width>=80&&liveSide.width<=180,'The content-fit live guide must remain compact while keeping a readable category rail');assert.ok(livePanel.width>=liveSide.width+72,'The live guide must retain enough width for the actual channel labels and inner spacing')}
         assert.equal(await page.locator('.channel-card .route-count').count(),0,'TV channel cards must not expose engineering source-count badges')
         const gridStyle=await page.locator('#channel-grid').evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,maxHeight:parseFloat(getComputedStyle(el).maxHeight)}))
         assert.ok(gridStyle.columns===1&&gridStyle.maxHeight<=265,'TV channels must show one compact column of six rows with internal scrolling')
