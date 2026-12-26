@@ -57,7 +57,8 @@ function posterForSource(value,source={}) {
   if(!poster)return ''
   try {
     const image=new URL(poster),api=new URL(source.upstreamApi||source.api,location.origin)
-    const proxyId=String(source.api||'').match(/^\\/vod-source\\/([a-z0-9-]+)$/i)?.[1]
+    const sourcePath=String(source.api||'')
+    const proxyId=sourcePath.startsWith('/vod-source/')?sourcePath.slice('/vod-source/'.length).split('/')[0]:''
     const sameProvider=image.hostname===api.hostname||image.hostname.endsWith('.'+api.hostname)
     if(proxyId&&sameProvider)return '/vod-image/'+proxyId+'?url='+encodeURIComponent(image.href)
     if(image.protocol==='http:'){image.protocol='https:';return image.href}
