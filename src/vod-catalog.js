@@ -402,8 +402,8 @@ function openEpisodePicker(root,item) {
     const button=event.target.closest('[data-episode]');if(!button)return
     const episode=episodes[Number(button.dataset.episode)];if(!episode?.url)return
     const episodeLabel=String(episode.name||'').split(' · ').at(-1).trim()
-    const routes=[...new Set([...(episode.fallbackUrls||[]),...episodes.filter(candidate=>String(candidate.name||'').split(' · ').at(-1).trim()===episodeLabel).flatMap(candidate=>candidate.fallbackUrls||[candidate.url])].filter(Boolean))]
-    window.dispatchEvent(new CustomEvent('vela:play-vod',{detail:{url:episode.url,routes,title:item.title+' · '+episode.name,itemTitle:item.title,year:item.year,poster:item.poster,episode:episode.name,episodes,source:'',resumePosition:episode.url===item.resumeUrl?Number(item.resumePosition)||0:0}}))
+    const routes=episodes.filter(candidate=>String(candidate.name||'').split(' · ').at(-1).trim()===episodeLabel).flatMap(candidate=>candidate.fallbackUrls||[candidate.url]);const orderedRoutes=[...new Set([...(episode.fallbackUrls||[]),...routes].filter(Boolean))]
+    window.dispatchEvent(new CustomEvent('vela:play-vod',{detail:{url:episode.url,routes:orderedRoutes,title:item.title+' · '+episode.name,itemTitle:item.title,year:item.year,poster:item.poster,episode:episode.name,episodes,source:'',resumePosition:episode.url===item.resumeUrl?Number(item.resumePosition)||0:0}}))
     overlay.remove()
   })
 }
