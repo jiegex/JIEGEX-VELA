@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schemaVersion": 1,
+  "status": "reserved",
+  "runtimeIntegrated": false,
+  "defaultPolicy": "disabled",
+  "addons": {
+    "Sport_Addon": {
+      "enabled": false,
+      "reservedOnly": true
+    },
+    "Opera_Addon": {
+      "enabled": false,
+      "reservedOnly": true
+    },
+    "ShortDrama_Addon": {
+      "enabled": false,
+      "reservedOnly": true
+    }
+  },
+  "notes": [
+    "Static reservation manifest only; not consumed by the application runtime.",
+    "All add-ons remain disabled until separately approved after VELA V1.3 core acceptance.",
+    "Invalid or missing future runtime configuration must fail closed."
+  ]
+}
