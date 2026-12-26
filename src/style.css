@@ -2341,3 +2341,14 @@ html.playback-vod #app > .floating-dock{display:none!important}
 /* Keep the source-management action visible in the VOD workspace. */
 #catalog-content.vela-vod-light .vod-source-actions{display:flex!important;visibility:visible!important;opacity:1!important}
 #catalog-content.vela-vod-light .vod-source-actions [data-vod-open-import]{display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+
+/* Keep the TV category rail readable at medium desktop widths; override the content-fit max-content sizing. */
+@media (min-width: 900px) and (max-width: 1500px) {
+  html.live-page #live-view:not(.sports-view) #live-sidebar {
+    flex: 0 0 68px !important;
+    width: 68px !important;
+    min-width: 68px !important;
+    max-width: 68px !important;
+    box-sizing: border-box !important;
+  }
+}
