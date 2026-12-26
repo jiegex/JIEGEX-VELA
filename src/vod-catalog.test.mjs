@@ -75,9 +75,9 @@ test('cross-source duplicate titles merge routes while preserving year and episo
   assert.equal(merged.length,2)
   const joined=merged.find(item=>item.year==='2024')
   assert.equal(joined.sourceCount,2)
-  assert.equal(joined.episodes.length,2)
-  assert.ok(joined.episodes.some(ep=>ep.name.startsWith('来源 A · ')))
-  assert.ok(joined.episodes.some(ep=>ep.name.startsWith('来源 B · ')))
+  assert.equal(joined.episodes.length,1,'same episode from multiple sources should appear once')
+  assert.deepEqual(joined.episodes[0].fallbackUrls.sort(),['https://a.example/ep1.m3u8','https://b.example/ep1.m3u8'])
+  assert.equal(joined.episodes[0].name,'第1集','viewer-facing episode labels must not expose source names')
   assert.equal(joined.verificationLabel,undefined)
 })
 
@@ -92,9 +92,11 @@ test('same-title VOD items merge across sources even when year and category meta
   const unknownYear=merged.find(item=>item.title==='无年份同名影片')
   const knownYear=merged.find(item=>item.year==='2024')
   assert.equal(unknownYear.sourceCount,2)
-  assert.equal(unknownYear.episodes.length,2)
+  assert.equal(unknownYear.episodes.length,1)
+  assert.equal(unknownYear.episodes[0].fallbackUrls.length,2)
   assert.equal(knownYear.sourceCount,2)
-  assert.equal(knownYear.episodes.length,2)
+  assert.equal(knownYear.episodes.length,1)
+  assert.equal(knownYear.episodes[0].fallbackUrls.length,2)
 })
 
 test('built-in source catalogue only admits real first-frame-verified cookie-free APIs', async()=>{
