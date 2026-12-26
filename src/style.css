@@ -2409,7 +2409,7 @@ html.live-page #live-view:not(.sports-view) .live-guide-edge .sail-fill{
 /* PR #77 — single authoritative TV guide edge and warm-metal category pills. */
 html.live-page #live-view:not(.sports-view) .live-guide{
   left:0!important;right:auto!important;top:auto!important;bottom:0!important;
-  width:min(340px,38vw)!important;min-width:280px!important;max-width:38vw!important;
+  width:min(320px,22vw)!important;min-width:240px!important;max-width:22vw!important;
   height:min(520px,72vh)!important;max-height:72vh!important;box-sizing:border-box!important;
   padding:16px 15px 14px 16px!important;overflow:hidden!important;
   border:0!important;border-right:0!important;border-top:0!important;border-radius:0!important;
