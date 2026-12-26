@@ -2313,3 +2313,17 @@ html.live-page #live-view:not(.sports-view) .route-option-row .route-chip{min-wi
 @media (min-width: 900px) and (max-width: 1500px) {
   #live-view #live-sidebar { flex: 0 0 68px !important; width: 68px !important; min-width: 68px !important; }
 }
+
+/* Immersive VOD controls: dark, compact, and hidden with the player chrome. */
+.vod-player-controls{position:absolute;z-index:30;left:clamp(18px,4vw,64px);right:clamp(18px,4vw,64px);bottom:clamp(18px,4vh,42px);padding:14px 18px 12px;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(180deg,#0a1420d9,#07111deF);backdrop-filter:blur(22px);color:#f5f7fa;box-shadow:0 14px 50px #0008;transition:opacity .22s ease,transform .22s ease}
+.vod-player-controls[hidden]{display:none!important}
+.vod-player-progress{display:grid;grid-template-columns:auto minmax(80px,1fr) auto;align-items:center;gap:12px;font-variant-numeric:tabular-nums;font-size:12px;color:#c7d2dc}
+.vod-player-progress input{width:100%;accent-color:#e4b66f}
+.vod-player-actions{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.vod-player-actions button,.vod-player-actions select{min-height:34px;padding:6px 12px;border:1px solid #ffffff26;border-radius:18px;background:#ffffff12;color:#f5f7fa;font:inherit}
+.vod-player-actions button:disabled,.vod-player-actions select:disabled{opacity:.38}
+.vod-player-actions label{display:flex;align-items:center;gap:6px;color:#b9c6d2;font-size:12px}
+.vod-player-actions select option{background:#102033;color:#f5f7fa}
+html.playback-vod.player-chrome-hidden .vod-player-controls{opacity:0;pointer-events:none;transform:translateY(10px)}
+html.playback-vod #app > .floating-dock{display:none!important}
+@media(max-width:680px){.vod-player-controls{left:10px;right:10px;bottom:10px;padding:10px;border-radius:14px}.vod-player-actions{gap:6px}.vod-player-actions button,.vod-player-actions select{min-height:32px;padding:5px 8px;font-size:11px}}
