@@ -89,7 +89,7 @@ if(liveGuideNode){
   for(const node of [liveGuideNode,liveGuideNode.querySelector('.live-layout'),liveGuideNode.querySelector('.live-channels'),liveGuideNode.querySelector('#group-list'),liveGuideNode.querySelector('#channel-grid')])if(node)sailObserver.observe(node);
  }else{
   const sailMutations=new MutationObserver(refreshSail);
-  sailMutations.observe(liveGuideNode,{childList:true,subtree:true,attributes:true});
+  sailMutations.observe(liveGuideNode,{childList:true,subtree:true,characterData:true});
   window.addEventListener('resize',refreshSail,{passive:true});
  }
  refreshSail();
