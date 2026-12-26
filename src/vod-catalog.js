@@ -51,7 +51,7 @@ export function normalizeVodImageUrl(value) {
   try { const url=new URL(raw); return ['http:','https:'].includes(url.protocol)&&!url.username&&!url.password?url.href:'' } catch { return '' }
 }
 const httpUrl = value => normalizeVodImageUrl(value)
-const isPosterUrl = value => !!httpUrl(value) || /^\\/vod-image\\/[a-z0-9-]+\\?url=/i.test(String(value||''))
+const isPosterUrl = value => !!httpUrl(value) || /^\/vod-image\/[a-z0-9-]+\?url=/i.test(String(value||''))
 function posterForSource(value,source={}) {
   const poster=httpUrl(value)
   if(!poster)return ''
