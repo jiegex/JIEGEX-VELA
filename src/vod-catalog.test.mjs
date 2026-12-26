@@ -81,6 +81,22 @@ test('cross-source duplicate titles merge routes while preserving year and episo
   assert.equal(joined.verificationLabel,undefined)
 })
 
+test('same-title VOD items merge across sources even when year and category metadata are missing or inconsistent',()=>{
+  const merged=mergeDuplicateVodItems([
+    {title:'无年份同名影片',group:'电影',source:'来源 A',episodes:[{name:'第1集',url:'https://a.example/no-year-1.m3u8'}]},
+    {title:'无年份同名影片',group:'动作',source:'来源 B',episodes:[{name:'第1集',url:'https://b.example/no-year-1.m3u8'}]},
+    {title:'有年份影片 2024',group:'电影',source:'来源 C',episodes:[{name:'第1集',url:'https://c.example/2024-1.m3u8'}]},
+    {title:'有年份影片',year:'2024',group:'动作',source:'来源 D',episodes:[{name:'第1集',url:'https://d.example/2024-1.m3u8'}]}
+  ])
+  assert.equal(merged.length,2)
+  const unknownYear=merged.find(item=>item.title==='无年份同名影片')
+  const knownYear=merged.find(item=>item.year==='2024')
+  assert.equal(unknownYear.sourceCount,2)
+  assert.equal(unknownYear.episodes.length,2)
+  assert.equal(knownYear.sourceCount,2)
+  assert.equal(knownYear.episodes.length,2)
+})
+
 test('built-in source catalogue only admits real first-frame-verified cookie-free APIs', async()=>{
   const source=await import('./vod-catalog.js')
   assert.equal(typeof source.mountVodCatalog,'function')
