@@ -2471,7 +2471,7 @@ html.live-page #live-view:not(.sports-view) .channel-heading h3{
 html.live-page #live-view:not(.sports-view) .channel-heading span{font-size:10px!important;color:rgba(201,212,218,.6)!important}
 html.live-page #live-view:not(.sports-view) #channel-grid{
   display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:32px!important;
-  gap:3px!important;max-height:none!important;height:auto!important;overflow:visible!important;
+  gap:3px!important;max-height:210px!important;height:auto!important;overflow-y:auto!important;overflow-x:hidden!important;
 }
 html.live-page #live-view:not(.sports-view) #channel-grid .channel-card{
   min-height:32px!important;height:32px!important;border:0!important;border-radius:7px!important;
@@ -2510,6 +2510,6 @@ html.live-page #live-view:not(.sports-view) .live-guide-edge .sail-edge{
  html.live-page #live-view:not(.sports-view) .live-layout{grid-template-columns:96px minmax(0,1fr)!important;gap:8px!important}
  html.live-page #live-view:not(.sports-view) #live-sidebar{width:96px!important;min-width:96px!important;max-width:96px!important}
  html.live-page #live-view:not(.sports-view) #group-list .group-button{height:36px!important;min-height:36px!important;font-size:10px!important;padding:0 7px!important}
- html.live-page #live-view:not(.sports-view) #channel-grid{grid-auto-rows:30px!important}
+ html.live-page #live-view:not(.sports-view) #channel-grid{grid-auto-rows:30px!important;max-height:198px!important;overflow-y:auto!important}
  html.live-page #live-view:not(.sports-view) #channel-grid .channel-card,html.live-page #live-view:not(.sports-view) #channel-grid .channel-play{height:30px!important;min-height:30px!important}
 }
