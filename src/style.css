@@ -2335,3 +2335,5 @@ html.playback-vod #app > .floating-dock{display:none!important}
 .catalog-subnav{display:flex;gap:8px;flex-wrap:wrap}
 .catalog-subnav button{border:1px solid #dce5ec;border-radius:18px;padding:8px 15px;background:#fff;color:#52677b}
 .catalog-subnav button:focus-visible,.catalog-subnav button:hover{background:#e2edf4;color:#173a57}
+
+/* PR #76 final integration CI refresh. */
