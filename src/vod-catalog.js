@@ -546,7 +546,7 @@ export function mountVodCatalog(category,root) {
     const query=searchInput.value.trim().toLocaleLowerCase(),token=++globalSearchToken
     if(!query){if(selected)await selectGroup(selected);return}
      const sources=scopedSources()
-     setStatus('正在跨 '+sources.length+' 个当前分级来源、全部分类检索…')
+     setStatus('正在搜索 '+sources.length+' 个来源的全部分类…')
     content.innerHTML='<p class="vod-loading">正在检索全部启用来源与分类…</p>'
     const loaded=await Promise.allSettled(sources.map(groupsForSource))
     if(token!==globalSearchToken)return
@@ -562,7 +562,7 @@ export function mountVodCatalog(category,root) {
        }
      }})
      activeItems=mergeDuplicateVodItems(matches);content.innerHTML=renderSourceCards(activeItems);content.dataset.filteredCount=String(activeItems.length)
-     setStatus('跨源检索完成：'+activeItems.length+' 条去重结果 · '+sources.length+' 个当前分级来源 · '+allGroups.length+' 个分类')
+     setStatus('搜索完成：'+activeItems.length+' 条去重结果 · '+sources.length+' 个来源 · '+allGroups.length+' 个分类')
   }
   async function selectGroup(group){
     selected=group;sourceAccessNotice='';renderGroups();content.innerHTML='<p class="vod-loading">正在从「'+esc(group.sourceName)+'」读取真实片单并核验播放地址…</p>';setStatus('正在加载分类：'+group.name)
