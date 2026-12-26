@@ -2562,6 +2562,8 @@ html.live-page #live-view:not(.sports-view) #channel-grid .channel-play b{
 }
 
 /* PR #77 — content-driven normalized sail edge. */
+html.live-page #live-view:not(.sports-view) .live-guide{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+
 html.live-page #live-view:not(.sports-view) .live-guide{height:auto!important;min-height:0!important;max-height:none!important;padding-bottom:14px!important;overflow:visible!important}
 html.live-page #live-view:not(.sports-view) .live-guide-head{height:34px!important;min-height:34px!important;margin-bottom:10px!important}
 html.live-page #live-view:not(.sports-view) .live-layout{height:auto!important;min-height:0!important;align-items:start!important;overflow:visible!important}
