@@ -2560,3 +2560,16 @@ html.live-page #live-view:not(.sports-view) #channel-grid .channel-play b{
   html.live-page #live-view:not(.sports-view) .live-layout{grid-template-columns:96px max-content!important;max-width:100%!important}
   html.live-page #live-view:not(.sports-view) .live-channels{max-width:calc(94vw - 130px)!important}
 }
+
+/* PR #77 — content-driven normalized sail edge. */
+html.live-page #live-view:not(.sports-view) .live-guide{height:auto!important;min-height:0!important;max-height:none!important;padding-bottom:14px!important;overflow:visible!important}
+html.live-page #live-view:not(.sports-view) .live-guide-head{height:34px!important;min-height:34px!important;margin-bottom:10px!important}
+html.live-page #live-view:not(.sports-view) .live-layout{height:auto!important;min-height:0!important;align-items:start!important;overflow:visible!important}
+html.live-page #live-view:not(.sports-view) .live-channels{height:auto!important;min-height:0!important;overflow:visible!important}
+html.live-page #live-view:not(.sports-view) #channel-grid{height:auto!important;max-height:none!important;overflow:visible!important}
+html.live-page #live-view:not(.sports-view) .live-guide-edge{position:absolute!important;left:0!important;right:auto!important;top:var(--sail-top,60px)!important;bottom:auto!important;width:100%!important;height:var(--sail-height,247px)!important;overflow:visible!important;pointer-events:none!important;z-index:0!important}
+html.live-page #live-view:not(.sports-view) .live-guide-edge .sail-fill{fill:rgba(7,20,34,.94)!important;stroke:none!important;filter:none!important}
+html.live-page #live-view:not(.sports-view) .live-guide-edge .sail-glow{fill:none!important;stroke:rgba(219,184,124,.22)!important;stroke-width:4px!important;filter:none!important;opacity:.5!important}
+html.live-page #live-view:not(.sports-view) .live-guide-edge .sail-edge{fill:none!important;stroke:url(#sail-champagne)!important;stroke-width:1.25px!important;stroke-linecap:round!important;stroke-linejoin:round!important;vector-effect:non-scaling-stroke!important;filter:none!important}
+html.live-page #live-view:not(.sports-view) .live-guide-edge .sail-shoulder-highlight{fill:none!important;stroke:url(#sail-shoulder)!important;stroke-width:1.1px!important;stroke-linecap:round!important;opacity:.95!important;filter:none!important}
+@media(max-width:760px){html.live-page #live-view:not(.sports-view) .live-guide{width:min(274px,94vw)!important;min-width:0!important;max-width:94vw!important}html.live-page #live-view:not(.sports-view) .live-layout{grid-template-columns:96px max-content!important;max-width:100%!important}html.live-page #live-view:not(.sports-view) .live-channels{max-width:calc(94vw - 130px)!important}}
