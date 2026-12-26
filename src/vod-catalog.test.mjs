@@ -78,7 +78,7 @@ test('cross-source duplicate titles merge routes while preserving year and episo
   assert.equal(joined.episodes.length,2)
   assert.ok(joined.episodes.some(ep=>ep.name.startsWith('来源 A · ')))
   assert.ok(joined.episodes.some(ep=>ep.name.startsWith('来源 B · ')))
-  assert.equal(joined.verificationLabel,'B级备用候选 · 首帧待实测')
+  assert.equal(joined.verificationLabel,undefined)
 })
 
 test('built-in source catalogue only admits real first-frame-verified cookie-free APIs', async()=>{
@@ -108,9 +108,13 @@ test('built-in sources are listed first without hiding imported sources',()=>{
   assert.deepEqual(rows.map(row=>row.id),['builtin-a','builtin-b','user-a','user-b'])
 })
 
-test('default VOD browse candidates mirror the currently eligible HTTPS-audited catalogue entries',()=>{
-  const eligibleUpstreams=(sourceCatalog.providers||[]).flatMap(provider=>(provider.candidatePool||[])).filter(source=>source.api&&new URL(source.api).protocol==='https:'&&['360zy.com','cj.lziapi.com'].includes(new URL(source.api).hostname)&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&['candidate','online'].includes(source.status)&&source.mediaSampleStatus==='byte-range-readable').map(source=>source.api).sort()
-  assert.deepEqual(BUILTIN_BROWSE_SOURCES.map(source=>source.upstreamApi).sort(),eligibleUpstreams)
+test('default VOD wall includes the built-in B source and five public CMS B sources',()=>{
+  const builtIn=(sourceCatalog.providers||[]).flatMap(provider=>provider.sites||[]).filter(source=>source.api&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.mediaSampleStatus==='byte-range-readable'&&gradeVodSource(source)==='B')
+  const publicB=(sourceCatalog.publicCmsApis||[]).filter(source=>source.grade==='B'&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.mediaSampleStatus==='byte-range-readable')
+  assert.equal(builtIn.length,1)
+  assert.equal(publicB.length,5)
+  assert.equal(BUILTIN_BROWSE_SOURCES.length,6)
+  assert.equal(new Set(BUILTIN_BROWSE_SOURCES.map(source=>source.upstreamApi)).size,6)
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.api.startsWith('/vod-source/')))
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.grade==='B'&&source.firstFrameStatus==='pending-local-device'&&source.browseOnly===true))
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.upstreamApi.startsWith('https://')))
