@@ -335,10 +335,10 @@ export function mergeDuplicateVodItems(items=[]){
     const titleKey=normalizeVodTitle(item.title)
     if(!titleKey)continue
     const year=String(item.year||'').match(/\d{4}/)?.[0]||''
-    const group=normalizeVodTitle(item.group||'')
     const sourceNames=String(item.source||'本机来源').split(' / ').map(name=>name.trim()).filter(Boolean)
     const sourceName=sourceNames[0]||'本机来源'
-    const key=titleKey+'|'+(year||('source:'+sourceName))+'|'+group
+    const matchingKey=[...merged.entries()].find(([,existing])=>existing._titleKey===titleKey&&(!year||!existing.year||String(existing.year).match(/\d{4}/)?.[0]===year))?.[0]
+    const key=matchingKey||titleKey+'|'+year
     const sourceGrade=item.grade||(item.browseOnly?'B':undefined)
     const prefixed=(item.episodes||[]).filter(ep=>httpUrl(ep.url)).map(ep=>{
       const raw=String(ep.name||'默认线路')
@@ -347,7 +347,7 @@ export function mergeDuplicateVodItems(items=[]){
     })
     const current=merged.get(key)
     if(!current){
-      merged.set(key,{...item,episodes:prefixed,episodesHaveSourcePrefix:true,_sourceNames:[...sourceNames],grade:sourceGrade})
+      merged.set(key,{...item,episodes:prefixed,episodesHaveSourcePrefix:true,_sourceNames:[...sourceNames],_titleKey:titleKey,grade:sourceGrade})
       continue
     }
     for(const name of sourceNames)if(!current._sourceNames.includes(name))current._sourceNames.push(name)
@@ -361,7 +361,7 @@ export function mergeDuplicateVodItems(items=[]){
   return [...merged.values()].map(item=>{
     const names=item._sourceNames||[]
     const grade=item.grade||'C'
-    const { _sourceNames,...result }=item
+    const { _sourceNames,_titleKey,...result }=item
     return {...result,source:names.join(' / '),sourceCount:names.length,episodesHaveSourcePrefix:true}
   })
 }
