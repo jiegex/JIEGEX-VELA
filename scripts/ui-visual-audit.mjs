@@ -315,13 +315,13 @@ try {
          assert.equal(await catalog.locator('.vod-fallback').count(),0,'The poster wall must not invent fallback artwork')
         const title = catalog.locator('.vod-card-title').first()
         if (await title.count()) assert.equal(await title.evaluate(el => getComputedStyle(el).whiteSpace), 'nowrap', 'Poster title must remain one line')
-        for (const category of ['短剧', '戏曲']) {
+        for (const category of ['短剧', '电视剧']) {
           await page.locator(`[data-catalog-subcategory="${category}"]`).click()
           await page.waitForTimeout(180)
           await page.screenshot({ path: `${output}/${viewport.name}-${category}.png`, fullPage: true })
         }
         // Restore the all-movies view so the primary screenshot documents the default real-source poster wall.
-        await page.locator('[data-catalog-subcategory="影视点播"]').click()
+        await page.locator('[data-catalog-subcategory="精选"]').click()
         await page.waitForTimeout(350)
         assert.ok(await catalog.locator('.vod-card').count()>0,'Returning to all movies must restore the selected B-grade backup results')
         await page.screenshot({path:`${output}/${viewport.name}-vod.png`,fullPage:true})
