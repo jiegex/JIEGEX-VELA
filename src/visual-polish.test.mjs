@@ -5,15 +5,18 @@ import { createEmptyLanLiveSourceConfig, LAN_LIVE_SOURCE_CONFIG_KEY } from './la
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8')
 
-test('compact live guide uses one 280x540 convex SVG path with no rectangular outer skin', async () => {
+test('live guide sail follows rendered channel content with a normalized transparent S-curve', async () => {
   const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
-  const path = 'M0 0 H215 C254 0 274 121 274 270 C274 419 254 540 215 540 H0 Z'
-  assert.match(shell, /viewBox="0 0 280 540"/)
-  assert.equal((shell.match(new RegExp(path.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length, 3, 'fill, soft glow and champagne edge must use the exact same convex path')
-  assert.match(styles, /\.live-guide\{[\s\S]*?background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important/s)
-  assert.match(styles, /\.live-guide-edge\{[\s\S]*?inset:0 auto 0 0!important;[\s\S]*?width:100%!important/s)
-  assert.match(styles, /\.sail-edge\{[\s\S]*?stroke-width:1\.5px!important/s)
-  assert.match(styles, /#live-view #live-sidebar|#live-view:not\(\.sports-view\) #live-sidebar/)
+  const fillPath = 'M0 0 H70 C86 0 97 9 97 25 C97 43 88 55 80 67 C76 73 68 89 56 100 H0 Z'
+  const edgePath = 'M70 0 C86 0 97 9 97 25 C97 43 88 55 80 67 C76 73 68 89 56 100'
+  assert.match(shell, /viewBox="0 0 100 100"/)
+  assert.equal(shell.split(fillPath).length - 1, 1, 'only the interior silhouette may be filled')
+  assert.equal(shell.split(edgePath).length - 1, 3, 'glow, champagne edge and shoulder highlight share normalized curve segments')
+  assert.match(shell, /function syncLiveGuideSail\([\s\S]*?channels\.scrollHeight[\s\S]*?groups\.scrollHeight[\s\S]*?setProperty\('--sail-height'/)
+  assert.doesNotMatch(shell, /viewBox="0 0 280 540"|M0 0 H215 C254 0 274 121/)
+  assert.match(styles, /\.live-guide-edge\{[\s\S]*?top:var\(--sail-top,60px\)!important;[\s\S]*?height:var\(--sail-height,247px\)!important/s)
+  assert.match(styles, /\.sail-edge\{[\s\S]*?filter:none!important/s)
+  assert.match(styles, /\.sail-shoulder-highlight\{[\s\S]*?stroke:url\(#sail-shoulder\)/s)
   assert.match(styles, /#group-list \.group-button\.selected\{[\s\S]*?border:1px solid rgba\(224,194,145,\.82\)!important/)
 })
 
