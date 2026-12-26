@@ -2,10 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const web = await readFile(new URL("./main.js", import.meta.url), "utf8");
-const vod = await readFile(new URL("./vod-catalog.js", import.meta.url), "utf8");
-const style = await readFile(new URL("./style.css", import.meta.url), "utf8");
-const android = await readFile(new URL("../android/app/src/main/java/com/jiegex/vela/tv/MainActivity.kt", import.meta.url), "utf8");
+const readText = async path => (await readFile(new URL(path, import.meta.url), "utf8")).replace(/\r\n/g, "\n");
+const web = await readText("./main.js");
+const vod = await readText("./vod-catalog.js");
+const style = await readText("./style.css");
+const android = await readText("../android/app/src/main/java/com/jiegex/vela/tv/MainActivity.kt");
 const velaBrand = await readFile(new URL("../public/brand/vela-app-icon.svg", import.meta.url), "utf8");
 const velaWordmark = await readFile(new URL("../public/brand/vela-wordmark.webp", import.meta.url));
 
