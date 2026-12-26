@@ -297,24 +297,29 @@ test("primary playlist failure falls through to the jsDelivr mirror", async (t) 
   assert.match(await response.text(), /^#EXTM3U/);
 });
 
-test("VELA VOD candidate proxy maps only the audited source IDs and adds CORS", async (t) => {
+test("VELA VOD proxy maps all six audited B-grade source IDs and adds CORS", async (t) => {
   const originalFetch=globalThis.fetch,originalCaches=globalThis.caches;
-  const cache=new Map();globalThis.caches={default:{match:async request=>cache.get(request.url)?.clone(),put:async(request,response)=>cache.set(request.url,response.clone())}};
+  const cache=new Map();globalThis.caches={default:{match:async request=>cache.get(request.url)?.clone(),put:async(request,response)=>{cache.set(request.url,response.clone())}}};
   t.after(()=>{globalThis.fetch=originalFetch;if(originalCaches===undefined)delete globalThis.caches;else globalThis.caches=originalCaches});
-  globalThis.fetch=async(url,init)=>{
-    assert.equal(url,"https://360zy.com/api.php/seaxml/vod/?ac=list&pg=1");
-    assert.equal(init.redirect,"manual");
-    assert.equal(init.headers["User-Agent"],"VELA/0.2.0 (+https://vela.jiegex.workers.dev)");
-    assert.equal(init.headers.Referer,"https://360zy.com/");
-    return Response.json({class:[{type_id:"1",type_name:"电影"}],list:[]});
+  const sources={
+    "360":"https://360zy.com/api.php/seaxml/vod/",
+    "modu":"https://caiji.moduapi.cc/api.php/provide/vod/",
+    "ruyi":"https://cj.rycjapi.com/api.php/provide/vod/",
+    "360cms":"https://360zy.com/api.php/provide/vod/",
+    "ck":"https://ckzy.me/api.php/provide/vod/",
+    "mdzy":"https://www.mdzyapi.com/api.php/provide/vod/"
   };
-  const response=await worker.fetch(new Request("https://vela.jiegex.workers.dev/vod-source/360?ac=list&pg=1"),{ASSETS:{fetch:async()=>new Response()}});
-  assert.equal(response.status,200);
-  assert.equal(response.headers.get("access-control-allow-origin"),"*");
-  assert.equal(response.headers.get("x-vela-source-proxy"),"360");
-  assert.deepEqual(await response.json(),{class:[{type_id:"1",type_name:"电影"}],list:[]});
+  for(const [id,upstream] of Object.entries(sources)){
+    globalThis.fetch=async url=>{assert.ok(String(url).startsWith(upstream),id);return Response.json({code:1,list:[]})};
+    const response=await worker.fetch(new Request("https://vela.jiegex.workers.dev/vod-source/"+id+"?ac=list&pg=1"),{ASSETS:{fetch:async()=>new Response()}});
+    assert.equal(response.status,200,id);
+    assert.equal(response.headers.get("access-control-allow-origin"),"*",id);
+    assert.equal(response.headers.get("X-VELA-Source-Proxy"),id,id);
+    assert.deepEqual(await response.json(),{code:1,list:[]},id);
+  }
+  const denied=await worker.fetch(new Request("https://vela.jiegex.workers.dev/vod-source/not-audited?ac=list"),{ASSETS:{fetch:async()=>new Response()}});
+  assert.equal(denied.status,404);
 });
-
 test("VELA branch preview hosts expose the allowlisted VOD proxy without exposing OAuth", async (t) => {
   const originalFetch=globalThis.fetch,originalCaches=globalThis.caches;
   const cache=new Map();

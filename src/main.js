@@ -80,7 +80,7 @@ if(!Number.isFinite(liveVolume))liveVolume=100
 liveVolume=Math.max(0,Math.min(100,Math.round(liveVolume/5)*5))
 let lastAudibleVolume=liveVolume>0?liveVolume:70
 let volumeToastTimer=null
-let firstFrameWatchdog=null, stallWatchdog=null, activePlaybackMode='live', firstFrameSeen=false
+let firstFrameWatchdog=null, stallWatchdog=null, activePlaybackMode='live', firstFrameSeen=false, activePlaybackAutoFailover=true
 const routeFailureGuard=createRouteFailureGuard()
 let routeRecovery=createRouteRecovery({cooldownMs:90_000})
 const currentNetworkBucket=networkBucket({transport:navigator.connection?.type||'general/unknown'})
@@ -537,7 +537,7 @@ function failCurrentRoute(reason,sessionToken,kind='decoder-error'){
  if(!currentRoutes[currentRouteIndex])return
  const failedRoute=currentRoutes[currentRouteIndex]
  if(manualRouteSelectionPending){manualRouteSelectionPending=false;manualRouteSelectionFailed=true;routeLatencies.set(failedRoute,Number.MAX_SAFE_INTEGER);$('#player-message').textContent=reason+' 手动选择的线路暂不可用，请在菜单中选择其他线路。';$('#player-message').classList.add('is-error');$('#live-playback-dock .live-status').textContent='● 线路切换失败';$('#live-playback-dock').classList.add('route-selection-error');const menu=$('#route-options'),summary=$('#route-summary');if(menu){menu.hidden=false;$('#route-bar').classList.add('route-menu-open');$('#live-playback-dock').classList.add('route-menu-open');summary?.setAttribute('aria-expanded','true')}showPlayerChrome();return}
- const recovery=routeRecovery.reportFailure({sessionId:routeRecoverySessionId,routeId:failedRoute,kind});window.__velaRouteFailureDebug={sessionId:routeRecoverySessionId,sessionToken,failedRoute,kind,currentRouteIndex,currentRoutes:[...currentRoutes],state:routeRecovery.state,result:recovery,autoRoute}
+ const recovery=routeRecovery.reportFailure({sessionId:routeRecoverySessionId,routeId:failedRoute,kind});window.__velaRouteFailureDebug={sessionId:routeRecoverySessionId,sessionToken,failedRoute,kind,currentRouteIndex,currentRoutes:[...currentRoutes],state:routeRecovery.state,result:recovery,autoRoute:activePlaybackAutoFailover}
  if(!recovery.advance){$('#player-message').textContent=reason+' 已保留你选择的线路；可手动切换或重试。';$('#player-message').classList.add('is-error');$('#live-playback-dock .live-status').textContent='● 暂不可播放';if(activePlaybackMode==='vod'){$('#retry-playback').hidden=false;$('#back-to-vod-detail').hidden=false}return}
  document.documentElement.classList.remove('first-frame-pending','first-frame-confirmed')
  clearPlaybackWatchdogs()
@@ -560,17 +560,13 @@ function renderRouteBar(){
  const bar=$('#route-bar');if(!bar)return
  $('#live-playback-dock').classList.remove('route-menu-open')
  const channel=$('#playing-name').textContent,total=currentRoutes.length||1,shown=Math.min(currentRouteIndex+1,total)
- const options=currentRoutes.map((route,i)=>'<div class="route-option-row"><button class="route-chip '+(i===currentRouteIndex?'active':'')+'" data-route="'+i+'">线路 '+(i+1)+'</button><small>'+(i===currentRouteIndex?'正在使用':'可切换线路')+'</small><button type="button" data-route-feedback-toggle="'+i+'">反馈问题</button><button type="button" data-block-route="'+i+'">暂不使用</button><div class="route-feedback-menu" data-route-feedback-menu="'+i+'" hidden><button type="button" data-route-report="'+i+'" data-report="suspectedAd">广告 / 贴片</button><button type="button" data-route-report="'+i+'" data-report="inappropriatePromotion">不当推广</button><button type="button" data-route-report="'+i+'" data-report="watermark">固定水印</button><button type="button" data-route-report="'+i+'" data-report="playbackAnomaly">播放异常</button></div></div>').join('')
- const blocked=routePreferenceStore.blockedRoutes().filter(item=>item.channelId===channel).map(item=>'<div class="route-option-row blocked"><small>暂不使用的线路</small><button type="button" data-restore-route="'+escapeHtml(item.routeId)+'">恢复</button></div>').join('')
- bar.innerHTML='<button class="route-summary" id="route-summary" type="button" aria-expanded="false">线路 '+shown+'/'+total+' ▾</button><div class="route-options" id="route-options" hidden>'+options+blocked+'</div><button class="route-mode" id="route-mode" type="button">'+(autoRoute?'自动':'手动')+'</button>'
- bar.querySelectorAll('[data-route]').forEach(button=>button.addEventListener('click',()=>{autoRoute=false;const route=currentRoutes[Number(button.dataset.route)],isTvLive=activePlaybackMode==='live'&&currentPage==='电视直播';if(isTvLive){manualRouteSelectionFailed=false;play(route,channel,currentRoutes,activePlaybackMode,{manualRouteSelection:true})}else{routePreferenceStore.rememberSuccess(channel,route,{manual:true,bucket:currentNetworkBucket});$('#route-options').hidden=true;bar.classList.remove('route-menu-open');$('#live-playback-dock').classList.remove('route-menu-open');play(route,channel,currentRoutes,activePlaybackMode)}}))
- bar.querySelectorAll('[data-route-feedback-toggle]').forEach(button=>button.addEventListener('click',()=>{const index=button.dataset.routeFeedbackToggle,menu=bar.querySelector('[data-route-feedback-menu="'+index+'"]');if(menu)menu.hidden=!menu.hidden}))
- bar.querySelectorAll('[data-route-report]').forEach(button=>button.addEventListener('click',()=>{const route=currentRoutes[Number(button.dataset.routeReport)],report=button.dataset.report,patches={suspectedAd:{suspectedAd:true,userReportedIssue:'suspected-ad'},inappropriatePromotion:{reportedInappropriatePromotion:true,userReportedIssue:'inappropriate-promotion'},watermark:{reportedWatermark:true,userReportedIssue:'watermark'},playbackAnomaly:{reportedPlaybackAnomaly:true,userReportedIssue:'playback-anomaly'}};if(!route||!patches[report])return;saveSafety(channel,route,patches[report]);renderRouteBar();$('#player-message').textContent='感谢反馈。已降低这条线路的优先级，只影响当前频道；疑似广告不会被自动跳过。'}))
- bar.querySelectorAll('[data-block-route]').forEach(button=>button.addEventListener('click',()=>blockRouteForCurrentChannel(channel,currentRoutes[Number(button.dataset.blockRoute)])))
- bar.querySelectorAll('[data-restore-route]').forEach(button=>button.addEventListener('click',()=>restoreRouteForCurrentChannel(channel,button.dataset.restoreRoute)))
+ const options=currentRoutes.map((route,i)=>'<div class="route-option-row"><button class="route-chip '+(i===currentRouteIndex?'active':'')+'" data-route="'+i+'">线路 '+(i+1)+'</button></div>').join('')
+ const modeControl=activePlaybackMode==='live'?'<button class="route-mode" id="route-mode" type="button">'+(autoRoute?'自动':'手动')+'</button>':''
+ bar.innerHTML='<button class="route-summary" id="route-summary" type="button" aria-expanded="false">线路 '+shown+'/'+total+' ▾</button><div class="route-options" id="route-options" hidden>'+options+'</div>'+modeControl
+ bar.querySelectorAll('[data-route]').forEach(button=>button.addEventListener('click',()=>{autoRoute=false;const route=currentRoutes[Number(button.dataset.route)],isTvLive=activePlaybackMode==='live'&&currentPage==='电视直播',routeMeta={...(currentPlaybackMeta||{}),manualRouteSelection:true,resumePosition:activePlaybackMode==='vod'?(Number($('#video').currentTime)||Number(currentPlaybackMeta?.resumePosition)||0):0};if(isTvLive){manualRouteSelectionFailed=false;play(route,channel,currentRoutes,activePlaybackMode,routeMeta)}else{routePreferenceStore.rememberSuccess(channel,route,{manual:true,bucket:currentNetworkBucket});$('#route-options').hidden=true;bar.classList.remove('route-menu-open');$('#live-playback-dock').classList.remove('route-menu-open');play(route,channel,currentRoutes,activePlaybackMode,routeMeta)}}))
  $('#route-summary').addEventListener('click',()=>{const menu=$('#route-options'),open=menu.hidden;menu.hidden=!open;if(!open)manualRouteSelectionFailed=false;bar.classList.toggle('route-menu-open',open);$('#live-playback-dock').classList.toggle('route-menu-open',open);$('#route-summary').setAttribute('aria-expanded',String(open));showPlayerChrome();if(open)menu.querySelector('.route-chip')?.focus({preventScroll:true});else $('#route-summary').focus({preventScroll:true})})
  if(manualRouteSelectionPending||manualRouteSelectionFailed){const menu=$('#route-options');if(menu){menu.hidden=false;bar.classList.add('route-menu-open');$('#live-playback-dock').classList.add('route-menu-open');$('#route-summary').setAttribute('aria-expanded','true')}}
- $('#route-mode').addEventListener('click',async()=>{autoRoute=!autoRoute;if(autoRoute&&currentRoutes.length>1){const candidates=[...currentRoutes];await Promise.all(candidates.map(async route=>{if(!routeLatencies.has(route)){const latency=await probeRoute(route);if(latency!==null)routeLatencies.set(route,latency)}}));if(!$('#player-overlay').hidden&&autoRoute){const best=[...candidates].sort((x,y)=>routeSafetyPenalty(safetyFor(channel,x))-routeSafetyPenalty(safetyFor(channel,y))||(routeLatencies.get(x)??Number.MAX_SAFE_INTEGER)-(routeLatencies.get(y)??Number.MAX_SAFE_INTEGER))[0];renderRouteBar();if(best&&best!==currentRoutes[currentRouteIndex]){play(best,channel,currentRoutes,activePlaybackMode);return}}}renderRouteBar()})
+ bar.querySelector('#route-mode')?.addEventListener('click',async()=>{autoRoute=!autoRoute;if(autoRoute&&currentRoutes.length>1){const candidates=[...currentRoutes];await Promise.all(candidates.map(async route=>{if(!routeLatencies.has(route)){const latency=await probeRoute(route);if(latency!==null)routeLatencies.set(route,latency)}}));if(!$('#player-overlay').hidden&&autoRoute){const best=[...candidates].sort((x,y)=>routeSafetyPenalty(safetyFor(channel,x))-routeSafetyPenalty(safetyFor(channel,y))||(routeLatencies.get(x)??Number.MAX_SAFE_INTEGER)-(routeLatencies.get(y)??Number.MAX_SAFE_INTEGER))[0];renderRouteBar();if(best&&best!==currentRoutes[currentRouteIndex]){play(best,channel,currentRoutes,activePlaybackMode);return}}}renderRouteBar()})
 }
 async function probeRoute(url){
  const start=performance.now()
@@ -581,7 +577,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
  manualRouteSelectionPending=mode==='live'&&currentPage==='电视直播'&&meta.manualRouteSelection===true;manualRouteSelectionFailed=false
  const forcePrimaryRoute=meta.forcePrimaryRoute===true
  const primaryRouteId=Array.isArray(routes)&&routes.includes(meta.primaryRouteId)?meta.primaryRouteId:(routes?.[0]||url)
- currentPlaybackMeta={kind:mode==='live'?'live':'vod',title:mode==='live'?String(name||''):String(meta.title||name||''),url:String(url),primaryRouteId,poster:meta.poster||'',year:meta.year||'',episode:meta.episode||'',episodes:Array.isArray(meta.episodes)?meta.episodes.slice(0,80):[],adSegments:Array.isArray(meta.adSegments)?meta.adSegments.filter(item=>item&&Number.isFinite(item.start)&&Number.isFinite(item.end)&&item.end>item.start).slice(0,100):[],source:meta.source||'',attemptedRoutes:Array.isArray(meta.attemptedRoutes)?[...new Set(meta.attemptedRoutes.filter(route=>typeof route==='string'))]:[],manualRouteSelection:mode==='live'&&currentPage==='电视直播'&&meta.manualRouteSelection===true,resumePosition:Number(meta.resumePosition)||0,duration:0,position:0,updatedAt:Date.now()}
+ currentPlaybackMeta={kind:mode==='live'?'live':'vod',title:mode==='live'?String(name||''):String(meta.title||name||''),url:String(url),primaryRouteId,poster:meta.poster||'',year:meta.year||'',episode:meta.episode||'',episodes:Array.isArray(meta.episodes)?meta.episodes.slice(0,80):[],adSegments:Array.isArray(meta.adSegments)?meta.adSegments.filter(item=>item&&Number.isFinite(item.start)&&Number.isFinite(item.end)&&item.end>item.start).slice(0,100):[],source:meta.source||'',manualRouteSelection:meta.manualRouteSelection===true,attemptedRoutes:Array.isArray(meta.attemptedRoutes)?[...new Set(meta.attemptedRoutes.filter(route=>typeof route==='string'))]:[],resumePosition:Number(meta.resumePosition)||0,duration:0,position:0,updatedAt:Date.now()}
  clearPlaybackWatchdogs()
  activePlaybackMode=mode
  const sessionToken=playbackSession.begin()
@@ -589,19 +585,21 @@ async function play(url,name,routes=[url],mode='live',meta={}){
  routeRecoverySessionId=routeRecovery.begin(primaryRouteId)
  primaryRouteRecoveryProbeCount=0
  clearInterval(primaryRouteRecheckTimer);primaryRouteRecheckTimer=null
- currentRoutes=routePreferenceStore.orderRoutes(name,routes.length?routes:[url],{bucket:currentNetworkBucket,manualRouteId:forcePrimaryRoute?primaryRouteId:(autoRoute?null:url)})
- if(autoRoute&&!meta.forceRoute)currentRoutes.sort((a,b)=>routeSafetyPenalty(safetyFor(name,a))-routeSafetyPenalty(safetyFor(name,b))||(routeLatencies.get(a)??Number.MAX_SAFE_INTEGER)-(routeLatencies.get(b)??Number.MAX_SAFE_INTEGER))
+ const manuallyPinned=routePreferenceStore.isManuallyPinned(name,{bucket:currentNetworkBucket})
+ const playbackAutoFailover=mode==='vod'?(meta.manualRouteSelection!==true&&!manuallyPinned):(autoRoute&&!manuallyPinned)
+ activePlaybackAutoFailover=playbackAutoFailover
+ currentRoutes=routePreferenceStore.orderRoutes(name,routes.length?routes:[url],{bucket:currentNetworkBucket,manualRouteId:forcePrimaryRoute?primaryRouteId:(playbackAutoFailover?null:url)})
+ if(playbackAutoFailover&&!meta.forceRoute)currentRoutes.sort((a,b)=>routeSafetyPenalty(safetyFor(name,a))-routeSafetyPenalty(safetyFor(name,b))||(routeLatencies.get(a)??Number.MAX_SAFE_INTEGER)-(routeLatencies.get(b)??Number.MAX_SAFE_INTEGER))
  if(!currentRoutes.length){$('#player-message').textContent='该频道的线路均已被本机精准屏蔽；可在线路菜单撤销屏蔽。';return}
  const rememberedRoute=routePreferenceStore.preferredRoute(name,{bucket:currentNetworkBucket})
- if(autoRoute&&!forcePrimaryRoute&&!meta.forceRoute&&rememberedRoute&&currentRoutes.includes(rememberedRoute))url=rememberedRoute
+ if(playbackAutoFailover&&!forcePrimaryRoute&&!meta.forceRoute&&rememberedRoute&&currentRoutes.includes(rememberedRoute))url=rememberedRoute
  if(forcePrimaryRoute)url=primaryRouteId
  if(!currentRoutes.includes(url))url=currentRoutes[0]
- // A failover target is an explicit route choice: keep it first so the next failure advances to the remaining fallback, not back to the failed route.
- if(meta.forceRoute)currentRoutes=[url,...currentRoutes.filter(route=>route!==url)]
- currentRouteIndex=Math.max(0,currentRoutes.indexOf(url));window.__velaPlaybackDebug={url,currentRouteIndex,routes:[...currentRoutes]};routeRecovery.activate(url);if(!autoRoute||routePreferenceStore.isManuallyPinned(name,{bucket:currentNetworkBucket}))routeRecovery.selectManually(url);renderRouteBar()
+ // Keep the original route order so the selector shows the real line number; attemptedRoutes prevents retry loops.
+ currentRouteIndex=Math.max(0,currentRoutes.indexOf(url));window.__velaPlaybackDebug={url,currentRouteIndex,routes:[...currentRoutes]};routeRecovery.activate(url);if(!playbackAutoFailover)routeRecovery.selectManually(url);renderRouteBar()
  // After a backup has played steadily, probe the original primary twice before trying a position-preserving recovery.
- if(primaryRouteId&&currentRoutes.includes(primaryRouteId)&&currentRoutes.length>1&&url!==primaryRouteId&&autoRoute&&!routePreferenceStore.isManuallyPinned(name,{bucket:currentNetworkBucket})&&routeSafetyPenalty(safetyFor(name,primaryRouteId))===0)primaryRouteRecheckTimer=setInterval(async()=>{
-  if(!playbackSession.isCurrent(sessionToken)||!autoRoute||routePreferenceStore.isManuallyPinned(name,{bucket:currentNetworkBucket})||!routeRecovery.canProbePrimary())return
+ if(primaryRouteId&&currentRoutes.includes(primaryRouteId)&&currentRoutes.length>1&&url!==primaryRouteId&&playbackAutoFailover&&routeSafetyPenalty(safetyFor(name,primaryRouteId))===0)primaryRouteRecheckTimer=setInterval(async()=>{
+  if(!playbackSession.isCurrent(sessionToken)||!playbackAutoFailover||!routeRecovery.canProbePrimary())return
   const latency=await probeRoute(primaryRouteId)
   if(!playbackSession.isCurrent(sessionToken))return
   if(latency===null){primaryRouteRecoveryProbeCount=0;routeLatencies.set(primaryRouteId,Number.MAX_SAFE_INTEGER);renderRouteBar();return}
@@ -610,13 +608,13 @@ async function play(url,name,routes=[url],mode='live',meta={}){
   renderRouteBar()
  },30000)
  const routesForProbe=[...currentRoutes]
- if(autoRoute&&!meta.forceRoute&&routesForProbe.length>1){
+ if(playbackAutoFailover&&!meta.forceRoute&&routesForProbe.length>1){
   Promise.all(routesForProbe.map(async route=>{if(!routeLatencies.has(route)){const ms=await probeRoute(route);if(ms!==null)routeLatencies.set(route,ms)}})).then(()=>{
    if(!playbackSession.isCurrent(sessionToken))return
    routesForProbe.sort((a,b)=>routeSafetyPenalty(safetyFor(name,a))-routeSafetyPenalty(safetyFor(name,b))||(routeLatencies.get(a)??99999)-(routeLatencies.get(b)??99999))
    currentRoutes=routesForProbe
    const best=currentRoutes[0];currentRouteIndex=currentRoutes.indexOf(url);renderRouteBar()
-   if(autoRoute&&!meta.forceRoute&&best&&best!==url&&$('#player-overlay').hidden===false)play(best,name,currentRoutes,mode)
+   if(playbackAutoFailover&&!meta.forceRoute&&best&&best!==url&&$('#player-overlay').hidden===false)play(best,name,currentRoutes,mode)
    else if(best===url&&!firstFrameSeen&&!/手动启动播放|暂未允许播放/.test($('#player-message').textContent))$('#player-message').textContent='测速完成，已优选线路 · 等待首帧…'
   })
  }
