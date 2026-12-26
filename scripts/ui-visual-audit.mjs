@@ -311,6 +311,8 @@ try {
          await catalog.locator('.vod-category-menu [data-vod-group]').first().click()
          await catalog.locator('.vod-card').first().waitFor({state:'visible',timeout:10000})
          assert.equal(await catalog.locator('.vod-verification-label').count(),0,'Viewer poster cards must not expose internal source grades')
+         assert.equal(await catalog.locator('.vod-card .vod-poster img').count(),await catalog.locator('.vod-card').count(),'Every visible poster card must use a real CMS poster image')
+         assert.equal(await catalog.locator('.vod-fallback').count(),0,'The poster wall must not invent fallback artwork')
         const title = catalog.locator('.vod-card-title').first()
         if (await title.count()) assert.equal(await title.evaluate(el => getComputedStyle(el).whiteSpace), 'nowrap', 'Poster title must remain one line')
         for (const category of ['短剧', '戏曲']) {
