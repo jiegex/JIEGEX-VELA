@@ -2266,3 +2266,6 @@ html.live-page #live-view:not(.sports-view) .route-option-row .route-chip{
   html.live-page #live-view:not(.sports-view) .live-guide{max-width:94vw!important}
   html.live-page #live-view:not(.sports-view) .live-layout{grid-template-columns:max-content max-content!important}
 }
+
+/* Keep the five-category rail readable when the content-fit drawer hugs its text. */
+#live-sidebar{min-width:64px!important}
