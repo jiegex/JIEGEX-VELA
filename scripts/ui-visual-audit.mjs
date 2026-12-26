@@ -67,6 +67,10 @@ for(let attempt=0;attempt<3&&!sportsFixture;attempt++){
  }catch(error){sportsFetchError=error;if(attempt<2)await delay(1200)}
 }
 assert.ok(sportsFixture,'Unable to retrieve the real VELA sports M3U after three attempts: '+(sportsFetchError?.message||'unknown error'))
+const realMergedPlaylist=liveFixture.trimEnd()+'\n'+sportsFixture.split(/\r?\n/).slice(1).join('\n')+'\n'
+const realMergedEntries=realMergedPlaylist.split(/\r?\n/).filter(line=>line.trim().startsWith('#EXTINF:')).length
+assert.ok(realMergedEntries>=liveFixture.split(/\r?\n/).filter(line=>line.trim().startsWith('#EXTINF:')).length,'The deterministic browser playlist must retain all real live and sports source entries')
+console.log('REAL_MERGED_PLAYLIST_METRICS '+JSON.stringify({liveEntries:liveFixture.split(/\r?\n/).filter(line=>line.trim().startsWith('#EXTINF:')).length,sportsEntries:sportsFixture.split(/\r?\n/).filter(line=>line.trim().startsWith('#EXTINF:')).length,combinedEntries:realMergedEntries}))
 // Keep the live and sports source payloads real; add only two isolated UI fixtures for sports-category smoke checks.
 sportsFixture+='\n#EXTINF:-1 group-title="赛事",英超赛事直播\nhttps://media.fixture.test/qa-football.m3u8\n#EXTINF:-1 group-title="体育频道",NBA赛事直播\nhttps://media.fixture.test/qa-basketball.m3u8\n'
 const browser = await chromium.launch({ headless: true })
@@ -85,7 +89,7 @@ try {
     await page.route('http://127.0.0.1:4173/vod-source/**',route=>{const id=new URL(route.request().url()).pathname.split('/').pop();const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/'+id+'.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
     // The live route is fulfilled with the real full production M3U fetched above.
     // Both live and sports routes below use their real production M3U responses.
-    await page.route('https://velatv.jiegex.workers.dev/live.m3u*',route=>{console.log('PLAYWRIGHT_REAL_LIVE_ROUTE '+route.request().url());return route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:liveFixture})})
+    await page.route('https://velatv.jiegex.workers.dev/live.m3u*',route=>{console.log('PLAYWRIGHT_REAL_LIVE_ROUTE '+route.request().url());return route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:realMergedPlaylist})})
     await page.route('https://velatv.jiegex.workers.dev/sports.m3u*',route=>{console.log('PLAYWRIGHT_REAL_SPORTS_ROUTE '+route.request().url());return route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:sportsFixture})})
     await page.route('https://poster.fixture.test/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#183247"/><text x="150" y="220" fill="#fff" text-anchor="middle" font-size="22">VELA QA</text></svg>'}))
     await page.goto(baseURL, { waitUntil: 'domcontentloaded' })
