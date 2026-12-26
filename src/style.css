@@ -2308,3 +2308,8 @@ html.live-page #live-view:not(.sports-view) .route-option-row .route-chip{min-wi
 .vela-vod-light .vod-detail-play{background:#183e5c;color:#fff;border:0;border-radius:24px;padding:13px 28px}
 .vela-vod-light .vod-detail-route header{color:#26394b}
 .vela-vod-light .vod-detail-episodes button{background:#fff;color:#26394b;border:1px solid #dce5ec}
+
+/* Keep the live category rail readable at intermediate desktop widths. */
+@media (min-width: 900px) and (max-width: 1500px) {
+  #live-view #live-sidebar { flex: 0 0 68px !important; width: 68px !important; min-width: 68px !important; }
+}
