@@ -215,7 +215,7 @@ async function cmsGroups(source) {
       const title=String(row.vod_name??row.title??'').trim()
       const poster=httpUrl(row.vod_pic??row.pic)
       if(!title||!poster)return null
-      return {id:vodId||title,title,year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',poster,description:String(row.vod_content??row.vod_blurb??row.description??''),rating:String(row.vod_score??row.score??'').trim(),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),cast:String(row.vod_actor??row.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(row.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(row.vod_pic_slide??row.backdrop??row.vod_pic??row.pic),source:source.name,sourceApi:source.api,vodId,episodes,group:category.name,browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
+      return {id:vodId||title,title,year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',popularity:Number(row.vod_hits??row.hits??0)||0,publishedAt:String(row.vod_time??row.vod_time_add??row.update_time??''),poster,description:String(row.vod_content??row.vod_blurb??row.description??''),rating:String(row.vod_score??row.score??'').trim(),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),cast:String(row.vod_actor??row.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(row.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(row.vod_pic_slide??row.backdrop??row.vod_pic??row.pic),source:source.name,sourceApi:source.api,vodId,episodes,group:category.name,browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
     })
     return resolved.filter(Boolean)
   }))
@@ -233,7 +233,7 @@ async function xtreamGroups(source) {
     const rows = await fetchJson(api('get_vod_streams',{category_id:category.category_id}))
     if (!Array.isArray(rows)) throw new Error('Xtream 片单格式无效')
     return rows.filter(row=>row.stream_id&&row.name).map(row=>({
-      id:String(row.stream_id),title:String(row.name),year:String(row.year||row.releaseDate||'').match(/\d{4}/)?.[0]||'',
+      id:String(row.stream_id),title:String(row.name),year:String(row.year||row.releaseDate||'').match(/\d{4}/)?.[0]||'',popularity:Number(row.views??row.play_count??0)||0,publishedAt:String(row.added??row.last_modified??row.releaseDate??''),
       poster:httpUrl(row.stream_icon),source:source.name,group:category.category_name,
       episodes:[{name:String(row.name),url:new URL('movie/'+encodeURIComponent(source.username)+'/'+encodeURIComponent(source.password)+'/'+row.stream_id+'.'+(row.container_extension||'mp4'),base).href}]
     }))
@@ -531,9 +531,10 @@ export function mountVodCatalog(category,root) {
   if(window.velaPendingVodDetail){const pending=window.velaPendingVodDetail;window.velaPendingVodDetail=null;Promise.resolve().then(()=>openEpisodePicker(root,pending))}
   const menu=root.querySelector('.vod-category-menu'),status=root.querySelector('.vod-status'),content=root.querySelector('.vod-content-list')
   const toolbar=root.querySelector('.vod-source-toolbar')
+  root.querySelector('.vod-sort-tabs')?.addEventListener('click',event=>{const button=event.target.closest('[data-vod-sort]');if(!button)return;sortMode=button.dataset.vodSort;renderFilteredItems()})
   const form=root.querySelector('.vod-import-panel'),qr=root.querySelector('.vod-qr-overlay')
   const showCatalogChrome=visible=>{toolbar.hidden=false;menu.hidden=!visible;status.hidden=false}
-  let groups=[],selected=null,activeItems=[],qrStop=null,selectedSourceId=localStorage.getItem('vela-vod-active-source-'+category)||(BUILTIN_DEFAULT_SOURCES.find(source=>sourceForPage(source,category))?.id||'all')
+  let groups=[],selected=null,activeItems=[],sortMode='latest',qrStop=null,selectedSourceId=localStorage.getItem('vela-vod-active-source-'+category)||(BUILTIN_DEFAULT_SOURCES.find(source=>sourceForPage(source,category))?.id||'all')
   const sourceSelect=root.querySelector('[data-vod-source-switch]'),searchInput=root.querySelector('[data-vod-search]')
   const allScopedSources=()=>readSources().filter(source=>sourceForPage(source,category))
   const availableSources=()=>combineSourceOptions([...BUILTIN_DEFAULT_SOURCES,...BUILTIN_BROWSE_SOURCES].filter(source=>sourceForPage(source,category)),allScopedSources())
@@ -557,7 +558,17 @@ export function mountVodCatalog(category,root) {
     menu.querySelectorAll('[data-vod-group]').forEach(button=>button.addEventListener('click',()=>selectGroup(groups[Number(button.dataset.vodGroup)])))
   }
   let globalSearchToken=0
-  function renderFilteredItems(){const query=searchInput.value.trim().toLocaleLowerCase();const filtered=query?activeItems.filter(item=>(String(item.title)+' '+String(item.year)+' '+String(item.group)+' '+String(item.source)).toLocaleLowerCase().includes(query)):activeItems;content.innerHTML=renderSourceCards(filtered);content.dataset.filteredCount=String(filtered.length)}
+  function renderFilteredItems(){
+    const query=searchInput.value.trim().toLocaleLowerCase()
+    const filtered=(query?activeItems.filter(item=>(String(item.title)+' '+String(item.year)+' '+String(item.group)).toLocaleLowerCase().includes(query)):activeItems).slice()
+    const metric=item=>sortMode==='popular'?Number(item.popularity)||0:(Date.parse(item.publishedAt)||0)
+    const hasMetric=filtered.some(item=>metric(item)>0)
+    if(hasMetric)filtered.sort((a,b)=>metric(b)-metric(a))
+    const sortTabs=root.querySelector('.vod-sort-tabs')
+    if(sortTabs){sortTabs.querySelectorAll('[data-vod-sort]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.vodSort===sortMode)));sortTabs.hidden=filtered.length===0}
+    content.innerHTML=(filtered.length&&!hasMetric?'<p class="vod-sort-note">来源未提供可核验的'+(sortMode==='popular'?'热度':'上线时间')+'数据，不生成虚假榜单。</p>':'')+renderSourceCards(filtered)
+    content.dataset.filteredCount=String(filtered.length)
+  }
   async function searchAcrossEnabledSources(){
     const query=searchInput.value.trim().toLocaleLowerCase(),token=++globalSearchToken
     if(!query){if(selected)await selectGroup(selected);return}
@@ -614,6 +625,8 @@ export function mountVodCatalog(category,root) {
     if(notice&&compatibilityNotices.length){notice.textContent=[...new Set(compatibilityNotices)].join('；');notice.hidden=false}
     else if(notice){notice.textContent='';notice.hidden=true}
     if(category==='戏曲')groups=groups.filter(group=>/戏曲|戏剧|京剧|豫剧|昆曲|越剧|黄梅戏|粤剧|评剧/.test(group.name))
+    const categoryPattern=({电影:/电影/,电视剧:/电视剧|剧集|连续剧/,综艺:/综艺/,动漫:/动漫|动画/,短剧:/短剧|微短剧/})[category]
+    if(categoryPattern)groups=groups.filter(group=>categoryPattern.test(group.name))
     const merged=new Map()
     groups.forEach(group=>{
       const key=String(group.name||'').toLowerCase().replace(/[\s·•_-]/g,'')
