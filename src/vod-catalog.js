@@ -329,38 +329,41 @@ function normalizeVodTitle(value){
 }
 export function mergeDuplicateVodItems(items=[]){
   const merged=new Map()
+  const episodeKey=value=>String(value||'').normalize('NFKC').toLocaleLowerCase().replace(/第\s*0*(\d+)\s*[集话]?/g,'第$1集').replace(/[^a-z0-9\u4e00-\u9fff]/g,'')
   for(const item of items){
     const titleKey=normalizeVodTitle(item.title)
     if(!titleKey)continue
     const year=String(item.year||'').match(/\d{4}/)?.[0]||''
-    const sourceNames=String(item.source||'本机来源').split(' / ').map(name=>name.trim()).filter(Boolean)
-    const sourceName=sourceNames[0]||'本机来源'
+    const sourceNames=String(item.source||'').split(' / ').map(name=>name.trim()).filter(Boolean)
     const matchingKey=[...merged.entries()].find(([,existing])=>existing._titleKey===titleKey&&(!year||!existing.year||String(existing.year).match(/\d{4}/)?.[0]===year))?.[0]
     const key=matchingKey||titleKey+'|'+year
-    const sourceGrade=item.grade||(item.browseOnly?'B':undefined)
-    const prefixed=(item.episodes||[]).filter(ep=>httpUrl(ep.url)).map(ep=>{
-      const raw=String(ep.name||'默认线路')
-      const prefix=sourceName+' · '
-      return {...ep,name:item.episodesHaveSourcePrefix||raw.startsWith(prefix)?raw:prefix+raw}
-    })
     const current=merged.get(key)
+    const normalizedEpisodes=(item.episodes||[]).filter(ep=>httpUrl(ep.url)).map(ep=>{
+      const raw=String(ep.name||'默认线路')
+      const sourcePrefix=sourceNames[0]?(sourceNames[0]+' · '):''
+      const withoutSource=sourcePrefix&&raw.startsWith(sourcePrefix)?raw.slice(sourcePrefix.length):raw
+      const label=withoutSource.split(' · ').at(-1).trim()||withoutSource
+      return {...ep,name:label,fallbackUrls:[...new Set([...(ep.fallbackUrls||[]),ep.url])]}
+    })
     if(!current){
-      merged.set(key,{...item,episodes:prefixed,episodesHaveSourcePrefix:true,_sourceNames:[...sourceNames],_titleKey:titleKey,grade:sourceGrade})
+      const episodeMap=new Map()
+      for(const ep of normalizedEpisodes){const k=episodeKey(ep.name);if(!episodeMap.has(k))episodeMap.set(k,{...ep,fallbackUrls:[...ep.fallbackUrls]});else{const target=episodeMap.get(k);target.fallbackUrls=[...new Set([...target.fallbackUrls,...ep.fallbackUrls])]}}
+      merged.set(key,{...item,episodes:[...episodeMap.values()],_sourceNames:[...sourceNames],_titleKey:titleKey})
       continue
     }
     for(const name of sourceNames)if(!current._sourceNames.includes(name))current._sourceNames.push(name)
-    const seenUrls=new Set(current.episodes.map(ep=>String(ep.url)))
-    for(const episode of prefixed)if(!seenUrls.has(String(episode.url))){current.episodes.push(episode);seenUrls.add(String(episode.url))}
-    for(const field of ['poster','backdrop','description','synopsis','director','actors','cast','year'])if(!current[field]&&item[field])current[field]=item[field]
-    if(sourceGrade==='A')current.grade='A'
-    else if(sourceGrade==='B'&&current.grade!=='A')current.grade='B'
+    const episodeMap=new Map(current.episodes.map(ep=>[episodeKey(ep.name),ep]))
+    for(const ep of normalizedEpisodes){
+      const k=episodeKey(ep.name),existing=episodeMap.get(k)
+      if(existing)existing.fallbackUrls=[...new Set([...(existing.fallbackUrls||[existing.url]),...ep.fallbackUrls])]
+      else{current.episodes.push(ep);episodeMap.set(k,ep)}
+    }
+    for(const field of ['poster','backdrop','description','synopsis','director','actors','cast','year','rating'])if(!current[field]&&item[field])current[field]=item[field]
     current.fallbackUrls=[...new Set([...(current.fallbackUrls||[]),...(item.fallbackUrls||[])])]
   }
   return [...merged.values()].map(item=>{
-    const names=item._sourceNames||[]
-    const grade=item.grade||'C'
     const { _sourceNames,_titleKey,...result }=item
-    return {...result,source:names.join(' / '),sourceCount:names.length,episodesHaveSourcePrefix:true}
+    return {...result,sourceCount:_sourceNames.length,episodesHaveSourcePrefix:false}
   })
 }
 function openEpisodePicker(root,item) {
@@ -399,8 +402,8 @@ function openEpisodePicker(root,item) {
     const button=event.target.closest('[data-episode]');if(!button)return
     const episode=episodes[Number(button.dataset.episode)];if(!episode?.url)return
     const episodeLabel=String(episode.name||'').split(' · ').at(-1).trim()
-    const routes=episodes.filter(candidate=>String(candidate.name||'').split(' · ').at(-1).trim()===episodeLabel).map(candidate=>candidate.url)
-    window.dispatchEvent(new CustomEvent('vela:play-vod',{detail:{url:episode.url,routes,title:item.title+' · '+episode.name,itemTitle:item.title,year:item.year,poster:item.poster,episode:episode.name,episodes,source:item.source||item.group,resumePosition:episode.url===item.resumeUrl?Number(item.resumePosition)||0:0}}))
+    const routes=[...new Set([...(episode.fallbackUrls||[]),...episodes.filter(candidate=>String(candidate.name||'').split(' · ').at(-1).trim()===episodeLabel).flatMap(candidate=>candidate.fallbackUrls||[candidate.url])].filter(Boolean))]
+    window.dispatchEvent(new CustomEvent('vela:play-vod',{detail:{url:episode.url,routes,title:item.title+' · '+episode.name,itemTitle:item.title,year:item.year,poster:item.poster,episode:episode.name,episodes,source:'',resumePosition:episode.url===item.resumeUrl?Number(item.resumePosition)||0:0}}))
     overlay.remove()
   })
 }
@@ -522,7 +525,7 @@ export function mountVodCatalog(category,root) {
   if(root.dataset.vodMounted===category){root._velaRefreshVodCatalog?.();if(window.velaPendingVodDetail&&typeof window.velaOpenVodDetail==='function'){const pending=window.velaPendingVodDetail;window.velaPendingVodDetail=null;window.velaOpenVodDetail(pending)}return}
   root._velaAbortController?.abort();root._velaQrUnsubscribe?.();root.dataset.qrListener='';window.velaWindow?.stopLanSourceTransfer?.();root.dataset.vodMounted=category
   const abortController=new AbortController();root._velaAbortController=abortController
-  root.innerHTML='<div class="vod-source-toolbar"><div class="vod-source-discovery"><label class="vod-search-box"><span aria-hidden="true">⌕</span><input type="search" data-vod-search placeholder="搜索片名 / 演员 / 年份" aria-label="搜索当前片单"></label><label class="vod-source-switch-wrap"><span>片单来源</span><select data-vod-source-switch aria-label="切换片单来源"><option value="all">全部来源</option></select></label></div><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 添加来源</button></div></div><p class="vod-compat-notice" data-vod-compat-notice hidden></p><div class="vod-category-menu" role="tablist" aria-label="当前生效源的真实分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div>'+sourceFormMarkup()+qrDialogMarkup()
+  root.innerHTML='<div class="vod-source-toolbar"><div class="vod-source-discovery"><label class="vod-search-box"><span aria-hidden="true">⌕</span><input type="search" data-vod-search placeholder="搜索片名 / 演员 / 年份" aria-label="搜索当前片单"></label></div><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 添加来源</button></div></div><p class="vod-compat-notice" data-vod-compat-notice hidden></p><div class="vod-category-menu" role="tablist" aria-label="当前生效源的真实分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div>'+sourceFormMarkup()+qrDialogMarkup()
   root.parentElement?.classList.add('vod-experience-ready');root.classList.add('vela-vod-light');root.classList.add('vela-vod-light')
   window.velaOpenVodDetail=item=>openEpisodePicker(root,item)
   if(window.velaPendingVodDetail){const pending=window.velaPendingVodDetail;window.velaPendingVodDetail=null;Promise.resolve().then(()=>openEpisodePicker(root,pending))}
