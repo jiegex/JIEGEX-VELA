@@ -14,13 +14,14 @@ test('compact live guide keeps a broad convex sail and crisp prompt text', async
   assert.match(styles, /stroke:url\(#sail-champagne\)!important;stroke-width:1px!important/)
 })
 
-test('VOD discovery controls and empty-source guidance use customer-facing contrast and copy', async () => {
+test('VOD opens a real six-source poster wall without exposing internal source grades', async () => {
   const [styles, catalog] = await Promise.all([read('./style.css'), read('./vod-catalog.js')])
   assert.match(styles, /#catalog-content \.vod-source-actions button\{[^}]*color:#173f50!important/s)
   assert.match(styles, /#catalog-content \.vod-search-box[^}]*border:1px solid rgba\(48,91,106,\.62\)!important/s)
-  assert.match(catalog, /当前暂无 A 级实测可播片源/)
-  assert.match(catalog, /B 级备用候选已收进上方/)
-  assert.match(catalog, /本机来源 · 首帧待实测/)
+  assert.match(catalog, /Default VOD wall: one built-in B source plus all five public CMS B sources/)
+  assert.match(catalog, /sourceCatalog\.publicCmsApis/)
+  const mount = catalog.slice(catalog.indexOf('export function mountVodCatalog'))
+  assert.doesNotMatch(mount, /data-vod-source-health|renderSourceHealthPanel|当前暂无 A 级实测可播片源|B 级备用候选/)
   assert.doesNotMatch(catalog, /daily-catalog\\.json|renderDailyCatalogWall|播放待验证/)
   assert.doesNotMatch(catalog, /内置免 JAR、免 Cookie.*HTTP 状态：未测/)
 })
