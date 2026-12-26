@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-25T16:54:12.541767+00:00",
+  "generatedAt": "2026-12-26T05:50:50.768660+00:00",
   "sourcePolicy": "public-no-key; empty means upstream unavailable",
   "sources": {
     "movies": "Cinemeta public top catalogue",
@@ -823,14 +823,6 @@
         "overview": "The elite real estate brokers at The Oppenheim Group sell the luxe life to affluent buyers in LA. The drama ramps up when a new agent joins the team."
       },
       {
-        "id": "tt15557874",
-        "title": "The Traitors",
-        "poster": "https://images.metahub.space/poster/small/tt15557874/img",
-        "rating": "7.7",
-        "year": "2023",
-        "overview": "Contestants in the game move into a majestic castle and work as a team to complete a series of dramatic and challenging missions to earn money for the prize pot. Some contestants are loyal--but some are traitors."
-      },
-      {
         "id": "tt0239195",
         "title": "Survivor",
         "poster": "https://images.metahub.space/poster/small/tt0239195/img",
@@ -839,12 +831,12 @@
         "overview": "A reality show where a group of contestants are stranded in a remote location with little more than the clothes on their back. The lone survivor of this contest takes home a million dollars."
       },
       {
-        "id": "tt33248156",
-        "title": "The Celebrity Traitors UK",
-        "poster": "https://images.metahub.space/poster/small/tt33248156/img",
-        "rating": "8.6",
-        "year": "2025",
-        "overview": "A psychological game show that follows celebrities where the contestants are trying to outwit, outplay, and outlast the challenge."
+        "id": "tt15557874",
+        "title": "The Traitors",
+        "poster": "https://images.metahub.space/poster/small/tt15557874/img",
+        "rating": "7.7",
+        "year": "2023",
+        "overview": "Contestants in the game move into a majestic castle and work as a team to complete a series of dramatic and challenging missions to earn money for the prize pot. Some contestants are loyal--but some are traitors."
       },
       {
         "id": "tt10541088",
@@ -853,6 +845,14 @@
         "rating": "9.0",
         "year": "2021",
         "overview": "Follow Jeremy Clarkson as he attempts to run a farm in the countryside."
+      },
+      {
+        "id": "tt33248156",
+        "title": "The Celebrity Traitors UK",
+        "poster": "https://images.metahub.space/poster/small/tt33248156/img",
+        "rating": "8.6",
+        "year": "2025",
+        "overview": "A psychological game show that follows celebrities where the contestants are trying to outwit, outplay, and outlast the challenge."
       },
       {
         "id": "tt27995115",
@@ -895,14 +895,6 @@
         "overview": "World renowned chef Gordon Ramsay puts aspiring young chefs through rigorous cooking challenges and dinner services at his restaurant, \"Hell's Kitchen\"."
       },
       {
-        "id": "tt1353056",
-        "title": "RuPaul's Drag Race",
-        "poster": "https://images.metahub.space/poster/small/tt1353056/img",
-        "rating": "8.5",
-        "year": "2009",
-        "overview": "RuPaul searches for America's next drag superstar."
-      },
-      {
         "id": "tt2100976",
         "title": "Impractical Jokers",
         "poster": "https://images.metahub.space/poster/small/tt2100976/img",
@@ -925,14 +917,6 @@
         "rating": "8.0",
         "year": "2025",
         "overview": "Ten top UK comedians face off in Jimmy Carr's challenge: make others laugh while keeping a straight face. They'll try everything to crack their opponents, but must never break themselves."
-      },
-      {
-        "id": "tt2343157",
-        "title": "Vanderpump Rules",
-        "poster": "https://images.metahub.space/poster/small/tt2343157/img",
-        "rating": "6.4",
-        "year": "2013",
-        "overview": "Best known as one of The Real Housewives of Beverly Hills, Lisa Vanderpump opens the salacious kitchen doors of her exclusive Hollywood restaurant and lounge, SUR."
       },
       {
         "id": "tt9425082",
@@ -1079,6 +1063,14 @@
         "overview": "Pits 100 renowned chefs and undiscovered talents against each other in a culinary battle. Judged by the esteemed Paik Jong-won and Chef Anh Sung-jae, the show promises to showcase the ultimate clash of culinary skills and creativity."
       },
       {
+        "id": "tt1353056",
+        "title": "RuPaul's Drag Race",
+        "poster": "https://images.metahub.space/poster/small/tt1353056/img",
+        "rating": "8.5",
+        "year": "2009",
+        "overview": "RuPaul searches for America's next drag superstar."
+      },
+      {
         "id": "tt3469050",
         "title": "90 Day Fiancé",
         "poster": "https://images.metahub.space/poster/small/tt3469050/img",
@@ -1127,20 +1119,20 @@
         "overview": "Six golden singles learn the new rules of modern romance as they set out to find love and rediscover themselves in this heartfelt reality series."
       },
       {
-        "id": "tt0227972",
-        "title": "WWE Smackdown!",
-        "poster": "https://images.metahub.space/poster/small/tt0227972/img",
-        "rating": "7.3",
-        "year": "1999",
-        "overview": "Superstars of World Wrestling Entertainment do battle in elaborate, long running rivalries in a weekly two-hour showdown."
-      },
-      {
         "id": "tt34877015",
         "title": "Extracted",
         "poster": "https://images.metahub.space/poster/small/tt34877015/img",
         "rating": "6.5",
         "year": "2025",
         "overview": "In a groundbreaking survival competition, contestants are not in charge of their destiny."
+      },
+      {
+        "id": "tt11774420",
+        "title": "Expedition X",
+        "poster": "https://images.metahub.space/poster/small/tt11774420/img",
+        "rating": "6.7",
+        "year": "2020",
+        "overview": "Josh Gates sends scientist Phil Torres and paranormal researcher Heather Amaro to investigate supernatural encounters, mysterious creatures, and astonishing extraterrestrial phenomena, taking viewers to the stranger side of the un..."
       },
       {
         "id": "tt25523050",
@@ -1213,6 +1205,14 @@
         "rating": "7.3",
         "year": "1998",
         "overview": "Knockout competition between deadly robots designed and controlled by contestants. There's chainsaws, spikes, and lots of flying metal."
+      },
+      {
+        "id": "tt0815063",
+        "title": "Million Dollar Listing Los Angeles",
+        "poster": "https://images.metahub.space/poster/small/tt0815063/img",
+        "rating": "6.3",
+        "year": "2006",
+        "overview": "Follows the lives of property brokers in Los Angeles."
       }
     ],
     "动漫": [
@@ -1371,6 +1371,14 @@
         "overview": "Pop culture references fly thick and fast as stop-motion animation is featured in sketches lampooning everything from entertainment."
       },
       {
+        "id": "tt28682964",
+        "title": "MIGNON",
+        "poster": "https://live.metahub.space/poster/small/tt28682964/img",
+        "rating": "8.2",
+        "year": "2023",
+        "overview": "In a brutal underground world, a vampire medic and a wounded young fighter form a fragile bond—one built on pain, longing, and forbidden desire."
+      },
+      {
         "id": "tt7718088",
         "title": "Bonding",
         "poster": "https://images.metahub.space/poster/small/tt7718088/img",
@@ -1481,14 +1489,6 @@
         "rating": "6.8",
         "year": "2022",
         "overview": "A collection of animated short stories that takes place inside The Boys (2019) universe."
-      },
-      {
-        "id": "tt28682964",
-        "title": "MIGNON",
-        "poster": "https://live.metahub.space/poster/small/tt28682964/img",
-        "rating": "8.2",
-        "year": "2023",
-        "overview": "In a brutal underground world, a vampire medic and a wounded young fighter form a fragile bond—one built on pain, longing, and forbidden desire."
       },
       {
         "id": "tt8199790",
