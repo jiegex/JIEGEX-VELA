@@ -2381,7 +2381,7 @@ html.live-page.live-playback #app > #live-playback-dock #route-options{
   width:max-content!important;min-width:0!important;max-width:min(240px,calc(100vw - 24px))!important;
   max-height:min(44vh,300px)!important;overflow:auto!important;padding:7px!important;
   border:1px solid rgba(220,190,143,.24)!important;border-radius:13px!important;
-  background:rgba(7,18,30,.94)!important;box-shadow:0 14px 36px rgba(0,0,0,.34)!important;
+  background:rgb(5,15,26)!important;color:rgb(244,245,243)!important;box-shadow:0 14px 36px rgba(0,0,0,.34)!important;
   -webkit-backdrop-filter:blur(20px) saturate(130%)!important;backdrop-filter:blur(20px) saturate(130%)!important;
 }
 html.live-page.live-playback #app > #live-playback-dock #route-options[hidden]{display:none!important}
