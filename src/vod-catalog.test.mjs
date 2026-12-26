@@ -4,8 +4,8 @@ import { BUILTIN_BROWSE_SOURCES, classifyBoard, classifyUzExtensions, combineSou
 import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 
 test('VOD poster URLs normalize escaped slashes and encoded ampersands',()=>{
-  assert.equal(normalizeVodImageUrl(String.raw\`https:\\/\\/img.example\\/poster.jpg\`), 'https://img.example/poster.jpg')
-  assert.equal(normalizeVodImageUrl(String.raw\`https://img.example/poster.jpg?x=1\\u0026y=2\`), 'https://img.example/poster.jpg?x=1&y=2')
+  assert.equal(normalizeVodImageUrl('https:\/\/img.example\/poster.jpg'), 'https://img.example/poster.jpg')
+  assert.equal(normalizeVodImageUrl('https://img.example/poster.jpg?x=1\\u0026y=2'), 'https://img.example/poster.jpg?x=1&y=2')
   assert.equal(normalizeVodImageUrl('javascript:alert(1)'), '')
 })
 
