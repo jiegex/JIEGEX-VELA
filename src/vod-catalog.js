@@ -523,7 +523,7 @@ export function mountVodCatalog(category,root) {
   root._velaAbortController?.abort();root._velaQrUnsubscribe?.();root.dataset.qrListener='';window.velaWindow?.stopLanSourceTransfer?.();root.dataset.vodMounted=category
   const abortController=new AbortController();root._velaAbortController=abortController
   root.innerHTML='<div class="vod-source-toolbar"><div class="vod-source-discovery"><label class="vod-search-box"><span aria-hidden="true">⌕</span><input type="search" data-vod-search placeholder="搜索片名 / 演员 / 年份" aria-label="搜索当前片单"></label><label class="vod-source-switch-wrap"><span>片单来源</span><select data-vod-source-switch aria-label="切换片单来源"><option value="all">全部来源</option></select></label></div><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 添加来源</button></div></div><p class="vod-compat-notice" data-vod-compat-notice hidden></p><div class="vod-category-menu" role="tablist" aria-label="当前生效源的真实分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div>'+sourceFormMarkup()+qrDialogMarkup()
-  root.parentElement?.classList.add('vod-experience-ready')
+  root.parentElement?.classList.add('vod-experience-ready');root.classList.add('vela-vod-light')
   window.velaOpenVodDetail=item=>openEpisodePicker(root,item)
   if(window.velaPendingVodDetail){const pending=window.velaPendingVodDetail;window.velaPendingVodDetail=null;Promise.resolve().then(()=>openEpisodePicker(root,pending))}
   const menu=root.querySelector('.vod-category-menu'),status=root.querySelector('.vod-status'),content=root.querySelector('.vod-content-list')
@@ -535,7 +535,7 @@ export function mountVodCatalog(category,root) {
   const allScopedSources=()=>readSources().filter(source=>sourceForPage(source,category))
   const availableSources=()=>combineSourceOptions([...BUILTIN_DEFAULT_SOURCES,...BUILTIN_BROWSE_SOURCES].filter(source=>sourceForPage(source,category)),allScopedSources())
    const scopedSources=()=>{const ordered=availableSources();if(selectedSourceId==='backup')selectedSourceId='all';if(selectedSourceId==='all')return ordered;return ordered.filter(source=>source.id===selectedSourceId)}
-   function syncSourceSwitch(){const sources=availableSources();if(selectedSourceId==='backup')selectedSourceId='all';if(selectedSourceId!=='all'&&!sources.some(source=>source.id===selectedSourceId))selectedSourceId='all';sourceSelect.innerHTML='<option value="all">全部来源</option>'+sources.map(source=>'<option value="'+esc(source.id)+'">'+esc(source.name||'本机来源')+'</option>').join('');sourceSelect.value=selectedSourceId;sourceSelect.disabled=sources.length===0;if(!sources.length)sourceSelect.innerHTML='<option value="all">暂时无法读取来源</option>'}
+   function syncSourceSwitch(){const sources=availableSources();if(selectedSourceId==='backup')selectedSourceId='all';selectedSourceId='all';if(sourceSelect){sourceSelect.innerHTML='<option value="all">全部内容</option>';sourceSelect.value='all';sourceSelect.disabled=true}}
   function setStatus(message){status.textContent=message}
   function showForm(){form.hidden=false;form.querySelector('#vod-source-url')?.focus({preventScroll:true})}
   function hideForm(){form.hidden=true}
@@ -550,7 +550,7 @@ export function mountVodCatalog(category,root) {
     }catch(error){setStatus('无法开启本机扫码接收：'+error.message)}
   }
   function renderGroups(){
-    menu.innerHTML=groups.map((group,index)=>'<button type="button" role="tab" aria-selected="'+(selected?.key===group.key)+'" class="'+(selected?.key===group.key?'active':'')+'" data-vod-group="'+index+'">'+esc(group.name)+'<small>'+esc(group.sourceName)+'</small></button>').join('')
+    menu.innerHTML=groups.map((group,index)=>'<button type="button" role="tab" aria-selected="'+(selected?.key===group.key)+'" class="'+(selected?.key===group.key?'active':'')+'" data-vod-group="'+index+'">'+esc(group.name)+'</button>').join('')
     menu.querySelectorAll('[data-vod-group]').forEach(button=>button.addEventListener('click',()=>selectGroup(groups[Number(button.dataset.vodGroup)])))
   }
   let globalSearchToken=0
@@ -638,8 +638,8 @@ export function mountVodCatalog(category,root) {
     if(!groups.length){
       showCatalogChrome(false)
       menu.innerHTML=''
-      content.innerHTML=renderGuide('暂时没有读取到可播放片单','已自动尝试当前可用来源；没有播放地址的影片不会显示。')
-      setStatus(browserAccessNotice?'部分来源受浏览器网络限制；其他来源仍会继续尝试。':'暂时没有读取到带真实播放地址的影片。')
+      content.innerHTML=renderGuide('暂时没有读取到影片','稍后可重试。')
+      setStatus(browserAccessNotice?'部分内容暂时无法读取，其他来源仍会继续尝试。':'暂时没有读取到影片。')
       return
     }
     selected=groups[0];renderGroups();await selectGroup(selected)
