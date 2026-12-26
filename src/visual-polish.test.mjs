@@ -5,13 +5,23 @@ import { createEmptyLanLiveSourceConfig, LAN_LIVE_SOURCE_CONFIG_KEY } from './la
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8')
 
-test('compact live guide keeps a broad convex sail and crisp prompt text', async () => {
-  const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
-  assert.match(shell, /viewBox="0 0 48 1000"/)
-  assert.equal((shell.match(/C40 130 48 300 45 500 C42 700 34 870 0 1000/g) || []).length, 3)
-  assert.match(styles, /#live-view \.live-empty\{color:rgba\(248,250,252,\.97\)!important;text-shadow:none!important/)
-  assert.match(styles, /#live-view \.live-guide-edge\{right:-44px!important;width:44px!important\}/)
-  assert.match(styles, /stroke:url\(#sail-champagne\)!important;stroke-width:1px!important/)
+test('live guide sail fills the half-screen panel and leaves the outer arc side transparent', async () => {
+ const [shell,styles]=await Promise.all([read('./main.js'),read('./style.css')])
+ assert.match(shell,/viewBox="0 0 100 100"/)
+ assert.match(shell,/class="sail-fill" d="M0 0 H90/)
+ assert.match(shell,/class="sail-edge" d="M90 0/)
+ assert.match(shell,/class="sail-shoulder-highlight" d="M90 0/)
+ assert.doesNotMatch(shell,/syncLiveGuideSail|--sail-height|--sail-top/)
+ assert.match(styles,/width:50vw!important;[\s\S]*?height:50vh!important;[\s\S]*?min-height:46vh!important;[\s\S]*?max-height:52vh!important/)
+ assert.match(styles,/\.live-guide-edge\{[\s\S]*?inset:0!important;[\s\S]*?width:100%!important;height:100%!important/s)
+ assert.match(styles,/stroke-width:1\.5px!important/)
+ assert.match(styles,/grid-template-rows:repeat\(6,32px\)!important/)
+ assert.match(styles,/height:min\(34vh,220px\)!important;[\s\S]*?overflow-y:auto!important;[\s\S]*?scrollbar-width:none!important/s)
+ assert.match(styles,/\.channel-play b\{[\s\S]*?text-overflow:clip!important;white-space:nowrap!important/s)
+ assert.match(styles,/#group-list \.group-button\{[\s\S]*?border-radius:999px!important/s)
+ assert.match(styles,/html\.live-page\.live-playback #live-view:not\(\.sports-view\) \.live-guide-edge[\s\S]*?background:transparent!important/)
+ assert.match(styles,/"Inter","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif/)
+ assert.match(styles,/@media\(max-width:760px\)[\s\S]*?width:94vw!important/s)
 })
 
 test('VOD opens a real six-source poster wall without exposing internal source grades', async () => {
@@ -143,14 +153,17 @@ test('LAN NAS live-source reservation stays disabled, empty and local-only', asy
   assert.match(styles, /\.lan-live-source-slot\{[^}]*border:1px solid/s)
 })
 
-test('live sidebar fits its title and six visible rows, then scrolls without dead bottom space', async () => {
-  const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
-  assert.match(styles, /height:auto!important;min-height:0!important;max-height:calc\(100vh - 12px\)!important/)
-  assert.match(styles, /max-height:265px!important;height:auto!important;overflow-y:auto!important/)
-  assert.match(styles, /grid-template-columns:minmax\(116px,min\(42%,180px\)\) minmax\(0,1fr\)!important/)
-  assert.match(styles, /font-family:"Inter","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif!important/)
-  assert.match(styles, /#refresh-live\{display:none!important\}/)
-  assert.match(shell, /id="choose-other-channel" type="button" aria-expanded="false">收起选台/)
-  assert.match(styles, /#live-dock-channel\{display:flex!important;align-items:center!important/)
-  assert.ok(styles.includes('.group-button:focus-visible:not(.selected){color:#536b73!important;transform:none!important;'))
+test('live sidebar keeps six visible rows and scrolls the complete canonical channel feed', async () => {
+ const [shell,styles]=await Promise.all([read('./main.js'),read('./style.css')])
+ assert.match(styles,/grid-template-rows:repeat\(6,32px\)!important;[\s\S]*?grid-auto-rows:32px!important/)
+ assert.match(styles,/height:min\(34vh,220px\)!important;[\s\S]*?max-height:min\(34vh,220px\)!important;[\s\S]*?overflow-y:auto!important/s)
+ assert.match(styles,/scrollbar-width:none!important/)
+ assert.match(styles,/#channel-grid::-webkit-scrollbar\{display:none!important/)
+ assert.match(styles,/grid-template-columns:minmax\(0,30%\) minmax\(0,1fr\)!important/)
+ assert.match(styles,/\.channel-play b\{[\s\S]*?text-overflow:clip!important;white-space:nowrap!important/s)
+ assert.doesNotMatch(shell,/syncLiveGuideSail|--sail-height|--sail-top/)
+ assert.match(shell,/function dedupeDisplayChannels\([\s\S]*?channelDisplayIdentity\(channel\.name\)/)
+ assert.match(shell,/const list=sportsPage\?filtered:dedupeDisplayChannels\(filtered\)/)
+ assert.match(shell,/id="choose-other-channel" type="button" aria-expanded="false">收起选台/)
+ assert.match(styles,/#live-dock-channel\{display:flex!important;align-items:center!important/)
 })

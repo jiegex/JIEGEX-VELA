@@ -297,6 +297,54 @@ test("primary playlist failure falls through to the jsDelivr mirror", async (t) 
   assert.match(await response.text(), /^#EXTM3U/);
 });
 
+test("VELA VOD image proxy serves same-provider images with safe headers", async (t) => {
+  const originalFetch = globalThis.fetch;
+  const originalCaches = globalThis.caches;
+  const edgeCache = new Map();
+  globalThis.caches = {
+    default: {
+      match: async (request) => edgeCache.get(request.url)?.clone(),
+      put: async (request, response) => { edgeCache.set(request.url, response.clone()); },
+    },
+  };
+  globalThis.fetch = async (url, init) => {
+    assert.equal(url, "https://caiji.moduapi.cc/posters/sample.webp");
+    assert.equal(init.headers.Referer, "https://caiji.moduapi.cc/");
+    return new Response(new Uint8Array([82, 73, 70, 70]), { status: 200, headers: { "Content-Type": "image/webp" } });
+  };
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  });
+  const target = encodeURIComponent("https://caiji.moduapi.cc/posters/sample.webp");
+  const response = await worker.fetch(
+    new Request("https://vela.jiegex.workers.dev/vod-image/modu?url=" + target),
+    { ASSETS: { fetch: async () => new Response() } },
+  );
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("content-type"), "image/webp");
+  assert.equal(response.headers.get("access-control-allow-origin"), "*");
+  assert.equal(response.headers.get("x-content-type-options"), "nosniff");
+});
+
+test("VELA VOD image proxy rejects non-provider hosts before fetching", async () => {
+  const originalFetch = globalThis.fetch;
+  let called = false;
+  globalThis.fetch = async () => { called = true; return new Response("not an image"); };
+  try {
+    const target = encodeURIComponent("https://attacker.example/poster.webp");
+    const response = await worker.fetch(
+      new Request("https://vela.jiegex.workers.dev/vod-image/modu?url=" + target),
+      { ASSETS: { fetch: async () => new Response() } },
+    );
+    assert.equal(response.status, 403);
+    assert.equal(called, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
 test("VELA VOD proxy maps all six audited B-grade source IDs and adds CORS", async (t) => {
   const originalFetch=globalThis.fetch,originalCaches=globalThis.caches;
   const cache=new Map();globalThis.caches={default:{match:async request=>cache.get(request.url)?.clone(),put:async(request,response)=>{cache.set(request.url,response.clone())}}};
