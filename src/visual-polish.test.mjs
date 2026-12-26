@@ -11,7 +11,8 @@ test('live guide sail follows rendered channel content with a normalized transpa
   const edgePath = 'M70 0 C86 0 97 9 97 25 C97 43 88 55 80 67 C76 73 68 89 56 100'
   assert.match(shell, /viewBox="0 0 100 100"/)
   assert.equal(shell.split(fillPath).length - 1, 1, 'only the interior silhouette may be filled')
-  assert.equal(shell.split(edgePath).length - 1, 3, 'glow, champagne edge and shoulder highlight share normalized curve segments')
+  assert.equal(shell.split(edgePath).length - 1, 2, 'glow and champagne edge share the normalized S-curve')
+  assert.match(shell, /class="sail-shoulder-highlight" d="M70 0 C86 0 97 9 97 25"/)
   assert.match(shell, /function syncLiveGuideSail\([\s\S]*?channels\.scrollHeight[\s\S]*?groups\.scrollHeight[\s\S]*?setProperty\('--sail-height'/)
   assert.doesNotMatch(shell, /viewBox="0 0 280 540"|M0 0 H215 C254 0 274 121/)
   assert.match(styles, /\.live-guide-edge\{[\s\S]*?top:var\(--sail-top,60px\)!important;[\s\S]*?height:var\(--sail-height,247px\)!important/s)
