@@ -86,6 +86,7 @@ html.live-page #app #live-view:not(.sports-view) #live-guide{
   min-width:680px!important;
   max-width:calc(100vw - 6vw)!important;
   height:86vh!important;
+  min-height:0!important;max-height:86vh!important;
   padding:24px clamp(110px,8.7vw,170px) 26px 28px!important;
   overflow:hidden!important;
   border:0!important;
@@ -315,7 +316,7 @@ html.live-page #app #live-view:not(.sports-view) #live-guide{
 }
 #app #live-view .route-count{display:none!important}
 @media(max-width:900px) and (min-width:761px){
-  html.live-page #app #live-view:not(.sports-view) #live-guide{width:58vw!important;min-width:640px!important;padding-right:clamp(108px,12vw,128px)!important}
+  html.live-page #app #live-view:not(.sports-view) #live-guide{width:58vw!important;min-width:640px!important;max-height:86vh!important;padding-right:clamp(108px,12vw,128px)!important}
   #app #live-view .live-layout{grid-template-columns:138px minmax(0,1fr)!important;gap:14px!important}
   #app #live-view #live-sidebar{padding-right:10px!important}
   #app #live-view .group-button{font-size:13px!important;padding-left:15px!important}
@@ -327,7 +328,7 @@ html.live-page #app #live-view:not(.sports-view) #live-guide{
   html.live-page #app #live-view:not(.sports-view) #live-guide{
     left:3vw!important;top:5vh!important;right:auto!important;bottom:auto!important;
     width:94vw!important;min-width:0!important;max-width:94vw!important;
-    height:90vh!important;
+    height:90vh!important;max-height:90vh!important;
     padding:15px clamp(60px,18vw,70px) 17px 15px!important;
     border-radius:22px 36px 36px 22px!important;
   }
