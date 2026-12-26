@@ -75,10 +75,28 @@ test('cross-source duplicate titles merge routes while preserving year and episo
   assert.equal(merged.length,2)
   const joined=merged.find(item=>item.year==='2024')
   assert.equal(joined.sourceCount,2)
-  assert.equal(joined.episodes.length,2)
-  assert.ok(joined.episodes.some(ep=>ep.name.startsWith('来源 A · ')))
-  assert.ok(joined.episodes.some(ep=>ep.name.startsWith('来源 B · ')))
-  assert.equal(joined.verificationLabel,'B级备用候选 · 首帧待实测')
+  assert.equal(joined.episodes.length,1,'same episode from multiple sources should appear once')
+  assert.deepEqual(joined.episodes[0].fallbackUrls.sort(),['https://a.example/ep1.m3u8','https://b.example/ep1.m3u8'])
+  assert.equal(joined.episodes[0].name,'第1集','viewer-facing episode labels must not expose source names')
+  assert.equal(joined.verificationLabel,undefined)
+})
+
+test('same-title VOD items merge across sources even when year and category metadata are missing or inconsistent',()=>{
+  const merged=mergeDuplicateVodItems([
+    {title:'无年份同名影片',group:'电影',source:'来源 A',episodes:[{name:'第1集',url:'https://a.example/no-year-1.m3u8'}]},
+    {title:'无年份同名影片',group:'动作',source:'来源 B',episodes:[{name:'第1集',url:'https://b.example/no-year-1.m3u8'}]},
+    {title:'有年份影片 2024',group:'电影',source:'来源 C',episodes:[{name:'第1集',url:'https://c.example/2024-1.m3u8'}]},
+    {title:'有年份影片',year:'2024',group:'动作',source:'来源 D',episodes:[{name:'第1集',url:'https://d.example/2024-1.m3u8'}]}
+  ])
+  assert.equal(merged.length,2)
+  const unknownYear=merged.find(item=>item.title==='无年份同名影片')
+  const knownYear=merged.find(item=>item.year==='2024')
+  assert.equal(unknownYear.sourceCount,2)
+  assert.equal(unknownYear.episodes.length,1)
+  assert.equal(unknownYear.episodes[0].fallbackUrls.length,2)
+  assert.equal(knownYear.sourceCount,2)
+  assert.equal(knownYear.episodes.length,1)
+  assert.equal(knownYear.episodes[0].fallbackUrls.length,2)
 })
 
 test('built-in source catalogue only admits real first-frame-verified cookie-free APIs', async()=>{
@@ -108,9 +126,13 @@ test('built-in sources are listed first without hiding imported sources',()=>{
   assert.deepEqual(rows.map(row=>row.id),['builtin-a','builtin-b','user-a','user-b'])
 })
 
-test('default VOD browse candidates mirror the currently eligible HTTPS-audited catalogue entries',()=>{
-  const eligibleUpstreams=(sourceCatalog.providers||[]).flatMap(provider=>(provider.candidatePool||[])).filter(source=>source.api&&new URL(source.api).protocol==='https:'&&['360zy.com','cj.lziapi.com'].includes(new URL(source.api).hostname)&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&['candidate','online'].includes(source.status)&&source.mediaSampleStatus==='byte-range-readable').map(source=>source.api).sort()
-  assert.deepEqual(BUILTIN_BROWSE_SOURCES.map(source=>source.upstreamApi).sort(),eligibleUpstreams)
+test('default VOD wall includes the built-in B source and five public CMS B sources',()=>{
+  const builtIn=(sourceCatalog.providers||[]).flatMap(provider=>provider.sites||[]).filter(source=>source.api&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.mediaSampleStatus==='byte-range-readable'&&gradeVodSource(source)==='B')
+  const publicB=(sourceCatalog.publicCmsApis||[]).filter(source=>source.grade==='B'&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.mediaSampleStatus==='byte-range-readable')
+  assert.equal(builtIn.length,1)
+  assert.equal(publicB.length,5)
+  assert.equal(BUILTIN_BROWSE_SOURCES.length,6)
+  assert.equal(new Set(BUILTIN_BROWSE_SOURCES.map(source=>source.upstreamApi)).size,6)
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.api.startsWith('/vod-source/')))
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.grade==='B'&&source.firstFrameStatus==='pending-local-device'&&source.browseOnly===true))
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.upstreamApi.startsWith('https://')))

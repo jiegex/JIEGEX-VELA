@@ -2218,3 +2218,137 @@ html.live-page.live-playback #app > #live-playback-dock #choose-other-channel{pa
 
 html.live-page #live-view:not(.sports-view) .group-button:focus-visible:not(.selected){color:#536b73!important;transform:none!important;text-shadow:none!important;outline:1px solid rgba(83,107,115,.34)!important;outline-offset:2px!important;background:transparent!important;box-shadow:none!important}
 html.live-page.live-playback #live-view:not(.sports-view) .group-button:focus-visible:not(.selected){color:rgba(238,244,246,.72)!important;outline-color:rgba(238,244,246,.28)!important}
+
+
+/* Final TV-only content-fit correction: keep the approved bottom-left half-height sail
+   and champagne arc, while sizing its contents to the actual category/channel labels. */
+html.live-page #live-view:not(.sports-view) .live-guide{
+  width:max-content!important;min-width:0!important;max-width:23vw!important;
+}
+html.live-page #live-view:not(.sports-view) .live-layout{
+  display:grid!important;grid-template-columns:max-content max-content!important;
+  width:max-content!important;max-width:100%!important;gap:10px!important;
+}
+html.live-page #live-view:not(.sports-view) #live-sidebar,
+html.live-page #live-view:not(.sports-view) #group-list,
+html.live-page #live-view:not(.sports-view) .live-channels{
+  width:max-content!important;max-width:100%!important;min-width:0!important;
+}
+html.live-page #live-view:not(.sports-view) #channel-grid{
+  display:grid!important;grid-template-columns:max-content!important;
+  width:max-content!important;max-width:100%!important;
+}
+html.live-page #live-view:not(.sports-view) .channel-card{
+  width:max-content!important;max-width:100%!important;justify-self:start!important;
+}
+html.live-page #live-view:not(.sports-view) .channel-play{
+  width:max-content!important;max-width:100%!important;flex:0 0 auto!important;
+}
+html.live-page #live-view:not(.sports-view) .channel-play b{
+  flex:0 0 auto!important;width:max-content!important;max-width:none!important;
+}
+html.live-page #live-view:not(.sports-view) .live-guide-edge{
+  right:-44px!important;width:44px!important;
+}
+html.live-page #app > #live-playback-dock .route-options:not([hidden]){
+  display:flex!important;flex-direction:column!important;gap:6px!important;
+  width:max-content!important;min-width:0!important;padding:7px!important;
+}
+html.live-page #app > #live-playback-dock .route-option-row{
+  display:flex!important;align-items:center!important;gap:0!important;
+  width:max-content!important;min-width:0!important;padding:0!important;
+  border:0!important;background:transparent!important;
+}
+html.live-page #live-view:not(.sports-view) .route-option-row .route-chip{
+  min-width:64px!important;min-height:30px!important;padding:5px 12px!important;
+}
+@media(max-width:760px){
+  html.live-page #live-view:not(.sports-view) .live-guide{max-width:94vw!important}
+  html.live-page #live-view:not(.sports-view) .live-layout{grid-template-columns:max-content max-content!important}
+}
+
+/* Keep the five-category rail readable when the content-fit drawer hugs its text. */
+#live-sidebar{display:block!important;width:auto!important;min-width:64px!important}
+html.live-page #live-view:not(.sports-view) #live-sidebar{display:block!important;width:auto!important;min-width:64px!important}
+
+
+/* PR74 TV guide content-fit sail and compact per-route picker, merged onto VOD head. */
+html.live-page #live-view:not(.sports-view) .live-guide{width:max-content!important;min-width:0!important;max-width:23vw!important}
+html.live-page #live-view:not(.sports-view) .live-layout{display:grid!important;grid-template-columns:max-content max-content!important;width:max-content!important;max-width:100%!important;gap:10px!important}
+html.live-page #live-view:not(.sports-view) #live-sidebar,html.live-page #live-view:not(.sports-view) #group-list,html.live-page #live-view:not(.sports-view) .live-channels{width:max-content!important;max-width:100%!important;min-width:0!important}
+html.live-page #live-view:not(.sports-view) #channel-grid{display:grid!important;grid-template-columns:max-content!important;width:max-content!important;max-width:100%!important}
+html.live-page #live-view:not(.sports-view) .channel-card{width:max-content!important;max-width:100%!important;justify-self:start!important}
+html.live-page #live-view:not(.sports-view) .channel-play{width:max-content!important;max-width:100%!important;flex:0 0 auto!important}
+html.live-page #live-view:not(.sports-view) .channel-play b{flex:0 0 auto!important;width:max-content!important;max-width:none!important}
+html.live-page #live-view:not(.sports-view) .live-guide-edge{right:-44px!important;width:44px!important}
+html.live-page #app > #live-playback-dock .route-options:not([hidden]){display:flex!important;flex-direction:column!important;gap:6px!important;width:max-content!important;min-width:0!important;padding:7px!important}
+html.live-page #app > #live-playback-dock .route-option-row{display:flex!important;align-items:center!important;gap:0!important;width:max-content!important;min-width:0!important;padding:0!important;border:0!important;background:transparent!important}
+html.live-page #live-view:not(.sports-view) .route-option-row .route-chip{min-width:64px!important;min-height:30px!important;padding:5px 12px!important}
+@media(max-width:760px){html.live-page #live-view:not(.sports-view) .live-guide{max-width:94vw!important}html.live-page #live-view:not(.sports-view) .live-layout{grid-template-columns:max-content max-content!important}}
+
+
+/* VELA VOD: sea-mist light browsing skin; player remains independently immersive. */
+.vela-vod-light{color:#233348;background:linear-gradient(180deg,#f7fafc 0%,#edf3f7 100%);min-height:70vh;padding:24px clamp(16px,3vw,42px);border-radius:22px}
+.vela-vod-light .vod-source-toolbar{background:transparent;border:0;box-shadow:none}
+.vela-vod-light .vod-search-box{background:#fff;border:1px solid #dce5ec;border-radius:24px;color:#53677a;box-shadow:0 5px 24px #31485d0b}
+.vela-vod-light .vod-search-box input{color:#233348}
+.vela-vod-light .vod-search-box input::placeholder{color:#8a9baa}
+.vela-vod-light .vod-category-menu{display:flex;gap:10px;flex-wrap:wrap;border:0;margin:14px 0 20px}
+.vela-vod-light .vod-category-menu button{background:#fff;color:#52677b;border:1px solid #dce5ec;border-radius:18px;padding:9px 16px}
+.vela-vod-light .vod-category-menu button.active{background:#e2edf4;color:#173a57;border-color:#a9c1d2}
+.vela-vod-light .vod-category-menu small,
+.vela-vod-light .vod-status{color:#74889a}
+.vela-vod-light .vod-card{color:#26394b;background:transparent;border:0}
+.vela-vod-light .vod-poster{border-radius:13px;box-shadow:0 8px 24px #26394b18}
+.vela-vod-light .vod-card-title{color:#26394b}
+.vela-vod-light .vod-detail-overlay{background:#172536d9;backdrop-filter:blur(12px)}
+.vela-vod-light .vod-detail-panel{background:linear-gradient(145deg,#f8fbfd,#e8f0f5);color:#25394c;border:1px solid #d9e5ec}
+.vela-vod-light .vod-detail-backdrop-shade{background:linear-gradient(90deg,#edf4f8 0%,#edf4f8df 44%,#edf4f800 100%)}
+.vela-vod-light .vod-detail-copy h2,.vela-vod-light .vod-detail-description,.vela-vod-light .vod-detail-rail-heading,.vela-vod-light .vod-detail-cast{color:#26394b}
+.vela-vod-light .vod-detail-play{background:#183e5c;color:#fff;border:0;border-radius:24px;padding:13px 28px}
+.vela-vod-light .vod-detail-route header{color:#26394b}
+.vela-vod-light .vod-detail-episodes button{background:#fff;color:#26394b;border:1px solid #dce5ec}
+
+/* Keep the live category rail readable at intermediate desktop widths. */
+@media (min-width: 900px) and (max-width: 1500px) {
+  #live-view #live-sidebar { flex: 0 0 68px !important; width: 68px !important; min-width: 68px !important; }
+}
+
+/* Immersive VOD controls: dark, compact, and hidden with the player chrome. */
+.vod-player-controls{position:absolute;z-index:30;left:clamp(18px,4vw,64px);right:clamp(18px,4vw,64px);bottom:clamp(18px,4vh,42px);padding:14px 18px 12px;border:1px solid #ffffff20;border-radius:18px;background:linear-gradient(180deg,#0a1420d9,#07111deF);backdrop-filter:blur(22px);color:#f5f7fa;box-shadow:0 14px 50px #0008;transition:opacity .22s ease,transform .22s ease}
+.vod-player-controls[hidden]{display:none!important}
+.vod-player-progress{display:grid;grid-template-columns:auto minmax(80px,1fr) auto;align-items:center;gap:12px;font-variant-numeric:tabular-nums;font-size:12px;color:#c7d2dc}
+.vod-player-progress input{width:100%;accent-color:#e4b66f}
+.vod-player-actions{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}
+.vod-player-actions button,.vod-player-actions select{min-height:34px;padding:6px 12px;border:1px solid #ffffff26;border-radius:18px;background:#ffffff12;color:#f5f7fa;font:inherit}
+.vod-player-actions button:disabled,.vod-player-actions select:disabled{opacity:.38}
+.vod-player-actions label{display:flex;align-items:center;gap:6px;color:#b9c6d2;font-size:12px}
+.vod-player-actions select option{background:#102033;color:#f5f7fa}
+html.playback-vod.player-chrome-hidden .vod-player-controls{opacity:0;pointer-events:none;transform:translateY(10px)}
+html.playback-vod #app > .floating-dock{display:none!important}
+@media(max-width:680px){.vod-player-controls{left:10px;right:10px;bottom:10px;padding:10px;border-radius:14px}.vod-player-actions{gap:6px}.vod-player-actions button,.vod-player-actions select{min-height:32px;padding:5px 8px;font-size:11px}}
+
+.vela-vod-light .vod-sort-tabs{display:flex;gap:8px;margin:8px 0 16px}
+.vela-vod-light .vod-sort-tabs button{border:1px solid #dce5ec;border-radius:16px;padding:7px 15px;background:#fff;color:#64798c;font:inherit}
+.vela-vod-light .vod-sort-tabs button[aria-pressed="true"]{background:#e6eff5;color:#183e5c;border-color:#b7cbd9}
+.vela-vod-light .vod-sort-note{color:#74889a;font-size:12px;margin:8px 0 14px}
+.catalog-subnav{display:flex;gap:8px;flex-wrap:wrap}
+.catalog-subnav button{border:1px solid #dce5ec;border-radius:18px;padding:8px 15px;background:#fff;color:#52677b}
+.catalog-subnav button:focus-visible,.catalog-subnav button:hover{background:#e2edf4;color:#173a57}
+
+/* PR #76 final integration CI refresh. */
+
+/* Keep the source-management action visible in the VOD workspace. */
+#catalog-content.vela-vod-light .vod-source-actions{display:flex!important;visibility:visible!important;opacity:1!important}
+#catalog-content.vela-vod-light .vod-source-actions [data-vod-open-import]{display:inline-flex!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important}
+
+/* Keep the TV category rail readable at medium desktop widths; override the content-fit max-content sizing. */
+@media (min-width: 900px) and (max-width: 1500px) {
+  html.live-page #live-view:not(.sports-view) #live-sidebar {
+    flex: 0 0 68px !important;
+    width: 68px !important;
+    min-width: 68px !important;
+    max-width: 68px !important;
+    box-sizing: border-box !important;
+  }
+}

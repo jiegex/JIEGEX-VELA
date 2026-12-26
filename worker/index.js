@@ -50,6 +50,11 @@ function oauthJson(response) {
 
 const VOD_UPSTREAMS = Object.freeze({
   "360": "https://360zy.com/api.php/seaxml/vod/",
+  "modu": "https://caiji.moduapi.cc/api.php/provide/vod/",
+  "ruyi": "https://cj.rycjapi.com/api.php/provide/vod/",
+  "360cms": "https://360zy.com/api.php/provide/vod/",
+  "ck": "https://ckzy.me/api.php/provide/vod/",
+  "mdzy": "https://www.mdzyapi.com/api.php/provide/vod/",
   "quantum": "https://cj.lziapi.com/api.php/provide/vod/",
 });
 

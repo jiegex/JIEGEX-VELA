@@ -14,13 +14,14 @@ test('compact live guide keeps a broad convex sail and crisp prompt text', async
   assert.match(styles, /stroke:url\(#sail-champagne\)!important;stroke-width:1px!important/)
 })
 
-test('VOD discovery controls and empty-source guidance use customer-facing contrast and copy', async () => {
+test('VOD opens a real six-source poster wall without exposing internal source grades', async () => {
   const [styles, catalog] = await Promise.all([read('./style.css'), read('./vod-catalog.js')])
   assert.match(styles, /#catalog-content \.vod-source-actions button\{[^}]*color:#173f50!important/s)
   assert.match(styles, /#catalog-content \.vod-search-box[^}]*border:1px solid rgba\(48,91,106,\.62\)!important/s)
-  assert.match(catalog, /当前暂无 A 级实测可播片源/)
-  assert.match(catalog, /B 级备用候选已收进上方/)
-  assert.match(catalog, /本机来源 · 首帧待实测/)
+  assert.match(catalog, /Default VOD wall: one built-in B source plus all five public CMS B sources/)
+  assert.match(catalog, /sourceCatalog\.publicCmsApis/)
+  const mount = catalog.slice(catalog.indexOf('export function mountVodCatalog'))
+  assert.doesNotMatch(mount, /data-vod-source-health|renderSourceHealthPanel|当前暂无 A 级实测可播片源|B 级备用候选/)
   assert.doesNotMatch(catalog, /daily-catalog\\.json|renderDailyCatalogWall|播放待验证/)
   assert.doesNotMatch(catalog, /内置免 JAR、免 Cookie.*HTTP 状态：未测/)
 })
@@ -100,23 +101,23 @@ test('Back restores playback controls without revealing the primary Dock; duplic
   assert.doesNotMatch(styles, /(?:^|\n)#live-view \.live-guide-head \.live-guide-brand img\{display:none!important/)
 })
 
-test('shared route policy ranks dirty sources, exposes plain-language feedback and restores a recovered primary', async () => {
+test('shared route policy ranks dirty sources and restores a recovered primary without cluttering the route picker', async () => {
   const shell = await read('./main.js')
+  const routeRenderer = shell.slice(shell.indexOf('function renderRouteBar(){'), shell.indexOf('async function probeRoute('))
   assert.match(shell, /routeSafetyPenalty\(safetyFor\(name,a\)\)/)
-  assert.match(shell, /data-route-feedback-toggle/)
-  assert.match(shell, /data-report="suspectedAd"/)
-  assert.match(shell, /疑似广告不会被自动跳过/)
+  assert.doesNotMatch(routeRenderer, /data-route-feedback-toggle|data-report=|反馈问题|正在使用|可切换线路|暂不使用/)
+  assert.match(routeRenderer, /currentRoutes\.map\(\(route,i\)=>/)
   assert.match(shell, /routeRecovery\.canProbePrimary\(\)/)
   assert.match(shell, /forcePrimaryRoute:true/)
   assert.match(shell, /routePreferenceStore\.isManuallyPinned/)
 })
 
-test('shared route policy ranks dirty sources, exposes plain-language feedback and restores a recovered primary', async () => {
+test('shared route policy ranks dirty sources and restores a recovered primary without cluttering the route picker', async () => {
   const shell = await read('./main.js')
+  const routeRenderer = shell.slice(shell.indexOf('function renderRouteBar(){'), shell.indexOf('async function probeRoute('))
   assert.match(shell, /routeSafetyPenalty\(safetyFor\(name,a\)\)/)
-  assert.match(shell, /data-route-feedback-toggle/)
-  assert.match(shell, /data-report="suspectedAd"/)
-  assert.match(shell, /疑似广告不会被自动跳过/)
+  assert.doesNotMatch(routeRenderer, /data-route-feedback-toggle|data-report=|反馈问题|正在使用|可切换线路|暂不使用/)
+  assert.match(routeRenderer, /currentRoutes\.map\(\(route,i\)=>/)
   assert.match(shell, /routeRecovery\.canProbePrimary\(\)/)
   assert.match(shell, /forcePrimaryRoute:true/)
   assert.match(shell, /routePreferenceStore\.isManuallyPinned/)

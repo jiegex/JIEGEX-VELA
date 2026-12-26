@@ -36,6 +36,14 @@ jobs:
               - 'scripts/windows*'
               - 'scripts/generate_windows_icon.py'
               - 'scripts/test_windows_icon.py'
+              - 'src/vod-catalog.js'
+              - 'src/vod-catalog.test.mjs'
+              - 'src/worker-routes.test.mjs'
+              - 'worker/**'
+              - 'scripts/ui-visual-audit.mjs'
+              - 'src/main.js'
+              - 'src/style.css'
+              - 'src/live-guide-contract.test.mjs'
 
   windows-portable:
     needs: desktop-changes

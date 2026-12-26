@@ -2,10 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-const web = await readFile(new URL("./main.js", import.meta.url), "utf8");
-const vod = await readFile(new URL("./vod-catalog.js", import.meta.url), "utf8");
-const style = await readFile(new URL("./style.css", import.meta.url), "utf8");
-const android = await readFile(new URL("../android/app/src/main/java/com/jiegex/vela/tv/MainActivity.kt", import.meta.url), "utf8");
+const readText = async path => (await readFile(new URL(path, import.meta.url), "utf8")).replace(/\r\n/g, "\n");
+const web = await readText("./main.js");
+const vod = await readText("./vod-catalog.js");
+const style = await readText("./style.css");
+const android = await readText("../android/app/src/main/java/com/jiegex/vela/tv/MainActivity.kt");
 const velaBrand = await readFile(new URL("../public/brand/vela-app-icon.svg", import.meta.url), "utf8");
 const velaWordmark = await readFile(new URL("../public/brand/vela-wordmark.webp", import.meta.url));
 
@@ -46,7 +47,8 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.match(web, /play\(target\.routes\[0\],target\.name,target\.routes,'live',\{silentZap:true\}\)/, 'Blind channel zapping must not summon playback chrome');
   assert.match(web, /if\(meta\.silentZap===true\)\{document\.documentElement\.classList\.add\('player-chrome-hidden','live-playback-dock-hidden'\)/);
   assert.match(web, /if\(manualRouteSelectionPending\|\|manualRouteSelectionFailed\)/, 'Manual TV route changes must keep the route menu open until success or failure');
-  assert.match(web, /manualRouteSelection:mode==='live'&&currentPage==='电视直播'/);
+  assert.match(web, /manualRouteSelectionPending=mode==='live'&&currentPage==='电视直播'&&meta\.manualRouteSelection===true/);
+  assert.match(web, /manualRouteSelection:meta\.manualRouteSelection===true/);
   assert.match(style, /route-selection-error \.live-status/);
   assert.match(web, /if\(currentPage==='体育赛事'&&liveDockActive\(\)\)chromeIdleTimer=setTimeout\(hideLiveDock,2500\)/, 'Sports Dock timing must remain unchanged');
   assert.match(web, /sportsPage&&c\.routes\.length>1/, 'Sports channel source labels must remain unchanged');
@@ -90,8 +92,8 @@ test("four primary destinations and the Family Cloud Harbor label stay consisten
   assert.ok(web.includes('data-home-page="家庭云港"><svg'));
   assert.ok(web.includes('data-extension-page="YouTube"'));
   assert.ok(web.includes('data-extension-page="KTV"'));
-  assert.ok(web.includes('data-catalog-subcategory="短剧"'));
-  assert.ok(web.includes('data-catalog-subcategory="戏曲"'));
+  for (const category of ['精选','电影','电视剧','综艺','动漫','短剧']) assert.ok(web.includes('data-catalog-subcategory="'+category+'"'));
+  assert.doesNotMatch(web,/data-catalog-subcategory="戏曲"/);
 });
 
 test("live entry resumes the last local channel and falls back to CCTV-1", () => {
@@ -155,4 +157,32 @@ test("TV-only channel focus and sail edge do not alter sports navigation", () =>
   assert.ok(web.includes("if(currentPage!=='电视直播')return"));
   assert.ok(style.includes("html.live-page #live-view:not(.sports-view) .live-guide-edge"));
   assert.ok(style.includes("html.live-page #live-view:not(.sports-view) .live-guide-edge{"));
+});
+
+
+test("TV route picker renders only one compact selectable item per available route", () => {
+  const routeRenderer = web.slice(web.indexOf("function renderRouteBar(){"), web.indexOf("async function probeRoute("));
+  assert.match(routeRenderer, /currentRoutes\.map\(\(route,i\)=>/);
+  assert.match(routeRenderer, /data-route="'\+i\+'">线路 '\+\(i\+1\)/);
+  assert.doesNotMatch(routeRenderer, /正在使用|可切换线路|反馈问题|暂不使用/);
+  assert.doesNotMatch(routeRenderer, /data-route-feedback-toggle|data-block-route|data-restore-route/);
+});
+
+test("VOD playback automatically advances to the next route even when live mode is manual", () => {
+  assert.match(web, /const playbackAutoFailover=mode==='vod'\?\(meta\.manualRouteSelection!==true&&!manuallyPinned\):\(autoRoute&&!manuallyPinned\)/);
+  assert.match(web, /routeRecovery\.activate\(url\);if\(!playbackAutoFailover\)routeRecovery\.selectManually\(url\)/);
+  assert.match(web, /const modeControl=activePlaybackMode==='live'\?/);
+});
+
+test("manual VOD line changes preserve the selected episode and playback position", () => {
+  assert.ok(web.includes("routeMeta={...(currentPlaybackMeta||{}),manualRouteSelection:true,resumePosition:activePlaybackMode==='vod'?"));
+  assert.ok(web.includes("play(route,channel,currentRoutes,activePlaybackMode,routeMeta)"));
+});
+
+test("TV sidebar hugs actual channel text without changing its anchored sail outline", () => {
+  assert.ok(style.includes(".live-guide{\n  width:max-content!important;"));
+  assert.ok(style.includes(".channel-card{\n  width:max-content!important;"));
+  assert.ok(style.includes(".channel-play b{\n  flex:0 0 auto!important;width:max-content!important;"));
+  assert.ok(style.includes("right:-44px!important;width:44px!important;"));
+  assert.ok(style.includes("bottom:0!important;top:auto!important;"));
 });
