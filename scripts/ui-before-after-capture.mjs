@@ -14,8 +14,30 @@ if(!ready){server.kill();throw new Error('Candidate preview server did not becom
 const browser=await chromium.launch({headless:true})
 const viewports=[{name:'1920x1080',width:1920,height:1080},{name:'1280x720',width:1280,height:720},{name:'1440x900',width:1440,height:900},{name:'390x844',width:390,height:844}]
 const cmsFixture={class:[{type_id:'1',type_name:'电影'}],list:[{vod_id:'vela-compare-1',vod_name:'VELA 对比验收影片',vod_year:'2026',vod_pic:'https://poster.fixture.test/poster.svg',vod_pic_slide:'https://poster.fixture.test/backdrop.svg',vod_actor_pic:'https://poster.fixture.test/actor.svg',vod_content:'同一份确定性测试简介，用于新旧版本逐页对比。',vod_director:'验收导演',vod_actor:'验收演员',vod_play_url:'第一集$https://media.fixture.test/demo.m3u8'}]}
-const liveFixture='#EXTM3U\n#EXTINF:-1 tvg-id="CCTV1" tvg-name="CCTV-1" group-title="央视频道",CCTV-1\nhttps://media.fixture.test/live.m3u8\n#EXTINF:-1 tvg-name="CCTV-5" group-title="央视频道",CCTV-5\nhttps://media.fixture.test/cctv5.m3u8\n'
-const sportsFixture='#EXTM3U\n#EXTINF:-1 group-title="赛事",英超赛事直播\nhttps://media.fixture.test/sports.m3u8\n#EXTINF:-1 group-title="体育频道",NBA赛事直播\nhttps://media.fixture.test/nba.m3u8\n'
+async function fetchRealM3u(url,label){
+ let lastError
+ for(let attempt=0;attempt<3;attempt++){
+  try{
+   const response=await fetch(url,{headers:{'user-agent':'VELA-UI-Comparison-Real-Feed/1.0'},signal:AbortSignal.timeout(20000)})
+   if(!response.ok)throw new Error(label+' HTTP '+response.status)
+   const body=await response.text()
+   if(!body.trimStart().startsWith('#EXTM3U'))throw new Error(label+' did not return M3U')
+   return body
+  }catch(error){lastError=error;if(attempt<2)await delay(1200)}
+ }
+ throw lastError||new Error(label+' fetch failed')
+}
+const [liveFixture,sportsBase]=await Promise.all([
+ fetchRealM3u('https://velatv.jiegex.workers.dev/live.m3u','live.m3u'),
+ fetchRealM3u('https://velatv.jiegex.workers.dev/sports.m3u','sports.m3u')
+])
+const liveEntries=liveFixture.split(/\r?\n/).filter(line=>line.trim().startsWith('#EXTINF:'))
+const sportsEntries=sportsBase.split(/\r?\n/).filter(line=>line.trim().startsWith('#EXTINF:'))
+if(liveEntries.length<17||!liveEntries.some(line=>/CCTV[-_ ]?17/i.test(line)))throw new Error('Comparison capture requires the full real CCTV-17 live feed')
+const realMergedPlaylist=liveFixture.trimEnd()+'\n'+sportsBase.split(/\r?\n/).slice(1).join('\n')+'\n'
+const sportsQaRows='\n#EXTINF:-1 group-title="赛事",英超赛事直播\nhttps://media.fixture.test/qa-football.m3u8\n#EXTINF:-1 group-title="体育频道",NBA赛事直播\nhttps://media.fixture.test/qa-basketball.m3u8\n'
+const sportsFixture=sportsBase.trimEnd()+sportsQaRows
+console.log('REAL_COMPARISON_FEEDS '+JSON.stringify({liveEntries:liveEntries.length,sportsEntries:sportsEntries.length,combinedEntries:realMergedPlaylist.split(/\r?\n/).filter(line=>line.trim().startsWith('#EXTINF:')).length}))
 const posterSvg='<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#183247"/><text x="150" y="220" fill="#fff" text-anchor="middle" font-size="22">VELA QA</text></svg>'
 const captures=[]
 async function capture(side,base,viewport,pageName){
@@ -28,8 +50,8 @@ async function capture(side,base,viewport,pageName){
  await page.route('https://media.fixture.test/*.ts',route=>new Promise(()=>{}))
  await page.route(origin+'/vod-source/360**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/360.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
  await page.route(origin+'/vod-source/quantum**',route=>{const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/quantum.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
- await page.route('https://velatv.jiegex.workers.dev/live.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:liveFixture}))
- await page.route('https://velatv.jiegex.workers.dev/sports.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:sportsFixture}))
+ await page.route('https://velatv.jiegex.workers.dev/live.m3u*',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:realMergedPlaylist}))
+ await page.route('https://velatv.jiegex.workers.dev/sports.m3u*',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:sportsFixture}))
  await page.route('https://poster.fixture.test/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:posterSvg}))
  await page.goto(base,{waitUntil:'domcontentloaded'})
  await page.waitForTimeout(500)
