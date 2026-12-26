@@ -161,6 +161,8 @@ try {
         const selectedStyle=await page.locator('#group-list .group-button.selected').evaluate(el=>({border:getComputedStyle(el).borderTopWidth,background:getComputedStyle(el).backgroundColor,color:getComputedStyle(el).color,shadow:getComputedStyle(el).boxShadow}))
         assert.ok(selectedStyle.border==='1px'&&selectedStyle.shadow!=='none'&&selectedStyle.color!=='rgba(220, 228, 235, 0.78)','The selected TV category must use the warm-gold capsule state')
         assert.deepEqual((await page.locator('#group-list .group-button').allTextContents()).map(value=>value.replace(/\s+\d+$/,'').trim()),['央视频道','卫视频道','国际频道','体育频道','赛事直播'],'The TV live drawer must show all five approved categories')
+        await page.waitForFunction(()=>{const names=[...document.querySelectorAll('#channel-grid .channel-card .channel-play b')].map(el=>el.textContent.trim());return names.length>=19&&names.includes('CCTV-5')&&names.includes('CCTV-5+')&&names.includes('CCTV-17')&&names.filter(name=>/^CCTV-1$/i.test(name)).length===1},null,{timeout:12000})
+        console.log('REAL_CHANNEL_FEED_MERGED '+JSON.stringify({viewport:viewport.width,rows:await page.locator('#channel-grid .channel-card').count()}))
         assert.equal(await page.locator('.live-guide-brand img').count(),0,'The live drawer must not repeat the VELA wordmark beside the channel list')
         assert.equal(await page.locator('#live-updated').evaluate(el=>getComputedStyle(el).display),'none','The TV live guide must hide update metadata while preserving the sports page')
         const livePanel=await page.locator('#live-guide').boundingBox(),liveSide=await page.locator('#live-sidebar').boundingBox()
