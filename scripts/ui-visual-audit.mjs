@@ -85,8 +85,8 @@ try {
     await page.route('http://127.0.0.1:4173/vod-source/**',route=>{const id=new URL(route.request().url()).pathname.split('/').pop();const payload=JSON.parse(JSON.stringify(cmsFixture));payload.list[0].vod_play_url='第一集$https://media.fixture.test/'+id+'.m3u8';return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify(payload)})})
     // The live route is fulfilled with the real full production M3U fetched above.
     // Both live and sports routes below use their real production M3U responses.
-    await page.route('https://velatv.jiegex.workers.dev/live.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:liveFixture}))
-    await page.route('https://velatv.jiegex.workers.dev/sports.m3u',route=>route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:sportsFixture}))
+    await page.route('https://velatv.jiegex.workers.dev/live.m3u*',route=>{console.log('PLAYWRIGHT_REAL_LIVE_ROUTE '+route.request().url());return route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:liveFixture})})
+    await page.route('https://velatv.jiegex.workers.dev/sports.m3u*',route=>{console.log('PLAYWRIGHT_REAL_SPORTS_ROUTE '+route.request().url());return route.fulfill({status:200,contentType:'application/vnd.apple.mpegurl',headers:{'access-control-allow-origin':'*'},body:sportsFixture})})
     await page.route('https://poster.fixture.test/**',route=>route.fulfill({status:200,contentType:'image/svg+xml',body:'<svg xmlns="http://www.w3.org/2000/svg" width="300" height="450"><rect width="300" height="450" fill="#183247"/><text x="150" y="220" fill="#fff" text-anchor="middle" font-size="22">VELA QA</text></svg>'}))
     await page.goto(baseURL, { waitUntil: 'domcontentloaded' })
     await page.waitForTimeout(900)
