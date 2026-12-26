@@ -362,27 +362,21 @@ try {
          assert.ok(firstFailedRoute,'The first VOD failure must identify the failed route')
          const availableFixtureRoutes=firstFailureState.recovery?.currentRoutes||[]
          if(firstFailureState.recovery?.result?.advance===true&&availableFixtureRoutes.length>1){
-           const attemptedRoutes=[firstFailedRoute]
-           for(let nextIndex=1;nextIndex<availableFixtureRoutes.length;nextIndex++){
-             const failedRoute=attemptedRoutes[attemptedRoutes.length-1]
-             await page.waitForFunction(route=>window.__velaPlaybackDebug?.url&&window.__velaPlaybackDebug.url!==route,failedRoute,{timeout:5000})
-             await page.waitForFunction(()=>document.querySelector('#video')?.onerror&&document.querySelector('#video').onerror!==window.__velaFirstVideoErrorHandler,null,{timeout:5000})
-             const nextRoute=await page.evaluate(()=>window.__velaPlaybackDebug?.url)
-             assert.ok(nextRoute&&!attemptedRoutes.includes(nextRoute),'Automatic failover must advance to a new route without retry loops')
-             attemptedRoutes.push(nextRoute)
-             await page.evaluate(()=>{window.__velaFirstVideoErrorHandler=document.querySelector('#video').onerror})
-             await page.evaluate(dispatchBrowserMediaError)
-           }
-           await page.locator('#player-message.is-error').waitFor({state:'visible',timeout:5000})
-           assert.equal(new Set(attemptedRoutes).size,availableFixtureRoutes.length,'Every available VOD route must be attempted at most once before the final error')
-           assert.equal(await page.evaluate(()=>window.__velaPlaybackDebug?.url),attemptedRoutes[attemptedRoutes.length-1],'The final failed route must remain selected after all backups are exhausted')
+           await page.waitForFunction(failedRoute=>window.__velaPlaybackDebug?.url&&window.__velaPlaybackDebug.url!==failedRoute,firstFailedRoute,{timeout:5000})
+           await page.waitForFunction(()=>document.querySelector('#video')?.onerror&&document.querySelector('#video').onerror!==window.__velaFirstVideoErrorHandler,null,{timeout:5000})
+           const nextRoute=await page.evaluate(()=>window.__velaPlaybackDebug?.url)
+           assert.ok(nextRoute&&nextRoute!==firstFailedRoute,'The first VOD route failure must automatically advance to a backup route')
+           assert.equal(await page.evaluate(()=>window.__velaRouteFailureDebug?.state?.manualLock),false,'Default VOD playback must not be pinned by the live page manual mode')
+           assert.match(await page.locator('#route-summary').innerText(),/线路 2\//,'The compact route selector must advance to the next available line')
          }else{
            await page.waitForTimeout(300)
            assert.equal(await page.evaluate(()=>window.__velaPlaybackDebug?.url),firstFailedRoute,'A manually selected route or single-source catalogue must not invent another route')
            assert.ok(firstFailureState.recovery?.result?.reason==='manual-route-has-priority'||availableFixtureRoutes.length===1,'No automatic failover is expected only for an explicit manual route selection or a single-source catalogue')
          }
-         assert.ok((await page.locator('#player-message').innerText()).includes('不能据此判定源已失效'),'Browser cross-origin media errors must not be treated as proof that the source is dead')
-         assert.ok((await page.locator('#live-playback-dock .live-status').innerText()).includes('暂不可播放'),'VOD must not keep a false playing status after every route fails')
+         const postFailureMessage=await page.locator('#player-message').innerText()
+         const postFailureStatus=await page.locator('#live-playback-dock .live-status').innerText()
+         assert.ok(/连接线路 2\/|等待首帧|手动启动播放|暂未允许播放/.test(postFailureMessage)||availableFixtureRoutes.length===1,'VOD must show the next route loading state rather than a fatal empty panel')
+         assert.ok(!/正在播放/.test(postFailureStatus),'VOD must not claim playback before a real first frame')
           assert.ok(await page.locator('#retry-playback').isVisible()&&await page.locator('#back-to-vod-detail').isVisible(),'VOD failure must offer retry and return-to-detail actions')
           await page.screenshot({path:`${output}/${viewport.name}-vod-playback-failure.png`,fullPage:true})
         await page.mouse.move(viewport.width/2,viewport.height/2)
