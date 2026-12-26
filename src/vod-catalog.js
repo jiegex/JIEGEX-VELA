@@ -318,8 +318,9 @@ function renderGuide(message,detail='') {
   return '<p class="vod-empty-inline">'+esc(message)+(detail?' · '+esc(detail):'')+'</p>'
 }
 function renderSourceCards(items) {
-  if(!items.length)return '<p class="vod-empty-inline">当前分组没有解析到携带真实播放地址的内容。</p>'
-  return '<div class="vod-grid">'+items.map((item,index)=>'<button type="button" class="vod-card" data-vod-item="'+index+'" aria-label="查看 '+esc(item.title)+' 详情"><span class="vod-poster">'+(item.poster?'<img loading="lazy" src="'+esc(item.poster)+'" alt="">':'<span class="vod-fallback">VELA</span>')+'</span><b class="vod-card-title" title="'+esc(item.title)+'">'+esc(item.title)+'</b></button>').join('')+'</div>'
+  const posterItems=items.map((item,index)=>({item,index})).filter(({item})=>httpUrl(item.poster)&&Array.isArray(item.episodes)&&item.episodes.some(ep=>httpUrl(ep.url)))
+  if(!posterItems.length)return '<p class="vod-empty-inline">暂时没有带真实海报和播放地址的影片。</p>'
+  return '<div class="vod-grid">'+posterItems.map(({item,index})=>'<button type="button" class="vod-card" data-vod-item="'+index+'" aria-label="查看 '+esc(item.title)+' 详情"><span class="vod-poster"><img loading="lazy" src="'+esc(item.poster)+'" alt=""></span><b class="vod-card-title" title="'+esc(item.title)+'">'+esc(item.title)+'</b></button>').join('')+'</div>'
 }
 
 function normalizeVodTitle(value){
