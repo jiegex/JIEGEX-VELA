@@ -238,6 +238,7 @@ html.live-page #app #live-view:not(.sports-view) #live-guide{
 #app #live-view .live-channels{
   min-width:0!important;
   min-height:0!important;
+  width:100%!important;height:100%!important;max-height:none!important;
   padding:6px 0 12px!important;
   overflow:hidden!important;
 }
@@ -245,6 +246,7 @@ html.live-page #app #live-view:not(.sports-view) #live-guide{
 #app #live-view #channel-grid{
   display:grid!important;
   grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-rows:66px!important;
   align-content:start!important;
   align-items:stretch!important;
   gap:10px!important;
@@ -320,6 +322,8 @@ html.live-page #app #live-view:not(.sports-view) #live-guide{
   #app #live-view .live-layout{grid-template-columns:138px minmax(0,1fr)!important;gap:14px!important}
   #app #live-view #live-sidebar{padding-right:10px!important}
   #app #live-view .group-button{font-size:13px!important;padding-left:15px!important}
+  #app #live-view .live-channels{height:100%!important;max-height:none!important}
+  #app #live-view #channel-grid{grid-auto-rows:60px!important}
   #app #live-view .channel-card{height:60px!important;min-height:60px!important}
   #app #live-view .channel-play{height:50px!important;min-height:50px!important;gap:7px!important}
   #app #live-view .channel-logo{width:32px!important;height:32px!important;flex-basis:32px!important}
@@ -347,8 +351,8 @@ html.live-page #app #live-view:not(.sports-view) #live-guide{
   }
   #app #live-view .group-button::before{display:none!important}
   #app #live-view .group-button.selected{border-color:rgba(194,160,108,.58)!important}
-  #app #live-view .live-channels{flex:1 1 auto!important;min-height:0!important;padding:0!important}
-  #app #live-view #channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+  #app #live-view .live-channels{flex:1 1 auto!important;min-height:0!important;height:100%!important;max-height:none!important;padding:0!important}
+  #app #live-view #channel-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;grid-auto-rows:57px!important;gap:7px!important}
   #app #live-view .channel-card{height:57px!important;min-height:57px!important;padding:3px!important;border-radius:11px!important}
   #app #live-view .channel-play{height:49px!important;min-height:49px!important;gap:6px!important;padding:3px!important}
   #app #live-view .channel-logo{width:29px!important;height:29px!important;flex-basis:29px!important;border-radius:8px!important}
@@ -357,6 +361,7 @@ html.live-page #app #live-view:not(.sports-view) #live-guide{
 }
 @media(max-width:390px){
   html.live-page #app #live-view:not(.sports-view) #live-guide{padding-right:clamp(60px,18vw,70px)!important}
+  #app #live-view #channel-grid{grid-auto-rows:54px!important}
   #app #live-view .channel-card{height:54px!important;min-height:54px!important}
   #app #live-view .channel-play{gap:4px!important}
   #app #live-view .channel-logo{width:25px!important;height:25px!important;flex-basis:25px!important}
