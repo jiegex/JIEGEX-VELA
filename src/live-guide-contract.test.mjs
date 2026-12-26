@@ -92,8 +92,8 @@ test("four primary destinations and the Family Cloud Harbor label stay consisten
   assert.ok(web.includes('data-home-page="家庭云港"><svg'));
   assert.ok(web.includes('data-extension-page="YouTube"'));
   assert.ok(web.includes('data-extension-page="KTV"'));
-  assert.ok(web.includes('data-catalog-subcategory="短剧"'));
-  assert.ok(web.includes('data-catalog-subcategory="戏曲"'));
+  for (const category of ['精选','电影','电视剧','综艺','动漫','短剧']) assert.ok(web.includes('data-catalog-subcategory="'+category+'"'));
+  assert.doesNotMatch(web,/data-catalog-subcategory="戏曲"/);
 });
 
 test("live entry resumes the last local channel and falls back to CCTV-1", () => {
