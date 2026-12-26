@@ -76,7 +76,7 @@ function syncLiveGuideSail(){
  const groups=guide?.querySelector('#group-list');
  if(!guide||!layout||!channels||!groups)return;
  const top=Math.max(0,layout.offsetTop);
- const contentHeight=Math.max(channels.scrollHeight,groups.scrollHeight);
+ const contentHeight=Math.max(layout.getBoundingClientRect().height,channels.getBoundingClientRect().height,groups.getBoundingClientRect().height);
  const height=Math.max(1,Math.ceil(contentHeight+12));
  guide.style.setProperty('--sail-top',top+'px');
  guide.style.setProperty('--sail-height',height+'px');
@@ -468,11 +468,28 @@ $('#cloud-list').addEventListener('click',async event=>{
 })
 window.addEventListener('beforeunload',()=>{if(webDavSessionToken&&window.velaWindow?.webDavClose)void window.velaWindow.webDavClose({token:webDavSessionToken})})
 $('#go-live').addEventListener('click',()=>page('电视直播'))
+function channelDisplayIdentity(name){
+ const normalized=normalizeChannelName(name)
+ const cctv=normalized.match(/^CCTV[-_ ]?(\\d{1,2})(\\+?)/i)
+ if(cctv)return 'cctv-'+String(Number(cctv[1]))+(cctv[2]||'')
+ return normalized.toLocaleLowerCase().replace(/[\\s_-]+/g,'').replace(/[（）()]/g,'')
+}
+function dedupeDisplayChannels(rows){
+ const unique=new Map()
+ for(const channel of rows){
+  const key=channelDisplayIdentity(channel.name),existing=unique.get(key)
+  if(existing){
+   for(const route of channel.routes||[])if(!existing.routes.includes(route))existing.routes.push(route)
+   if(!existing.logo&&channel.logo)existing.logo=channel.logo
+  }else unique.set(key,{...channel,routes:[...(channel.routes||[])]})
+ }
+ return [...unique.values()]
+}
 function render(){
  const sportsPage=currentPage==='体育赛事'
  const all=sportsPage?sportsGroups:groups
  const filtered=channels.filter(c=>(sportsPage?isSportsChannel(c)&&sportsCategory(c)===selectedGroup:c.group===selectedGroup)&&(!$('#search').value||c.name.toLowerCase().includes($('#search').value.toLowerCase()))).sort((a,b)=>Number(favorites.has(b.name))-Number(favorites.has(a.name))||compareChannelNames(a.name,b.name))
- const list=sportsPage?filtered:[...new Map(filtered.map(c=>[normalizeChannelName(c.name).toLocaleLowerCase(),c])).values()]
+ const list=sportsPage?filtered:dedupeDisplayChannels(filtered)
  $('#group-list').innerHTML=all.map(g=>'<button class="group-button '+(selectedGroup===g[0]?'selected':'')+'" data-group="'+g[0]+'">'+(sportsPage?g[1]+' <small>'+channels.filter(c=>sportsCategory(c)===g[0]).length+'</small>':g[1])+'</button>').join('')
  document.querySelectorAll('[data-group]').forEach(b=>b.addEventListener('click',()=>{selectedGroup=b.dataset.group;render()}))
  $('#group-title').textContent=(all.find(g=>g[0]===selectedGroup)||all[0])[1];$('#channel-count').textContent=list.length+' 个频道'
