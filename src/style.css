@@ -2270,3 +2270,18 @@ html.live-page #live-view:not(.sports-view) .route-option-row .route-chip{
 /* Keep the five-category rail readable when the content-fit drawer hugs its text. */
 #live-sidebar{display:block!important;width:auto!important;min-width:64px!important}
 html.live-page #live-view:not(.sports-view) #live-sidebar{display:block!important;width:auto!important;min-width:64px!important}
+
+
+/* PR74 TV guide content-fit sail and compact per-route picker, merged onto VOD head. */
+html.live-page #live-view:not(.sports-view) .live-guide{width:max-content!important;min-width:0!important;max-width:23vw!important}
+html.live-page #live-view:not(.sports-view) .live-layout{display:grid!important;grid-template-columns:max-content max-content!important;width:max-content!important;max-width:100%!important;gap:10px!important}
+html.live-page #live-view:not(.sports-view) #live-sidebar,html.live-page #live-view:not(.sports-view) #group-list,html.live-page #live-view:not(.sports-view) .live-channels{width:max-content!important;max-width:100%!important;min-width:0!important}
+html.live-page #live-view:not(.sports-view) #channel-grid{display:grid!important;grid-template-columns:max-content!important;width:max-content!important;max-width:100%!important}
+html.live-page #live-view:not(.sports-view) .channel-card{width:max-content!important;max-width:100%!important;justify-self:start!important}
+html.live-page #live-view:not(.sports-view) .channel-play{width:max-content!important;max-width:100%!important;flex:0 0 auto!important}
+html.live-page #live-view:not(.sports-view) .channel-play b{flex:0 0 auto!important;width:max-content!important;max-width:none!important}
+html.live-page #live-view:not(.sports-view) .live-guide-edge{right:-44px!important;width:44px!important}
+html.live-page #app > #live-playback-dock .route-options:not([hidden]){display:flex!important;flex-direction:column!important;gap:6px!important;width:max-content!important;min-width:0!important;padding:7px!important}
+html.live-page #app > #live-playback-dock .route-option-row{display:flex!important;align-items:center!important;gap:0!important;width:max-content!important;min-width:0!important;padding:0!important;border:0!important;background:transparent!important}
+html.live-page #live-view:not(.sports-view) .route-option-row .route-chip{min-width:64px!important;min-height:30px!important;padding:5px 12px!important}
+@media(max-width:760px){html.live-page #live-view:not(.sports-view) .live-guide{max-width:94vw!important}html.live-page #live-view:not(.sports-view) .live-layout{grid-template-columns:max-content max-content!important}}
