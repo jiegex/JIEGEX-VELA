@@ -402,3 +402,19 @@ html.live-page #app #live-view:not(.sports-view) #group-list .group-button.selec
     border-color:rgba(194,160,108,.66)!important;
   }
 }
+
+
+/* Wider desktop channel rhythm and five-tab mobile fit. */
+@media(min-width:1700px){
+  #app #live-view #channel-grid{grid-auto-rows:72px!important;gap:12px!important}
+  #app #live-view .channel-card{height:72px!important;min-height:72px!important;padding:6px 8px!important}
+  #app #live-view .channel-play{height:60px!important;min-height:60px!important;gap:12px!important}
+  #app #live-view .channel-logo{width:42px!important;height:42px!important;flex-basis:42px!important}
+  #app #live-view .channel-play b{font-size:15px!important}
+}
+@media(max-width:760px){
+  html.live-page #app #live-view:not(.sports-view) #group-list{gap:4px!important}
+  html.live-page #app #live-view:not(.sports-view) #group-list .group-button{
+    padding:0 5px!important;font-size:10px!important;
+  }
+}
