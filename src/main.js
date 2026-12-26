@@ -69,33 +69,7 @@ const playbackDockNode=app.querySelector('#live-playback-dock')
 if(playbackDockNode){app.appendChild(playbackDockNode);const playbackMessageNode=playbackDockNode.querySelector('#player-message');if(playbackMessageNode)app.appendChild(playbackMessageNode)}
 const $ = s => document.querySelector(s)
 
-function syncLiveGuideSail(){
- const guide=document.querySelector('#live-guide');
- const layout=guide?.querySelector('.live-layout');
- const channels=guide?.querySelector('.live-channels');
- const groups=guide?.querySelector('#group-list');
- if(!guide||!layout||!channels||!groups)return;
- const top=Math.max(0,layout.offsetTop);
- const contentHeight=Math.max(layout.getBoundingClientRect().height,channels.getBoundingClientRect().height,groups.getBoundingClientRect().height);
- const height=Math.max(1,Math.ceil(contentHeight+12));
- guide.style.setProperty('--sail-top',top+'px');
- guide.style.setProperty('--sail-height',height+'px');
-}
-const liveGuideNode=document.querySelector('#live-guide');
-if(liveGuideNode){
- const refreshSail=()=>{if(typeof requestAnimationFrame==='function')requestAnimationFrame(syncLiveGuideSail);else syncLiveGuideSail()};
- if(typeof ResizeObserver==='function'){
-  const sailObserver=new ResizeObserver(refreshSail);
-  liveGuideNode.__sailObserver=sailObserver;
-  for(const node of [liveGuideNode,liveGuideNode.querySelector('.live-layout'),liveGuideNode.querySelector('.live-channels'),liveGuideNode.querySelector('#group-list'),liveGuideNode.querySelector('#channel-grid')])if(node)sailObserver.observe(node);
- }else{
-  const sailMutations=new MutationObserver(refreshSail);
-  liveGuideNode.__sailMutations=sailMutations;
-  sailMutations.observe(liveGuideNode,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['hidden']});
-  window.addEventListener('resize',refreshSail,{passive:true});
- }
- refreshSail();
-}
+/* The SVG sail fills the guide; its dimensions are independent of channel content. */
 
 const formatVodTime=value=>{const seconds=Math.max(0,Math.floor(Number(value)||0));const hours=Math.floor(seconds/3600),minutes=Math.floor((seconds%3600)/60),rest=seconds%60;return hours?String(hours).padStart(2,'0')+':'+String(minutes).padStart(2,'0')+':'+String(rest).padStart(2,'0'):String(minutes).padStart(2,'0')+':'+String(rest).padStart(2,'0')}
 function syncVodTrackMenus(){
