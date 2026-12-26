@@ -67,6 +67,8 @@ for(let attempt=0;attempt<3&&!sportsFixture;attempt++){
  }catch(error){sportsFetchError=error;if(attempt<2)await delay(1200)}
 }
 assert.ok(sportsFixture,'Unable to retrieve the real VELA sports M3U after three attempts: '+(sportsFetchError?.message||'unknown error'))
+// Keep the live and sports source payloads real; add only two isolated UI fixtures for sports-category smoke checks.
+sportsFixture+='\n#EXTINF:-1 group-title="赛事",英超赛事直播\nhttps://media.fixture.test/qa-football.m3u8\n#EXTINF:-1 group-title="体育频道",NBA赛事直播\nhttps://media.fixture.test/qa-basketball.m3u8\n'
 const browser = await chromium.launch({ headless: true })
 try {
   for (const viewport of viewports) {
