@@ -3,6 +3,13 @@ import assert from 'node:assert/strict'
 import { BUILTIN_BROWSE_SOURCES, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, gradeVodSource, mergeDuplicateVodItems, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
 import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 
+test('VOD poster URLs normalize escaped slashes and encoded ampersands',()=>{
+  const {normalizeVodImageUrl}=await import('./vod-catalog.js')
+  assert.equal(normalizeVodImageUrl('https:\\\\/\\\\/img.example\\\\/poster.jpg'), 'https://img.example/poster.jpg')
+  assert.equal(normalizeVodImageUrl('https://img.example/poster.jpg?x=1\\u0026y=2'), 'https://img.example/poster.jpg?x=1&y=2')
+  assert.equal(normalizeVodImageUrl('javascript:alert(1)'), '')
+})
+
 test('CMS V10 categories are read from class and class_list',()=>{
   assert.deepEqual(extractCmsCategories({class:[{type_id:1,type_name:'电影'},{type_id:2,type_name:'短剧'}]}),[
     {id:'1',name:'电影'},{id:'2',name:'短剧'}
