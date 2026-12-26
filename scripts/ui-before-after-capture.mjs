@@ -78,6 +78,7 @@ async function capture(side,base,viewport,pageName){
   await page.locator('#live-guide').waitFor({state:'visible',timeout:5000})
   if(side==='after')await page.locator('#floating-dock').waitFor({state:'visible',timeout:3000})
   await page.locator('.channel-card').first().waitFor({state:'visible',timeout:7000})
+  if(side==='after')await page.waitForFunction(()=>{const names=[...document.querySelectorAll('#channel-grid .channel-card .channel-play b')].map(el=>el.textContent.trim());return names.length>=19&&names.includes('CCTV-1')&&names.includes('CCTV-3')&&names.includes('CCTV-5')&&names.includes('CCTV-5+')&&names.includes('CCTV-17')&&names.filter(name=>/^CCTV-1$/i.test(name)).length===1},null,{timeout:15000})
  }else if(pageName==='sports'){
    await page.locator('.nav-item[data-page="体育赛事"]').evaluate(el=>el.click())
   await page.locator('#live-guide').waitFor({state:'visible',timeout:7000})
