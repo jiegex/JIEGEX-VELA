@@ -2223,7 +2223,7 @@ html.live-page.live-playback #live-view:not(.sports-view) .group-button:focus-vi
 /* Final TV-only content-fit correction: keep the approved bottom-left half-height sail
    and champagne arc, while sizing its contents to the actual category/channel labels. */
 html.live-page #live-view:not(.sports-view) .live-guide{
-  width:max-content!important;min-width:0!important;max-width:calc(100vw - 64px)!important;
+  width:max-content!important;min-width:0!important;max-width:23vw!important;
 }
 html.live-page #live-view:not(.sports-view) .live-layout{
   display:grid!important;grid-template-columns:max-content max-content!important;
@@ -2263,6 +2263,6 @@ html.live-page #live-view:not(.sports-view) .route-option-row .route-chip{
   min-width:64px!important;min-height:30px!important;padding:5px 12px!important;
 }
 @media(max-width:760px){
-  html.live-page #live-view:not(.sports-view) .live-guide{max-width:calc(100vw - 56px)!important}
+  html.live-page #live-view:not(.sports-view) .live-guide{max-width:94vw!important}
   html.live-page #live-view:not(.sports-view) .live-layout{grid-template-columns:max-content max-content!important}
 }
