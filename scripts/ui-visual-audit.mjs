@@ -134,6 +134,7 @@ try {
         assert.equal(await page.locator('.channel-card .route-count').count(),0,'TV channel cards must not expose engineering source-count badges')
         const gridStyle=await page.locator('#channel-grid').evaluate(el=>({columns:getComputedStyle(el).gridTemplateColumns.split(' ').length,maxHeight:getComputedStyle(el).maxHeight,rowCount:el.querySelectorAll('.channel-card').length,rowsHeight:el.getBoundingClientRect().height,includesCctv3:el.innerText.includes('CCTV-3')}))
         const expectedRowsHeight=viewport.width<=760?195:207
+        console.log('TV_GRID_METRICS '+JSON.stringify(gridStyle))
         assert.ok(gridStyle.columns===1&&gridStyle.maxHeight==='none'&&gridStyle.rowCount===6&&gridStyle.includesCctv3&&Math.abs(gridStyle.rowsHeight-expectedRowsHeight)<=1,'TV channels must show six compact rows, including CCTV-3, without a fixed-height scroll box')
         const dockStyle=await page.locator('#live-playback-dock').evaluate(el=>({border:getComputedStyle(el).borderTopWidth,font:getComputedStyle(el).fontFamily}))
         assert.equal(dockStyle.border,'0px','The floating playback dock must not have an extra hard border')
