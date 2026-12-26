@@ -60,6 +60,7 @@ function posterForSource(value,source={}) {
     const proxyId=String(source.api||'').match(/^\\/vod-source\\/([a-z0-9-]+)$/i)?.[1]
     const sameProvider=image.hostname===api.hostname||image.hostname.endsWith('.'+api.hostname)
     if(proxyId&&sameProvider)return '/vod-image/'+proxyId+'?url='+encodeURIComponent(image.href)
+    if(image.protocol==='http:'){image.protocol='https:';return image.href}
   } catch {}
   return poster
 }
@@ -546,6 +547,7 @@ export function mountVodCatalog(category,root) {
   window.velaOpenVodDetail=item=>openEpisodePicker(root,item)
   if(window.velaPendingVodDetail){const pending=window.velaPendingVodDetail;window.velaPendingVodDetail=null;Promise.resolve().then(()=>openEpisodePicker(root,pending))}
   const menu=root.querySelector('.vod-category-menu'),status=root.querySelector('.vod-status'),content=root.querySelector('.vod-content-list')
+  content.addEventListener('error',event=>{const image=event.target;if(image instanceof HTMLImageElement&&image.closest('.vod-poster')){image.closest('.vod-poster').classList.add('poster-failed');image.remove()}},true)
   const toolbar=root.querySelector('.vod-source-toolbar')
   root.querySelector('.vod-sort-tabs')?.addEventListener('click',event=>{const button=event.target.closest('[data-vod-sort]');if(!button)return;sortMode=button.dataset.vodSort;renderFilteredItems()})
   const form=root.querySelector('.vod-import-panel'),qr=root.querySelector('.vod-qr-overlay')
@@ -586,12 +588,12 @@ export function mountVodCatalog(category,root) {
     const token=++globalSearchToken
     setStatus('正在汇集真实影片海报…')
     content.innerHTML='<p class="vod-loading">正在汇集可用来源的真实影片与海报…</p>'
-    const results=await Promise.allSettled(groups.map(group=>group.loader()))
+    const results=await mapLimit(groups,3,group=>group.loader())
     if(token!==globalSearchToken)return
-    const rows=results.flatMap(result=>result.status==='fulfilled'?result.value:[])
+    const rows=results.flatMap(result=>Array.isArray(result)?result:[])
     activeItems=mergeDuplicateVodItems(rows.filter(item=>isPosterUrl(item.poster)&&String(item.title||'').trim()))
     renderFilteredItems()
-    const failed=results.filter(result=>result.status==='rejected').length
+    const failed=results.filter(result=>!Array.isArray(result)).length
     setStatus(activeItems.length?'已汇集 '+activeItems.length+' 部真实海报影片'+(failed?' · '+failed+' 个分类源暂不可用':''):'当前来源暂未返回可展示的真实海报影片；没有使用占位内容。')
   }
   async function searchAcrossEnabledSources(){
