@@ -2250,11 +2250,11 @@ html.live-page #live-view:not(.sports-view) .channel-play b{
 html.live-page #live-view:not(.sports-view) .live-guide-edge{
   right:-44px!important;width:44px!important;
 }
-html.live-page #live-view:not(.sports-view) .route-options{
+html.live-page #app > #live-playback-dock .route-options:not([hidden]){
   display:flex!important;flex-direction:column!important;gap:6px!important;
   width:max-content!important;min-width:0!important;padding:7px!important;
 }
-html.live-page #live-view:not(.sports-view) .route-option-row{
+html.live-page #app > #live-playback-dock .route-option-row{
   display:flex!important;align-items:center!important;gap:0!important;
   width:max-content!important;min-width:0!important;padding:0!important;
   border:0!important;background:transparent!important;
