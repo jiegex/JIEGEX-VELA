@@ -24,7 +24,7 @@ function normalizeChannelName(value){
  let name=String(value||'').trim().replace(/\s+/g,'')
  name=name.replace(/(高清|超清|FHD|HD|4K|备用)$/i,'')
  if(/^CCTV[-_ ]?5\+?$/i.test(name))return name.includes('+')?'CCTV-5+':'CCTV-5'
- const cctv=name.match(/^CCTV[-_ ]?(\d{1,2})$/i);if(cctv)return 'CCTV-'+cctv[1]
+ const cctv=name.match(/^CCTV[-_ ]?(\d{1,2})(\+?)/i);if(cctv)return 'CCTV-'+cctv[1]+(cctv[2]||'')
  if(/^RTHK ?31$/i.test(name)||name==='港台31')return '香港31台'
  if(/^RTHK ?32$/i.test(name)||name==='港台32')return '香港32台'
  if(/^TVB新闻$/i.test(name))return '无线新闻台'
