@@ -86,7 +86,7 @@ try {
     await page.reload({waitUntil:'domcontentloaded'})
     await page.waitForTimeout(300)
     for (const target of pages.slice(1)) {
-      else if(target.name==='shortdrama'){
+      if(target.name==='shortdrama'){
         await page.locator('.floating-dock [data-home-page="影视点播"]').evaluate(el=>el.click())
         await page.locator('[data-catalog-subcategory="短剧"]').click()
       }
