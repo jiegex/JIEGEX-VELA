@@ -138,6 +138,79 @@ async function handleVodSource(request, url, sourceId) {
   }
 }
 
+async function handleVodImage(request, url, sourceId) {
+  const upstreamBase = VOD_UPSTREAMS[sourceId];
+  if (!upstreamBase || !["GET", "HEAD"].includes(request.method)) return vodProxyError("VOD image not found", 404);
+  const rawTarget = url.searchParams.get("url");
+  if (!rawTarget || [...url.searchParams.keys()].some(key => key !== "url")) return vodProxyError("VOD image URL is required", 400);
+  let target;
+  let upstreamOrigin;
+  try {
+    target = new URL(rawTarget);
+    upstreamOrigin = new URL(upstreamBase);
+  } catch { return vodProxyError("Invalid VOD image URL", 400); }
+  const host = target.hostname.toLowerCase();
+  const sourceHost = upstreamOrigin.hostname.toLowerCase();
+  const sameProvider = host === sourceHost || host.endsWith("." + sourceHost);
+  if (!sameProvider || !["http:", "https:"].includes(target.protocol) || target.username || target.password ||
+      (target.port && !["80", "443"].includes(target.port)) || !host || host === "localhost" ||
+      host.endsWith(".localhost") || /^[0-9.]+$/.test(host) || host.includes(":")) {
+    return vodProxyError("VOD image host is outside the audited provider", 403);
+  }
+  const cacheKey = new Request(url.href, { method: "GET" });
+  let cached = null;
+  try { cached = await caches.default.match(cacheKey); } catch {}
+  if (cached) {
+    const headers = new Headers(cached.headers);
+    for (const [key, value] of Object.entries(CORS)) headers.set(key, value);
+    return request.method === "HEAD" ? new Response(null, { status: cached.status, headers }) : new Response(cached.body, { status: cached.status, headers });
+  }
+  try {
+    const fetchOptions = {
+      method: "GET",
+      headers: {
+        "Accept": "image/avif,image/webp,image/apng,image/*;q=0.8,*/*;q=0.1",
+        "User-Agent": "VELA/0.2.0 (+https://vela.jiegex.workers.dev)",
+        "Referer": upstreamOrigin.origin + "/",
+      },
+      signal: AbortSignal.timeout(12000),
+      redirect: "manual",
+    };
+    let response = await fetch(target.href, fetchOptions);
+    if ([301, 302, 303, 307, 308].includes(response.status)) {
+      const location = response.headers.get("Location");
+      if (!location) return vodProxyError("VOD image redirect has no target", 502);
+      const redirected = new URL(location, target);
+      const redirectedHost = redirected.hostname.toLowerCase();
+      if (!["http:", "https:"].includes(redirected.protocol) ||
+          !(redirectedHost === sourceHost || redirectedHost.endsWith("." + sourceHost))) {
+        return vodProxyError("VOD image redirected outside its audited provider", 502);
+      }
+      response = await fetch(redirected.href, { ...fetchOptions, redirect: "error" });
+    }
+    if (!response.ok) return vodProxyError("VOD image temporarily unavailable", 502, { upstreamStatus: response.status });
+    const contentType = (response.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+    if (!/^image\/(?:jpeg|png|webp|gif|avif|bmp)$/.test(contentType)) return vodProxyError("VOD image returned an unsupported content type", 415);
+    const body = await response.arrayBuffer();
+    if (!body.byteLength || body.byteLength > 8_000_000) return vodProxyError("VOD image size is outside the allowed range", 413);
+    const headers = new Headers({
+      ...CORS,
+      "Content-Type": contentType,
+      "Content-Length": String(body.byteLength),
+      "Cache-Control": "public, max-age=86400, s-maxage=604800",
+      "X-Content-Type-Options": "nosniff",
+      "Cross-Origin-Resource-Policy": "cross-origin",
+    });
+    const result = new Response(body, { status: 200, headers });
+    try { await caches.default.put(cacheKey, result.clone()); } catch {}
+    return request.method === "HEAD" ? new Response(null, { status: 200, headers }) : result;
+  } catch (error) {
+    const reason = error instanceof Error ? error.name : "UnknownError";
+    console.error("[vela-vod-image] upstream fetch failed", sourceId, reason, error instanceof Error ? error.message : String(error));
+    return vodProxyError("VOD image request failed", 502, { reason });
+  }
+}
+
 async function handleGoogleOAuth(request, env, pathname) {
   if (request.method !== "POST") return oauthError("Method Not Allowed", 405);
   if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
@@ -219,6 +292,10 @@ export default {
       return textError("Method Not Allowed", 405);
     }
 
+    if (isVelaHost && url.pathname.startsWith("/vod-image/")) {
+      const sourceId = url.pathname.split("/")[2] || "";
+      return handleVodImage(request, url, sourceId);
+    }
     if (isVelaHost && url.pathname.startsWith("/vod-source/")) {
       const sourceId = url.pathname.split("/")[2] || "";
       return handleVodSource(request, url, sourceId);

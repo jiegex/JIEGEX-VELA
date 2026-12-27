@@ -1,7 +1,13 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { BUILTIN_BROWSE_SOURCES, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, gradeVodSource, mergeDuplicateVodItems, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
+import { BUILTIN_BROWSE_SOURCES, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, gradeVodSource, mergeDuplicateVodItems, normalizeVodImageUrl, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
 import sourceCatalog from '../sources/vod.json' with { type: 'json' }
+
+test('VOD poster URLs normalize escaped slashes and encoded ampersands',()=>{
+  assert.equal(normalizeVodImageUrl('https:\\/\\/img.example\\/poster.jpg'), 'https://img.example/poster.jpg')
+  assert.equal(normalizeVodImageUrl('https://img.example/poster.jpg?x=1\\u0026y=2'), 'https://img.example/poster.jpg?x=1&y=2')
+  assert.equal(normalizeVodImageUrl('javascript:alert(1)'), '')
+})
 
 test('CMS V10 categories are read from class and class_list',()=>{
   assert.deepEqual(extractCmsCategories({class:[{type_id:1,type_name:'电影'},{type_id:2,type_name:'短剧'}]}),[
@@ -126,11 +132,11 @@ test('built-in sources are listed first without hiding imported sources',()=>{
   assert.deepEqual(rows.map(row=>row.id),['builtin-a','builtin-b','user-a','user-b'])
 })
 
-test('default VOD wall includes the built-in B source and five public CMS B sources',()=>{
+test('default VOD wall includes the built-in B source and six public CMS B sources',()=>{
   const builtIn=(sourceCatalog.providers||[]).flatMap(provider=>provider.sites||[]).filter(source=>source.api&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.mediaSampleStatus==='byte-range-readable'&&gradeVodSource(source)==='B')
   const publicB=(sourceCatalog.publicCmsApis||[]).filter(source=>source.grade==='B'&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.mediaSampleStatus==='byte-range-readable')
   assert.equal(builtIn.length,1)
-  assert.equal(publicB.length,5)
+  assert.equal(publicB.length,6)
   assert.equal(BUILTIN_BROWSE_SOURCES.length,6)
   assert.equal(new Set(BUILTIN_BROWSE_SOURCES.map(source=>source.upstreamApi)).size,6)
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.api.startsWith('/vod-source/')))
