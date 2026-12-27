@@ -130,7 +130,7 @@ test('LAN NAS live-source reservation stays disabled, empty and local-only', asy
   assert.match(styles, /\.lan-live-source-slot\{[^}]*border:1px solid/s)
 })
 
-test('live guide uses a rectangular multi-column panel and the shared lower-right Dock', async () => {
+test('live guide uses a rectangular single-column panel and the shared lower-right Dock', async () => {
   const [shell, styles] = await Promise.all([read('./main.js'), read('./styles/design-system.css')])
   assert.doesNotMatch(shell, /live-guide-edge/)
   assert.match(styles, /border-radius:24px!important/)
