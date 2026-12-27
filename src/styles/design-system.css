@@ -107,3 +107,7 @@ html.live-page #app > .floating-dock button:hover,html.live-page #app > .floatin
 html.live-page.live-dock-active #app > .floating-dock{bottom:22px!important;left:auto!important;right:22px!important;transform:none!important}
 #app > #live-playback-dock{position:fixed!important;right:22px!important;bottom:22px!important;left:auto!important;transform:none!important;max-width:calc(100vw - 32px)!important;border:1px solid rgba(107,151,159,.22)!important;border-radius:18px!important;background:rgba(247,251,250,.94)!important;color:#234653!important;box-shadow:0 10px 30px rgba(4,18,28,.18)!important;backdrop-filter:blur(18px)!important}
 @media(max-width:760px){html.live-page #app > .floating-dock{right:8px!important;bottom:10px!important;max-width:calc(100vw - 16px)!important}#app > #live-playback-dock{right:8px!important;bottom:10px!important;max-width:calc(100vw - 16px)!important}}
+
+/* Keep the live playback Dock on the same pale-glass surface as the browsing Dock. */
+html.live-page.live-playback #app > #live-playback-dock{border:1px solid rgba(107,151,159,.22)!important;background:rgba(247,251,250,.94)!important;color:#234653!important;box-shadow:0 10px 30px rgba(4,18,28,.18)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
+html.live-page.live-playback #app > #live-playback-dock #live-dock-channel{color:#234653!important}
