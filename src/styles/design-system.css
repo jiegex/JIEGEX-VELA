@@ -120,7 +120,7 @@ html.live-page #app #live-view:not(.sports-view) #live-guide{
   min-height:0!important;margin:0!important;
 }
 #app #live-view #live-sidebar{
-  min-width:0!important;padding:7px 12px 7px 0!important;overflow:visible!important;
+  width:142px!important;min-width:142px!important;box-sizing:border-box!important;padding:7px 12px 7px 0!important;overflow:visible!important;
   border:0!important;border-right:1px solid rgba(76,119,128,.15)!important;background:transparent!important;
 }
 #app #live-view #group-list{
