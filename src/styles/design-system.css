@@ -95,7 +95,7 @@ html.live-page #app #live-view:not(.sports-view) #live-guide{
 }
 #app #live-view .live-guide-edge .sail-edge{
   fill:none!important;stroke:url(#sail-champagne)!important;stroke-width:1.5px!important;
-  stroke-linecap:round!important;stroke-linejoin:round!important;
+  stroke-linecap:round!important;stroke-linejoin:round!important;filter:none!important;
 }
 #app #live-view .live-guide-edge .sail-shoulder-highlight{
   fill:none!important;stroke:url(#sail-shoulder)!important;stroke-width:2px!important;stroke-linecap:round!important;
