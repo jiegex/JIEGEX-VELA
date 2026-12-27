@@ -2799,3 +2799,20 @@ html.live-page.live-playback #live-view:not(.sports-view)::after{content:none!im
  html.live-page #live-view:not(.sports-view) .live-channels{padding-right:clamp(52px,16vw,122px)!important}
  html.live-page #live-view:not(.sports-view) #group-list .group-button{font-size:10px!important;padding:0 7px!important}
 }
+
+
+/* PR #77 compact bottom-anchored guide width correction: preserve the 50vh height, dark sea-blue fill, and single-column six-row channel list. */
+html.live-page #live-view:not(.sports-view) #live-guide,
+html.live-page #live-view:not(.sports-view) .live-guide{
+  width:50vw!important;
+  min-width:300px!important;
+  max-width:50vw!important;
+}
+@media(max-width:760px){
+  html.live-page #live-view:not(.sports-view) #live-guide,
+  html.live-page #live-view:not(.sports-view) .live-guide{
+    width:94vw!important;
+    min-width:0!important;
+    max-width:94vw!important;
+  }
+}
