@@ -102,7 +102,7 @@ test("live entry resumes the last local channel and falls back to CCTV-1", () =>
   assert.ok(web.includes("maybeStartDefaultLive();return"));
 });
 
-test("live guide uses a rectangular multi-column sea-mist surface", async () => {
+test("live guide uses a rectangular single-column sea-mist surface", async () => {
   assert.ok(style.includes("width:max-content!important;"));
   assert.ok(style.includes("min-width:0!important;"));
   assert.ok(style.includes("#live-view #refresh-live{"));
@@ -149,7 +149,7 @@ test("TV live keeps full category names and single-column channel rows", async (
   assert.match(style, /\.group-button\.selected::after/);
   assert.match(style, /\.group-button:focus-visible/);
   const design=await readText('./styles/design-system.css');
-  assert.ok(design.includes('grid-template-columns:repeat(3,minmax(0,1fr))!important'));
+  assert.ok(design.includes('grid-template-columns:minmax(0,1fr)!important'));
   assert.ok(design.includes('white-space:normal!important'));
   assert.match(style, /vector-effect:non-scaling-stroke/);
   assert.match(web, /list\.scrollTo\(\{top:Math\.max\(0,list\.scrollTop\+rowRect\.top/);
@@ -183,7 +183,7 @@ test("manual VOD line changes preserve the selected episode and playback positio
 
 test("TV channel cards wrap readable names inside the responsive grid", async () => {
   const design=await readText('./styles/design-system.css');
-  assert.ok(design.includes('grid-template-columns:repeat(3,minmax(0,1fr))!important'));
+  assert.ok(design.includes('grid-template-columns:minmax(0,1fr)!important'));
   assert.ok(design.includes('overflow-wrap:anywhere!important'));
   assert.ok(design.includes('white-space:normal!important'));
   assert.doesNotMatch(web, /live-guide-edge/);
