@@ -2362,7 +2362,7 @@ html.live-page #app #floating-dock{
   transform:none!important;
   display:grid!important;
   grid-template-columns:repeat(6,minmax(0,1fr))!important;
-  width:clamp(410px,24vw,470px)!important;
+  width:clamp(360px,20vw,390px)!important;
   max-width:calc(100vw - 32px)!important;
   box-sizing:border-box!important;
   gap:4px!important;
