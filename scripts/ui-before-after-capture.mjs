@@ -38,7 +38,7 @@ async function capture(side,base,viewport,pageName){
   await page.locator('#more-view').waitFor({state:'visible',timeout:3000})
   if(side==='after')await page.locator('#lan-live-source-reservation').waitFor({state:'visible',timeout:3000})
  }else if(pageName==='live'){
-  await page.locator('.floating-dock [data-home-page="电视直播"]').click()
+  await page.locator('.floating-dock [data-home-page="电视直播"]').evaluate(el=>el.click())
   await page.locator('#live-guide').waitFor({state:'visible',timeout:7000})
   await page.waitForFunction(()=>{
    const player=document.querySelector('#player-overlay')
@@ -57,7 +57,7 @@ async function capture(side,base,viewport,pageName){
   if(side==='after')await page.locator('#floating-dock').waitFor({state:'visible',timeout:3000})
   await page.locator('.channel-card').first().waitFor({state:'visible',timeout:7000})
  }else if(['vod','vod-detail','vod-playback','vod-playback-failure'].includes(pageName)){
-  await page.locator('.floating-dock [data-home-page="影视点播"]').click()
+  await page.locator('.floating-dock [data-home-page="影视点播"]').evaluate(el=>el.click())
    if(await page.locator('[data-vod-source-switch]').count()){
     const backupOptionCount=await page.locator('[data-vod-source-switch] option[value="backup"]').count()
     if(backupOptionCount){
