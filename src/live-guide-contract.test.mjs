@@ -95,7 +95,7 @@ test("three primary destinations and the Family Cloud Harbor label stay consiste
 });
 
 test("live entry resumes the last local channel and falls back to CCTV-1", () => {
-  assert.ok(web.includes("liveAutoStartPending=true;loadLive(false,false);openLiveGuide()"));
+  assert.ok(web.includes("liveAutoStartPending=true;loadLive(false);openLiveGuide()"));
   assert.ok(web.includes("const lastLive=history.find(row=>row.kind==='live'&&row.title)"));
   assert.ok(web.includes("const remembered=lastLive?channels.find(channel=>channel.name===lastLive.title):null"));
   assert.ok(web.includes("const cctvOne=channels.find(channel=>/^CCTV-1$/i.test(channel.name))"));

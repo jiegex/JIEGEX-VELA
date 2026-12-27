@@ -220,7 +220,7 @@ async function page(p){
   })
  }
  
- if(p==='电视直播'){liveAutoStartPending=true;loadLive(false,false);openLiveGuide()}
+ if(p==='电视直播'){liveAutoStartPending=true;loadLive(false);openLiveGuide()}
  if(p==='首页')renderHomeResumeShelf()
  
 
