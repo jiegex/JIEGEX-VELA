@@ -112,3 +112,30 @@ html.live-page.live-dock-active #app > .floating-dock{bottom:22px!important;left
 /* Keep the live playback Dock on the same pale-glass surface as the browsing Dock. */
 html.live-page.live-playback #app > #live-playback-dock{border:1px solid rgba(107,151,159,.22)!important;background:rgba(247,251,250,.94)!important;color:#234653!important;box-shadow:0 10px 30px rgba(4,18,28,.18)!important;backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important}
 html.live-page.live-playback #app > #live-playback-dock #live-dock-channel{color:#234653!important}
+
+
+/* PR #90 finishing pass: balanced 16:9 guide width and real station-logo presentation. */
+html.live-page #app #live-view #live-guide{
+  width:clamp(620px,48vw,920px)!important;
+  min-width:min(620px,94vw)!important;
+  max-width:94vw!important;
+}
+#app #live-view .channel-logo{
+  display:grid!important;place-items:center!important;
+  background:rgba(255,255,255,.96)!important;
+  border:1px solid rgba(78,119,129,.13)!important;
+  overflow:hidden!important;
+}
+#app #live-view .channel-logo img{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:center!important;
+}
+#app #live-view .channel-logo.has-logo .logo-fallback{display:none!important}
+#app #live-view .channel-logo:not(.has-logo) .logo-fallback{
+  display:grid!important;place-items:center!important;
+}
+@media(max-width:760px){
+  html.live-page #app #live-view #live-guide{
+    width:94vw!important;min-width:0!important;max-width:94vw!important;
+  }
+}
