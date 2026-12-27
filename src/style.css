@@ -2352,3 +2352,28 @@ html.playback-vod #app > .floating-dock{display:none!important}
     box-sizing: border-box !important;
   }
 }
+
+
+/* PR #90 final cascade layer: keep the six-item browsing Dock aligned with the guide. */
+html.live-page #app #floating-dock{
+  left:clamp(28px,4vw,76px)!important;
+  right:auto!important;
+  bottom:24px!important;
+  transform:none!important;
+  display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;
+  width:clamp(410px,24vw,470px)!important;
+  max-width:calc(100vw - 32px)!important;
+  box-sizing:border-box!important;
+  gap:4px!important;
+  padding:9px 10px!important;
+}
+html.live-page #app #floating-dock button{
+  display:flex!important;flex-direction:column!important;
+  align-items:center!important;justify-content:center!important;
+  min-width:0!important;min-height:48px!important;
+  padding:4px 2px!important;gap:3px!important;
+}
+@media(max-width:760px){
+  html.live-page #app #floating-dock{left:3vw!important;right:auto!important;bottom:10px!important;width:94vw!important;max-width:94vw!important}
+}
