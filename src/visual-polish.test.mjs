@@ -20,7 +20,8 @@ test('live guide is rectangular and channel grid fills the panel', async () => {
 test('VOD browse wall uses exactly five public B sources plus one built-in B source',async()=>{
  const [catalog,tests]=await Promise.all([read('./vod-catalog.js'),read('./vod-catalog.test.mjs')])
  assert.match(catalog,/five public CMS B sources audited on current main/)
- assert.doesNotMatch(catalog,/hongniu/)
+ assert.match(catalog,/if\(url\.hostname==='www\.hongniuzy2\.com'\)return 'hongniu'/)
+ assert.match(tests,/Red Bull keeps its dedicated proxy mapping but remains C-grade/)
  assert.match(tests,/publicB.length,5/)
  assert.match(tests,/BUILTIN_BROWSE_SOURCES.length,6/)
 })
