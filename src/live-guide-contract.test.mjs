@@ -80,17 +80,16 @@ test("the approved VELA sail brand is retained while live playback stays waterma
   assert.doesNotMatch(web, /<span class="brand-mark">V<\/span>/);
 });
 
-test("three primary destinations and the Family Cloud Harbor label stay consistent", () => {
-  assert.ok(web.includes("const pages = [['电视直播','◫'],['影视点播','▱'],['家庭云港','▣']]"));
+test("six primary Dock destinations stay consistent without duplicate top navigation", () => {
   const dockStart = web.indexOf('<nav class="floating-dock"');
   const dockEnd = web.indexOf('</nav>', dockStart);
   const primaryDock = dockStart >= 0 && dockEnd > dockStart ? web.slice(dockStart, dockEnd) : '';
   assert.ok(primaryDock, 'The primary Dock must exist as a dedicated navigation element');
-  assert.deepEqual([...primaryDock.matchAll(/<button data-home-page="([^"]+)"/g)].map(match => match[1]), ['电视直播','影视点播','家庭云港']);
-  assert.doesNotMatch(primaryDock, /data-home-page="(短剧|YouTube|KTV)"/);
+  assert.deepEqual([...primaryDock.matchAll(/<button data-home-page="([^"]+)"/g)].map(match => match[1]), ['电视直播','影视点播','家庭云港','短剧','YouTube','KTV']);
   assert.ok(web.includes('data-home-page="家庭云港"><svg'));
-  assert.ok(web.includes('data-extension-page="YouTube"'));
-  assert.ok(web.includes('data-extension-page="KTV"'));
+  assert.ok(web.includes('data-home-page="短剧"><svg'));
+  assert.ok(web.includes('data-home-page="YouTube"><svg'));
+  assert.ok(web.includes('data-home-page="KTV"><svg'));
   for (const category of ['精选','电影','电视剧','综艺','动漫','短剧']) assert.ok(web.includes('data-catalog-subcategory="'+category+'"'));
   assert.doesNotMatch(web,/data-catalog-subcategory="戏曲"/);
 });
@@ -112,8 +111,8 @@ test("live guide uses a rectangular multi-column sea-mist surface", async () => 
   assert.ok(style.includes("stroke-width:1px!important;"));
   const design=await readText('./styles/design-system.css');
   assert.ok(design.includes('border-radius:24px!important'));
-  assert.ok(design.includes('grid-template-columns:repeat(3,minmax(0,1fr))!important'));
-  assert.ok(design.includes('grid-template-columns:repeat(2,minmax(0,1fr))!important'));
+  assert.ok(design.includes('grid-template-columns:minmax(0,1fr)!important'));
+  assert.ok(design.includes('grid-template-columns:minmax(0,1fr)!important'));
   assert.ok(!web.includes('live-guide-edge'));
 
   assert.ok(style.includes('font-family:"Inter","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif!important'));
@@ -141,7 +140,7 @@ test("VOD catalogue disables JAR-backed guards and rechecks legacy source candid
 });
 
 
-test("TV live keeps full category names and responsive multi-column channel cards", async () => {
+test("TV live keeps full category names and single-column channel rows", async () => {
   assert.match(web, /\['体育频道','体育频道'\],\['赛事','赛事直播'\]/);
   assert.ok(!web.includes("groupShortLabels[g[0]]"));
   assert.doesNotMatch(web, /sportsPage|sportsGroups|sportsCategory|isSportsChannel/);
