@@ -126,14 +126,15 @@ test('built-in sources are listed first without hiding imported sources',()=>{
   assert.deepEqual(rows.map(row=>row.id),['builtin-a','builtin-b','user-a','user-b'])
 })
 
-test('default VOD wall includes the built-in B source and five public CMS B sources',()=>{
+test('default VOD wall includes one built-in B source and five public CMS B sources',()=>{
   const builtIn=(sourceCatalog.providers||[]).flatMap(provider=>provider.sites||[]).filter(source=>source.api&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.mediaSampleStatus==='byte-range-readable'&&gradeVodSource(source)==='B')
   const publicB=(sourceCatalog.publicCmsApis||[]).filter(source=>source.grade==='B'&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.mediaSampleStatus==='byte-range-readable')
   assert.equal(builtIn.length,1)
-  assert.equal(publicB.length,5)
-  assert.equal(BUILTIN_BROWSE_SOURCES.length,6)
-  assert.equal(new Set(BUILTIN_BROWSE_SOURCES.map(source=>source.upstreamApi)).size,6)
+  assert.equal(publicB.length,6)
+  assert.equal(BUILTIN_BROWSE_SOURCES.length,7)
+  assert.equal(new Set(BUILTIN_BROWSE_SOURCES.map(source=>source.upstreamApi)).size,7)
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.api.startsWith('/vod-source/')))
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.grade==='B'&&source.firstFrameStatus==='pending-local-device'&&source.browseOnly===true))
+  assert.ok(!BUILTIN_BROWSE_SOURCES.some(source=>source.upstreamApi.includes('hongniuzy2.com')),'Red Bull remains C-grade and excluded from B wall')
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.upstreamApi.startsWith('https://')))
 })

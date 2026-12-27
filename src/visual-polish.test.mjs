@@ -5,24 +5,33 @@ import { createEmptyLanLiveSourceConfig, LAN_LIVE_SOURCE_CONFIG_KEY } from './la
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8')
 
-test('compact live guide keeps a broad convex sail and crisp prompt text', async () => {
-  const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
-  assert.match(shell, /viewBox="0 0 48 1000"/)
-  assert.equal((shell.match(/C40 130 48 300 45 500 C42 700 34 870 0 1000/g) || []).length, 3)
-  assert.match(styles, /#live-view \.live-empty\{color:rgba\(248,250,252,\.97\)!important;text-shadow:none!important/)
-  assert.match(styles, /#live-view \.live-guide-edge\{right:-44px!important;width:44px!important\}/)
-  assert.match(styles, /stroke:url\(#sail-champagne\)!important;stroke-width:1px!important/)
+test('compact live guide uses a scalable sail and browser-rendered layout acceptance', async () => {
+  const [shell, styles, design, audit] = await Promise.all([read('./main.js'), read('./style.css'), read('./styles/design-system.css'), read('../scripts/ui-visual-audit.mjs')])
+  assert.match(shell, /<svg class="live-guide-edge" viewBox="0 0 100 100" preserveAspectRatio="none"/)
+  assert.match(shell, /class="sail-fill"/)
+  assert.match(shell, /class="sail-edge"/)
+  assert.match(design, /grid-template-columns:[^;]*minmax\(0,1fr\)!important/)
+  assert.match(design, /grid-auto-rows:clamp\(60px,6\.2vh,68px\)!important/)
+  assert.match(design, /overflow-y:auto!important/)
+  assert.match(design, /scrollbar-width:none!important/)
+  assert.match(design, /object-fit:contain!important/)
+  assert.match(audit, /getBoundingClientRect\(\).*visibleRows/s)
+  assert.match(audit, /scrollHeight>gridStyle\.clientHeight/)
+  assert.match(audit, /five approved categories/)
+  assert.match(audit, /TV channel names must wrap naturally without clipping or ellipsis/)
+  assert.match(audit, /Channel logos must remain fully visible without stretching/)
+  assert.doesNotMatch(styles, /viewBox="0 0 48 1000"/)
 })
 
-test('VOD opens a real six-source poster wall without exposing internal source grades', async () => {
+test('VOD opens a real seven-source poster wall without exposing internal source grades', async () => {
   const [styles, catalog] = await Promise.all([read('./style.css'), read('./vod-catalog.js')])
   assert.match(styles, /#catalog-content \.vod-source-actions button\{[^}]*color:#173f50!important/s)
   assert.match(styles, /#catalog-content \.vod-search-box[^}]*border:1px solid rgba\(48,91,106,\.62\)!important/s)
-  assert.match(catalog, /Default VOD wall: one built-in B source plus all five public CMS B sources/)
+  assert.match(catalog, /Default VOD wall: one built-in B source plus all six public CMS B sources/)
   assert.match(catalog, /sourceCatalog\.publicCmsApis/)
   const mount = catalog.slice(catalog.indexOf('export function mountVodCatalog'))
   assert.doesNotMatch(mount, /data-vod-source-health|renderSourceHealthPanel|当前暂无 A 级实测可播片源|B 级备用候选/)
-  assert.doesNotMatch(catalog, /daily-catalog\\.json|renderDailyCatalogWall|播放待验证/)
+  assert.doesNotMatch(catalog, /daily-catalog\.json|renderDailyCatalogWall|播放待验证/)
   assert.doesNotMatch(catalog, /内置免 JAR、免 Cookie.*HTTP 状态：未测/)
 })
 
