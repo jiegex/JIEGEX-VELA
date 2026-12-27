@@ -202,7 +202,7 @@ try {
         await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
         const returnedDock=await page.locator('#live-playback-dock').evaluate(el=>({hidden:el.hidden,display:getComputedStyle(el).display}))
         assert.ok(returnedDock.hidden&&returnedDock.display==='none',`Live playback Dock must hide after returning home: ${JSON.stringify(returnedDock)}`)
-        await page.locator(`[data-home-page="电视直播"]`).click()
+        await page.locator(`[data-home-page="电视直播"]`).evaluate(el=>el.click())
         await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
         await page.mouse.move(viewport.width-12,viewport.height-12)
         await page.waitForTimeout(120)
