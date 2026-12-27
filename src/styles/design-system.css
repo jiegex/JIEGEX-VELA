@@ -346,3 +346,6 @@ html.live-page #app > .floating-dock button:focus-visible{
     width:94vw!important;max-width:94vw!important;
   }
 }
+
+/* Preserve the native hidden contract despite the flex-based guide shell. */
+html.live-page #app #live-view #live-guide[hidden]{display:none!important}
