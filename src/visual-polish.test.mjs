@@ -11,6 +11,7 @@ test('live guide is rectangular and channel grid fills the panel', async () => {
  assert.doesNotMatch(shell,/data-home-page="体育赛事"/)
  assert.match(design,/border-radius:24px!important/)
  assert.match(design,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/)
+ assert.match(design,/#app #live-view \.live-channels\{display:block!important;position:relative!important;flex:1 1 auto!important;width:100%!important/)
  assert.match(design,/overflow-y:auto!important/)
  assert.match(design,/#catalog-content \.vod-import-panel header b\{color:#173f50!important\}/)
  assert.match(design,/#catalog-content \.vod-import-panel \.vod-import-fields label\{color:#315866!important\}/)
