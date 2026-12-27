@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-26T08:46:58.475429+00:00",
+  "generatedAt": "2026-12-27T08:58:32.720363+00:00",
   "sourcePolicy": "public-no-key; empty means upstream unavailable",
   "sources": {
     "movies": "Cinemeta public top catalogue",
@@ -110,7 +110,7 @@
         "id": "tt34385689",
         "title": "Paper Tiger",
         "poster": "https://images.metahub.space/poster/small/tt34385689/img",
-        "rating": "6.9",
+        "rating": "7.0",
         "year": "2026",
         "overview": "Two brothers pursue the American Dream but get entangled in a dangerous Russian mafia scheme that terrorizes their family, testing their bond as betrayal becomes possible."
       },
@@ -177,14 +177,6 @@
         "rating": "8.2",
         "year": "1988",
         "overview": "A New York City cop tries to save his wife and several others taken hostage by terrorists during a Christmas party in a Los Angeles skyscraper."
-      },
-      {
-        "id": "tt37969426",
-        "title": "The Muppet Show",
-        "poster": "https://images.metahub.space/poster/small/tt37969426/img",
-        "rating": "8.0",
-        "year": "2026",
-        "overview": "Kermit and friends return in a modern take on their classic variety show format, mixing nostalgic charm with new comedy bits while staying true to the Muppets' timeless spirit."
       },
       {
         "id": "tt0170016",
@@ -409,6 +401,14 @@
         "rating": "8.9",
         "year": "2001",
         "overview": "A meek Hobbit from the Shire and eight companions set out on a journey to destroy the powerful One Ring and save Middle-earth from the Dark Lord Sauron."
+      },
+      {
+        "id": "tt34374553",
+        "title": "Victorian Psycho",
+        "poster": "https://images.metahub.space/poster/small/tt34374553/img",
+        "rating": "6.1",
+        "year": "2026",
+        "overview": "In 1858, an eccentric young governess, Winifred Notty, arrives at the remote gothic manor Ensor House. As Winifred assimilates, staff begin to inexplicably disappear, and the owners wonder if something is amiss about this new gove..."
       }
     ],
     "电视剧": [
@@ -629,6 +629,14 @@
         "overview": "Vision is faced with many challenges while trying to regain his memory and humanity."
       },
       {
+        "id": "tt36634761",
+        "title": "Unaccustomed Earth",
+        "poster": "https://images.metahub.space/poster/small/tt36634761/img",
+        "rating": "",
+        "year": "2026",
+        "overview": "In an affluent Indian-American enclave of Cambridge, a hidden romance resurfaces, sending shockwaves through the close community and testing cultural bonds, loyalties, and long-held traditions."
+      },
+      {
         "id": "tt27497448",
         "title": "A Knight of the Seven Kingdoms",
         "poster": "https://images.metahub.space/poster/small/tt27497448/img",
@@ -803,25 +811,9 @@
         "rating": "9.1",
         "year": "2017",
         "overview": "The Chosen is a historical drama based on the life of Jesus and those who knew him. Set against the backdrop of Roman oppression in first-century Israel, the series shares an authentic look at Jesus' revolutionary life and teachings."
-      },
-      {
-        "id": "tt0386676",
-        "title": "The Office",
-        "poster": "https://images.metahub.space/poster/small/tt0386676/img",
-        "rating": "9.0",
-        "year": "2005",
-        "overview": "A mockumentary on a group of typical office workers, where the workday consists of ego clashes, inappropriate behavior, tedium and romance."
       }
     ],
     "综艺": [
-      {
-        "id": "tt9817298",
-        "title": "Selling Sunset",
-        "poster": "https://images.metahub.space/poster/small/tt9817298/img",
-        "rating": "6.5",
-        "year": "2019",
-        "overview": "The elite real estate brokers at The Oppenheim Group sell the luxe life to affluent buyers in LA. The drama ramps up when a new agent joins the team."
-      },
       {
         "id": "tt0239195",
         "title": "Survivor",
@@ -861,6 +853,14 @@
         "rating": "8.3",
         "year": "2023",
         "overview": "In this competition of intelligence, contestants face off in games of wit and strategy to be crowned winner and go home with the ultimate prize."
+      },
+      {
+        "id": "tt9817298",
+        "title": "Selling Sunset",
+        "poster": "https://images.metahub.space/poster/small/tt9817298/img",
+        "rating": "6.5",
+        "year": "2019",
+        "overview": "The elite real estate brokers at The Oppenheim Group sell the luxe life to affluent buyers in LA. The drama ramps up when a new agent joins the team."
       },
       {
         "id": "tt1628033",
@@ -927,6 +927,14 @@
         "overview": "Body Cam features the actual footage of the daily activities of law enforcement officers throughout the country. The video is combined with firsthand accounts to provide insight into the dangerous situations that officers encounte..."
       },
       {
+        "id": "tt1785123",
+        "title": "Storage Wars",
+        "poster": "https://images.metahub.space/poster/small/tt1785123/img",
+        "rating": "6.3",
+        "year": "2010",
+        "overview": "The same folks gather at the sales of storage units that have been abandoned by their renters. Having no clue what's inside, there are just enough instances where the buyers hit pay dirt to keep them, as well as the TV audience, a..."
+      },
+      {
         "id": "tt32491422",
         "title": "Million Dollar Secret",
         "poster": "https://images.metahub.space/poster/small/tt32491422/img",
@@ -949,14 +957,6 @@
         "rating": "8.6",
         "year": "2004",
         "overview": "Ewan McGregor and Charley Boorman embark on a grueling quest to motorbike from London to New York. Going east through Europe, Asia and then to Alaska, they experience different cultures and have to overcome the elements and advers..."
-      },
-      {
-        "id": "tt4305162",
-        "title": "Expedition Unknown",
-        "poster": "https://images.metahub.space/poster/small/tt4305162/img",
-        "rating": "8.2",
-        "year": "2015",
-        "overview": "An archeologist travels around the world looking for unknown and missing artifacts from throughout time."
       },
       {
         "id": "tt0285335",
@@ -989,14 +989,6 @@
         "rating": "7.6",
         "year": "2024",
         "overview": "81 contestants stand on 81 squares on a massive game show floor, competing for a whopping grand prize."
-      },
-      {
-        "id": "tt1800864",
-        "title": "Gold Rush",
-        "poster": "https://images.metahub.space/poster/small/tt1800864/img",
-        "rating": "7.3",
-        "year": "2010",
-        "overview": "A reality TV show that follows crews mining the gold placer deposits of the Yukon Territory."
       },
       {
         "id": "tt0163507",
@@ -1037,14 +1029,6 @@
         "rating": "7.3",
         "year": "2024",
         "overview": "Pairs of professional bakers compete to create spellbinding edible showpieces on the sets where the Harry Potter films were made."
-      },
-      {
-        "id": "tt1785123",
-        "title": "Storage Wars",
-        "poster": "https://images.metahub.space/poster/small/tt1785123/img",
-        "rating": "6.3",
-        "year": "2010",
-        "overview": "The same folks gather at the sales of storage units that have been abandoned by their renters. Having no clue what's inside, there are just enough instances where the buyers hit pay dirt to keep them, as well as the TV audience, a..."
       },
       {
         "id": "tt19037550",
@@ -1117,6 +1101,22 @@
         "rating": "6.7",
         "year": "2024",
         "overview": "Six golden singles learn the new rules of modern romance as they set out to find love and rediscover themselves in this heartfelt reality series."
+      },
+      {
+        "id": "tt9581768",
+        "title": "The Circle",
+        "poster": "https://images.metahub.space/poster/small/tt9581768/img",
+        "rating": "7.2",
+        "year": "2020",
+        "overview": "Players start off isolated in an apartment, and with their online interactions as their only means of any communication. The players use a social media platform called \"The Circle\"."
+      },
+      {
+        "id": "tt4116046",
+        "title": "24 Hours in Police Custody",
+        "poster": "https://images.metahub.space/poster/small/tt4116046/img",
+        "rating": "8.4",
+        "year": "2014",
+        "overview": "Cameras follow Bedfordshire Police over a 24 hour period as they respond to emergencies, investigate crimes, arrest suspects and battle against the clock."
       },
       {
         "id": "tt34877015",
@@ -1281,20 +1281,20 @@
         "overview": "Sin Yeong-U (a.k.a. Grid), an unlucky man in life and a low-level player in the popular VR game “Satisfy,” finds a powerful item that earns him a rare legendary class title: “Pagma’s Successor.” He’s now a skilled blacksmith who can forge unique weapons and equip the game’s most powerful gear. Grid resolves to use his new abilities to achieve fame and fortune, but as his very existence begins to stir up trouble in Satisfy, he realizes that life as a legend may be more than he bargained for….\n\n(Source: Tapas, edited)"
       },
       {
+        "id": "49877",
+        "title": "Seitokai ni mo Ana wa Aru!",
+        "poster": "https://kitsu-production-media.s3.us-west-002.backblazeb2.com/anime/49877/poster_image/4850b0a42082f0554af1dd38bf4e7bfe.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=002d6013655cdc00000000003%2F20261227%2Fus-west-002%2Fs3%2Faws4_request&X-Amz-Date=20261227T085830Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=eee0ddc6da0d01c2e8ebcf723d276c23ce86971e35567abad0d533c04c755666",
+        "rating": "7.9",
+        "year": "2026",
+        "overview": "This is Fujinasu Academy, a private high school with top-achieving students located on the outskirts of town.\nHigh School 1st-Year Ume Mizunoe has excellent grades in Japanese language class and has received multiple literary awards. However, his terrible grades in the sciences are affecting his ability to move up a grade. To avoid repeating a year, he becomes a member of the student council to improve his academic standing.\n\nHowever, in the student council, he meets the charismatic yet sullen student council president Kotobuki Hisako, and the scary yet kind and refined treasurer, Arisu Terui. Other members include a cheeky and cute boy, Tan Otori, and Komaro Michinoku, the admin who's like a small abandoned cat. This is the start of a slapstick, heartful, rom-com about a busy student council full of cute, mismatched, and quirky students!\n\n(Source: Even the Student Council Has Its Holes! Official Site)"
+      },
+      {
         "id": "11614",
         "title": "Kimi no Na wa.",
         "poster": "https://media.kitsu.app/anime/poster_images/11614/large.jpg",
         "rating": "8.3",
         "year": "2016",
         "overview": "From director Makoto Shinkai, the innovative mind behind Voices of a Distant Star and 5 Centimeters Per Second, comes a beautiful masterpiece about time, the thread of fate, and the hearts of two young souls.\n\nThe day the stars fell, two lives changed forever. High schoolers Mitsuha and Taki are complete strangers living separate lives. But one night, they suddenly switch places. Mitsuha wakes up in Taki’s body, and he in hers. This bizarre occurrence continues to happen randomly, and the two must adjust their lives around each other. Yet, somehow, it works. They build a connection and communicate by leaving notes, messages, and more importantly, an imprint.\n\nWhen a dazzling comet lights up the night’s sky, it dawns on them. They want something more from this connection—a chance to meet, an opportunity to truly know each other. Tugging at the string of fate, they try to find a way to each other. But distance isn’t the only thing keeping them apart. Is their bond strong enough to face the cruel irony of time? Or is their meeting nothing more than a wish upon the stars?\n\n(Source: FUNimation Films)"
-      },
-      {
-        "id": "6448",
-        "title": "Hunter x Hunter (2011)",
-        "poster": "https://media.kitsu.app/anime/poster_images/6448/large.jpg",
-        "rating": "8.4",
-        "year": "2011",
-        "overview": "Hunter x Hunter is set in a world where Hunters exist to perform all manner of dangerous tasks like capturing criminals and bravely searching for lost treasures in uncharted territories. Twelve-year-old Gon Freecss is determined to become the best Hunter possible in hopes of finding his father, who was a Hunter himself and had long ago abandoned his young son. However, Gon soon realizes the path to achieving his goals is far more challenging than he could have ever imagined.\n\nAlong the way to becoming an official Hunter, Gon befriends the lively doctor-in-training Leorio, vengeful Kurapika, and rebellious ex-assassin Killua. To attain their own goals and desires, together the four of them take the Hunter Exam, notorious for its low success rate and high probability of death. Throughout their journey, Gon and his friends embark on an adventure that puts them through many hardships and struggles. They will meet a plethora of monsters, creatures, and characters—all while learning what being a Hunter truly means.\n\n(Source: MAL Rewrite)"
       }
     ],
     "短剧": [
@@ -1387,12 +1387,12 @@
         "overview": "A New York City grad student moonlighting as a dominatrix enlists her gay BFF from high school to be her assistant."
       },
       {
-        "id": "tt36985473",
-        "title": "The Wonderfully Weird World of Gumball",
-        "poster": "https://images.metahub.space/poster/small/tt36985473/img",
-        "rating": "8.5",
-        "year": "2025",
-        "overview": "In Elmore, reality bends and family life gets weird. Gumball pulls Darwin, Anais, and the whole town into adventures - from fighting evil fast food to dealing with an AI crushing on his mom. The show's so wild, it needed a new name."
+        "id": "tt12597800",
+        "title": "Home Movie: The Princess Bride",
+        "poster": "https://live.metahub.space/poster/small/tt12597800/img",
+        "rating": "7.8",
+        "year": "2020",
+        "overview": "Serialized remake of 'The Princess Bride' told in short chapters featuring celebrities at home during quarantine."
       },
       {
         "id": "tt20723374",
@@ -1411,6 +1411,14 @@
         "overview": "Musicians Matt and Jay attempt to achieve their dream of playing at a small Toronto venue, the Rivoli, through a series of various schemes and publicity stunts."
       },
       {
+        "id": "tt1325113",
+        "title": "Childrens Hospital",
+        "poster": "https://images.metahub.space/poster/small/tt1325113/img",
+        "rating": "7.8",
+        "year": "2008",
+        "overview": "Explores the emotional struggles and sexual politics of a group of doctors charged with healthy libidos. Their dedication to their personal lives is relentless, interrupted only by the occasional need to treat sick children."
+      },
+      {
         "id": "tt10580064",
         "title": "Most Dangerous Game",
         "poster": "https://images.metahub.space/poster/small/tt10580064/img",
@@ -1427,14 +1435,6 @@
         "overview": "Lincoln Loud is an eleven-year-old boy who lives with ten sisters. With the help of his right-hand man Clyde, Lincoln finds new ways to survive in such a large family every day."
       },
       {
-        "id": "tt12597800",
-        "title": "Home Movie: The Princess Bride",
-        "poster": "https://live.metahub.space/poster/small/tt12597800/img",
-        "rating": "7.8",
-        "year": "2020",
-        "overview": "Serialized remake of 'The Princess Bride' told in short chapters featuring celebrities at home during quarantine."
-      },
-      {
         "id": "tt36414431",
         "title": "Star Wars: Tales of the Underworld",
         "poster": "https://images.metahub.space/poster/small/tt36414431/img",
@@ -1443,12 +1443,12 @@
         "overview": "Follows the galaxy's criminal underworld. Asajj Ventress, a former assassin, flees with a new ally, while Cad Bane confronts his past when meeting an old friend turned Marshal."
       },
       {
-        "id": "tt1325113",
-        "title": "Childrens Hospital",
-        "poster": "https://images.metahub.space/poster/small/tt1325113/img",
-        "rating": "7.8",
-        "year": "2008",
-        "overview": "Explores the emotional struggles and sexual politics of a group of doctors charged with healthy libidos. Their dedication to their personal lives is relentless, interrupted only by the occasional need to treat sick children."
+        "id": "tt36985473",
+        "title": "The Wonderfully Weird World of Gumball",
+        "poster": "https://images.metahub.space/poster/small/tt36985473/img",
+        "rating": "8.5",
+        "year": "2025",
+        "overview": "In Elmore, reality bends and family life gets weird. Gumball pulls Darwin, Anais, and the whole town into adventures - from fighting evil fast food to dealing with an AI crushing on his mom. The show's so wild, it needed a new name."
       },
       {
         "id": "tt13650480",
