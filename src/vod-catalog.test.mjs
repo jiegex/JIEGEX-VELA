@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { BUILTIN_BROWSE_SOURCES, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, gradeVodSource, mergeDuplicateVodItems, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
+import { BUILTIN_BROWSE_SOURCES, auditedVodProxyId, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, gradeVodSource, mergeDuplicateVodItems, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
 import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 
 test('CMS V10 categories are read from class and class_list',()=>{
@@ -124,6 +124,15 @@ test('UZ compatibility filter isolates JAR, remote JS, auth and cookie entries w
 test('built-in sources are listed first without hiding imported sources',()=>{
   const rows=combineSourceOptions([{id:'builtin-a',builtin:true},{id:'builtin-b',builtin:true}],[{id:'user-a'},{id:'user-b'}])
   assert.deepEqual(rows.map(row=>row.id),['builtin-a','builtin-b','user-a','user-b'])
+})
+
+test('Red Bull keeps its dedicated proxy mapping but remains C-grade and outside the B wall',()=>{
+  const redBull=sourceCatalog.publicCmsApis.find(source=>source.name==='红牛')
+  assert.ok(redBull)
+  assert.equal(redBull.grade,'C')
+  assert.equal(gradeVodSource(redBull),'C')
+  assert.equal(auditedVodProxyId(redBull.api),'hongniu')
+  assert.ok(!BUILTIN_BROWSE_SOURCES.some(source=>source.upstreamApi===redBull.api))
 })
 
 test('default VOD wall includes one built-in B source and five public CMS B sources',()=>{

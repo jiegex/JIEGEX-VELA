@@ -23,8 +23,9 @@ export const BUILTIN_DEFAULT_SOURCES = verifiedBuiltinRows.map(source => ({id:'b
 
 // Default VOD wall: one built-in B source plus five public CMS B sources audited on current main.
 // A byte-readable sample is enough to browse honestly, never to claim first-frame verification.
-function auditedVodProxyId(api) {
+export function auditedVodProxyId(api) {
   const url=new URL(api)
+  if(url.hostname==='www.hongniuzy2.com')return 'hongniu'
   if(url.hostname==='360zy.com'&&url.pathname.includes('/seaxml/'))return '360'
   if(url.hostname==='caiji.moduapi.cc')return 'modu'
   if(url.hostname==='cj.rycjapi.com')return 'ruyi'
