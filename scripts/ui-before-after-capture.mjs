@@ -56,10 +56,6 @@ async function capture(side,base,viewport,pageName){
   await page.locator('#live-guide').waitFor({state:'visible',timeout:5000})
   if(side==='after')await page.locator('#floating-dock').waitFor({state:'visible',timeout:3000})
   await page.locator('.channel-card').first().waitFor({state:'visible',timeout:7000})
- }else if(pageName==='sports'){
-   await page.locator('.nav-item[data-page="体育赛事"]').evaluate(el=>el.click())
-  await page.locator('#live-guide').waitFor({state:'visible',timeout:7000})
-  await page.locator('.channel-card').first().waitFor({state:'visible',timeout:7000})
  }else if(['vod','vod-detail','vod-playback','vod-playback-failure'].includes(pageName)){
   await page.locator('.floating-dock [data-home-page="影视点播"]').click()
    if(await page.locator('[data-vod-source-switch]').count()){
@@ -106,8 +102,10 @@ async function capture(side,base,viewport,pageName){
   floatingDockVisible:!!document.querySelector('#floating-dock')&&getComputedStyle(document.querySelector('#floating-dock')).visibility==='visible'&&getComputedStyle(document.querySelector('#floating-dock')).display!=='none',
   liveGuideWidth:document.querySelector('#live-guide')?.getBoundingClientRect().width||0,
   liveSidebarWidth:document.querySelector('#live-sidebar')?.getBoundingClientRect().width||0,
-  sportsSidebarDisplay:getComputedStyle(document.querySelector('#live-sidebar')||document.body).display,
-  sportsCardHeight:document.querySelector('.channel-card')?.getBoundingClientRect().height||0,
+  liveSidebarDisplay:getComputedStyle(document.querySelector('#live-sidebar')||document.body).display,
+  liveCategoryLabels:[...document.querySelectorAll('#group-list .group-button')].map(el=>el.textContent.trim()),
+  liveGridColumns:document.querySelector('#channel-grid')?getComputedStyle(document.querySelector('#channel-grid')).gridTemplateColumns.split(' ').length:0,
+  liveCardHeight:document.querySelector('.channel-card')?.getBoundingClientRect().height||0,
   staticPosterWallPresent:!!document.querySelector('.daily-catalog-wall'),vodCardCount:document.querySelectorAll('.vod-card').length,
   playbackMessageVisible:!!document.querySelector('#player-message')&&getComputedStyle(document.querySelector('#player-message')).display!=='none'&&document.querySelector('#player-message').getBoundingClientRect().width>0,
   playbackMessage:document.querySelector('#player-message')?.textContent||'',
@@ -121,7 +119,7 @@ async function capture(side,base,viewport,pageName){
 }
 try{
  for(const viewport of viewports){
-  for(const pageName of ['home','settings','live','sports','vod','vod-detail','vod-playback','vod-playback-failure']){
+  for(const pageName of ['home','settings','live','vod','vod-detail','vod-playback','vod-playback-failure']){
    const before=await capture('before',baselineUrl,viewport,pageName)
    const after=await capture('after',candidateUrl,viewport,pageName)
    captures.push({viewport:viewport.name,page:pageName,before,after})
