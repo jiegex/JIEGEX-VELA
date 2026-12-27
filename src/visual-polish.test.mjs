@@ -59,9 +59,12 @@ test('customer playback controls do not expose internal ad-risk vocabulary and o
   assert.doesNotMatch(shell, /确认独立广告切片/)
 })
 
-test('sports zapping follows the selected football or basketball shelf', async () => {
+test('sports and event channels are selected from the TV live category groups', async () => {
   const shell = await read('./main.js')
-  assert.match(shell, /currentPage==='体育赛事'\?sportsCategory\(channel\)===selectedGroup/)
+  assert.match(shell, /channels\.filter\(c=>c\.group===selectedGroup/)
+  assert.match(shell, /\['体育频道','体育频道'\],\['赛事','赛事直播'\]/)
+  assert.match(shell, /return \[\.\.\.new Set\(\[live,sports,\.\.\.custom\.map\(x=>x\.url\)\]\)\]/)
+  assert.doesNotMatch(shell, /sportsCategory|currentPage==='体育赛事'|sportsPage|sportsOnly/)
 })
 
 test('VOD source failover keeps the current position and retries equivalent episodes across sources', async () => {
