@@ -65,7 +65,8 @@ try {
     assert.ok(await page.locator('#home-resume-shelf').isVisible(), 'Home-only recent viewing shelf should appear when local history exists')
     if(viewport.width<=620){const shelfCard=await page.locator('#home-resume-shelf .home-resume-card').first().boundingBox();const homeDock=await page.locator('#floating-dock').boundingBox();assert.ok(shelfCard&&homeDock&&shelfCard.y+shelfCard.height<=homeDock.y+1,`Mobile home Dock must not cover the recent-viewing card: ${JSON.stringify({shelfCard,homeDock})}`)}
     const dockLabels=await page.locator('.floating-dock button b').allTextContents()
-    assert.deepEqual(dockLabels,['电视直播','影视点播','家庭云港'],'Primary Dock must not expose standalone sports')
+    assert.deepEqual(dockLabels,['电视直播','影视点播','家庭云港','短剧','YouTube','KTV'],'Primary Dock must expose the six approved destinations')
+    assert.equal(await page.locator('#floating-dock button').count(),6,'Home Dock must contain exactly six destinations')
     await page.screenshot({ path: `${output}/${viewport.name}-home.png`, fullPage: true })
     await page.locator('#home-settings').click()
     assert.ok(await page.locator('#more-view').isVisible(), 'Settings icon must open the settings hub')
