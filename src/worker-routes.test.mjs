@@ -297,7 +297,7 @@ test("primary playlist failure falls through to the jsDelivr mirror", async (t) 
   assert.match(await response.text(), /^#EXTM3U/);
 });
 
-test("VELA VOD proxy maps all seven audited B-grade source IDs and adds CORS", async (t) => {
+test("VELA VOD proxy keeps all seven allowlisted IDs, including the C-grade Red Bull proxy, and adds CORS", async (t) => {
   const originalFetch=globalThis.fetch,originalCaches=globalThis.caches;
   const cache=new Map();globalThis.caches={default:{match:async request=>cache.get(request.url)?.clone(),put:async(request,response)=>{cache.set(request.url,response.clone())}}};
   t.after(()=>{globalThis.fetch=originalFetch;if(originalCaches===undefined)delete globalThis.caches;else globalThis.caches=originalCaches});

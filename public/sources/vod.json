@@ -4280,7 +4280,7 @@
       "status": "online",
       "configStatus": "reachable",
       "samplePlaybackStatus": "not-tested",
-      "mediaSampleStatus": "not-tested",
+      "mediaSampleStatus": "byte-range-readable",
       "firstFrameStatus": "not-tested",
       "disabled_by_default": true,
       "requires_spider_jar": false,
@@ -4999,20 +4999,20 @@
         }
       ],
       "httpStatus": 200,
-      "responseMs": 86,
+      "responseMs": 107,
       "contentType": "text/plain; charset=utf-8",
       "candidateSites": 4,
       "testedSites": 4,
       "verifiedSites": 0,
-      "mediaReadableSites": 0,
+      "mediaReadableSites": 1,
       "categoryReadableSites": 4,
       "detailReadableSites": 4,
       "playbackUrlSites": 4,
-      "unverifiedSites": 4,
+      "unverifiedSites": 3,
       "interfaceUnreachableSites": 0,
       "deadSites": null,
       "untestedSites": 0,
-      "cookieFreeSites": 0,
+      "cookieFreeSites": 1,
       "excludedPluginOrCookieSources": 89,
       "candidatePool": [
         {
@@ -5036,7 +5036,7 @@
           "httpStatus": 200,
           "samplePlaybackChecks": [
             {
-              "url": "https://vip.dytt-cinema.com/20250217/4245_e546594a/index.m3u8",
+              "url": "https://svip.dyttai.com/20261216/17910_8e695f42/index.m3u8",
               "httpStatus": 403,
               "verified": false,
               "error": "HTTP Error 403: Forbidden",
@@ -5044,7 +5044,7 @@
               "gradeReason": "sample-not-readable-or-blocked"
             },
             {
-              "url": "https://vip.dytt-cinema.com/20250217/4246_69295f5f/index.m3u8",
+              "url": "https://svip.dyttai.com/20261216/17909_89dafaf4/index.m3u8",
               "httpStatus": 403,
               "verified": false,
               "error": "HTTP Error 403: Forbidden",
@@ -5052,7 +5052,7 @@
               "gradeReason": "sample-not-readable-or-blocked"
             },
             {
-              "url": "https://vip.dytt-cinema.com/20250217/4247_f40ee694/index.m3u8",
+              "url": "https://svip.dyttai.com/20261216/17911_f1ab8ae2/index.m3u8",
               "httpStatus": 403,
               "verified": false,
               "error": "HTTP Error 403: Forbidden",
@@ -5061,8 +5061,8 @@
             }
           ],
           "contentType": "text/html;charset=utf-8",
-          "responseMs": 6255,
-          "sampleTitle": "仙逆",
+          "responseMs": 5604,
+          "sampleTitle": "新聊斋",
           "grade": "C",
           "gradeReason": "reachable-but-incomplete-or-media-unverified"
         },
@@ -5074,12 +5074,12 @@
           "quickSearch": true,
           "filterable": true,
           "cookieFree": true,
-          "status": "candidate",
+          "status": "online",
           "configStatus": "reachable",
           "samplePlaybackStatus": "not-tested",
-          "mediaSampleStatus": "not-readable",
+          "mediaSampleStatus": "byte-range-readable",
           "firstFrameStatus": "not-tested",
-          "verificationStatus": "media-sample-not-readable",
+          "verificationStatus": "media-sample-readable",
           "categoryStatus": "readable",
           "categoryCount": 51,
           "detailStatus": "readable",
@@ -5087,35 +5087,31 @@
           "httpStatus": 200,
           "samplePlaybackChecks": [
             {
-              "url": "https://vod1.maowushi.com/20261224/p7cfiLdc/index.m3u8",
-              "httpStatus": 0,
-              "verified": false,
-              "error": "The read operation timed out",
-              "grade": "C",
-              "gradeReason": "sample-not-readable-or-blocked"
+              "url": "https://vod1.maowushi.com/20261226/Euo05Lgl/index.m3u8",
+              "httpStatus": 200,
+              "contentType": "application/vnd.apple.mpegurl",
+              "sampleBytes": 119,
+              "verified": true,
+              "responseMs": 1164,
+              "grade": "B",
+              "gradeReason": "media-byte-range-readable"
             },
             {
-              "url": "https://vod1.maowushi.com/20261224/glQKCmY9/index.m3u8",
-              "httpStatus": 0,
-              "verified": false,
-              "error": "The read operation timed out",
-              "grade": "C",
-              "gradeReason": "sample-not-readable-or-blocked"
-            },
-            {
-              "url": "https://vod1.maowushi.com/20261225/RqMtjiUy/index.m3u8",
-              "httpStatus": 0,
-              "verified": false,
-              "error": "The read operation timed out",
-              "grade": "C",
-              "gradeReason": "sample-not-readable-or-blocked"
+              "url": "https://vod1.maowushi.com/20261226/B4i20nRP/index.m3u8",
+              "httpStatus": 200,
+              "contentType": "application/vnd.apple.mpegurl",
+              "sampleBytes": 119,
+              "verified": true,
+              "responseMs": 682,
+              "grade": "B",
+              "gradeReason": "media-byte-range-readable"
             }
           ],
           "contentType": "text/html;charset=utf-8",
-          "responseMs": 27212,
-          "sampleTitle": "紫色大丽花",
-          "grade": "C",
-          "gradeReason": "reachable-but-incomplete-or-media-unverified"
+          "responseMs": 4381,
+          "sampleTitle": "绯町的女王",
+          "grade": "B",
+          "gradeReason": "metadata-and-media-byte-range-readable; first-frame-not-tested"
         },
         {
           "name": "🍀｜非凡｜采集",
@@ -5138,7 +5134,7 @@
           "httpStatus": 200,
           "samplePlaybackChecks": [
             {
-              "url": "https://super.ffzy-online6.com/share/161a5db437806287845f5ae3bb3c7be5",
+              "url": "https://super.ffzy-online6.com/share/646693b3e96e707e8062b42a83b1fe9d",
               "httpStatus": 403,
               "verified": false,
               "error": "HTTP Error 403: Forbidden",
@@ -5146,7 +5142,7 @@
               "gradeReason": "sample-not-readable-or-blocked"
             },
             {
-              "url": "https://super.ffzy-online6.com/share/1124225a47b3f07185073f3df3b449bf",
+              "url": "https://super.ffzy-online6.com/share/d858f4749c9c5a0c6801f706c5f45d2c",
               "httpStatus": 403,
               "verified": false,
               "error": "HTTP Error 403: Forbidden",
@@ -5154,7 +5150,7 @@
               "gradeReason": "sample-not-readable-or-blocked"
             },
             {
-              "url": "https://super.ffzy-online6.com/share/992e801c9b969f93e54fb91fcca305f8",
+              "url": "https://super.ffzy-online6.com/share/8bd1189eabd85baf05782c2e1c463672",
               "httpStatus": 403,
               "verified": false,
               "error": "HTTP Error 403: Forbidden",
@@ -5163,8 +5159,8 @@
             }
           ],
           "contentType": "text/html;charset=utf-8",
-          "responseMs": 6083,
-          "sampleTitle": "大王别慌张2",
+          "responseMs": 6085,
+          "sampleTitle": "新聊斋婴宁狐笑倾心",
           "grade": "C",
           "gradeReason": "reachable-but-incomplete-or-media-unverified"
         },
@@ -5194,7 +5190,7 @@
               "contentType": "text/html; charset=utf-8",
               "sampleBytes": 2402,
               "verified": false,
-              "responseMs": 1018,
+              "responseMs": 757,
               "grade": "C",
               "gradeReason": "sample-not-readable-or-blocked"
             },
@@ -5204,7 +5200,7 @@
               "contentType": "text/html; charset=utf-8",
               "sampleBytes": 2402,
               "verified": false,
-              "responseMs": 516,
+              "responseMs": 538,
               "grade": "C",
               "gradeReason": "sample-not-readable-or-blocked"
             },
@@ -5214,21 +5210,69 @@
               "contentType": "text/html; charset=utf-8",
               "sampleBytes": 2402,
               "verified": false,
-              "responseMs": 515,
+              "responseMs": 547,
               "grade": "C",
               "gradeReason": "sample-not-readable-or-blocked"
             }
           ],
           "contentType": "application/json; charset=utf-8",
-          "responseMs": 3828,
+          "responseMs": 3750,
           "sampleTitle": "新聊斋",
           "grade": "C",
           "gradeReason": "reachable-but-incomplete-or-media-unverified"
         }
       ],
-      "sites": [],
-      "grade": "C",
-      "gradeReason": "reachable-but-incomplete-or-media-unverified"
+      "sites": [
+        {
+          "name": "🍀｜360｜采集",
+          "api": "https://360zy.com/api.php/seaxml/vod/",
+          "type": "1",
+          "searchable": true,
+          "quickSearch": true,
+          "filterable": true,
+          "cookieFree": true,
+          "status": "online",
+          "configStatus": "reachable",
+          "samplePlaybackStatus": "not-tested",
+          "mediaSampleStatus": "byte-range-readable",
+          "firstFrameStatus": "not-tested",
+          "verificationStatus": "media-sample-readable",
+          "categoryStatus": "readable",
+          "categoryCount": 51,
+          "detailStatus": "readable",
+          "playbackUrlStatus": "present",
+          "httpStatus": 200,
+          "samplePlaybackChecks": [
+            {
+              "url": "https://vod1.maowushi.com/20261226/Euo05Lgl/index.m3u8",
+              "httpStatus": 200,
+              "contentType": "application/vnd.apple.mpegurl",
+              "sampleBytes": 119,
+              "verified": true,
+              "responseMs": 1164,
+              "grade": "B",
+              "gradeReason": "media-byte-range-readable"
+            },
+            {
+              "url": "https://vod1.maowushi.com/20261226/B4i20nRP/index.m3u8",
+              "httpStatus": 200,
+              "contentType": "application/vnd.apple.mpegurl",
+              "sampleBytes": 119,
+              "verified": true,
+              "responseMs": 682,
+              "grade": "B",
+              "gradeReason": "media-byte-range-readable"
+            }
+          ],
+          "contentType": "text/html;charset=utf-8",
+          "responseMs": 4381,
+          "sampleTitle": "绯町的女王",
+          "grade": "B",
+          "gradeReason": "metadata-and-media-byte-range-readable; first-frame-not-tested"
+        }
+      ],
+      "grade": "B",
+      "gradeReason": "metadata-and-media-byte-range-readable; first-frame-not-tested"
     },
     {
       "name": "嗷呜线路配置",

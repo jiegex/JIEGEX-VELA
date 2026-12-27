@@ -81,13 +81,13 @@ test("the approved VELA sail brand is retained while live playback stays waterma
   assert.doesNotMatch(web, /<span class="brand-mark">V<\/span>/);
 });
 
-test("four primary destinations and the Family Cloud Harbor label stay consistent", () => {
-  assert.ok(web.includes("const pages = [['电视直播','◫'],['体育赛事','◎'],['影视点播','▱'],['家庭云港','▣']]"));
+test("three primary destinations and the Family Cloud Harbor label stay consistent", () => {
+  assert.ok(web.includes("const pages = [['电视直播','◫'],['影视点播','▱'],['家庭云港','▣']]"));
   const dockStart = web.indexOf('<nav class="floating-dock"');
   const dockEnd = web.indexOf('</nav>', dockStart);
   const primaryDock = dockStart >= 0 && dockEnd > dockStart ? web.slice(dockStart, dockEnd) : '';
   assert.ok(primaryDock, 'The primary Dock must exist as a dedicated navigation element');
-  assert.deepEqual([...primaryDock.matchAll(/<button data-home-page="([^"]+)"/g)].map(match => match[1]), ['电视直播','体育赛事','影视点播','家庭云港']);
+  assert.deepEqual([...primaryDock.matchAll(/<button data-home-page="([^"]+)"/g)].map(match => match[1]), ['电视直播','影视点播','家庭云港']);
   assert.doesNotMatch(primaryDock, /data-home-page="(短剧|YouTube|KTV)"/);
   assert.ok(web.includes('data-home-page="家庭云港"><svg'));
   assert.ok(web.includes('data-extension-page="YouTube"'));
