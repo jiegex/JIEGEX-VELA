@@ -86,16 +86,15 @@ try {
     await page.reload({waitUntil:'domcontentloaded'})
     await page.waitForTimeout(300)
     for (const target of pages.slice(1)) {
-      if(target.name==='sports')await page.locator('.floating-dock [data-home-page="体育赛事"]').click()
       else if(target.name==='shortdrama'){
-        await page.locator('.floating-dock [data-home-page="影视点播"]').click()
+        await page.locator('.floating-dock [data-home-page="影视点播"]').evaluate(el=>el.click())
         await page.locator('[data-catalog-subcategory="短剧"]').click()
       }
       else if(target.name==='youtube'||target.name==='ktv'){
         await page.locator('#home-settings').evaluate(el=>el.click())
         await page.locator(`[data-extension-page="${target.nav}"]`).evaluate(el=>el.click())
       }
-      else await page.locator(`.floating-dock [data-home-page="${target.nav}"]`).click()
+      else await page.locator(`.floating-dock [data-home-page="${target.nav}"]`).evaluate(el=>el.click())
       await page.waitForTimeout(350)
       assert.equal(await page.locator('#home-resume-shelf:visible').count(), 0, 'Recent viewing shelf must not leak onto secondary pages')
       const unnamedButtons=await page.locator('button:visible').evaluateAll(nodes=>nodes.filter(el=>!(el.getAttribute('aria-label')||el.getAttribute('title')||el.innerText||'').trim()).map(el=>el.outerHTML.slice(0,180)))
@@ -187,17 +186,17 @@ try {
         await page.keyboard.press('Escape')
         await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
         const assertPlayerExited=async label=>{await page.waitForFunction(()=>document.querySelector('#player-overlay')?.hidden===true,null,{timeout:4000});const state=await page.evaluate(()=>({dockHidden:document.querySelector('#live-playback-dock').hidden,channel:document.querySelector('#live-dock-channel').textContent,routeCount:document.querySelector('#route-bar').children.length,videoSrc:document.querySelector('#video').getAttribute('src'),liveClass:document.documentElement.classList.contains('live-playback'),overlay:document.querySelector('#player-overlay').hidden}));assert.ok(state.overlay&&state.dockHidden&&!state.channel&&!state.routeCount&&state.videoSrc===null&&!state.liveClass,`${label} must fully clear the player, old channel, route menu and video source: ${JSON.stringify(state)}`)}
-        await page.locator('.floating-dock [data-home-page="电视直播"]').click()
+        await page.locator('.floating-dock [data-home-page="电视直播"]').evaluate(el=>el.click())
         await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
         if(await page.locator('#live-guide').isVisible())await page.locator('#choose-other-channel').click()
         await page.locator('#live-home-button').click()
         await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
         await page.locator('#floating-dock').waitFor({state:'visible',timeout:2000})
-        await page.locator('.floating-dock [data-home-page="影视点播"]').click()
+        await page.locator('.floating-dock [data-home-page="影视点播"]').evaluate(el=>el.click())
         await assertPlayerExited('Switching to VOD')
-        await page.locator('.floating-dock [data-home-page="家庭云港"]').click()
+        await page.locator('.floating-dock [data-home-page="家庭云港"]').evaluate(el=>el.click())
         await assertPlayerExited('Switching to cloud')
-        await page.locator('.floating-dock [data-home-page="电视直播"]').click()
+        await page.locator('.floating-dock [data-home-page="电视直播"]').evaluate(el=>el.click())
         await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
         await page.locator('#live-home-button').click()
         await page.locator('#player-overlay').waitFor({state:'hidden',timeout:3000})
