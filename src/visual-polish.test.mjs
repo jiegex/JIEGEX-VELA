@@ -12,6 +12,9 @@ test('live guide is rectangular and channel grid fills the panel', async () => {
  assert.match(design,/border-radius:24px!important/)
  assert.match(design,/grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/)
  assert.match(design,/overflow-y:auto!important/)
+ assert.match(design,/#catalog-content \.vod-import-panel header b\{color:#173f50!important\}/)
+ assert.match(design,/#catalog-content \.vod-import-panel \.vod-import-fields label\{color:#315866!important\}/)
+ assert.match(design,/#catalog-content \.vod-detail-description[\s\S]*color:#d4e1ec!important/)
 })
 test('VOD browse wall uses exactly five public B sources plus one built-in B source',async()=>{
  const [catalog,tests]=await Promise.all([read('./vod-catalog.js'),read('./vod-catalog.test.mjs')])
@@ -122,14 +125,14 @@ test('LAN NAS live-source reservation stays disabled, empty and local-only', asy
   assert.match(styles, /\.lan-live-source-slot\{[^}]*border:1px solid/s)
 })
 
-test('live sidebar fits its title and six visible rows, then scrolls without dead bottom space', async () => {
-  const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
-  assert.match(styles, /height:auto!important;min-height:0!important;max-height:calc\(100vh - 12px\)!important/)
-  assert.match(styles, /max-height:265px!important;height:auto!important;overflow-y:auto!important/)
-  assert.match(styles, /grid-template-columns:minmax\(116px,min\(42%,180px\)\) minmax\(0,1fr\)!important/)
-  assert.match(styles, /font-family:"Inter","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif!important/)
-  assert.match(styles, /#refresh-live\{display:none!important\}/)
+test('live guide uses a rectangular multi-column panel and the shared lower-right Dock', async () => {
+  const [shell, styles] = await Promise.all([read('./main.js'), read('./styles/design-system.css')])
+  assert.doesNotMatch(shell, /live-guide-edge/)
+  assert.match(styles, /border-radius:24px!important/)
+  assert.match(styles, /grid-template-columns:repeat\(3,minmax\(0,1fr\)\)!important/)
+  assert.match(styles, /grid-template-columns:repeat\(2,minmax\(0,1fr\)\)!important/)
+  assert.match(styles, /white-space:normal!important/)
+  assert.match(styles, /html\.live-page #app > \.floating-dock\{left:auto!important;right:22px!important/)
+  assert.match(styles, /html\.live-page\.live-playback #app > #live-playback-dock\{border:1px/)
   assert.match(shell, /id="choose-other-channel" type="button" aria-expanded="false">收起选台/)
-  assert.match(styles, /#live-dock-channel\{display:flex!important;align-items:center!important/)
-  assert.ok(styles.includes('.group-button:focus-visible:not(.selected){color:#536b73!important;transform:none!important;'))
 })
