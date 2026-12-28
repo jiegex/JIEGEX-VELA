@@ -1,7 +1,4 @@
-const REVISION_API = "https://api.github.com/repos/jiegex/jieiptv/commits/main";
-export const DEFAULT_PLAYLIST_REVISION = "d26bccf8d9227aeccc2e07902c0dc413c85b877d";
-const RAW_PREFIX = "https://raw.githubusercontent.com/jiegex/jieiptv/main/";
-const REVISION_CACHE_KEY = new Request("https://velatv.jiegex.workers.dev/__vela-source-revision", { method: "GET" });
+export const DEFAULT_PLAYLIST_REVISION = "351a8a169970daf4072ac2adf699737a01d49669";
 
 function isCommitSha(value) {
   return typeof value === "string" && /^[a-f0-9]{40}$/i.test(value);
@@ -11,13 +8,14 @@ function playlistPathFromRawUrl(value) {
   let url;
   try { url = new URL(value); } catch { return null; }
   if (url.protocol !== "https:" || url.hostname !== "raw.githubusercontent.com") return null;
-  if (!url.pathname.startsWith("/jiegex/jieiptv/main/")) return null;
-  const path = url.pathname.slice("/jiegex/jieiptv/main/".length);
+  const pinnedPrefix = "/jiegex/jieiptv/351a8a169970daf4072ac2adf699737a01d49669/";
+  if (!url.pathname.startsWith(pinnedPrefix)) return null;
+  const path = url.pathname.slice(pinnedPrefix.length);
   return path && !path.split("/").some(part => part === "." || part === "..") ? path : null;
 }
 
 export function playlistCandidates(rawUrl, revision) {
-  if (!isCommitSha(revision)) throw new Error("Invalid upstream playlist revision");
+  if (revision !== DEFAULT_PLAYLIST_REVISION) throw new Error("Playlist revision is not the approved immutable commit");
   const path = playlistPathFromRawUrl(rawUrl);
   if (!path) throw new Error("Playlist upstream is outside the audited GitHub repository");
   return [
@@ -35,47 +33,14 @@ function isValidPlaylist(text) {
  * the public proxy; stale edge cache is the final proxy fallback, not a third-party CORS proxy.
  */
 export class SourceHttp {
-  constructor({ fetchImpl = fetch, cache = null, timeoutMs = 8000, fallbackRevision = DEFAULT_PLAYLIST_REVISION } = {}) {
+  constructor({ fetchImpl = fetch, cache = null, timeoutMs = 8000 } = {}) {
     this.fetchImpl = fetchImpl;
     this.cache = cache;
     this.timeoutMs = timeoutMs;
-    this.fallbackRevision = isCommitSha(fallbackRevision) ? fallbackRevision : DEFAULT_PLAYLIST_REVISION;
   }
 
   async resolveRevision() {
-    if (this.cache) {
-      try {
-        const cached = await this.cache.match(REVISION_CACHE_KEY);
-        if (cached) {
-          const value = await cached.json();
-          if (isCommitSha(value?.sha)) return value.sha;
-        }
-      } catch {}
-    }
-
-    try {
-      const response = await this.fetchImpl(REVISION_API, {
-        method: "GET",
-        headers: {
-          "Accept": "application/vnd.github+json",
-          "User-Agent": "JIEGEX-VELA-Worker/1.0",
-        },
-        signal: AbortSignal.timeout(this.timeoutMs),
-      });
-      if (!response.ok) throw new Error("GitHub revision lookup HTTP " + response.status);
-      const payload = await response.json();
-      if (!isCommitSha(payload?.sha)) throw new Error("GitHub returned an invalid playlist revision");
-      if (this.cache) {
-        try {
-          await this.cache.put(REVISION_CACHE_KEY, Response.json({ sha: payload.sha }, {
-            headers: { "Cache-Control": "public, max-age=60" },
-          }));
-        } catch {}
-      }
-      return payload.sha;
-    } catch {
-      return this.fallbackRevision;
-    }
+    return DEFAULT_PLAYLIST_REVISION;
   }
 
   async fetchPlaylist(rawUrl) {
