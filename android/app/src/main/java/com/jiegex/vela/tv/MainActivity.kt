@@ -1227,7 +1227,7 @@ class MainActivity : Activity() {
             return
         }
         val nextRole = if (routeMetadata.getOrNull(routeIndex)?.identityKey == primaryRouteIdentityKey) "主源" else "备用源"
-        updateStatus("$reason；切换到$nextRole线路 ${routeIndex + 1}")
+        updateStatus("$reason；切换到${nextRole}线路 ${routeIndex + 1}")
         startRoute(generation)
     }
 
