@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { BUILTIN_BROWSE_SOURCES, auditedVodProxyId, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, gradeVodSource, mergeDuplicateVodItems, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
+import { BUILTIN_BROWSE_SOURCES, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, gradeVodSource, mergeDuplicateVodItems, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
 import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 
 test('CMS V10 categories are read from class and class_list',()=>{
@@ -104,7 +104,26 @@ test('built-in source catalogue only admits real first-frame-verified cookie-fre
   assert.equal(typeof source.mountVodCatalog,'function')
   assert.ok(Array.isArray(source.BUILTIN_DEFAULT_SOURCES));
   assert.ok(source.BUILTIN_DEFAULT_SOURCES.every(row=>row.builtin===true&&row.type==='cms'&&(row.api.startsWith('http://')||row.api.startsWith('https://'))));
-  assert.equal(source.BUILTIN_DEFAULT_SOURCES.length, 0, 'byte-range checks alone must not become default playable sources')
+  const catalogueRows = [
+    ...(sourceCatalog.publicCmsApis || []),
+    ...(sourceCatalog.providers || []).flatMap(provider => provider.sites || [])
+  ]
+  const catalogueByApi = new Map(catalogueRows.filter(row => row.api).map(row => [row.api, row]))
+  assert.ok(Array.isArray(source.BUILTIN_DEFAULT_SOURCES))
+  const defaultIds = source.BUILTIN_DEFAULT_SOURCES.map(row => row.id)
+  assert.equal(new Set(defaultIds).size, defaultIds.length, 'default source identities must be unique')
+  for (const row of source.BUILTIN_DEFAULT_SOURCES) {
+    assert.ok(row.builtin === true && row.type === 'cms' && row.grade === 'A', 'default sources must be explicitly marked as built-in, CMS and A-grade')
+    assert.ok(row.id && row.name && row.board && row.api, 'default source records must contain their required display and routing fields')
+    const upstream = catalogueByApi.get(row.api)
+    assert.ok(upstream, 'every default source must map to a catalogue record')
+    assert.equal(upstream.cookieFree, true, 'default sources must be cookie-free')
+    assert.equal(gradeVodSource(upstream), 'A', 'default sources require verified first-frame evidence')
+    assert.equal(upstream.firstFrameStatus, 'verified')
+    assert.equal(upstream.samplePlaybackStatus, 'first-frame-verified')
+    const url = new URL(row.api)
+    assert.ok(['http:', 'https:'].includes(url.protocol) && !url.username && !url.password, 'default source URLs must be safe HTTP(S) URLs without embedded credentials')
+  }
 })
 
 test('UZ compatibility filter isolates JAR, remote JS, auth and cookie entries without executing them',()=>{
@@ -126,24 +145,55 @@ test('built-in sources are listed first without hiding imported sources',()=>{
   assert.deepEqual(rows.map(row=>row.id),['builtin-a','builtin-b','user-a','user-b'])
 })
 
-test('Red Bull keeps its dedicated proxy mapping but remains C-grade and outside the B wall',()=>{
-  const redBull=sourceCatalog.publicCmsApis.find(source=>source.name==='红牛')
-  assert.ok(redBull)
-  assert.equal(redBull.grade,'C')
-  assert.equal(gradeVodSource(redBull),'C')
-  assert.equal(auditedVodProxyId(redBull.api),'hongniu')
-  assert.ok(!BUILTIN_BROWSE_SOURCES.some(source=>source.upstreamApi===redBull.api))
-})
+test('VOD catalogue grading follows evidence and browse candidates satisfy field and safety invariants',()=>{
+  const catalogueRows=[
+    ...(sourceCatalog.publicCmsApis||[]),
+    ...(sourceCatalog.providers||[]).flatMap(provider=>provider.sites||[])
+  ]
+  for(const source of catalogueRows){
+    assert.ok(source && typeof source==='object','catalogue entries must be objects')
+    assert.ok(typeof source.name==='string'&&source.name.trim(),'catalogue entries must have a display name')
+    assert.ok(typeof source.api==='string'&&source.api.trim(),'catalogue entries must have an API URL')
+    assert.ok(['A','B','C','D'].includes(source.grade),'catalogue entries must use a supported grade')
+    assert.equal(gradeVodSource(source),source.grade,'the displayed grade must agree with the evidence-based grading rule')
+    assert.equal(typeof source.cookieFree,'boolean','cookie-free eligibility must be explicit')
+    for(const field of ['categoryStatus','detailStatus','playbackUrlStatus','mediaSampleStatus','firstFrameStatus','samplePlaybackStatus']){
+      assert.ok(typeof source[field]==='string'&&source[field].length>0,source.name+' must declare '+field)
+    }
+    const url=new URL(source.api)
+    assert.ok(['http:','https:'].includes(url.protocol)&&!url.username&&!url.password,'catalogue API URLs must not embed credentials')
+    if(source.grade==='A'){
+      assert.equal(source.firstFrameStatus,'verified','A-grade requires verified first-frame evidence')
+      assert.equal(source.samplePlaybackStatus,'first-frame-verified','A-grade requires a successful first-frame playback sample')
+      assert.equal(source.cookieFree,true,'default-playable sources must be cookie-free')
+    }
+  }
 
-test('default VOD wall includes one built-in B source and five public CMS B sources',()=>{
-  const builtIn=(sourceCatalog.providers||[]).flatMap(provider=>provider.sites||[]).filter(source=>source.api&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.mediaSampleStatus==='byte-range-readable'&&gradeVodSource(source)==='B')
-  const publicB=(sourceCatalog.publicCmsApis||[]).filter(source=>source.grade==='B'&&source.cookieFree===true&&source.categoryStatus==='readable'&&source.detailStatus==='readable'&&source.playbackUrlStatus==='present'&&source.mediaSampleStatus==='byte-range-readable')
-  assert.equal(builtIn.length,1)
-  assert.equal(publicB.length,5)
-  assert.equal(BUILTIN_BROWSE_SOURCES.length,6)
-  assert.equal(new Set(BUILTIN_BROWSE_SOURCES.map(source=>source.upstreamApi)).size,6)
-  assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.api.startsWith('/vod-source/')))
-  assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.grade==='B'&&source.firstFrameStatus==='pending-local-device'&&source.browseOnly===true))
-  assert.ok(!BUILTIN_BROWSE_SOURCES.some(source=>source.upstreamApi.includes('hongniuzy2.com')),'Red Bull remains C-grade and excluded from B wall')
-  assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>source.upstreamApi.startsWith('https://')))
+  const ids=BUILTIN_BROWSE_SOURCES.map(source=>source.id)
+  const routes=BUILTIN_BROWSE_SOURCES.map(source=>source.api)
+  const upstreams=BUILTIN_BROWSE_SOURCES.map(source=>source.upstreamApi)
+  assert.equal(new Set(ids).size,ids.length,'browse source IDs must be unique')
+  assert.equal(new Set(routes).size,routes.length,'browse proxy routes must be unique')
+  assert.equal(new Set(upstreams).size,upstreams.length,'browse upstream APIs must be unique')
+
+  for(const source of BUILTIN_BROWSE_SOURCES){
+    assert.ok(source.id&&source.name&&source.type==='cms'&&source.board,'browse source records must contain identity and display fields')
+    assert.equal(source.builtin,true)
+    assert.equal(source.browseOnly,true,'byte-readable sources must remain browse-only until first-frame verification')
+    assert.equal(source.grade,'B')
+    assert.equal(source.firstFrameStatus,'pending-local-device','browse-only sources must not claim first-frame success')
+    assert.match(source.api,/^\/vod-source\/[a-z0-9-]+$/,'browse sources must use a constrained same-origin proxy route')
+    const upstream=new URL(source.upstreamApi)
+    assert.equal(upstream.protocol,'https:','browse candidates must use HTTPS upstream APIs')
+    assert.equal(upstream.username,'','upstream URLs must not embed usernames')
+    assert.equal(upstream.password,'','upstream URLs must not embed passwords')
+    const evidence=catalogueRows.find(row=>row.api===source.upstreamApi)
+    assert.ok(evidence,'every browse source must map back to a catalogue evidence record')
+    assert.equal(evidence.cookieFree,true)
+    assert.equal(evidence.categoryStatus,'readable')
+    assert.equal(evidence.detailStatus,'readable')
+    assert.equal(evidence.playbackUrlStatus,'present')
+    assert.equal(evidence.mediaSampleStatus,'byte-range-readable')
+    assert.equal(gradeVodSource(evidence),'B')
+  }
 })

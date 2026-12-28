@@ -2,6 +2,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { createEmptyLanLiveSourceConfig, LAN_LIVE_SOURCE_CONFIG_KEY } from './lan-live-source-config.js'
+import { BUILTIN_BROWSE_SOURCES, BUILTIN_DEFAULT_SOURCES, gradeVodSource } from './vod-catalog.js'
+import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8')
 
@@ -17,13 +19,65 @@ test('live guide is rectangular and channel grid fills the panel', async () => {
  assert.match(design,/#catalog-content \.vod-import-panel \.vod-import-fields label\{color:#315866!important\}/)
  assert.match(design,/#catalog-content \.vod-detail-description[\s\S]*color:#d4e1ec!important/)
 })
-test('VOD browse wall uses exactly five public B sources plus one built-in B source',async()=>{
- const [catalog,tests]=await Promise.all([read('./vod-catalog.js'),read('./vod-catalog.test.mjs')])
- assert.match(catalog,/five public CMS B sources audited on current main/)
- assert.match(catalog,/if\(url\.hostname==='www\.hongniuzy2\.com'\)return 'hongniu'/)
- assert.match(tests,/Red Bull keeps its dedicated proxy mapping but remains C-grade/)
- assert.match(tests,/publicB.length,5/)
- assert.match(tests,/BUILTIN_BROWSE_SOURCES.length,6/)
+test('VOD browse wall enforces evidence-based grades, complete fields and safe routes',()=>{
+ const catalogueRows=[
+  ...(sourceCatalog.publicCmsApis||[]),
+  ...(sourceCatalog.providers||[]).flatMap(provider=>provider.sites||[])
+ ]
+ const catalogueByApi=new Map(catalogueRows.filter(source=>source.api).map(source=>[source.api,source]))
+ for(const source of catalogueRows){
+  assert.ok(['A','B','C','D'].includes(source.grade),'every catalogue source must use a supported grade')
+  assert.equal(gradeVodSource(source),source.grade,'catalogue grades must match the evidence-based grading rule')
+  assert.equal(typeof source.cookieFree,'boolean','cookie-free eligibility must be explicit')
+  for(const field of ['categoryStatus','detailStatus','playbackUrlStatus','mediaSampleStatus','firstFrameStatus','samplePlaybackStatus']){
+   assert.ok(typeof source[field]==='string'&&source[field].length>0,'catalogue source must declare '+field)
+  }
+  const api=new URL(source.api)
+  assert.ok(['http:','https:'].includes(api.protocol)&&!api.username&&!api.password,'catalogue URLs must not embed credentials')
+  if(source.grade==='A'){
+   assert.equal(source.firstFrameStatus,'verified')
+   assert.equal(source.samplePlaybackStatus,'first-frame-verified')
+   assert.equal(source.cookieFree,true)
+  }
+ }
+ const ids=BUILTIN_BROWSE_SOURCES.map(source=>source.id)
+ const routes=BUILTIN_BROWSE_SOURCES.map(source=>source.api)
+ const upstreams=BUILTIN_BROWSE_SOURCES.map(source=>source.upstreamApi)
+ assert.equal(new Set(ids).size,ids.length)
+ assert.equal(new Set(routes).size,routes.length)
+ assert.equal(new Set(upstreams).size,upstreams.length)
+ for(const source of BUILTIN_BROWSE_SOURCES){
+  assert.ok(source.id&&source.name&&source.type==='cms'&&source.board)
+  assert.equal(source.builtin,true)
+  assert.equal(source.browseOnly,true)
+  assert.equal(source.grade,'B')
+  assert.equal(source.firstFrameStatus,'pending-local-device')
+  assert.ok(source.api.startsWith('/vod-source/')&&/^[a-z0-9-]+$/.test(source.api.slice('/vod-source/'.length)))
+  const upstream=new URL(source.upstreamApi)
+  assert.equal(upstream.protocol,'https:')
+  assert.equal(upstream.username,'')
+  assert.equal(upstream.password,'')
+  const evidence=catalogueByApi.get(source.upstreamApi)
+  assert.ok(evidence)
+  assert.equal(evidence.cookieFree,true)
+  assert.equal(evidence.categoryStatus,'readable')
+  assert.equal(evidence.detailStatus,'readable')
+  assert.equal(evidence.playbackUrlStatus,'present')
+  assert.equal(evidence.mediaSampleStatus,'byte-range-readable')
+  assert.equal(gradeVodSource(evidence),'B')
+ }
+ const defaultIds=BUILTIN_DEFAULT_SOURCES.map(source=>source.id)
+ assert.equal(new Set(defaultIds).size,defaultIds.length)
+ for(const source of BUILTIN_DEFAULT_SOURCES){
+  assert.ok(source.id&&source.name&&source.board&&source.api)
+  assert.equal(source.builtin,true)
+  assert.equal(source.type,'cms')
+  assert.equal(source.grade,'A')
+  const evidence=catalogueByApi.get(source.api)
+  assert.ok(evidence)
+  assert.equal(evidence.cookieFree,true)
+  assert.equal(gradeVodSource(evidence),'A')
+ }
 })
 test('sports categories remain inside the TV live guide',async()=>{
  const shell=await read('./main.js')
