@@ -387,8 +387,10 @@ test("VELA VOD proxy keeps only six allowlisted playable candidate IDs, and adds
     assert.equal(response.headers.get("X-VELA-Source-Proxy"),id,id);
     assert.deepEqual(await response.json(),{code:1,list:[]},id);
   }
-  const denied=await worker.fetch(new Request("https://vela.jiegex.workers.dev/vod-source/not-audited?ac=list"),{ASSETS:{fetch:async()=>new Response()}});
-  assert.equal(denied.status,404);
+  for(const id of ["not-audited","hongniu"]){
+    const denied=await worker.fetch(new Request("https://vela.jiegex.workers.dev/vod-source/"+id+"?ac=list"),{ASSETS:{fetch:async()=>new Response()}});
+    assert.equal(denied.status,404,id);
+  }
 });
 test("VELA branch preview hosts expose the allowlisted VOD proxy without exposing OAuth", async (t) => {
   const originalFetch=globalThis.fetch,originalCaches=globalThis.caches;
