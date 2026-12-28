@@ -44,6 +44,7 @@ import androidx.media3.exoplayer.upstream.DefaultBandwidthMeter
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.ui.SubtitleView
 import org.json.JSONObject
+import okhttp3.Request
 import java.util.UUID
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -104,6 +105,10 @@ class MainActivity : Activity() {
     private var activeSessionId: String? = null
     private var sessionGeneration = 0L
     private var routeIndex = 0
+    private var activeRouteIdentity: ActiveRouteIdentity? = null
+    private val primaryRecoveryGate = PrimaryRouteRecoveryGate()
+    private var primaryRecoveryTask: Runnable? = null
+    private var primaryProbeInFlightGeneration: Long? = null
     private var activeRouteChannelId = ""
     private var activeSessionTitle = ""
     private var manualRouteSelectedForSession = false
@@ -632,11 +637,12 @@ class MainActivity : Activity() {
                 updatePlaybackState(PlaybackUiState.PLAYING)
                 if (pendingResumePositionMs > 0L) { exo.seekTo(pendingResumePositionMs); pendingResumePositionMs = 0L }
                 cancelFirstFrameTimeout()
-                diagnostics.log(activeSessionId!!, "FIRST_FRAME", "route=${routeIndex + 1}", System.currentTimeMillis() - sessionStartedAtMs)
+                diagnostics.log(activeSessionId!!, "FIRST_FRAME", "role=${activeRouteIdentity?.role};engine=MEDIA3;route=${routeIndex + 1}", System.currentTimeMillis() - sessionStartedAtMs)
+                schedulePrimaryRecovery(generation)
                 startProgressRecorder()
                 maybeSkipIntro(exo)
                 showStoredDanmakuForCurrentEpisode()
-                updateStatus("首帧成功 · 线路 ${routeIndex + 1}/${routes.size}" + routeMetadata.getOrNull(routeIndex)?.latencyMs?.let { " · ${it}ms 极速测速" }.orEmpty())
+                updateStatus("真实首帧成功 · ${activeRouteRoleLabel()} · Media3 · 线路 ${routeIndex + 1}/${routes.size}" + routeMetadata.getOrNull(routeIndex)?.latencyMs?.let { " · ${it}ms" }.orEmpty())
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
@@ -646,6 +652,12 @@ class MainActivity : Activity() {
                     Player.STATE_READY -> if (firstFrameRendered) updatePlaybackState(PlaybackUiState.PLAYING)
                     Player.STATE_IDLE -> updatePlaybackState(if (routeIndex > 0) PlaybackUiState.SWITCHING else PlaybackUiState.CONNECTING)
                 }
+            }
+
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                if (generation != sessionGeneration || activeSessionId == null) return
+                if (isPlaying && firstFrameRendered) schedulePrimaryRecovery(generation)
+                else if (!isPlaying) cancelPrimaryRecovery()
             }
 
             override fun onPlayerError(error: PlaybackException) {
@@ -673,6 +685,7 @@ class MainActivity : Activity() {
 
     private fun startRoute(generation: Long) {
         if (generation != sessionGeneration || activeSessionId == null) return
+        cancelPrimaryRecovery()
         stopMpvFallback()
         if (routeIndex !in routes.indices) {
             updatePlaybackState(PlaybackUiState.FAILED)
@@ -698,14 +711,15 @@ class MainActivity : Activity() {
         cancelFirstFrameTimeout()
         val url = routes[routeIndex]
         val routeInfo = routeMetadata.getOrNull(routeIndex)
+        activeRouteIdentity = activeRouteIdentity(routeMetadata, routeIndex, PlaybackEngineKind.MEDIA3)
         // Keep session history and source preferences aligned with the actual selected failover route.
         currentSourceId = routeInfo?.sourceId ?: currentSourceId
         routeStatusControl?.text = "线路${routeIndex + 1}" +
             (routeInfo?.latencyMs?.let { " · ${it}ms" } ?: "") +
             if (routeIndex == 0) " · 极速" else ""
         updatePlaybackState(if (routeIndex > 0) PlaybackUiState.SWITCHING else PlaybackUiState.CONNECTING)
-        updateStatus(playbackRequestLabel?.let { "正在连接播放：$it · 线路 ${routeIndex + 1}/${routes.size}" }
-            ?: "正在准备线路 ${routeIndex + 1}/${routes.size} …")
+        updateStatus(playbackRequestLabel?.let { "正在连接播放：$it · ${activeRouteRoleLabel()} ${routeIndex + 1}/${routes.size}" }
+            ?: "正在准备${activeRouteRoleLabel()} ${routeIndex + 1}/${routes.size} …")
         val exo = player ?: return
         exo.stop()
         exo.clearMediaItems()
@@ -757,7 +771,8 @@ class MainActivity : Activity() {
         }
         cancelFirstFrameTimeout()
         usingMpvFallback = true
-        diagnostics.log(activeSessionId!!, "MPV_FALLBACK_START", reason)
+        activeRouteIdentity = activeRouteIdentity(routeMetadata, routeIndex, PlaybackEngineKind.LIBMPV)
+        diagnostics.log(activeSessionId!!, "MPV_FALLBACK_START", reason + "; role=${activeRouteIdentity?.role}; engine=LIBMPV")
         player?.let { exo ->
             runCatching { exo.pause(); exo.stop(); exo.clearVideoSurface() }
         }
@@ -777,13 +792,13 @@ class MainActivity : Activity() {
                     if (pendingResumePositionMs > 0L) { mpvFallbackView?.seekTo(pendingResumePositionMs); pendingResumePositionMs = 0L }
                     mpvFallbackTimeout?.let(handler::removeCallbacks)
                     mpvFallbackTimeout = null
-                    diagnostics.log(activeSessionId!!, "MPV_VIDEO_OUTPUT_READY", "route=${routeIndex + 1}; signals=VIDEO_RECONFIG+PLAYBACK_RESTART")
+                    diagnostics.log(activeSessionId!!, "MPV_FIRST_FRAME", "role=${activeRouteIdentity?.role}; route=${routeIndex + 1}; signals=VIDEO_RECONFIG+PLAYBACK_RESTART+TICK")
                     if (currentEpisodeIndex > 0) {
                         val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
                         if (marker.introEndMs > 0) mpvFallbackView?.seekTo(marker.introEndMs)
                         showStoredDanmakuForCurrentEpisode()
                     }
-                    updateStatus("libmpv 视频输出链路已就绪 · 线路 ${routeIndex + 1}/${routes.size}")
+                    updateStatus("真实首帧已显示 · ${activeRouteRoleLabel()} · libmpv 接管 · 线路 ${routeIndex + 1}/${routes.size}")
                 }
             },
             onPlaybackError = { detail -> failMpvFallback(generation, detail) },
@@ -850,6 +865,7 @@ class MainActivity : Activity() {
 
     private fun selectPlaybackRoute(index: Int, reason: String) {
         if (activeSessionId == null || index !in routes.indices || index == routeIndex) return
+        cancelPrimaryRecovery()
         routeIndex = index
         manualRouteSelectedForSession = true
         routeList.setSelection(index)
@@ -1090,6 +1106,7 @@ class MainActivity : Activity() {
         val route = routeMetadata.getOrNull(routeIndex) ?: return
         if (activeRouteChannelId.isBlank()) return
         routePreferenceStore.blockRoute(activeRouteChannelId, route, "用户确认该频道线路为错流")
+        routePreferenceStore.clearManualLock(activeRouteChannelId)
         activeSessionId?.let { diagnostics.log(it, "ROUTE_BLOCKED", routePreferenceStore.routeHashForDisplay(route).take(16)) }
         pendingResumePositionMs = player?.currentPosition?.coerceAtLeast(0L) ?: 0L
         manualRouteSelectedForSession = false
@@ -1161,17 +1178,23 @@ class MainActivity : Activity() {
     private fun switchToNextRoute(generation: Long, reason: String) {
         if (generation != sessionGeneration || activeSessionId == null) return
         cancelFirstFrameTimeout()
+        cancelPrimaryRecovery()
+        // An automatic failover must not inherit an explicit user pin.
+        routePreferenceStore.clearManualLock(activeRouteChannelId)
+        manualRouteSelectedForSession = false
+        primaryRecoveryGate.markAutomaticFailover(System.currentTimeMillis())
         diagnostics.log(activeSessionId!!, "ROUTE_SWITCH", reason + " -> ${routeIndex + 2}")
         routeIndex += 1
         if (routeIndex >= routes.size) {
             updatePlaybackState(PlaybackUiState.FAILED)
             updateStatus("$reason；备用线路已耗尽")
+            activeRouteIdentity = null
             releasePlayerOnly()
             activeSessionId = null
             restoreLiveHome()
             return
         }
-        updateStatus("$reason；切换到线路 ${routeIndex + 1}")
+        updateStatus("$reason；切换到备用源线路 ${routeIndex + 1}")
         startRoute(generation)
     }
 
@@ -1217,6 +1240,9 @@ class MainActivity : Activity() {
     }
 
     private fun invalidateSession() {
+        cancelPrimaryRecovery()
+        primaryRecoveryGate.reset()
+        activeRouteIdentity = null
         pendingChannelZapTask?.let(handler::removeCallbacks)
         pendingChannelZapTask = null
         pendingChannelZapEntry = null
@@ -1230,6 +1256,7 @@ class MainActivity : Activity() {
 
     private fun releasePlayerOnly() {
         cancelFirstFrameTimeout()
+        cancelPrimaryRecovery()
         stopMpvFallback()
         val exo = player
         player = null
@@ -3244,6 +3271,74 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun cancelPrimaryRecovery() {
+        primaryRecoveryTask?.let(handler::removeCallbacks)
+        primaryRecoveryTask = null
+        primaryProbeInFlightGeneration = null
+    }
+
+    private fun schedulePrimaryRecovery(generation: Long) {
+        if (generation != sessionGeneration || activeSessionId == null ||
+            routeIndex <= 0 || manualRouteSelectedForSession || usingMpvFallback ||
+            !firstFrameRendered || primaryRecoveryTask != null ||
+            primaryProbeInFlightGeneration == generation
+        ) return
+        val task = Runnable {
+            primaryRecoveryTask = null
+            probePrimaryRoute(generation)
+        }
+        primaryRecoveryTask = task
+        handler.postDelayed(task, PRIMARY_RECOVERY_PROBE_INTERVAL_MS)
+    }
+
+    private fun probePrimaryRoute(generation: Long) {
+        if (generation != sessionGeneration || activeSessionId == null ||
+            routeIndex <= 0 || manualRouteSelectedForSession || usingMpvFallback ||
+            !firstFrameRendered || primaryProbeInFlightGeneration == generation
+        ) return
+        val primary = routeMetadata.firstOrNull() ?: return
+        val current = routeMetadata.getOrNull(routeIndex) ?: return
+        if (primary.identityKey == current.identityKey) return
+        primaryProbeInFlightGeneration = generation
+        io.execute {
+            val recovered = runCatching {
+                val request = Request.Builder().url(primary.url).get().header("Range", "bytes=0-0").apply {
+                    primary.userAgent?.takeIf { it.isNotBlank() }?.let { header("User-Agent", it) }
+                    primary.referer?.takeIf { it.isNotBlank() }?.let { header("Referer", it) }
+                    primary.authorization?.takeIf { it.isNotBlank() }?.let { header("Authorization", it) }
+                }.build()
+                val client = NetworkCompat.httpClient(primary.sourceId).newBuilder()
+                    .connectTimeout(5, java.util.concurrent.TimeUnit.SECONDS)
+                    .readTimeout(5, java.util.concurrent.TimeUnit.SECONDS)
+                    .callTimeout(6, java.util.concurrent.TimeUnit.SECONDS)
+                    .build()
+                client.newCall(request).execute().use { response -> response.isSuccessful }
+            }.getOrDefault(false)
+            handler.post {
+                if (primaryProbeInFlightGeneration == generation) primaryProbeInFlightGeneration = null
+                if (generation != sessionGeneration || activeSessionId == null ||
+                    routeIndex <= 0 || manualRouteSelectedForSession || usingMpvFallback || !firstFrameRendered
+                ) return@post
+                val now = System.currentTimeMillis()
+                diagnostics.log(activeSessionId!!, "PRIMARY_ROUTE_PROBE", if (recovered) "range-probe=success" else "range-probe=failed")
+                if (primaryRecoveryGate.onProbeResult(recovered, now)) {
+                    cancelPrimaryRecovery()
+                    routeIndex = 0
+                    manualRouteSelectedForSession = false
+                    diagnostics.log(activeSessionId!!, "PRIMARY_ROUTE_RECOVERED", "restoring preferred primary route")
+                    startRoute(generation)
+                } else {
+                    schedulePrimaryRecovery(generation)
+                }
+            }
+        }
+    }
+
+    private fun activeRouteRoleLabel(): String = when (activeRouteIdentity?.role) {
+        RouteRole.PRIMARY -> "主源"
+        RouteRole.BACKUP -> "备用源"
+        null -> "线路"
+    }
     private fun cancelFirstFrameTimeout() {
         firstFrameTimeout?.let(handler::removeCallbacks)
         firstFrameTimeout = null
@@ -3547,6 +3642,7 @@ class MainActivity : Activity() {
 
     companion object {
         private const val FIRST_FRAME_TIMEOUT_MS = 4_000L
+        private const val PRIMARY_RECOVERY_PROBE_INTERVAL_MS = 60_000L
         private const val REQUEST_SUBTITLE = 4102
     }
 }
