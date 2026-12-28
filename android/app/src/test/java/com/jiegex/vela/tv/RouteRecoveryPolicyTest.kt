@@ -50,6 +50,21 @@ class RouteRecoveryPolicyTest {
     }
 
     @Test
+    fun primaryProbeRejectsHtmlJsonEmptyAndNonSuccessfulResponses() {
+        assertFalse(PrimaryRouteProbePolicy.accepts(503, "video/mp2t", "https://main.example/live.ts", byteArrayOf(1)))
+        assertFalse(PrimaryRouteProbePolicy.accepts(200, "text/html", "https://main.example/live.ts", "<html>offline</html>".toByteArray()))
+        assertFalse(PrimaryRouteProbePolicy.accepts(200, "application/json", "https://main.example/live.ts", "{\"error\":true}".toByteArray()))
+        assertFalse(PrimaryRouteProbePolicy.accepts(200, "video/mp2t", "https://main.example/live.ts", byteArrayOf()))
+        assertFalse(PrimaryRouteProbePolicy.accepts(200, "application/vnd.apple.mpegurl", "https://main.example/live.m3u8", "#EXTM3".toByteArray()))
+    }
+
+    @Test
+    fun primaryProbeAcceptsMediaBytesAndARealM3uPlaylist() {
+        assertTrue(PrimaryRouteProbePolicy.accepts(206, "video/mp2t", "https://main.example/live.ts", byteArrayOf(0x47, 0x40, 0x00)))
+        assertTrue(PrimaryRouteProbePolicy.accepts(200, "application/vnd.apple.mpegurl", "https://main.example/live.m3u8", "#EXTM3U\n#EXT-X-VERSION:3".toByteArray()))
+    }
+
+    @Test
     fun libmpvReadyRequiresAnActuallyPresentedFrame() {
         val gate = MpvFirstFrameGate()
         assertFalse(gate.onVideoReconfigured())
