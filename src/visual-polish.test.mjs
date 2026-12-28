@@ -52,7 +52,7 @@ test('VOD browse wall enforces evidence-based grades, complete fields and safe r
   assert.equal(source.browseOnly,true)
   assert.equal(source.grade,'B')
   assert.equal(source.firstFrameStatus,'pending-local-device')
-  assert.match(source.api,/^\\/vod-source\\/[a-z0-9-]+$/)
+  assert.ok(source.api.startsWith('/vod-source/')&&/^[a-z0-9-]+$/.test(source.api.slice('/vod-source/'.length)))
   const upstream=new URL(source.upstreamApi)
   assert.equal(upstream.protocol,'https:')
   assert.equal(upstream.username,'')
