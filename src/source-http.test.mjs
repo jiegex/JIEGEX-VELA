@@ -70,6 +70,6 @@ test("SourceHttp rejects invalid playlist bodies and never returns an error page
 test("playlist content fingerprint is deterministic", async () => {
   assert.equal(
     await sha256Hex("vela"),
-    "c6f3ac57944a531e5b5bca7f4c8a7e6c4b8b5c0b0a0c5e2f6d8f0f4f7f7e8c5f",
+    "49b8ebd7fa9eb7eca44fcc7301b34c4ced40d2fe6647f273f2bb0e1fb4ad23c3",
   );
 });
