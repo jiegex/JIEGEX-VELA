@@ -1,9 +1,5 @@
 export const DEFAULT_PLAYLIST_REVISION = "351a8a169970daf4072ac2adf699737a01d49669";
 
-function isCommitSha(value) {
-  return typeof value === "string" && /^[a-f0-9]{40}$/i.test(value);
-}
-
 function playlistPathFromRawUrl(value) {
   let url;
   try { url = new URL(value); } catch { return null; }
@@ -47,6 +43,8 @@ export class SourceHttp {
     const revision = await this.resolveRevision();
     const failures = [];
     for (const candidate of playlistCandidates(rawUrl, revision)) {
+      const startedAt = Date.now();
+      const diagnostic = { source: candidate.source, status: "no-response", elapsedMs: 0, errorType: "none" };
       try {
         const response = await this.fetchImpl(candidate.url, {
           method: "GET",
@@ -56,21 +54,30 @@ export class SourceHttp {
           },
           signal: AbortSignal.timeout(this.timeoutMs),
         });
+        diagnostic.status = String(response.status);
         if (!response.ok) {
-          failures.push(candidate.source + ":HTTP " + response.status);
+          diagnostic.errorType = "http-status";
+          diagnostic.elapsedMs = Date.now() - startedAt;
+          failures.push(diagnostic);
           continue;
         }
         const body = await response.text();
+        diagnostic.elapsedMs = Date.now() - startedAt;
         if (!isValidPlaylist(body)) {
-          failures.push(candidate.source + ":invalid-playlist");
+          diagnostic.errorType = "invalid-playlist-header";
+          failures.push(diagnostic);
           continue;
         }
         return { body, source: candidate.source, revision, upstreamUrl: candidate.url };
       } catch (error) {
-        failures.push(candidate.source + ":" + (error instanceof Error ? error.name : "request-failed"));
+        diagnostic.elapsedMs = Date.now() - startedAt;
+        diagnostic.errorType = error instanceof Error ? error.name : "request-failed";
+        failures.push(diagnostic);
       }
     }
-    throw new Error("Pinned GitHub playlist mirrors unavailable (" + failures.join(",") + ")");
+    const error = new Error("Pinned GitHub playlist mirrors unavailable");
+    error.diagnostics = failures;
+    throw error;
   }
 }
 
