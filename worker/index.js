@@ -288,8 +288,27 @@ export default {
             ? new Response(null, { status: 200, headers })
             : cachedResponse;
         } catch (error) {
-          console.error("[vela-playlist] pinned upstream fetch failed", error instanceof Error ? error.message : String(error));
+          const diagnostics = Array.isArray(error?.diagnostics) ? error.diagnostics : [];
+          const raw = diagnostics.find((item) => item.source === "github-raw");
+          const jsdelivr = diagnostics.find((item) => item.source === "jsdelivr");
+          const diagnosticHeaders = new Headers();
+          if (raw) {
+            diagnosticHeaders.set("X-Upstream-Raw-Status", raw.status);
+            diagnosticHeaders.set("X-Upstream-Raw-Ms", String(raw.elapsedMs));
+            diagnosticHeaders.set("X-Upstream-Raw-Error", raw.errorType);
+          }
+          if (jsdelivr) {
+            diagnosticHeaders.set("X-Upstream-Jsdelivr-Status", jsdelivr.status);
+            diagnosticHeaders.set("X-Upstream-Jsdelivr-Ms", String(jsdelivr.elapsedMs));
+            diagnosticHeaders.set("X-Upstream-Jsdelivr-Error", jsdelivr.errorType);
+          }
+          console.error("[vela-playlist] pinned upstream fetch failed", JSON.stringify(diagnostics));
           // The pinned Raw and jsDelivr mirrors failed; use the last known-good Cloudflare edge copy below.
+          if (!cached) {
+            const response = textError("Playlist upstreams unavailable and no cached valid version exists", 502);
+            for (const [key, value] of diagnosticHeaders) response.headers.set(key, value);
+            return response;
+          }
         }
         if (cached) {
           const headers = new Headers(cached.headers);
@@ -319,7 +338,7 @@ export default {
         const versioned = withHeaders(response, "application/json; charset=utf-8", env);
         const headers = new Headers(versioned.headers);
         const assetEtag = response.headers.get("ETag");
-        if (assetEtag) headers.set("X-VELA-Asset-ETag", assetEtag);
+        if (assetEtag) headers.set("X-VELA-Asset-ETag", "X-Upstream-Raw-Status", "X-Upstream-Raw-Ms", "X-Upstream-Raw-Error", "X-Upstream-Jsdelivr-Status", "X-Upstream-Jsdelivr-Ms", "X-Upstream-Jsdelivr-Error", assetEtag);
         return new Response(versioned.body, { status: versioned.status, statusText: versioned.statusText, headers });
       } catch {
         return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", 404);
