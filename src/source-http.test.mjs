@@ -75,3 +75,20 @@ test("playlist content fingerprint is deterministic", async () => {
     "49b8ebd7fa9eb7eca44fcc7301b34c4ced40d2fe6647f273f2bb0e1fb4ad23c3",
   );
 });
+
+
+test("SourceHttp preserves globalThis as the receiver when invoking the Worker fetch function", async () => {
+  let receivedThis;
+  const client = new SourceHttp({
+    cache: null,
+    fetchImpl: function (input, init) {
+      receivedThis = this;
+      assert.equal(typeof input, "string");
+      assert.equal(init.method, "GET");
+      assert.equal(init.redirect, "follow");
+      return new Response(validPlaylist, { status: 200 });
+    },
+  });
+  await client.fetchPlaylist(rawMain);
+  assert.equal(receivedThis, globalThis);
+});

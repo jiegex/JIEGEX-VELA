@@ -65,11 +65,11 @@ export class SourceHttp {
             signal: controller.signal,
             redirect: "follow",
           };
-          // Use the Workers fetch(url, init) form rather than passing a prebuilt Request.
-          // This keeps request construction inside the runtime fetch boundary and follows
-          // the immutable GitHub Raw/jsDelivr redirects explicitly.
+          // Use Workers fetch(url, init), preserving globalThis as the receiver.
+          // An unbound global fetch throws "Illegal invocation" in the Workers runtime.
+          // The explicit redirect policy handles the immutable GitHub Raw/jsDelivr mirrors.
           diagnostic.phase = "fetch";
-          response = await this.fetchImpl(candidate.url, requestInit);
+          response = await this.fetchImpl.call(globalThis, candidate.url, requestInit);
           diagnostic.status = String(response.status);
           if (response.ok) {
             diagnostic.phase = "read-body";
