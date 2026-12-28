@@ -25,6 +25,7 @@ class MpvFallbackView(
     private var pendingUserAgent = ""
     private var pendingReferer = ""
     private var pendingAuthorization = ""
+    private var pendingSourceId: String? = null
 
     private val observer = object : MPVLib.EventObserver {
         override fun eventProperty(property: String) {}
@@ -102,7 +103,13 @@ class MpvFallbackView(
         holder.addCallback(this)
     }
 
-    fun play(url: String, userAgent: String = "", referer: String = "", authorization: String = "") {
+    fun play(
+        url: String,
+        userAgent: String = "",
+        referer: String = "",
+        authorization: String = "",
+        sourceId: String? = null
+    ) {
         check(initialized && !destroyed) { "libmpv fallback is not initialized" }
         ready = false
         videoOutputConfigured = false
@@ -111,6 +118,7 @@ class MpvFallbackView(
         pendingUserAgent = userAgent
         pendingReferer = referer
         pendingAuthorization = authorization
+        pendingSourceId = sourceId
         if (hasSurface) loadPending()
     }
 
@@ -155,6 +163,9 @@ class MpvFallbackView(
     private fun loadPending() {
         val url = pendingUrl ?: return
         runCatching {
+            check(NetworkCompat.isUrlAllowed(url, pendingSourceId)) {
+                "libmpv 已拒绝未获逐源授权的 HTTP 地址"
+            }
             if (pendingUserAgent.isNotBlank()) MPVLib.setPropertyString("user-agent", pendingUserAgent)
             if (pendingReferer.isNotBlank()) MPVLib.setPropertyString("referrer", pendingReferer)
             if (pendingAuthorization.isNotBlank()) {

@@ -34,6 +34,7 @@ import android.widget.Toast
 import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
@@ -115,7 +116,6 @@ class MainActivity : Activity() {
     private val autoStartFallbackQueue = mutableListOf<LiveChannelEntry>()
     private var routes: List<String> = emptyList()
     private var routeMetadata: List<ParsedRoute> = emptyList()
-    private var httpDataSourceFactory: OkHttpDataSource.Factory? = null
     private var firstFrameRendered = false
     private var firstFrameTimeout: Runnable? = null
     private var qrTransferServer: QrSourceTransferServer? = null
@@ -507,15 +507,22 @@ class MainActivity : Activity() {
             .lineSequence()
             .map { it.trim() }
             .filter { it.startsWith("https://") || it.startsWith("http://") }
-            .distinct()
             .toList()
         if (parsedInput.isEmpty()) {
             updateStatus("请先输入至少一条 http(s) 播放地址")
             routeInput.requestFocus()
             return
         }
-        val blockedHttp = parsedInput.firstOrNull { !NetworkCompat.isUrlAllowed(it, currentSourceId) }
-        if (blockedHttp != null) {
+        if (routeMetadata.size != parsedInput.size || routeMetadata.map { it.url } != parsedInput) {
+            val ua = userAgentInput.text.toString().trim().ifBlank { null }
+            val ref = refererInput.text.toString().trim().ifBlank { null }
+            routeMetadata = parsedInput.map { ParsedRoute(it, ua, ref, sourceId = currentSourceId) }
+        }
+        routeMetadata = routeMetadata.distinctBy { it.identityKey }
+        val blockedRoute = routeMetadata.firstOrNull { route ->
+            !NetworkCompat.isUrlAllowed(route.url, route.sourceId ?: currentSourceId)
+        }
+        if (blockedRoute != null) {
             updateStatus("安全策略已阻止未获逐源授权的公网或私网明文 HTTP 地址")
             routeInput.requestFocus()
             return
@@ -525,16 +532,10 @@ class MainActivity : Activity() {
         enterFullscreenPlayback()
         videoContainer.post { videoContainer.requestFocus() }
 
-        if (routeMetadata.size != parsedInput.size || routeMetadata.map { it.url } != parsedInput) {
-            val ua = userAgentInput.text.toString().trim().ifBlank { null }
-            val ref = refererInput.text.toString().trim().ifBlank { null }
-            routeMetadata = parsedInput.map { ParsedRoute(it, ua, ref) }
-        }
-
         activeRouteChannelId = currentPlaybackTitle.ifBlank { playbackRequestLabel.orEmpty() }
             .ifBlank { "direct-" + parsedInput.first() }
-        val orderedUrls = routePreferenceStore.orderRoutes(activeRouteChannelId, parsedInput)
-        if (orderedUrls.isEmpty()) {
+        val orderedRoutes = routePreferenceStore.orderParsedRoutes(activeRouteChannelId, routeMetadata)
+        if (orderedRoutes.isEmpty()) {
             invalidateSession()
             releasePlayerOnly()
             updatePlaybackState(PlaybackUiState.FAILED)
@@ -542,8 +543,7 @@ class MainActivity : Activity() {
             routeInput.requestFocus()
             return
         }
-        val metadataByUrl = routeMetadata.associateBy { it.url }
-        routeMetadata = orderedUrls.mapNotNull { metadataByUrl[it] }
+        routeMetadata = orderedRoutes
         val parsed = routeMetadata.map { it.url }
         manualRouteSelectedForSession = false
         activeSessionTitle = currentPlaybackTitle.ifBlank { playbackRequestLabel.orEmpty() }
@@ -559,16 +559,19 @@ class MainActivity : Activity() {
         routeList.adapter = remoteListAdapter(routeMetadata.mapIndexed { index, route -> "线路${index + 1}${route.latencyMs?.let { " · ${it}ms" } ?: ""}${if (index == 0) " · 极速" else ""}  ${route.url.take(42)}" })
         routeList.setOnItemClickListener { _, _, index, _ -> selectPlaybackRoute(index, "用户手动选择线路") }
 
-        val initialRoute = routeMetadata.firstOrNull()
-        val requestHeaders = linkedMapOf<String, String>().apply {
-            initialRoute?.userAgent?.takeIf { it.isNotBlank() }?.let { put("User-Agent", it) }
-            initialRoute?.referer?.takeIf { it.isNotBlank() }?.let { put("Referer", it) }
-            initialRoute?.authorization?.takeIf { it.isNotBlank() }?.let { put("Authorization", it) }
-        }
-        val httpFactory = OkHttpDataSource.Factory(NetworkCompat.httpClient(currentSourceId))
-            .setDefaultRequestProperties(requestHeaders)
-        httpDataSourceFactory = httpFactory
-        val dataSourceFactory = DefaultDataSource.Factory(this, httpFactory)
+        // Resolve the network client and request headers from the selected ParsedRoute.
+        // This keeps per-source network policy attached after channels are merged across subscriptions.
+        val dataSourceFactory = DefaultDataSource.Factory(this, DataSource.Factory {
+            val routeInfo = routeMetadata.getOrNull(routeIndex)
+            val headers = linkedMapOf<String, String>().apply {
+                routeInfo?.userAgent?.takeIf { it.isNotBlank() }?.let { put("User-Agent", it) }
+                routeInfo?.referer?.takeIf { it.isNotBlank() }?.let { put("Referer", it) }
+                routeInfo?.authorization?.takeIf { it.isNotBlank() }?.let { put("Authorization", it) }
+            }
+            OkHttpDataSource.Factory(NetworkCompat.httpClient(routeInfo?.sourceId ?: currentSourceId))
+                .setDefaultRequestProperties(headers)
+                .createDataSource()
+        })
         val mediaSourceFactory = DefaultMediaSourceFactory(dataSourceFactory)
         // Smart buffering: 16 MiB is the starting target, not a fixed memory ceiling.
         // Live streams prioritize low latency; on-demand playback gets a deeper time buffer.
@@ -620,7 +623,7 @@ class MainActivity : Activity() {
             override fun onRenderedFirstFrame() {
                 if (generation != sessionGeneration || activeSessionId == null) return
                 firstFrameRendered = true
-                routes.getOrNull(routeIndex)?.let { route -> routePreferenceStore.rememberSuccess(activeRouteChannelId, route, manualRouteSelectedForSession) }
+                routeMetadata.getOrNull(routeIndex)?.let { route -> routePreferenceStore.rememberSuccess(activeRouteChannelId, route, manualRouteSelectedForSession) }
                 if (livePlaybackSession) {
                     recordSuccessfulLiveChannel(activeSessionTitle)
                     autoStartInProgress = false
@@ -695,15 +698,11 @@ class MainActivity : Activity() {
         cancelFirstFrameTimeout()
         val url = routes[routeIndex]
         val routeInfo = routeMetadata.getOrNull(routeIndex)
+        // Keep session history and source preferences aligned with the actual selected failover route.
+        currentSourceId = routeInfo?.sourceId ?: currentSourceId
         routeStatusControl?.text = "线路${routeIndex + 1}" +
             (routeInfo?.latencyMs?.let { " · ${it}ms" } ?: "") +
             if (routeIndex == 0) " · 极速" else ""
-        val requestHeaders = linkedMapOf<String, String>().apply {
-            routeInfo?.userAgent?.takeIf { it.isNotBlank() }?.let { put("User-Agent", it) }
-            routeInfo?.referer?.takeIf { it.isNotBlank() }?.let { put("Referer", it) }
-            routeInfo?.authorization?.takeIf { it.isNotBlank() }?.let { put("Authorization", it) }
-        }
-        httpDataSourceFactory?.setDefaultRequestProperties(requestHeaders)
         updatePlaybackState(if (routeIndex > 0) PlaybackUiState.SWITCHING else PlaybackUiState.CONNECTING)
         updateStatus(playbackRequestLabel?.let { "正在连接播放：$it · 线路 ${routeIndex + 1}/${routes.size}" }
             ?: "正在准备线路 ${routeIndex + 1}/${routes.size} …")
@@ -745,8 +744,9 @@ class MainActivity : Activity() {
 
     private fun startMpvFallback(generation: Long, reason: String) {
         if (generation != sessionGeneration || activeSessionId == null) return
-        if (NetworkCompat.isWebDavSource(currentSourceId)) {
-            diagnostics.log(activeSessionId!!, "MPV_FALLBACK_BLOCKED", "WebDAV fallback requires per-hop LAN redirect validation")
+        val routeSourceId = routeMetadata.getOrNull(routeIndex)?.sourceId ?: currentSourceId
+        if (NetworkCompat.isWebDavSource(routeSourceId)) {
+            diagnostics.log(activeSessionId!!, "MPV_FALLBACK_BLOCKED", "WebDAV fallback requires per-hop LAN redirect validation; sourceId=$routeSourceId")
             failMpvFallback(generation, "WebDAV 线路仅允许受控 Media3 网络链路；已安全阻止未经逐跳校验的 libmpv 重定向")
             return
         }
@@ -767,7 +767,7 @@ class MainActivity : Activity() {
             onVideoReady = {
                 if (generation == sessionGeneration && activeSessionId != null && usingMpvFallback) {
                     firstFrameRendered = true
-                    routes.getOrNull(routeIndex)?.let { route -> routePreferenceStore.rememberSuccess(activeRouteChannelId, route, manualRouteSelectedForSession) }
+                    routeMetadata.getOrNull(routeIndex)?.let { route -> routePreferenceStore.rememberSuccess(activeRouteChannelId, route, manualRouteSelectedForSession) }
                     if (livePlaybackSession) {
                         recordSuccessfulLiveChannel(currentPlaybackTitle)
                         autoStartInProgress = false
@@ -810,11 +810,12 @@ class MainActivity : Activity() {
             fallback.initialize()
             val routeInfo = routeMetadata.getOrNull(routeIndex)
             val mpvUrl = routes.getOrNull(routeIndex) ?: routeInput.text.toString()
-            check(NetworkCompat.isUrlAllowed(mpvUrl, currentSourceId)) {
+            check(NetworkCompat.isUrlAllowed(mpvUrl, routeInfo?.sourceId ?: currentSourceId)) {
                 "libmpv 已拒绝未获逐源授权的 HTTP 地址"
             }
             fallback.play(mpvUrl,
-                routeInfo?.userAgent.orEmpty(), routeInfo?.referer.orEmpty(), routeInfo?.authorization.orEmpty())
+                routeInfo?.userAgent.orEmpty(), routeInfo?.referer.orEmpty(), routeInfo?.authorization.orEmpty(),
+                routeInfo?.sourceId ?: currentSourceId)
             subtitleTempFile?.takeIf { it.isFile }?.let { fallback.replaceExternalSubtitle(it.absolutePath, subtitleDelayMs) }
             val timeout = Runnable {
                 if (generation == sessionGeneration && usingMpvFallback && !firstFrameRendered) {
@@ -1086,17 +1087,18 @@ class MainActivity : Activity() {
     }
 
     private fun blockCurrentRoute() {
-        val route = routes.getOrNull(routeIndex) ?: return
+        val route = routeMetadata.getOrNull(routeIndex) ?: return
         if (activeRouteChannelId.isBlank()) return
         routePreferenceStore.blockRoute(activeRouteChannelId, route, "用户确认该频道线路为错流")
         activeSessionId?.let { diagnostics.log(it, "ROUTE_BLOCKED", routePreferenceStore.routeHashForDisplay(route).take(16)) }
         pendingResumePositionMs = player?.currentPosition?.coerceAtLeast(0L) ?: 0L
         manualRouteSelectedForSession = false
-        val metadataByUrl = routeMetadata.associateBy { it.url }
-        val remaining = routePreferenceStore.orderRoutes(activeRouteChannelId, routes)
+        val remaining = routePreferenceStore.orderParsedRoutes(
+            activeRouteChannelId, routeMetadata.filterNot { it.identityKey == route.identityKey }
+        )
         if (remaining.isNotEmpty()) {
-            routes = remaining
-            routeMetadata = remaining.mapNotNull { metadataByUrl[it] }
+            routeMetadata = remaining
+            routes = remaining.map { it.url }
             routeIndex = 0
             routeList.adapter = remoteListAdapter(routeMetadata.mapIndexed { index, item ->
                 "线路" + (index + 1) + "  " + item.url.take(42)
@@ -1669,13 +1671,13 @@ class MainActivity : Activity() {
                     runCatching {
                         val sourceUrl = enabled.config.getString("url")
                         val channels = if (isDirectMediaUrl(sourceUrl)) {
-                            listOf(ParsedChannel(enabled.name, enabled.name, listOf(ParsedRoute(sourceUrl))))
+                            listOf(ParsedChannel(enabled.name, enabled.name, listOf(ParsedRoute(sourceUrl, sourceId = enabled.id))))
                         } else {
                             val playlistText = SourceHttp.get(sourceUrl, sourceId = enabled.id)
                             Regex("""# JIEGEX-UPDATED:\s*(.+)""").find(playlistText)?.groupValues?.getOrNull(1)?.trim()?.let { stamp ->
                                 handler.post { sourceUpdatedLabel.text = "最新更新：$stamp" }
                             }
-                            LiveSourceParser.parse(playlistText).map { channel ->
+                            LiveSourceParser.parse(playlistText, enabled.id).map { channel ->
                                 channel.copy(group = channel.group.removePrefix("${enabled.name} · ").trim())
                             }.also { if (it.isEmpty()) error("未识别到频道") }
                         }
@@ -1697,21 +1699,26 @@ class MainActivity : Activity() {
         private fun rankLiveRoutes(channel: ParsedChannel, sourceId: String?): ParsedChannel {
             if (channel.routes.size < 2) return channel
             val ranked = channel.routes.map { route ->
-                if (!NetworkCompat.isUrlAllowed(route.url, sourceId)) return@map route.copy(latencyMs = null)
+                val routeSourceId = route.sourceId ?: sourceId
+                if (!NetworkCompat.isUrlAllowed(route.url, routeSourceId)) return@map route.copy(latencyMs = null)
                 val started = System.nanoTime()
                 val latency = runCatching {
-                    val connection = java.net.URL(route.url).openConnection() as java.net.HttpURLConnection
-                    connection.connectTimeout = 1400
-                    connection.readTimeout = 1400
-                    connection.instanceFollowRedirects = false
-                    connection.requestMethod = "GET"
-                    connection.setRequestProperty("Range", "bytes=0-0")
-                    route.userAgent?.takeIf { it.isNotBlank() }?.let { connection.setRequestProperty("User-Agent", it) }
-                    route.referer?.takeIf { it.isNotBlank() }?.let { connection.setRequestProperty("Referer", it) }
-                    val code = connection.responseCode
-                    if (code !in 200..206) error("HTTP $code")
-                    runCatching { connection.inputStream.use { it.read() } }
-                    connection.disconnect()
+                    val client = NetworkCompat.httpClient(routeSourceId).newBuilder()
+                        .connectTimeout(1400, java.util.concurrent.TimeUnit.MILLISECONDS)
+                        .readTimeout(1400, java.util.concurrent.TimeUnit.MILLISECONDS)
+                        .callTimeout(1400, java.util.concurrent.TimeUnit.MILLISECONDS)
+                        .build()
+                    val request = okhttp3.Request.Builder().url(route.url)
+                        .header("Range", "bytes=0-0")
+                        .apply {
+                            route.userAgent?.takeIf { it.isNotBlank() }?.let { header("User-Agent", it) }
+                            route.referer?.takeIf { it.isNotBlank() }?.let { header("Referer", it) }
+                            route.authorization?.takeIf { it.isNotBlank() }?.let { header("Authorization", it) }
+                        }.build()
+                    client.newCall(request).execute().use { response ->
+                        if (response.code !in 200..206) error("HTTP ${response.code}")
+                        runCatching { response.body?.byteStream()?.use { it.read() } }
+                    }
                     (System.nanoTime() - started) / 1_000_000L
                 }.getOrNull()
                 route.copy(latencyMs = latency)
@@ -1739,7 +1746,7 @@ class MainActivity : Activity() {
                 val previous = merged[key]
                 if (previous == null) merged[key] = entry
                 else {
-                    val combinedRoutes = (previous.channel.routes + entry.channel.routes).distinctBy { it.url }.sortedBy { it.latencyMs ?: Long.MAX_VALUE }
+                    val combinedRoutes = (previous.channel.routes + entry.channel.routes).distinctBy { it.identityKey }.sortedBy { it.latencyMs ?: Long.MAX_VALUE }
                     merged[key] = previous.copy(channel = previous.channel.copy(routes = combinedRoutes))
                 }
             }
@@ -2834,7 +2841,7 @@ class MainActivity : Activity() {
         io.execute {
             val result = runCatching {
                 val url = source.config.getString("url")
-                if (source.kind == "M3U") M3UParser.parse(SourceHttp.get(url, sourceId = source.id)) else emptyList()
+                if (source.kind == "M3U") M3UParser.parse(SourceHttp.get(url, sourceId = source.id), source.id) else emptyList()
             }
             runOnUiThread {
                 if (source.kind == "M3U") {
@@ -3214,7 +3221,7 @@ class MainActivity : Activity() {
             val outcome = runCatching {
                 val sourceUrl = source.config.getString("url")
                 if (source.kind == "M3U") {
-                    val count = if (isDirectMediaUrl(sourceUrl)) 1 else LiveSourceParser.parse(SourceHttp.get(sourceUrl, sourceId = source.id)).size
+                    val count = if (isDirectMediaUrl(sourceUrl)) 1 else LiveSourceParser.parse(SourceHttp.get(sourceUrl, sourceId = source.id), source.id).size
                     sourceManager.updateRefreshResult(source.id, "成功", count)
                     if (isDirectMediaUrl(sourceUrl)) "识别为单条直链：1 个频道" else "解析成功：$count 个频道"
                 } else if (source.kind == "VOD_MANIFEST") {

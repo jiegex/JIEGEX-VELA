@@ -55,6 +55,10 @@ class RoutePreferenceStore(context: Context) {
         require(routeUrl.startsWith("http://", true) || routeUrl.startsWith("https://", true)) { "线路必须是 HTTP(S) 地址" }
         return digest(routeUrl.trim())
     }
+    private fun routeHash(route: ParsedRoute): String {
+        require(route.url.startsWith("http://", true) || route.url.startsWith("https://", true)) { "线路必须是 HTTP(S) 地址" }
+        return digest(route.identityKey)
+    }
     private fun preferenceKey(channel: String, bucket: String) = "preferred:" + channel + ":" + bucket
     private fun blockKey(channel: String, route: String) = "blocked:" + channel + ":" + route
 
@@ -72,6 +76,49 @@ class RoutePreferenceStore(context: Context) {
         val preferred = if (fresh) available.firstOrNull { url -> runCatching { routeHash(url) == preferredHash }.getOrDefault(false) } else null
         return if (preferred == null) available else listOf(preferred) + available.filterNot { it == preferred }
     }
+
+    /** Full route records retain source and request-header identity across ordering and blocklisting. */
+    fun orderParsedRoutes(channelId: String, routes: List<ParsedRoute>): List<ParsedRoute> {
+        val channel = channelHash(channelId)
+        val bucket = networkBucket()
+        val available = routes.distinctBy { it.identityKey }.filter { route ->
+            runCatching { !isBlocked(channel, routeHash(route)) }.getOrDefault(false)
+        }
+        val preferredKey = preferenceKey(channel, bucket)
+        val preferredHash = prefs.getString(preferredKey, null)
+        val manual = prefs.getBoolean("manual:" + channel + ":" + bucket, false)
+        val rememberedAt = prefs.getLong("remembered-at:" + channel + ":" + bucket, 0L)
+        val fresh = manual || (rememberedAt > 0L && System.currentTimeMillis() - rememberedAt <= 5 * 60_000L)
+        val preferred = if (fresh) available.firstOrNull { route -> runCatching { routeHash(route) == preferredHash }.getOrDefault(false) } else null
+        return if (preferred == null) available else listOf(preferred) + available.filterNot { it.identityKey == preferred.identityKey }
+    }
+
+    fun rememberSuccess(channelId: String, route: ParsedRoute, manual: Boolean = false) {
+        val channel = channelHash(channelId)
+        val routeKey = routeHash(route)
+        if (isBlocked(channel, routeKey)) return
+        val bucket = networkBucket()
+        val manualKey = "manual:" + channel + ":" + bucket
+        val keepManualPin = manual || (prefs.getBoolean(manualKey, false) &&
+            prefs.getString(preferenceKey(channel, bucket), null) == routeKey)
+        prefs.edit().putString(preferenceKey(channel, bucket), routeKey)
+            .putBoolean(manualKey, keepManualPin)
+            .putLong("remembered-at:" + channel + ":" + bucket, System.currentTimeMillis()).apply()
+    }
+
+    fun blockRoute(channelId: String, route: ParsedRoute, reason: String) {
+        val channel = channelHash(channelId)
+        val routeKey = routeHash(route)
+        val safeReason = reason.trim().take(160)
+        require(safeReason.isNotBlank()) { "拉黑原因不能为空" }
+        val record = JSONObject().apply {
+            put("channelHash", channel); put("routeHash", routeKey)
+            put("reason", safeReason); put("blockedAtMs", System.currentTimeMillis())
+        }
+        prefs.edit().putString(blockKey(channel, routeKey), record.toString()).apply()
+    }
+
+    fun routeHashForDisplay(route: ParsedRoute): String = routeHash(route)
 
     fun rememberSuccess(channelId: String, routeUrl: String, manual: Boolean = false) {
         val channel = channelHash(channelId)
