@@ -367,14 +367,13 @@ test("primary playlist failure falls through to the jsDelivr mirror", async (t) 
   assert.match(await response.text(), /^#EXTM3U/);
 });
 
-test("VELA VOD proxy keeps all seven allowlisted IDs, including the C-grade Red Bull proxy, and adds CORS", async (t) => {
+test("VELA VOD proxy keeps only six allowlisted playable candidate IDs, and adds CORS", async (t) => {
   const originalFetch=globalThis.fetch,originalCaches=globalThis.caches;
   const cache=new Map();globalThis.caches={default:{match:async request=>cache.get(request.url)?.clone(),put:async(request,response)=>{cache.set(request.url,response.clone())}}};
   t.after(()=>{globalThis.fetch=originalFetch;if(originalCaches===undefined)delete globalThis.caches;else globalThis.caches=originalCaches});
   const sources={
     "360":"https://360zy.com/api.php/seaxml/vod/",
     "modu":"https://caiji.moduapi.cc/api.php/provide/vod/",
-    "hongniu":"https://www.hongniuzy2.com/api.php/provide/vod/",
     "ruyi":"https://cj.rycjapi.com/api.php/provide/vod/",
     "360cms":"https://360zy.com/api.php/provide/vod/",
     "ck":"https://ckzy.me/api.php/provide/vod/",
