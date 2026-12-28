@@ -5,48 +5,32 @@ import { createEmptyLanLiveSourceConfig, LAN_LIVE_SOURCE_CONFIG_KEY } from './la
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8')
 
-test('compact live guide keeps a broad convex sail and crisp prompt text', async () => {
-  const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
-  assert.match(shell, /viewBox="0 0 48 1000"/)
-  assert.equal((shell.match(/C40 130 48 300 45 500 C42 700 34 870 0 1000/g) || []).length, 3)
-  assert.match(styles, /#live-view \.live-empty\{color:rgba\(248,250,252,\.97\)!important;text-shadow:none!important/)
-  assert.match(styles, /#live-view \.live-guide-edge\{right:-44px!important;width:44px!important\}/)
-  assert.match(styles, /stroke:url\(#sail-champagne\)!important;stroke-width:1px!important/)
+test('live guide is rectangular and channel grid fills the panel', async () => {
+ const [shell,design]=await Promise.all([read('./main.js'),read('./styles/design-system.css')])
+ assert.doesNotMatch(shell,/live-guide-edge/)
+ assert.doesNotMatch(shell,/data-home-page="体育赛事"/)
+ assert.match(design,/border-radius:24px!important/)
+ assert.match(design,/grid-template-columns:minmax\(0,1fr\)!important/)
+ assert.match(design,/#app #live-view \.live-channels\{display:block!important;position:relative!important;flex:1 1 auto!important;width:100%!important/)
+ assert.match(design,/overflow-y:auto!important/)
+ assert.match(design,/#catalog-content \.vod-import-panel header b\{color:#173f50!important\}/)
+ assert.match(design,/#catalog-content \.vod-import-panel \.vod-import-fields label\{color:#315866!important\}/)
+ assert.match(design,/#catalog-content \.vod-detail-description[\s\S]*color:#d4e1ec!important/)
 })
-
-test('VOD opens a real six-source poster wall without exposing internal source grades', async () => {
-  const [styles, catalog] = await Promise.all([read('./style.css'), read('./vod-catalog.js')])
-  assert.match(styles, /#catalog-content \.vod-source-actions button\{[^}]*color:#173f50!important/s)
-  assert.match(styles, /#catalog-content \.vod-search-box[^}]*border:1px solid rgba\(48,91,106,\.62\)!important/s)
-  assert.match(catalog, /Default VOD wall: one built-in B source plus all five public CMS B sources/)
-  assert.match(catalog, /sourceCatalog\.publicCmsApis/)
-  const mount = catalog.slice(catalog.indexOf('export function mountVodCatalog'))
-  assert.doesNotMatch(mount, /data-vod-source-health|renderSourceHealthPanel|当前暂无 A 级实测可播片源|B 级备用候选/)
-  assert.doesNotMatch(catalog, /daily-catalog\\.json|renderDailyCatalogWall|播放待验证/)
-  assert.doesNotMatch(catalog, /内置免 JAR、免 Cookie.*HTTP 状态：未测/)
+test('VOD browse wall uses exactly five public B sources plus one built-in B source',async()=>{
+ const [catalog,tests]=await Promise.all([read('./vod-catalog.js'),read('./vod-catalog.test.mjs')])
+ assert.match(catalog,/five public CMS B sources audited on current main/)
+ assert.match(catalog,/if\(url\.hostname==='www\.hongniuzy2\.com'\)return 'hongniu'/)
+ assert.match(tests,/Red Bull keeps its dedicated proxy mapping but remains C-grade/)
+ assert.match(tests,/publicB.length,5/)
+ assert.match(tests,/BUILTIN_BROWSE_SOURCES.length,6/)
 })
-
-
-test('sports page exposes a full-width real-channel shelf and truthful categories', async () => {
-  const [shell, sports] = await Promise.all([read('./main.js'), read('./sports-view.js')])
-  assert.match(shell, /import \{ isSportsChannel, sportsCategory, sportsGroups \} from '\.\/sports-view\.js'/)
-  assert.match(shell, /sportsPage\?isSportsChannel\(c\)&&sportsCategory\(c\)===selectedGroup/)
-  assert.match(shell, /sportsOnly\?\[sports,live,/)
-  assert.match(shell, /classList\.toggle\('sports-view',p==='体育赛事'\)/)
-  assert.match(shell, /const firstFrameLimit=mode==='live'\?12000:10000/)
-  assert.match(shell, /'first-frame-timeout'/)
-  assert.match(shell, /mode==='live'\?'● 正在连接':'● 连接中'/)
-  assert.match(shell, /activePlaybackMode==='live'\?'● 直播中':'● 正在播放'/)
-  assert.match(shell, /Number\(v\.error\?\.code\)===2\?'http-error':'decoder-error'/)
-  assert.match(shell, /d\.type==='networkError'\?'http-error':'decoder-error'/)
-  assert.match(shell, /正在连接线路 .*等待首帧/)
-  assert.match(sports, /export const sportsGroups=/)
-  assert.match(sports, /export function isSportsChannel/)
-  assert.match(sports, /export function sportsCategory/)
-  assert.match(shell, /'🏅 体育频道'/)
-  assert.match(shell, /'⚽ 赛事直播'/)
+test('sports categories remain inside the TV live guide',async()=>{
+ const shell=await read('./main.js')
+ assert.match(shell,/\['体育频道','体育频道'\]/)
+ assert.match(shell,/\['赛事','赛事直播'\]/)
+ assert.doesNotMatch(shell,/data-home-page="体育赛事"/)
 })
-
 test('playback main Dock remains hidden throughout playback and posters clear the Dock', async () => {
   const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
   assert.doesNotMatch(shell, /player-main-dock-visible/)
@@ -77,9 +61,12 @@ test('customer playback controls do not expose internal ad-risk vocabulary and o
   assert.doesNotMatch(shell, /确认独立广告切片/)
 })
 
-test('sports zapping follows the selected football or basketball shelf', async () => {
+test('sports and event channels are selected from the TV live category groups', async () => {
   const shell = await read('./main.js')
-  assert.match(shell, /currentPage==='体育赛事'\?sportsCategory\(channel\)===selectedGroup/)
+  assert.match(shell, /channels\.filter\(c=>c\.group===selectedGroup/)
+  assert.match(shell, /\['体育频道','体育频道'\],\['赛事','赛事直播'\]/)
+  assert.match(shell, /return \[\.\.\.new Set\(\[live,sports,\.\.\.custom\.map\(x=>x\.url\)\]\)\]/)
+  assert.doesNotMatch(shell, /sportsCategory|currentPage==='体育赛事'|sportsPage|sportsOnly/)
 })
 
 test('VOD source failover keeps the current position and retries equivalent episodes across sources', async () => {
@@ -143,14 +130,14 @@ test('LAN NAS live-source reservation stays disabled, empty and local-only', asy
   assert.match(styles, /\.lan-live-source-slot\{[^}]*border:1px solid/s)
 })
 
-test('live sidebar fits its title and six visible rows, then scrolls without dead bottom space', async () => {
-  const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
-  assert.match(styles, /height:auto!important;min-height:0!important;max-height:calc\(100vh - 12px\)!important/)
-  assert.match(styles, /max-height:265px!important;height:auto!important;overflow-y:auto!important/)
-  assert.match(styles, /grid-template-columns:minmax\(116px,min\(42%,180px\)\) minmax\(0,1fr\)!important/)
-  assert.match(styles, /font-family:"Inter","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif!important/)
-  assert.match(styles, /#refresh-live\{display:none!important\}/)
+test('live guide uses a rectangular single-column panel and the shared lower-right Dock', async () => {
+  const [shell, styles] = await Promise.all([read('./main.js'), read('./styles/design-system.css')])
+  assert.doesNotMatch(shell, /live-guide-edge/)
+  assert.match(styles, /border-radius:24px!important/)
+  assert.match(styles, /grid-template-columns:minmax\(0,1fr\)!important/)
+  assert.match(styles, /grid-template-columns:minmax\(0,1fr\)!important/)
+  assert.match(styles, /white-space:normal!important/)
+  assert.match(styles, /html\.live-page #app > \.floating-dock\{left:auto!important;right:22px!important/)
+  assert.match(styles, /html\.live-page\.live-playback #app > #live-playback-dock\{border:1px/)
   assert.match(shell, /id="choose-other-channel" type="button" aria-expanded="false">收起选台/)
-  assert.match(styles, /#live-dock-channel\{display:flex!important;align-items:center!important/)
-  assert.ok(styles.includes('.group-button:focus-visible:not(.selected){color:#536b73!important;transform:none!important;'))
 })

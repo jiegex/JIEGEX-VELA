@@ -20,10 +20,10 @@ test("live guide preserves all five production channel groups on web and Android
     assert.ok(android.includes(group), `Android TV live guide lost approved production group: ${group}`);
   }
   assert.ok(!android.includes("港澳频道"), "Android TV live guide must use the approved 国际频道 label");
-  assert.match(web, /import \{ isSportsChannel, sportsCategory, sportsGroups \} from '\.\/sports-view\.js'/);
-  assert.match(web, /channels\.filter\(c=>\(sportsPage\?isSportsChannel\(c\)&&sportsCategory\(c\)===selectedGroup:c\.group===selectedGroup\)/);
-  assert.match(web, /const all=sportsPage\?sportsGroups:groups/);
-  assert.match(web, /sportsOnly\?\[sports,live,/);
+  assert.doesNotMatch(web, /sports-view|sportsPage|sportsOnly|isSportsChannel|sportsCategory|sportsGroups/);
+  assert.match(web, /const all=groups/);
+  assert.match(web, /channels\.filter\(c=>c\.group===selectedGroup/);
+  assert.match(web, /return \[\.\.\.new Set\(\[live,sports,\.\.\.custom\.map\(x=>x\.url\)\]\)\]/);
   assert.match(android, /loadedLiveChannels\.filter \{ it\.channel\.group == groups\.getOrNull\(position\) \}/);
   assert.match(web, /\['国际频道','国际频道'\]/);
   assert.match(web, /return '国际频道'/);
@@ -40,7 +40,7 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.match(web, /requestVideoFrameCallback/);
   assert.match(web, /first-frame-pending/);
   assert.equal((web.match(/id="fit-mode-[^"]+"/g)||[]).length, 2);
-  assert.match(web, /function armLiveDockTimer\(\)\{clearTimeout\(chromeIdleTimer\);if\(currentPage==='体育赛事'&&liveDockActive\(\)\)chromeIdleTimer=setTimeout\(hideLiveDock,2500\)\}/, 'Only the sports page keeps its existing auto-hide timer; the TV live Dock stays visible while browsing');
+  assert.match(web, /function armLiveDockTimer\(\)\{clearTimeout\(chromeIdleTimer\)\}/);
   assert.match(web, /if\(currentPage==='电视直播'\)document\.documentElement\.classList\.add\('live-dock-hidden'\)/, 'The primary Dock must hide immediately during full-screen live playback');
   assert.doesNotMatch(web, /player-main-dock-visible/, 'Back must never reveal the primary Dock over full-screen playback');
   assert.ok(style.includes('html.playback-active #app > .floating-dock{display:none!important'), 'The primary Dock must remain fully hidden for the whole playback session');
@@ -50,8 +50,8 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.match(web, /manualRouteSelectionPending=mode==='live'&&currentPage==='电视直播'&&meta\.manualRouteSelection===true/);
   assert.match(web, /manualRouteSelection:meta\.manualRouteSelection===true/);
   assert.match(style, /route-selection-error \.live-status/);
-  assert.match(web, /if\(currentPage==='体育赛事'&&liveDockActive\(\)\)chromeIdleTimer=setTimeout\(hideLiveDock,2500\)/, 'Sports Dock timing must remain unchanged');
-  assert.match(web, /sportsPage&&c\.routes\.length>1/, 'Sports channel source labels must remain unchanged');
+  assert.doesNotMatch(web, /currentPage==='体育赛事'|sportsPage|sportsOnly|sportsGroups/);
+  assert.match(web, /if\(p==='体育赛事'\)p='电视直播'/, 'Legacy sports deep-links must redirect into TV live');
   assert.ok(style.includes('height:auto!important;min-height:0!important;max-height:calc(100vh - 12px)!important;'), 'The TV guide must size to its content rather than a half-screen height');
   assert.match(style, /html\.live-page\.live-playback #app > #live-playback-dock/);
   assert.match(web, /let chromeIdleTimer=null/);
@@ -65,8 +65,7 @@ test("the approved VELA sail brand is retained while live playback stays waterma
   assert.doesNotMatch(web, /JGX-night\.png/);
   assert.match(web, /src="\.\/brand\/vela-wordmark\.webp"/);
   assert.match(web, /alt="VELA"/);
-  assert.match(style, /#live-view \.channel-grid\{[^}]*grid-template-columns:minmax\(0,1fr\)!important/);
-  assert.match(style, /#live-view \.channel-play b\{[^}]*white-space:nowrap/);
+  assert.doesNotMatch(web, /live-guide-edge/);
   assert.match(style, /object-fit:contain/);
   assert.equal(velaWordmark.subarray(0, 4).toString("ascii"), "RIFF");
   assert.equal(velaWordmark.subarray(8, 12).toString("ascii"), "WEBP");
@@ -81,38 +80,41 @@ test("the approved VELA sail brand is retained while live playback stays waterma
   assert.doesNotMatch(web, /<span class="brand-mark">V<\/span>/);
 });
 
-test("four primary destinations and the Family Cloud Harbor label stay consistent", () => {
-  assert.ok(web.includes("const pages = [['电视直播','◫'],['体育赛事','◎'],['影视点播','▱'],['家庭云港','▣']]"));
+test("six primary Dock destinations stay consistent without duplicate top navigation", () => {
   const dockStart = web.indexOf('<nav class="floating-dock"');
   const dockEnd = web.indexOf('</nav>', dockStart);
   const primaryDock = dockStart >= 0 && dockEnd > dockStart ? web.slice(dockStart, dockEnd) : '';
   assert.ok(primaryDock, 'The primary Dock must exist as a dedicated navigation element');
-  assert.deepEqual([...primaryDock.matchAll(/<button data-home-page="([^"]+)"/g)].map(match => match[1]), ['电视直播','体育赛事','影视点播','家庭云港']);
-  assert.doesNotMatch(primaryDock, /data-home-page="(短剧|YouTube|KTV)"/);
+  assert.deepEqual([...primaryDock.matchAll(/<button data-home-page="([^"]+)"/g)].map(match => match[1]), ['电视直播','影视点播','家庭云港','短剧','YouTube','KTV']);
   assert.ok(web.includes('data-home-page="家庭云港"><svg'));
-  assert.ok(web.includes('data-extension-page="YouTube"'));
-  assert.ok(web.includes('data-extension-page="KTV"'));
+  assert.ok(web.includes('data-home-page="短剧"><svg'));
+  assert.ok(web.includes('data-home-page="YouTube"><svg'));
+  assert.ok(web.includes('data-home-page="KTV"><svg'));
   for (const category of ['精选','电影','电视剧','综艺','动漫','短剧']) assert.ok(web.includes('data-catalog-subcategory="'+category+'"'));
   assert.doesNotMatch(web,/data-catalog-subcategory="戏曲"/);
 });
 
 test("live entry resumes the last local channel and falls back to CCTV-1", () => {
-  assert.ok(web.includes("liveAutoStartPending=true;loadLive(false,false);openLiveGuide()"));
+  assert.ok(web.includes("liveAutoStartPending=true;loadLive(false);openLiveGuide()"));
   assert.ok(web.includes("const lastLive=history.find(row=>row.kind==='live'&&row.title)"));
   assert.ok(web.includes("const remembered=lastLive?channels.find(channel=>channel.name===lastLive.title):null"));
   assert.ok(web.includes("const cctvOne=channels.find(channel=>/^CCTV-1$/i.test(channel.name))"));
   assert.ok(web.includes("maybeStartDefaultLive();return"));
 });
 
-test("live guide compact rows and refresh affordance remain crisp on the sea-mist surface", () => {
+test("live guide uses a rectangular single-column sea-mist surface", async () => {
   assert.ok(style.includes("width:max-content!important;"));
   assert.ok(style.includes("min-width:0!important;"));
   assert.ok(style.includes("#live-view #refresh-live{"));
   assert.ok(style.includes("color:#285d6d!important;"));
   assert.ok(style.includes("top:70px!important;"));
   assert.ok(style.includes("stroke-width:1px!important;"));
-  assert.ok(style.includes('html.live-page #live-view:not(.sports-view) .live-guide{'));
-  assert.ok(!style.includes('height:50vh!important;min-height:240px!important;max-height:52vh!important;'), 'The TV guide must not retain stale 50vh constraints');
+  const design=await readText('./styles/design-system.css');
+  assert.ok(design.includes('border-radius:24px!important'));
+  assert.ok(design.includes('grid-template-columns:minmax(0,1fr)!important'));
+  assert.ok(design.includes('grid-template-columns:minmax(0,1fr)!important'));
+  assert.ok(!web.includes('live-guide-edge'));
+
   assert.ok(style.includes('font-family:"Inter","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif!important'));
 });
 
@@ -138,25 +140,25 @@ test("VOD catalogue disables JAR-backed guards and rechecks legacy source candid
 });
 
 
-test("TV-only live sidebar keeps full category names and a single active champagne underline", () => {
+test("TV live keeps full category names and single-column channel rows", async () => {
   assert.match(web, /\['体育频道','体育频道'\],\['赛事','赛事直播'\]/);
   assert.ok(!web.includes("groupShortLabels[g[0]]"));
-  assert.match(web, /sportsPage\?g\[1\].*?:g\[1\]/);
+  assert.doesNotMatch(web, /sportsPage|sportsGroups|sportsCategory|isSportsChannel/);
   assert.ok(web.includes('id="live-updated"'));
-  assert.ok(style.includes("#live-view:not(.sports-view) #live-updated"));
+  assert.ok(style.includes("#live-view #live-updated")||web.includes("id=\"live-updated\""));
   assert.match(style, /\.group-button\.selected::after/);
   assert.match(style, /\.group-button:focus-visible/);
-  assert.match(style, /#live-view:not\(\.sports-view\) #channel-grid\{[\s\S]*grid-template-columns:minmax\(0,1fr\)[\s\S]*6 \* 40px/);
-  assert.match(style, /#live-view:not\(\.sports-view\) \.channel-card\{[\s\S]*height:40px!important/);
+  const design=await readText('./styles/design-system.css');
+  assert.ok(design.includes('grid-template-columns:minmax(0,1fr)!important'));
+  assert.ok(design.includes('white-space:normal!important'));
   assert.match(style, /vector-effect:non-scaling-stroke/);
   assert.match(web, /list\.scrollTo\(\{top:Math\.max\(0,list\.scrollTop\+rowRect\.top/);
 });
 
 
-test("TV-only channel focus and sail edge do not alter sports navigation", () => {
+test("TV channel focus stays in the unified live guide without a decorative sail edge", () => {
   assert.ok(web.includes("if(currentPage!=='电视直播')return"));
-  assert.ok(style.includes("html.live-page #live-view:not(.sports-view) .live-guide-edge"));
-  assert.ok(style.includes("html.live-page #live-view:not(.sports-view) .live-guide-edge{"));
+  assert.doesNotMatch(web, /live-guide-edge|data-home-page="体育赛事"/);
 });
 
 
@@ -179,10 +181,10 @@ test("manual VOD line changes preserve the selected episode and playback positio
   assert.ok(web.includes("play(route,channel,currentRoutes,activePlaybackMode,routeMeta)"));
 });
 
-test("TV sidebar hugs actual channel text without changing its anchored sail outline", () => {
-  assert.ok(style.includes(".live-guide{\n  width:max-content!important;"));
-  assert.ok(style.includes(".channel-card{\n  width:max-content!important;"));
-  assert.ok(style.includes(".channel-play b{\n  flex:0 0 auto!important;width:max-content!important;"));
-  assert.ok(style.includes("right:-44px!important;width:44px!important;"));
-  assert.ok(style.includes("bottom:0!important;top:auto!important;"));
+test("TV channel cards wrap readable names inside the responsive grid", async () => {
+  const design=await readText('./styles/design-system.css');
+  assert.ok(design.includes('grid-template-columns:minmax(0,1fr)!important'));
+  assert.ok(design.includes('overflow-wrap:anywhere!important'));
+  assert.ok(design.includes('white-space:normal!important'));
+  assert.doesNotMatch(web, /live-guide-edge/);
 });

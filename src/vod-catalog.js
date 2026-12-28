@@ -21,10 +21,11 @@ const verifiedBuiltinRows = [
 ].filter(source => gradeVodSource(source)==='A' && source.api && source.cookieFree === true)
 export const BUILTIN_DEFAULT_SOURCES = verifiedBuiltinRows.map(source => ({id:'builtin-'+source.api,type:'cms',name:source.name,api:source.api,board:/短剧|微短剧/.test(source.name||'')?'短剧':'影视点播',boardExplicit:true,builtin:true,grade:'A'}))
 
-// Default VOD wall: one built-in B source plus all five public CMS B sources.
+// Default VOD wall: one built-in B source plus five public CMS B sources audited on current main.
 // A byte-readable sample is enough to browse honestly, never to claim first-frame verification.
-function auditedVodProxyId(api) {
+export function auditedVodProxyId(api) {
   const url=new URL(api)
+  if(url.hostname==='www.hongniuzy2.com')return 'hongniu'
   if(url.hostname==='360zy.com'&&url.pathname.includes('/seaxml/'))return '360'
   if(url.hostname==='caiji.moduapi.cc')return 'modu'
   if(url.hostname==='cj.rycjapi.com')return 'ruyi'
