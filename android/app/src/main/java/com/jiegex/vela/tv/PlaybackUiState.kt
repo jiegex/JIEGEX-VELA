@@ -9,3 +9,24 @@ enum class PlaybackUiState(val label: String) {
     RECOVERING("恢复中"),
     FAILED("播放失败")
 }
+
+data class PlaybackStateTransition(
+    val previous: PlaybackUiState?,
+    val current: PlaybackUiState
+)
+
+/** Emits only real state changes, preventing duplicate player callbacks from flooding diagnostics. */
+class PlaybackStateTransitionTracker {
+    private var current: PlaybackUiState? = null
+
+    fun transitionTo(next: PlaybackUiState): PlaybackStateTransition? {
+        if (current == next) return null
+        val transition = PlaybackStateTransition(current, next)
+        current = next
+        return transition
+    }
+
+    fun reset() {
+        current = null
+    }
+}

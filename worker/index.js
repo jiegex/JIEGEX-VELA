@@ -1,3 +1,5 @@
+import { SourceHttp, sha256Hex } from "./source-http.js";
+
 const LIVE = "https://raw.githubusercontent.com/jiegex/jieiptv/main/JIEGEX-IPTV.m3u";
 const SPORTS = "https://raw.githubusercontent.com/jiegex/jieiptv/main/VELA-SPORTS.m3u";
 
@@ -6,13 +8,31 @@ const CORS = {
   "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Range",
   "Access-Control-Max-Age": "86400",
+  "Access-Control-Expose-Headers": "X-VELA-Worker-Version, X-VELA-Source, X-VELA-Upstream-Revision, X-VELA-Content-SHA256, X-VELA-Proxy, X-VELA-Distribution-Revision, X-VELA-Stale, X-VELA-Asset-ETag",
 };
 
-function withHeaders(response, contentType = response.headers.get("Content-Type") || "application/json; charset=utf-8") {
+function workerVersion(env) {
+  return env?.CF_VERSION_METADATA?.id || "unavailable";
+}
+
+function distributionRevision(env) {
+  return env?.VELA_DISTRIBUTION_REVISION || "unversioned";
+}
+
+function withWorkerVersion(response, env) {
+  const headers = new Headers(response.headers);
+  headers.set("X-VELA-Worker-Version", workerVersion(env));
+  headers.set("X-VELA-Distribution-Revision", distributionRevision(env));
+  return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
+}
+
+function withHeaders(response, contentType = response.headers.get("Content-Type") || "application/json; charset=utf-8", env = null) {
   const headers = new Headers(response.headers);
   for (const [key, value] of Object.entries(CORS)) headers.set(key, value);
   headers.set("Content-Type", contentType);
   headers.set("X-Content-Type-Options", "nosniff");
+  headers.set("X-VELA-Worker-Version", workerVersion(env));
+  headers.set("X-VELA-Distribution-Revision", distributionRevision(env));
   headers.set("Cache-Control", "public, max-age=300");
   return new Response(response.body, {
     status: response.status,
@@ -244,47 +264,40 @@ export default {
         } catch {
           // Edge cache is best-effort; an unavailable cache must not block upstream delivery.
         }
-        const candidates = [
-          upstream,
-          upstream.replace("https://raw.githubusercontent.com/jiegex/jieiptv/main/", "https://cdn.jsdelivr.net/gh/jiegex/jieiptv@main/"),
-        ];
-        for (const candidate of [...new Set(candidates)]) {
+        try {
+          const resolved = await new SourceHttp({ fetchImpl: fetch, cache, timeoutMs: 8000 }).fetchPlaylist(upstream);
+          const contentHash = await sha256Hex(resolved.body);
+          const headers = new Headers({
+            ...CORS,
+            "Content-Type": "audio/x-mpegurl; charset=utf-8",
+            "Cache-Control": "public, max-age=300, s-maxage=300, stale-if-error=604800",
+            "X-Content-Type-Options": "nosniff",
+            "X-VELA-Worker-Version": workerVersion(env),
+            "X-VELA-Distribution-Revision": distributionRevision(env),
+            "X-VELA-Source": resolved.source,
+            "X-VELA-Proxy": "cloudflare-worker",
+            "X-VELA-Upstream-Revision": resolved.revision,
+            "X-VELA-Content-SHA256": contentHash,
+          });
+          const cachedResponse = new Response(resolved.body, { status: 200, headers });
           try {
-            const response = await fetch(candidate, {
-              method: "GET",
-              headers: {
-                "User-Agent": "JIEGEX-VELA-Worker/1.0",
-                "Accept": "audio/x-mpegurl, application/vnd.apple.mpegurl, text/plain, */*",
-              },
-              signal: AbortSignal.timeout(8000),
-            });
-            if (!response.ok) continue;
-            const body = await response.text();
-            if (!body.trim().startsWith("#EXTM3U")) continue;
-            const headers = new Headers({
-              ...CORS,
-              "Content-Type": "audio/x-mpegurl; charset=utf-8",
-              "Cache-Control": "public, max-age=300, s-maxage=86400, stale-if-error=604800",
-              "X-Content-Type-Options": "nosniff",
-              "X-VELA-Source": candidate.includes("cdn.jsdelivr.net") ? "github-mirror" : "github-primary",
-            });
-            const cachedResponse = new Response(body, { status: 200, headers });
-            try {
-              await cache?.put(cacheKey, cachedResponse.clone());
-            } catch {
-              // A cache write failure must not turn a valid upstream response into an error.
-            }
-            return request.method === "HEAD"
-              ? new Response(null, { status: 200, headers })
-              : cachedResponse;
+            await cache?.put(cacheKey, cachedResponse.clone());
           } catch {
-            // Try the next mirror, then fall back to the last known-good edge copy.
+            // A cache write failure must not turn a valid upstream response into an error.
           }
+          return request.method === "HEAD"
+            ? new Response(null, { status: 200, headers })
+            : cachedResponse;
+        } catch {
+          // The pinned Raw and jsDelivr mirrors failed; use the last known-good Cloudflare edge copy below.
         }
         if (cached) {
           const headers = new Headers(cached.headers);
           for (const [key, value] of Object.entries(CORS)) headers.set(key, value);
           headers.set("X-VELA-Source", "edge-stale-fallback");
+          headers.set("X-VELA-Proxy", "cloudflare-worker");
+          headers.set("X-VELA-Worker-Version", workerVersion(env));
+          headers.set("X-VELA-Distribution-Revision", distributionRevision(env));
           headers.set("X-VELA-Stale", "1");
           return request.method === "HEAD"
             ? new Response(null, { status: cached.status, headers })
@@ -304,12 +317,16 @@ export default {
           headers: request.headers,
         }));
         if (!response.ok) return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", response.status);
-        return withHeaders(response, "application/json; charset=utf-8");
+        const versioned = withHeaders(response, "application/json; charset=utf-8", env);
+        const headers = new Headers(versioned.headers);
+        const assetEtag = response.headers.get("ETag");
+        if (assetEtag) headers.set("X-VELA-Asset-ETag", assetEtag);
+        return new Response(versioned.body, { status: versioned.status, statusText: versioned.statusText, headers });
       } catch {
         return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", 404);
       }
     }
 
-    return env.ASSETS.fetch(request);
+    return withWorkerVersion(await env.ASSETS.fetch(request), env);
   },
 };
