@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T00:25:49.760660+00:00",
+  "generatedAt": "2026-12-28T09:56:44.145838+00:00",
   "sourcePolicy": "public-no-key; empty means upstream unavailable",
   "sources": {
     "movies": "Cinemeta public top catalogue",
@@ -1015,14 +1015,6 @@
         "overview": "Rick and Marty Lagina, two brothers from Michigan with a life-long interest in the mystery of Oak Island, renew efforts to discover the legendary treasure with sophisticated machinery."
       },
       {
-        "id": "tt0983514",
-        "title": "Ramsay's Kitchen Nightmares USA",
-        "poster": "https://images.metahub.space/poster/small/tt0983514/img",
-        "rating": "7.5",
-        "year": "2007",
-        "overview": "Gordon Ramsay visits struggling restaurants across America and spends one week trying to help them become successful."
-      },
-      {
         "id": "tt32374361",
         "title": "Harry Potter: Wizards of Baking",
         "poster": "https://images.metahub.space/poster/small/tt32374361/img",
@@ -1213,6 +1205,14 @@
         "rating": "7.3",
         "year": "1998",
         "overview": "Knockout competition between deadly robots designed and controlled by contestants. There's chainsaws, spikes, and lots of flying metal."
+      },
+      {
+        "id": "tt0815063",
+        "title": "Million Dollar Listing Los Angeles",
+        "poster": "https://images.metahub.space/poster/small/tt0815063/img",
+        "rating": "6.3",
+        "year": "2006",
+        "overview": "Follows the lives of property brokers in Los Angeles."
       }
     ],
     "动漫": [
@@ -1267,7 +1267,7 @@
       {
         "id": "49877",
         "title": "Seitokai ni mo Ana wa Aru!",
-        "poster": "https://kitsu-production-media.s3.us-west-002.backblazeb2.com/anime/49877/poster_image/4850b0a42082f0554af1dd38bf4e7bfe.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=002d6013655cdc00000000003%2F20261228%2Fus-west-002%2Fs3%2Faws4_request&X-Amz-Date=20261228T002547Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=d42777cb7c50e94bc79e1495446d5df8fe7e27cee5807c79d597d43260e12c67",
+        "poster": "https://kitsu-production-media.s3.us-west-002.backblazeb2.com/anime/49877/poster_image/4850b0a42082f0554af1dd38bf4e7bfe.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=002d6013655cdc00000000003%2F20261228%2Fus-west-002%2Fs3%2Faws4_request&X-Amz-Date=20261228T095641Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=cb8cbdab9adf61018f7f414ce144fb53dce5771e20579e39cd318e139a2d6960",
         "rating": "8.0",
         "year": "2026",
         "overview": "This is Fujinasu Academy, a private high school with top-achieving students located on the outskirts of town.\nHigh School 1st-Year Ume Mizunoe has excellent grades in Japanese language class and has received multiple literary awards. However, his terrible grades in the sciences are affecting his ability to move up a grade. To avoid repeating a year, he becomes a member of the student council to improve his academic standing.\n\nHowever, in the student council, he meets the charismatic yet sullen student council president Kotobuki Hisako, and the scary yet kind and refined treasurer, Arisu Terui. Other members include a cheeky and cute boy, Tan Otori, and Komaro Michinoku, the admin who's like a small abandoned cat. This is the start of a slapstick, heartful, rom-com about a busy student council full of cute, mismatched, and quirky students!\n\n(Source: Even the Student Council Has Its Holes! Official Site)"
@@ -1289,12 +1289,12 @@
         "overview": "Gol D. Roger was known as the \"Pirate King,\" the strongest and most infamous being to have sailed the Grand Line. The capture and death of Roger by the World Government brought a change throughout the world. His last words before his death revealed the existence of the greatest treasure in the world, One Piece. It was this revelation that brought about the Grand Age of Pirates, men who dreamed of finding One Piece—which promises an unlimited amount of riches and fame—and quite possibly the pinnacle of glory and the title of the Pirate King.\nEnter Monkey D. Luffy, a 17-year-old boy who defies your standard definition of a pirate. Rather than the popular persona of a wicked, hardened, toothless pirate ransacking villages for fun, Luffy’s reason for being a pirate is one of pure wonder: the thought of an exciting adventure that leads him to intriguing people and ultimately, the promised treasure. Following in the footsteps of his childhood hero, Luffy and his crew travel across the Grand Line, experiencing crazy adventures, unveiling dark mysteries and battling strong enemies, all in order to reach the most coveted of all fortunes—One Piece.\n[Written by MAL Rewrite]"
       },
       {
-        "id": "11614",
-        "title": "Kimi no Na wa.",
-        "poster": "https://media.kitsu.app/anime/poster_images/11614/large.jpg",
-        "rating": "8.3",
-        "year": "2016",
-        "overview": "From director Makoto Shinkai, the innovative mind behind Voices of a Distant Star and 5 Centimeters Per Second, comes a beautiful masterpiece about time, the thread of fate, and the hearts of two young souls.\n\nThe day the stars fell, two lives changed forever. High schoolers Mitsuha and Taki are complete strangers living separate lives. But one night, they suddenly switch places. Mitsuha wakes up in Taki’s body, and he in hers. This bizarre occurrence continues to happen randomly, and the two must adjust their lives around each other. Yet, somehow, it works. They build a connection and communicate by leaving notes, messages, and more importantly, an imprint.\n\nWhen a dazzling comet lights up the night’s sky, it dawns on them. They want something more from this connection—a chance to meet, an opportunity to truly know each other. Tugging at the string of fate, they try to find a way to each other. But distance isn’t the only thing keeping them apart. Is their bond strong enough to face the cruel irony of time? Or is their meeting nothing more than a wish upon the stars?\n\n(Source: FUNimation Films)"
+        "id": "6448",
+        "title": "Hunter x Hunter (2011)",
+        "poster": "https://media.kitsu.app/anime/poster_images/6448/large.jpg",
+        "rating": "8.4",
+        "year": "2011",
+        "overview": "Hunter x Hunter is set in a world where Hunters exist to perform all manner of dangerous tasks like capturing criminals and bravely searching for lost treasures in uncharted territories. Twelve-year-old Gon Freecss is determined to become the best Hunter possible in hopes of finding his father, who was a Hunter himself and had long ago abandoned his young son. However, Gon soon realizes the path to achieving his goals is far more challenging than he could have ever imagined.\n\nAlong the way to becoming an official Hunter, Gon befriends the lively doctor-in-training Leorio, vengeful Kurapika, and rebellious ex-assassin Killua. To attain their own goals and desires, together the four of them take the Hunter Exam, notorious for its low success rate and high probability of death. Throughout their journey, Gon and his friends embark on an adventure that puts them through many hardships and struggles. They will meet a plethora of monsters, creatures, and characters—all while learning what being a Hunter truly means.\n\n(Source: MAL Rewrite)"
       }
     ],
     "短剧": [
@@ -1435,6 +1435,14 @@
         "overview": "Lincoln Loud is an eleven-year-old boy who lives with ten sisters. With the help of his right-hand man Clyde, Lincoln finds new ways to survive in such a large family every day."
       },
       {
+        "id": "tt0280277",
+        "title": "Mr. Bean: The Animated Series",
+        "poster": "https://images.metahub.space/poster/small/tt0280277/img",
+        "rating": "6.9",
+        "year": "2002",
+        "overview": "A clueless yet clever loner bungles his way through life in London."
+      },
+      {
         "id": "tt32019314",
         "title": "Star Wars: Tales of the Empire",
         "poster": "https://images.metahub.space/poster/small/tt32019314/img",
@@ -1505,22 +1513,6 @@
         "rating": "6.8",
         "year": "2022",
         "overview": "A collection of animated short stories that takes place inside The Boys (2019) universe."
-      },
-      {
-        "id": "tt8199790",
-        "title": "Joe Pera Talks with You",
-        "poster": "https://images.metahub.space/poster/small/tt8199790/img",
-        "rating": "8.9",
-        "year": "2018",
-        "overview": "Joe, beloved choir teacher, discusses topics of interest. First up, iron!"
-      },
-      {
-        "id": "tt0280277",
-        "title": "Mr. Bean: The Animated Series",
-        "poster": "https://images.metahub.space/poster/small/tt0280277/img",
-        "rating": "6.9",
-        "year": "2002",
-        "overview": "A clueless yet clever loner bungles his way through life in London."
       },
       {
         "id": "tt26916286",
@@ -1697,6 +1689,14 @@
         "rating": "7.3",
         "year": "2011",
         "overview": "A motley crew of fighters are recruited one by one to take part in a deadly inter-dimensional martial arts tournament in which the future of the planet itself is at stake."
+      },
+      {
+        "id": "tt1436544",
+        "title": "Ben & Holly's Little Kingdom",
+        "poster": "https://images.metahub.space/poster/small/tt1436544/img",
+        "rating": "7.4",
+        "year": "2009",
+        "overview": "The friendship between fairy princess Holly and Ben Elf in the magical Kingdom of elves and fairies."
       }
     ]
   }
