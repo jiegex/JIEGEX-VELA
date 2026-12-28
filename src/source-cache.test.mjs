@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { clearSourceCache, fetchTextCached, writeSourceCache } from './source-cache.js';
+import { clearSourceCache, fetchTextCached, readSourceCacheEntry, writeSourceCache } from './source-cache.js';
 
 const validM3u = text => text.trimStart().startsWith('#EXTM3U')
   && /^#EXTINF:/m.test(text)
@@ -23,6 +23,7 @@ test('valid source is cached and reused after a network failure', async () => {
   });
   assert.equal(fallback.text, original);
   assert.equal(fallback.fromCache, true);
+  assert.equal(typeof fallback.cacheAgeMs, 'number');
   await clearSourceCache(url);
 });
 
@@ -70,5 +71,41 @@ test('invalid pre-existing cache is rejected instead of returned as stale fallba
     }),
     /network down/,
   );
+  await clearSourceCache(url);
+});
+
+test('cache metadata exposes its age and respects a caller freshness window', async () => {
+  const url = 'https://cache.test/freshness.m3u';
+  await clearSourceCache(url);
+  const original = '#EXTM3U\n#EXTINF:-1,Fresh\nhttps://stream.test/fresh.m3u8\n';
+  await writeSourceCache(url, original, { now: 10_000 });
+  const fresh = await readSourceCacheEntry(url, { now: 13_000, maxAgeMs: 5_000 });
+  assert.equal(fresh.text, original);
+  assert.equal(fresh.ageMs, 3_000);
+  assert.equal(fresh.stale, true);
+  assert.equal(await readSourceCacheEntry(url, { now: 16_000, maxAgeMs: 5_000 }), null);
+  await clearSourceCache(url);
+});
+
+test('network failure uses cache only inside the configured stale window', async () => {
+  const url = 'https://cache.test/stale-window.m3u';
+  await clearSourceCache(url);
+  const original = '#EXTM3U\n#EXTINF:-1,Last Good\nhttps://stream.test/last-good.m3u8\n';
+  await writeSourceCache(url, original, { now: 10_000 });
+  const fallback = await fetchTextCached(url, {
+    now: 14_000,
+    maxStaleMs: 5_000,
+    fetchImpl: async () => { throw new Error('network down'); },
+    validate: validM3u,
+  });
+  assert.equal(fallback.fromCache, true);
+  assert.equal(fallback.cacheAgeMs, 4_000);
+  await assert.rejects(fetchTextCached(url, {
+    now: 16_000,
+    maxStaleMs: 5_000,
+    fetchImpl: async () => { throw new Error('network down'); },
+    validate: validM3u,
+  }), /network down/);
+  assert.equal(await readSourceCacheEntry(url), null);
   await clearSourceCache(url);
 });
