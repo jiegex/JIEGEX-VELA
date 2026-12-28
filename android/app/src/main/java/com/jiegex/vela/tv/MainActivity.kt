@@ -3305,7 +3305,7 @@ class MainActivity : Activity() {
         primaryProbeInFlightToken = probeToken
         io.execute {
             val recovered = runCatching {
-                val request = Request.Builder().url(primary.url).get().header("Range", "bytes=0-0").apply {
+                val request = Request.Builder().url(primary.url).get().header("Range", "bytes=0-1023").apply {
                     primary.userAgent?.takeIf { it.isNotBlank() }?.let { header("User-Agent", it) }
                     primary.referer?.takeIf { it.isNotBlank() }?.let { header("Referer", it) }
                     primary.authorization?.takeIf { it.isNotBlank() }?.let { header("Authorization", it) }
@@ -3315,7 +3315,16 @@ class MainActivity : Activity() {
                     .readTimeout(5, java.util.concurrent.TimeUnit.SECONDS)
                     .callTimeout(6, java.util.concurrent.TimeUnit.SECONDS)
                     .build()
-                client.newCall(request).execute().use { response -> response.isSuccessful }
+                client.newCall(request).execute().use { response ->
+                    val sample = response.body?.byteStream()?.use { input ->
+                        val buffer = ByteArray(1024)
+                        val count = input.read(buffer)
+                        if (count > 0) buffer.copyOf(count) else byteArrayOf()
+                    } ?: byteArrayOf()
+                    PrimaryRouteProbePolicy.accepts(
+                        response.code, response.header("Content-Type").orEmpty(), primary.url, sample
+                    )
+                }
             }.getOrDefault(false)
             handler.post {
                 if (primaryProbeInFlightToken == probeToken) primaryProbeInFlightToken = null
