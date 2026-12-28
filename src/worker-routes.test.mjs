@@ -253,7 +253,7 @@ test("vela KTV aliases serve the independent built static catalog with JSON and 
   }
 });
 
-test("legacy stale cache responses are repaired with CORS headers", async (t) => {
+test("legacy mismatched stale cache entries are rejected and replaced by the pinned live baseline", async (t) => {
   const originalFetch = globalThis.fetch;
   const originalCaches = globalThis.caches;
   const cacheKey = "https://velatv.jiegex.workers.dev/live.m3u";
@@ -277,9 +277,10 @@ test("legacy stale cache responses are repaired with CORS headers", async (t) =>
   const response = await worker.fetch(new Request(cacheKey), { ASSETS: { fetch: async () => new Response() } });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
-  assert.equal(response.headers.get("X-VELA-Source"), "edge-stale-fallback");
+  assert.equal(response.headers.get("X-VELA-Source"), "embedded-baseline");
   assert.equal(response.headers.get("X-VELA-Stale"), "1");
   assert.match(await response.text(), /^#EXTM3U/);
+  assert.notEqual(await response.text(), edgeCache.get(cacheKey).body);
 });
 
 test("edge cache read failure does not block a healthy primary playlist", async (t) => {

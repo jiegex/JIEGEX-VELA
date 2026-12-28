@@ -47,7 +47,7 @@ test("cold edge serves the pinned embedded playlist and exposes sanitized mirror
 test("warm edge serves stale cached playlist after both pinned mirrors fail", async () => {
   const originalFetch = globalThis.fetch;
   const originalCaches = globalThis.caches;
-  const cachedBody = "#EXTM3U\\n#EXTINF:-1,Cached\\nhttps://stream.example/cached.m3u8\\n";
+  const cachedBody = LIVE_PLAYLIST_BASELINE;
   globalThis.fetch = async () => { throw new TypeError("upstream network failure"); };
   globalThis.caches = {
     default: {
