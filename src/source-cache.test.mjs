@@ -11,11 +11,12 @@ test('valid source is cached and reused after a network failure', async () => {
   await clearSourceCache(url);
   const original = '#EXTM3U\n#EXTINF:-1,Channel\nhttps://stream.test/live.m3u8\n';
   const fresh = await fetchTextCached(url, {
-    fetchImpl: async () => new Response(original, { status: 200 }),
+    fetchImpl: async () => new Response(original, { status: 200, headers: { "X-VELA-Worker-Version": "worker-v1", "X-VELA-Upstream-Revision": "abc123" } }),
     validate: validM3u,
   });
   assert.equal(fresh.text, original);
   assert.equal(fresh.fromCache, false);
+  assert.equal(fresh.responseMetadata["x-vela-worker-version"], "worker-v1");
 
   const fallback = await fetchTextCached(url, {
     fetchImpl: async () => { throw new Error('network down'); },
@@ -24,6 +25,7 @@ test('valid source is cached and reused after a network failure', async () => {
   assert.equal(fallback.text, original);
   assert.equal(fallback.fromCache, true);
   assert.equal(typeof fallback.cacheAgeMs, 'number');
+  assert.equal(fallback.responseMetadata["x-vela-upstream-revision"], "abc123");
   await clearSourceCache(url);
 });
 
