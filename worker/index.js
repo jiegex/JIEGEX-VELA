@@ -287,7 +287,8 @@ export default {
           return request.method === "HEAD"
             ? new Response(null, { status: 200, headers })
             : cachedResponse;
-        } catch {
+        } catch (error) {
+          console.error("[vela-playlist] pinned upstream fetch failed", error instanceof Error ? error.message : String(error));
           // The pinned Raw and jsDelivr mirrors failed; use the last known-good Cloudflare edge copy below.
         }
         if (cached) {
