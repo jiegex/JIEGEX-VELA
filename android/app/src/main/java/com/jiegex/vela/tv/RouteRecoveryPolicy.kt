@@ -67,6 +67,24 @@ class PrimaryRouteRecoveryGate(
     }
 }
 
+
+/** Rejects successful HTTP responses that are actually HTML/JSON error pages or empty media. */
+object PrimaryRouteProbePolicy {
+    fun accepts(statusCode: Int, contentType: String, url: String, sample: ByteArray): Boolean {
+        if (statusCode !in 200..299 || sample.isEmpty()) return false
+        val type = contentType.lowercase()
+        if (type.contains("text/html") || type.contains("application/json")) return false
+        val prefix = String(sample, Charsets.UTF_8).trimStart().lowercase()
+        if (prefix.startsWith("<!doctype html") || prefix.startsWith("<html") ||
+            prefix.startsWith("{") || prefix.startsWith("[")
+        ) return false
+        val path = runCatching { java.net.URL(url).path.lowercase() }
+            .getOrDefault(url.substringBefore('?').lowercase())
+        val isPlaylist = path.endsWith(".m3u8") || type.contains("mpegurl")
+        return !isPlaylist || prefix.contains("#extm3u")
+    }
+}
+
 /** libmpv is considered ready only after a video frame has actually been presented. */
 class MpvFirstFrameGate {
     private var videoOutputConfigured = false
