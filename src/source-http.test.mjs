@@ -7,11 +7,12 @@ import {
   sha256Hex,
 } from "../worker/source-http.js";
 
-const revision = "0123456789abcdef0123456789abcdef01234567";
-const rawMain = "https://raw.githubusercontent.com/jiegex/jieiptv/main/JIEGEX-IPTV.m3u";
+const revision = "351a8a169970daf4072ac2adf699737a01d49669";
+const rawMain = "https://raw.githubusercontent.com/jiegex/jieiptv/351a8a169970daf4072ac2adf699737a01d49669/JIEGEX-IPTV.m3u";
 const validPlaylist = "#EXTM3U\n#EXTINF:-1,Channel\nhttps://stream.example/live.m3u8\n";
 
 test("Raw and jsDelivr candidates are pinned to the exact same immutable commit", () => {
+  assert.equal(DEFAULT_PLAYLIST_REVISION, revision);
   const candidates = playlistCandidates(rawMain, revision);
   assert.equal(candidates.length, 2);
   assert.equal(candidates[0].url, `https://raw.githubusercontent.com/jiegex/jieiptv/${revision}/JIEGEX-IPTV.m3u`);
@@ -26,7 +27,6 @@ test("SourceHttp falls from GitHub Raw to jsDelivr without changing the pinned r
     cache: null,
     fetchImpl: async (url) => {
       requested.push(String(url));
-      if (String(url).includes("/commits/main")) return Response.json({ sha: revision });
       if (String(url).includes("raw.githubusercontent.com")) return new Response("upstream unavailable", { status: 503 });
       if (String(url).includes("cdn.jsdelivr.net")) return new Response(validPlaylist, { status: 200 });
       throw new Error("unexpected request");
@@ -36,26 +36,19 @@ test("SourceHttp falls from GitHub Raw to jsDelivr without changing the pinned r
   assert.equal(result.body, validPlaylist);
   assert.equal(result.source, "jsdelivr");
   assert.equal(result.revision, revision);
-  assert.ok(requested[1].includes(`/${revision}/`));
-  assert.ok(requested[2].includes(`@${revision}/`));
+  assert.equal(requested.length, 2);
+  assert.ok(requested[0].includes("/" + revision + "/"));
+  assert.ok(requested[1].includes("@" + revision + "/"));
 });
 
-test("SourceHttp uses the last verified immutable revision when GitHub revision lookup is unavailable", async () => {
+test("SourceHttp always uses the approved immutable revision without a mutable branch lookup", async () => {
   const requested = [];
-  const client = new SourceHttp({
-    cache: null,
-    fallbackRevision: DEFAULT_PLAYLIST_REVISION,
-    fetchImpl: async (url) => {
-      requested.push(String(url));
-      if (String(url).includes("/commits/main")) throw new Error("GitHub API unavailable");
-      return new Response(validPlaylist, { status: 200 });
-    },
-  });
+  const client = new SourceHttp({ cache: null, fetchImpl: async (url) => { requested.push(String(url)); return new Response(validPlaylist, { status: 200 }); } });
   const result = await client.fetchPlaylist(rawMain);
-  assert.equal(result.revision, DEFAULT_PLAYLIST_REVISION);
-  assert.ok(requested[1].includes(`/${DEFAULT_PLAYLIST_REVISION}/`));
+  assert.equal(result.revision, revision);
+  assert.equal(requested.length, 1);
+  assert.ok(requested[0].includes("/" + revision + "/"));
 });
-
 test("SourceHttp rejects invalid playlist bodies and never returns an error page", async () => {
   const client = new SourceHttp({
     cache: null,
