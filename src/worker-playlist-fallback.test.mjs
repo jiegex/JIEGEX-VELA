@@ -6,8 +6,11 @@ import { LIVE_PLAYLIST_BASELINE } from "../worker/live-playlist-baseline.js";
 test("cold edge serves the pinned embedded playlist and exposes sanitized mirror diagnostics", async () => {
   const originalFetch = globalThis.fetch;
   const requested = [];
-  globalThis.fetch = async (url) => {
-    const value = String(url);
+  globalThis.fetch = async (input) => {
+    assert.ok(input instanceof Request);
+    assert.equal(input.headers.has("user-agent"), false);
+    assert.ok(input.signal instanceof AbortSignal);
+    const value = input.url;
     requested.push(value);
     if (value.includes("raw.githubusercontent.com")) return new Response("forbidden", { status: 403 });
     if (value.includes("cdn.jsdelivr.net")) return new Response("rate limited", { status: 429 });
