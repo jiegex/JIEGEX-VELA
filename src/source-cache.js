@@ -82,7 +82,7 @@ export async function writeSourceCache(key, text, options = {}) {
 function safeResponseMetadata(headers) {
   if (!headers?.get) return {};
   const metadata = {};
-  for (const name of ['etag', 'x-vela-worker-version', 'x-vela-source', 'x-vela-upstream-revision', 'x-vela-content-sha256', 'x-vela-stale']) {
+  for (const name of ['etag', 'x-vela-worker-version', 'x-vela-distribution-revision', 'x-vela-source', 'x-vela-upstream-revision', 'x-vela-content-sha256', 'x-vela-stale']) {
     const value = headers.get(name);
     if (value) metadata[name] = value;
   }
