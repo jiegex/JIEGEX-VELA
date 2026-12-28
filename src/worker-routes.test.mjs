@@ -2,8 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../worker/index.js";
 
-const liveUrl = "https://raw.githubusercontent.com/jiegex/jieiptv/main/JIEGEX-IPTV.m3u";
-const sportsUrl = "https://raw.githubusercontent.com/jiegex/jieiptv/main/VELA-SPORTS.m3u";
+const revision = "d26bccf8d9227aeccc2e07902c0dc413c85b877d";
+const revisionApi = "https://api.github.com/repos/jiegex/jieiptv/commits/main";
+const liveUrl = `https://raw.githubusercontent.com/jiegex/jieiptv/${revision}/JIEGEX-IPTV.m3u`;
+const sportsUrl = `https://raw.githubusercontent.com/jiegex/jieiptv/${revision}/VELA-SPORTS.m3u`;
 
 test("velatv aliases proxy the matching public M3U with CORS", async (t) => {
   const originalFetch = globalThis.fetch;
@@ -228,7 +230,8 @@ test("edge cache read failure does not block a healthy primary playlist", async 
     },
   };
   globalThis.fetch = async (url) => {
-    assert.equal(url, liveUrl);
+    if (String(url) === revisionApi) return Response.json({ sha: revision });
+    assert.equal(String(url), liveUrl);
     return new Response("#EXTM3U\\n#EXTINF:-1,Primary\\nhttps://stream.test/primary.m3u8\\n", { status: 200 });
   };
   t.after(() => {
@@ -240,7 +243,7 @@ test("edge cache read failure does not block a healthy primary playlist", async 
   const response = await worker.fetch(new Request("https://velatv.jiegex.workers.dev/live.m3u"), { ASSETS: { fetch: async () => new Response() } });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
-  assert.equal(response.headers.get("X-VELA-Source"), "github-primary");
+  assert.equal(response.headers.get("X-VELA-Source"), "github-raw");
 });
 
 test("edge cache write failure does not discard a healthy upstream response", async (t) => {
@@ -253,7 +256,8 @@ test("edge cache write failure does not discard a healthy upstream response", as
     },
   };
   globalThis.fetch = async (url) => {
-    assert.equal(url, liveUrl);
+    if (String(url) === revisionApi) return Response.json({ sha: revision });
+    assert.equal(String(url), liveUrl);
     return new Response("#EXTM3U\\n#EXTINF:-1,Primary\\nhttps://stream.test/primary.m3u8\\n", { status: 200 });
   };
   t.after(() => {
@@ -278,10 +282,11 @@ test("primary playlist failure falls through to the jsDelivr mirror", async (t) 
       put: async (request, response) => { edgeCache.set(request.url, response.clone()); },
     },
   };
-  const mirrorUrl = "https://cdn.jsdelivr.net/gh/jiegex/jieiptv@main/JIEGEX-IPTV.m3u";
+  const mirrorUrl = `https://cdn.jsdelivr.net/gh/jiegex/jieiptv@${revision}/JIEGEX-IPTV.m3u`;
   globalThis.fetch = async (url) => {
-    if (url === liveUrl) return new Response("primary unavailable", { status: 503 });
-    assert.equal(url, mirrorUrl);
+    if (String(url) === revisionApi) return Response.json({ sha: revision });
+    if (String(url) === liveUrl) return new Response("primary unavailable", { status: 503 });
+    assert.equal(String(url), mirrorUrl);
     return new Response("#EXTM3U\\n#EXTINF:-1,Mirror\\nhttps://stream.test/mirror.m3u8\\n", { status: 200 });
   };
   t.after(() => {
@@ -293,7 +298,7 @@ test("primary playlist failure falls through to the jsDelivr mirror", async (t) 
   const response = await worker.fetch(new Request("https://velatv.jiegex.workers.dev/live.m3u"), { ASSETS: { fetch: async () => new Response() } });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
-  assert.equal(response.headers.get("X-VELA-Source"), "github-mirror");
+  assert.equal(response.headers.get("X-VELA-Source"), "jsdelivr");
   assert.match(await response.text(), /^#EXTM3U/);
 });
 
