@@ -298,14 +298,14 @@ export default {
             diagnosticHeaders.set("X-Upstream-Raw-Ms", String(raw.elapsedMs));
             diagnosticHeaders.set("X-Upstream-Raw-Error", raw.errorType);
             diagnosticHeaders.set("X-Upstream-Raw-Phase", raw.phase || "unknown");
-            diagnosticHeaders.set("X-Upstream-Raw-Detail", String(raw.errorMessage || "").replace(/[^\\x20-\\x7E]/g, " ").slice(0, 160));
+            diagnosticHeaders.set("X-Upstream-Raw-Detail", String(raw.errorMessage || "").replace(/[^\x20-\x7E]/g, " ").slice(0, 160));
           }
           if (jsdelivr) {
             diagnosticHeaders.set("X-Upstream-Jsdelivr-Status", jsdelivr.status);
             diagnosticHeaders.set("X-Upstream-Jsdelivr-Ms", String(jsdelivr.elapsedMs));
             diagnosticHeaders.set("X-Upstream-Jsdelivr-Error", jsdelivr.errorType);
             diagnosticHeaders.set("X-Upstream-Jsdelivr-Phase", jsdelivr.phase || "unknown");
-            diagnosticHeaders.set("X-Upstream-Jsdelivr-Detail", String(jsdelivr.errorMessage || "").replace(/[^\\x20-\\x7E]/g, " ").slice(0, 160));
+            diagnosticHeaders.set("X-Upstream-Jsdelivr-Detail", String(jsdelivr.errorMessage || "").replace(/[^\x20-\x7E]/g, " ").slice(0, 160));
           }
           console.error("[vela-playlist] pinned upstream fetch failed", JSON.stringify(diagnostics));
           // Retain sanitized diagnostics on either fallback response so preview curl can
