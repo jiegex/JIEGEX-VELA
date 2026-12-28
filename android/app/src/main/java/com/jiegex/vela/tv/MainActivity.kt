@@ -698,6 +698,8 @@ class MainActivity : Activity() {
         cancelFirstFrameTimeout()
         val url = routes[routeIndex]
         val routeInfo = routeMetadata.getOrNull(routeIndex)
+        // Keep session history and source preferences aligned with the actual selected failover route.
+        currentSourceId = routeInfo?.sourceId ?: currentSourceId
         routeStatusControl?.text = "线路${routeIndex + 1}" +
             (routeInfo?.latencyMs?.let { " · ${it}ms" } ?: "") +
             if (routeIndex == 0) " · 极速" else ""
