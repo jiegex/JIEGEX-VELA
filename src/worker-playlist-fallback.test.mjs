@@ -39,3 +39,42 @@ test("cold edge serves the pinned embedded playlist and exposes sanitized mirror
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("warm edge serves stale cached playlist after both pinned mirrors fail", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalCaches = globalThis.caches;
+  const cachedBody = "#EXTM3U\\n#EXTINF:-1,Cached\\nhttps://stream.example/cached.m3u8\\n";
+  globalThis.fetch = async () => { throw new TypeError("upstream network failure"); };
+  globalThis.caches = {
+    default: {
+      match: async () => new Response(cachedBody, {
+        status: 200,
+        headers: {
+          "Content-Type": "audio/x-mpegurl; charset=utf-8",
+          "X-VELA-Source": "github-raw",
+          "X-VELA-Upstream-Revision": "351a8a169970daf4072ac2adf699737a01d49669",
+        },
+      }),
+      put: async () => {},
+    },
+  };
+  try {
+    const response = await worker.fetch(
+      new Request("https://velatv.jiegex.workers.dev/live.m3u"),
+      { CF_VERSION_METADATA: { id: "stale-test-version" }, VELA_DISTRIBUTION_REVISION: "p2-test" },
+    );
+    assert.equal(response.status, 200);
+    assert.equal(await response.text(), cachedBody);
+    assert.equal(response.headers.get("x-vela-source"), "edge-stale-fallback");
+    assert.equal(response.headers.get("x-vela-stale"), "1");
+    assert.equal(response.headers.get("x-vela-worker-version"), "stale-test-version");
+    assert.equal(response.headers.get("x-vela-distribution-revision"), "p2-test");
+    assert.equal(response.headers.get("x-upstream-raw-error"), "TypeError");
+    assert.equal(response.headers.get("x-upstream-jsdelivr-error"), "TypeError");
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  }
+});
