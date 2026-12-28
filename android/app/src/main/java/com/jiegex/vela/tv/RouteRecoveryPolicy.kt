@@ -15,12 +15,15 @@ data class ActiveRouteIdentity(
 fun buildActiveRouteIdentity(
     routes: List<ParsedRoute>,
     routeIndex: Int,
-    engine: PlaybackEngineKind
+    engine: PlaybackEngineKind,
+    primaryIdentityKey: String? = routes.firstOrNull()?.identityKey
 ): ActiveRouteIdentity? {
     val route = routes.getOrNull(routeIndex) ?: return null
     return ActiveRouteIdentity(
         route = route,
-        role = if (routeIndex == 0) RouteRole.PRIMARY else RouteRole.BACKUP,
+        // Route priority/order can change after automatic-success memory. Role must follow
+        // the stable source identity captured before ordering, never the current list index.
+        role = if (route.identityKey == primaryIdentityKey) RouteRole.PRIMARY else RouteRole.BACKUP,
         engine = engine
     )
 }
