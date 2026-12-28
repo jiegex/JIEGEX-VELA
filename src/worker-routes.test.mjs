@@ -257,7 +257,8 @@ test("legacy mismatched stale cache entries are rejected and replaced by the pin
   const originalFetch = globalThis.fetch;
   const originalCaches = globalThis.caches;
   const cacheKey = "https://velatv.jiegex.workers.dev/live.m3u";
-  const edgeCache = new Map([[cacheKey, new Response("#EXTM3U\\n#EXTINF:-1,Legacy\\nhttps://stream.test/live.m3u8\\n", {
+  const staleBody = "#EXTM3U\\n#EXTINF:-1,Legacy\\nhttps://stream.test/live.m3u8\\n";
+  const edgeCache = new Map([[cacheKey, new Response(staleBody, {
     status: 200,
     headers: { "Content-Type": "audio/x-mpegurl" },
   })]]);
@@ -279,8 +280,9 @@ test("legacy mismatched stale cache entries are rejected and replaced by the pin
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
   assert.equal(response.headers.get("X-VELA-Source"), "embedded-baseline");
   assert.equal(response.headers.get("X-VELA-Stale"), "1");
-  assert.match(await response.text(), /^#EXTM3U/);
-  assert.notEqual(await response.text(), edgeCache.get(cacheKey).body);
+  const body = await response.text();
+  assert.match(body, /^#EXTM3U/);
+  assert.notEqual(body, staleBody);
 });
 
 test("edge cache read failure does not block a healthy primary playlist", async (t) => {
