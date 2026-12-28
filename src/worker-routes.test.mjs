@@ -387,7 +387,7 @@ test("VELA VOD proxy keeps only six allowlisted playable candidate IDs, and adds
     assert.equal(response.headers.get("X-VELA-Source-Proxy"),id,id);
     assert.deepEqual(await response.json(),{code:1,list:[]},id);
   }
-  for(const id of ["not-audited","hongniu"]){
+  for(const id of ["not-audited","hongniu","quantum"]){
     const denied=await worker.fetch(new Request("https://vela.jiegex.workers.dev/vod-source/"+id+"?ac=list"),{ASSETS:{fetch:async()=>new Response()}});
     assert.equal(denied.status,404,id);
   }
