@@ -703,12 +703,6 @@ class MainActivity : Activity() {
         routeStatusControl?.text = "线路${routeIndex + 1}" +
             (routeInfo?.latencyMs?.let { " · ${it}ms" } ?: "") +
             if (routeIndex == 0) " · 极速" else ""
-        val requestHeaders = linkedMapOf<String, String>().apply {
-            routeInfo?.userAgent?.takeIf { it.isNotBlank() }?.let { put("User-Agent", it) }
-            routeInfo?.referer?.takeIf { it.isNotBlank() }?.let { put("Referer", it) }
-            routeInfo?.authorization?.takeIf { it.isNotBlank() }?.let { put("Authorization", it) }
-        }
-        httpDataSourceFactory?.setDefaultRequestProperties(requestHeaders)
         updatePlaybackState(if (routeIndex > 0) PlaybackUiState.SWITCHING else PlaybackUiState.CONNECTING)
         updateStatus(playbackRequestLabel?.let { "正在连接播放：$it · 线路 ${routeIndex + 1}/${routes.size}" }
             ?: "正在准备线路 ${routeIndex + 1}/${routes.size} …")
