@@ -55,9 +55,8 @@ export class SourceHttp {
         let response;
         let body;
         try {
-          // Cloudflare Workers owns the User-Agent header; setting it explicitly can
-          // throw a TypeError before any network request is issued. Build a standard
-          // Request and let the runtime supply its own UA.
+          // Cloudflare Workers owns the User-Agent header; never set it explicitly.
+          // Use only standard request headers and let the runtime supply its own UA.
           const requestInit = {
             method: "GET",
             headers: {
