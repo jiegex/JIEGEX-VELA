@@ -28,10 +28,10 @@ test("velatv aliases proxy the matching public M3U with CORS", async (t) => {
     ["/sports.m3u", sportsUrl],
     ["/VELA-SPORTS.m3u", sportsUrl],
   ]) {
-    globalThis.fetch = async (input) => {
-      assert.ok(input instanceof Request);
-      assert.equal(input.headers.has("user-agent"), false);
-      assert.equal(input.url, expectedUrl);
+    globalThis.fetch = async (input, init) => {
+      assert.equal(typeof input, "string");
+      assert.equal(new Headers(init.headers).has("user-agent"), false);
+      assert.equal(input, expectedUrl);
       return new Response("#EXTM3U\\n", { status: 200 });
     };
     const response = await worker.fetch(
@@ -50,10 +50,10 @@ test("vela /live.m3u proxies the same immutable playlist as velatv", async (t) =
   const originalCaches = globalThis.caches;
   const requested = [];
   globalThis.caches = { default: { match: async () => null, put: async () => {} } };
-  globalThis.fetch = async (input) => {
-    assert.ok(input instanceof Request);
-    assert.equal(input.headers.has("user-agent"), false);
-    requested.push(input.url);
+  globalThis.fetch = async (input, init) => {
+    assert.equal(typeof input, "string");
+    assert.equal(new Headers(init.headers).has("user-agent"), false);
+    requested.push(input);
     return new Response("#EXTM3U\n#EXTINF:-1,VELA\nhttps://stream.test/live.m3u8\n", { status: 200 });
   };
   t.after(() => {
@@ -94,10 +94,10 @@ test("vela VOD aliases serve the built static asset with JSON and CORS", async (
 test("both Cloudflare public entry points report the same Worker version and verifiable source revision", async (t) => {
   const originalFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = originalFetch; });
-  globalThis.fetch = async (input) => {
-    assert.ok(input instanceof Request);
-    assert.equal(input.headers.has("user-agent"), false);
-    assert.equal(input.url, liveUrl);
+  globalThis.fetch = async (input, init) => {
+    assert.equal(typeof input, "string");
+    assert.equal(new Headers(init.headers).has("user-agent"), false);
+    assert.equal(input, liveUrl);
     return new Response("#EXTM3U\\n#EXTINF:-1,Versioned\\nhttps://stream.test/versioned.m3u8\\n", { status: 200 });
   };
   const env = {
@@ -253,11 +253,12 @@ test("vela KTV aliases serve the independent built static catalog with JSON and 
   }
 });
 
-test("legacy stale cache responses are repaired with CORS headers", async (t) => {
+test("legacy mismatched stale cache entries are rejected and replaced by the pinned live baseline", async (t) => {
   const originalFetch = globalThis.fetch;
   const originalCaches = globalThis.caches;
   const cacheKey = "https://velatv.jiegex.workers.dev/live.m3u";
-  const edgeCache = new Map([[cacheKey, new Response("#EXTM3U\\n#EXTINF:-1,Legacy\\nhttps://stream.test/live.m3u8\\n", {
+  const staleBody = "#EXTM3U\\n#EXTINF:-1,Legacy\\nhttps://stream.test/live.m3u8\\n";
+  const edgeCache = new Map([[cacheKey, new Response(staleBody, {
     status: 200,
     headers: { "Content-Type": "audio/x-mpegurl" },
   })]]);
@@ -277,9 +278,11 @@ test("legacy stale cache responses are repaired with CORS headers", async (t) =>
   const response = await worker.fetch(new Request(cacheKey), { ASSETS: { fetch: async () => new Response() } });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
-  assert.equal(response.headers.get("X-VELA-Source"), "edge-stale-fallback");
+  assert.equal(response.headers.get("X-VELA-Source"), "embedded-baseline");
   assert.equal(response.headers.get("X-VELA-Stale"), "1");
-  assert.match(await response.text(), /^#EXTM3U/);
+  const body = await response.text();
+  assert.match(body, /^#EXTM3U/);
+  assert.notEqual(body, staleBody);
 });
 
 test("edge cache read failure does not block a healthy primary playlist", async (t) => {
@@ -291,10 +294,10 @@ test("edge cache read failure does not block a healthy primary playlist", async 
       put: async () => {},
     },
   };
-  globalThis.fetch = async (input) => {
-    assert.ok(input instanceof Request);
-    assert.equal(input.headers.has("user-agent"), false);
-    assert.equal(input.url, liveUrl);
+  globalThis.fetch = async (input, init) => {
+    assert.equal(typeof input, "string");
+    assert.equal(new Headers(init.headers).has("user-agent"), false);
+    assert.equal(input, liveUrl);
     return new Response("#EXTM3U\\n#EXTINF:-1,Primary\\nhttps://stream.test/primary.m3u8\\n", { status: 200 });
   };
   t.after(() => {
@@ -318,10 +321,10 @@ test("edge cache write failure does not discard a healthy upstream response", as
       put: async () => { throw new Error("cache write unavailable"); },
     },
   };
-  globalThis.fetch = async (input) => {
-    assert.ok(input instanceof Request);
-    assert.equal(input.headers.has("user-agent"), false);
-    assert.equal(input.url, liveUrl);
+  globalThis.fetch = async (input, init) => {
+    assert.equal(typeof input, "string");
+    assert.equal(new Headers(init.headers).has("user-agent"), false);
+    assert.equal(input, liveUrl);
     return new Response("#EXTM3U\\n#EXTINF:-1,Primary\\nhttps://stream.test/primary.m3u8\\n", { status: 200 });
   };
   t.after(() => {
@@ -347,11 +350,11 @@ test("primary playlist failure falls through to the jsDelivr mirror", async (t) 
     },
   };
   const mirrorUrl = `https://cdn.jsdelivr.net/gh/jiegex/jieiptv@${revision}/JIEGEX-IPTV.m3u`;
-  globalThis.fetch = async (input) => {
-    assert.ok(input instanceof Request);
-    assert.equal(input.headers.has("user-agent"), false);
-    if (input.url === liveUrl) return new Response("primary unavailable", { status: 503 });
-    assert.equal(input.url, mirrorUrl);
+  globalThis.fetch = async (input, init) => {
+    assert.equal(typeof input, "string");
+    assert.equal(new Headers(init.headers).has("user-agent"), false);
+    if (input === liveUrl) return new Response("primary unavailable", { status: 503 });
+    assert.equal(input, mirrorUrl);
     return new Response("#EXTM3U\\n#EXTINF:-1,Mirror\\nhttps://stream.test/mirror.m3u8\\n", { status: 200 });
   };
   t.after(() => {

@@ -1,5 +1,6 @@
 import { SourceHttp, sha256Hex } from "./source-http.js";
 import { LIVE_PLAYLIST_BASELINE } from "./live-playlist-baseline.js";
+import { SPORTS_PLAYLIST_BASELINE } from "./sports-playlist-baseline.js";
 
 const LIVE = "https://raw.githubusercontent.com/jiegex/jieiptv/351a8a169970daf4072ac2adf699737a01d49669/JIEGEX-IPTV.m3u";
 const SPORTS = "https://raw.githubusercontent.com/jiegex/jieiptv/351a8a169970daf4072ac2adf699737a01d49669/VELA-SPORTS.m3u";
@@ -9,7 +10,7 @@ const CORS = {
   "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Range",
   "Access-Control-Max-Age": "86400",
-  "Access-Control-Expose-Headers": "X-VELA-Worker-Version, X-VELA-Source, X-VELA-Upstream-Revision, X-VELA-Content-SHA256, X-VELA-Proxy, X-VELA-Distribution-Revision, X-VELA-Stale, X-VELA-Asset-ETag, X-Upstream-Raw-Status, X-Upstream-Raw-Ms, X-Upstream-Raw-Error, X-Upstream-Jsdelivr-Status, X-Upstream-Jsdelivr-Ms, X-Upstream-Jsdelivr-Error",
+  "Access-Control-Expose-Headers": "X-VELA-Worker-Version, X-VELA-Source, X-VELA-Upstream-Revision, X-VELA-Content-SHA256, X-VELA-Proxy, X-VELA-Distribution-Revision, X-VELA-Stale, X-VELA-Asset-ETag, X-Upstream-Raw-Status, X-Upstream-Raw-Ms, X-Upstream-Raw-Error, X-Upstream-Raw-Phase, X-Upstream-Raw-Detail, X-Upstream-Jsdelivr-Status, X-Upstream-Jsdelivr-Ms, X-Upstream-Jsdelivr-Error, X-Upstream-Jsdelivr-Phase, X-Upstream-Jsdelivr-Detail",
 };
 
 function workerVersion(env) {
@@ -253,6 +254,7 @@ export default {
       : null;
 
     if (upstream) {
+        const fallbackBaseline = upstream === SPORTS ? SPORTS_PLAYLIST_BASELINE : LIVE_PLAYLIST_BASELINE;
         let cache = null;
         let cached = null;
         const cacheKey = new Request(new URL(url.pathname, url.origin).toString(), { method: "GET" });
@@ -295,16 +297,30 @@ export default {
             diagnosticHeaders.set("X-Upstream-Raw-Status", raw.status);
             diagnosticHeaders.set("X-Upstream-Raw-Ms", String(raw.elapsedMs));
             diagnosticHeaders.set("X-Upstream-Raw-Error", raw.errorType);
+            diagnosticHeaders.set("X-Upstream-Raw-Phase", raw.phase || "unknown");
+            diagnosticHeaders.set("X-Upstream-Raw-Detail", String(raw.errorMessage || "").replace(/[^\x20-\x7E]/g, " ").slice(0, 160));
           }
           if (jsdelivr) {
             diagnosticHeaders.set("X-Upstream-Jsdelivr-Status", jsdelivr.status);
             diagnosticHeaders.set("X-Upstream-Jsdelivr-Ms", String(jsdelivr.elapsedMs));
             diagnosticHeaders.set("X-Upstream-Jsdelivr-Error", jsdelivr.errorType);
+            diagnosticHeaders.set("X-Upstream-Jsdelivr-Phase", jsdelivr.phase || "unknown");
+            diagnosticHeaders.set("X-Upstream-Jsdelivr-Detail", String(jsdelivr.errorMessage || "").replace(/[^\x20-\x7E]/g, " ").slice(0, 160));
           }
           console.error("[vela-playlist] pinned upstream fetch failed", JSON.stringify(diagnostics));
           // Retain sanitized diagnostics on either fallback response so preview curl can
           // identify HTTP status, timeout/TLS exception category, and elapsed time.
+          let cachedMatchesRouteBaseline = false;
           if (cached) {
+            try {
+              const cachedHash = await sha256Hex(await cached.clone().text());
+              const baselineHash = await sha256Hex(fallbackBaseline);
+              cachedMatchesRouteBaseline = cachedHash === baselineHash;
+            } catch {
+              // An unreadable cache entry is not safe to serve as a stale playlist.
+            }
+          }
+          if (cached && cachedMatchesRouteBaseline) {
             const headers = new Headers(cached.headers);
             for (const [key, value] of Object.entries(CORS)) headers.set(key, value);
             for (const [key, value] of diagnosticHeaders) headers.set(key, value);
@@ -317,10 +333,13 @@ export default {
               ? new Response(null, { status: cached.status, headers })
               : new Response(cached.body, { status: cached.status, headers });
           }
+          if (cached && !cachedMatchesRouteBaseline) {
+            console.warn("[vela-playlist] rejected stale cache that does not match the route baseline", url.pathname);
+          }
 
           // Last-resort immutable snapshot: a cold edge with both external mirrors down
           // must still serve the verified playlist rather than return a 502.
-          const contentHash = await sha256Hex(LIVE_PLAYLIST_BASELINE);
+          const contentHash = await sha256Hex(fallbackBaseline);
           const headers = new Headers({
             ...CORS,
             "Content-Type": "audio/x-mpegurl; charset=utf-8",
@@ -335,7 +354,7 @@ export default {
             "X-VELA-Stale": "1",
           });
           for (const [key, value] of diagnosticHeaders) headers.set(key, value);
-          const fallback = new Response(LIVE_PLAYLIST_BASELINE, { status: 200, headers });
+          const fallback = new Response(fallbackBaseline, { status: 200, headers });
           try { await cache?.put(cacheKey, fallback.clone()); } catch {}
           return request.method === "HEAD"
             ? new Response(null, { status: 200, headers })

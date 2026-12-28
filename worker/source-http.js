@@ -48,26 +48,33 @@ export class SourceHttp {
     const failures = [];
     for (const candidate of playlistCandidates(rawUrl, revision)) {
       const startedAt = Date.now();
-      const diagnostic = { source: candidate.source, status: "no-response", elapsedMs: 0, errorType: "none" };
+      const diagnostic = { source: candidate.source, status: "no-response", elapsedMs: 0, errorType: "none", phase: "request-init", errorMessage: "" };
       try {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
         let response;
         let body;
         try {
-          // Cloudflare Workers owns the User-Agent header; setting it explicitly can
-          // throw a TypeError before any network request is issued. Build a standard
-          // Request and let the runtime supply its own UA.
-          const request = new Request(candidate.url, {
+          // Cloudflare Workers owns the User-Agent header; never set it explicitly.
+          // Use only standard request headers and let the runtime supply its own UA.
+          const requestInit = {
             method: "GET",
             headers: {
               "Accept": "audio/x-mpegurl, application/vnd.apple.mpegurl, text/plain, */*",
             },
             signal: controller.signal,
-          });
-          response = await this.fetchImpl(request);
+            redirect: "follow",
+          };
+          // Use Workers fetch(url, init), preserving globalThis as the receiver.
+          // An unbound global fetch throws "Illegal invocation" in the Workers runtime.
+          // The explicit redirect policy handles the immutable GitHub Raw/jsDelivr mirrors.
+          diagnostic.phase = "fetch";
+          response = await this.fetchImpl.call(globalThis, candidate.url, requestInit);
           diagnostic.status = String(response.status);
-          if (response.ok) body = await response.text();
+          if (response.ok) {
+            diagnostic.phase = "read-body";
+            body = await response.text();
+          }
         } finally {
           clearTimeout(timeoutId);
         }
@@ -87,6 +94,7 @@ export class SourceHttp {
       } catch (error) {
         diagnostic.elapsedMs = Date.now() - startedAt;
         diagnostic.errorType = error instanceof Error ? error.name : "request-failed";
+        diagnostic.errorMessage = (error instanceof Error ? error.message : String(error)).slice(0, 240);
         failures.push(diagnostic);
       }
     }
