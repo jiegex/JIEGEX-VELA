@@ -74,6 +74,7 @@ test("both Cloudflare public entry points report the same Worker version and ver
   };
   const env = {
     CF_VERSION_METADATA: { id: "deployment-version-test" },
+    VELA_DISTRIBUTION_REVISION: "vela-2026-12-28-p2",
     ASSETS: {
       fetch: async () => new Response('{"schemaVersion":1}', {
         status: 200,
@@ -84,7 +85,9 @@ test("both Cloudflare public entry points report the same Worker version and ver
   const catalog = await worker.fetch(new Request("https://vela.jiegex.workers.dev/vod.json"), env);
   const live = await worker.fetch(new Request("https://velatv.jiegex.workers.dev/live.m3u"), env);
   assert.equal(catalog.headers.get("X-VELA-Worker-Version"), "deployment-version-test");
-  assert.equal(live.headers.get("X-VELA-Worker-Version"), catalog.headers.get("X-VELA-Worker-Version"));
+  assert.equal(live.headers.get("X-VELA-Worker-Version"), "deployment-version-test");
+  assert.equal(catalog.headers.get("X-VELA-Distribution-Revision"), "vela-2026-12-28-p2");
+  assert.equal(live.headers.get("X-VELA-Distribution-Revision"), catalog.headers.get("X-VELA-Distribution-Revision"));
   assert.equal(catalog.headers.get("X-VELA-Asset-ETag"), '"catalog-etag-1"');
   assert.equal(live.headers.get("X-VELA-Upstream-Revision"), revision);
   assert.match(live.headers.get("X-VELA-Content-SHA256"), /^[a-f0-9]{64}$/);
