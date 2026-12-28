@@ -495,21 +495,21 @@ function formatCacheAge(ageMs){
  const hours=Math.floor(minutes/60),remaining=minutes%60
  return hours+'小时'+(remaining?remaining+'分钟':'')
 }
-let localWorkerVersionPromise
-async function getLocalWorkerVersion(){
+let localDistributionRevisionPromise
+async function getLocalDistributionRevision(){
  if(!location.hostname.endsWith('jiegex.workers.dev'))return null
- if(!localWorkerVersionPromise)localWorkerVersionPromise=fetch(new URL('/',location.origin),{method:'HEAD',cache:'no-store'})
-  .then(response=>response.headers.get('x-vela-worker-version'))
+ if(!localDistributionRevisionPromise)localDistributionRevisionPromise=fetch(new URL('/',location.origin),{method:'HEAD',cache:'no-store'})
+  .then(response=>response.headers.get('x-vela-distribution-revision'))
   .catch(()=>null)
- return localWorkerVersionPromise
+ return localDistributionRevisionPromise
 }
 async function filterConsistentCloudflareFeeds(feeds,localVersion){
  const rejected=new Set()
  for(const feed of feeds){
   const isVelaLive=(()=>{try{const parsed=new URL(feed.url);return parsed.hostname==='velatv.jiegex.workers.dev'&&['/live.m3u','/JIEGEX-IPTV.m3u','/sports.m3u','/VELA-SPORTS.m3u'].includes(parsed.pathname)}catch{return false}})()
-  const version=feed.responseMetadata?.['x-vela-worker-version']
-  const revision=feed.responseMetadata?.['x-vela-upstream-revision']
-  if(isVelaLive&&localVersion&&localVersion!=='unavailable'&&(!version||version!==localVersion||!revision))rejected.add(feed.url)
+  const distributionRevision=feed.responseMetadata?.['x-vela-distribution-revision']
+  const upstreamRevision=feed.responseMetadata?.['x-vela-upstream-revision']
+  if(isVelaLive&&localVersion&&localVersion!=='unversioned'&&(!distributionRevision||distributionRevision!==localVersion||!upstreamRevision))rejected.add(feed.url)
  }
  const managed=feeds.filter(feed=>feed.responseMetadata?.['x-vela-upstream-revision']&&!rejected.has(feed.url))
  const revisions=new Set(managed.map(feed=>feed.responseMetadata['x-vela-upstream-revision']))
@@ -536,7 +536,7 @@ async function loadLive(force=false){
  const mode='all'
  if(loadedFeedMode===mode&&channels.length&&!force){render();maybeStartDefaultLive();return}
  const urls=getLiveSourceUrls()
- const localVersion=await getLocalWorkerVersion()
+ const localVersion=await getLocalDistributionRevision()
  const cached=await Promise.all(urls.map(url=>readSourceCacheEntry(url,{maxAgeMs:LIVE_SOURCE_CACHE_MAX_AGE_MS})))
  const cachedFeeds=await filterConsistentCloudflareFeeds(cached.map((entry,index)=>entry&&isValidM3u(entry.text)?{url:urls[index],text:entry.text,fromCache:true,cacheAgeMs:entry.ageMs,responseMetadata:entry.metadata}:null).filter(Boolean),localVersion)
  if(cachedFeeds.length){
