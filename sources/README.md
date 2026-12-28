@@ -26,3 +26,10 @@ The generated JSON is committed to the repository so it can be served as a stati
 - IPTV live playlists and IPTV candidate inventories are maintained only in [jiegex/jieiptv](https://github.com/jiegex/jieiptv).
 - Do not copy IPTV M3U files or duplicate a live-source inventory under this repository.
 - Playlist reachability does not establish channel-stream playback. Mainland playback verification must be recorded separately before any IPTV source is promoted to a default list.
+
+## Audited source exclusions
+
+- `sources/vod-excluded.json` preserves public CMS candidates removed from the runtime catalogue after metadata endpoints were reachable but sampled playback URLs were not usable as direct media.
+- The current exclusions are 红牛 (sample endpoints returned HTML), 厂长 (sample endpoints returned HTML), and DD (sample media hosts closed connections).
+- Excluded candidates are not proxied, shown in the VOD browse wall, or treated as playable. Reconsider only after fresh media-byte and real first-frame verification.
+- The active public CMS list contains five B-grade, byte-readable candidates. B is browse-only; it is not a claim of first-frame playback verification.

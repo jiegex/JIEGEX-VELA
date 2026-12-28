@@ -312,7 +312,7 @@ try {
         await page.waitForFunction(()=>Boolean(window.__velaPlayVodEvent),null,{timeout:3000})
         const playDetail=await page.evaluate(()=>window.__velaPlayVodEvent)
         const fixtureRoutes=[...new Set(Array.isArray(playDetail.routes)?playDetail.routes:[])]
-        assert.ok(fixtureRoutes.length>0,'VOD detail play event must include at least one eligible fixture route')
+        assert.deepEqual(fixtureRoutes.slice().sort(),['https://media.fixture.test/360.m3u8','https://media.fixture.test/360cms.m3u8','https://media.fixture.test/ck.m3u8','https://media.fixture.test/mdzy.m3u8','https://media.fixture.test/modu.m3u8','https://media.fixture.test/ruyi.m3u8'].sort(),'VOD detail must expose exactly the six audited byte-readable routes and must not include hongniu.m3u8')
         for(const route of fixtureRoutes){
           const parsed=new URL(route)
           assert.equal(parsed.origin,'https://media.fixture.test','VOD playback routes must stay within the controlled fixture origin')
