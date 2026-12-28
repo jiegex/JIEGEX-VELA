@@ -546,7 +546,9 @@ async function loadLive(force=false){
  let results=await Promise.all(urls.map(async url=>{
   try{return {url,...await fetchTextCached(url,{validate:isValidM3u,invalidMessage:'直播源格式无效或没有有效频道',maxStaleMs:LIVE_SOURCE_CACHE_MAX_AGE_MS})}}catch(error){return {url,error}}
  }))
- results=await filterConsistentCloudflareFeeds(results.filter(result=>typeof result.text==='string'&&result.text.trim()),localVersion)
+ const failedResults=results.filter(result=>result.error)
+ const consistentFeeds=await filterConsistentCloudflareFeeds(results.filter(result=>typeof result.text==='string'&&result.text.trim()),localVersion)
+ results=[...consistentFeeds,...failedResults]
  const feeds=results.filter(result=>typeof result.text==='string'&&result.text.trim())
  if(feeds.length){
   channels=mirrorCctvFiveIntoCctvGroup(mergeLiveFeeds(feeds.map(feed=>parseM3U(feed.text))))
