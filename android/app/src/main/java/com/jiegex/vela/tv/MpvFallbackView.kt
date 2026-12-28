@@ -19,8 +19,7 @@ class MpvFallbackView(
     private var hasSurface = false
     private var destroyed = false
     private var ready = false
-    private var videoOutputConfigured = false
-    private var playbackRestarted = false
+    private val firstFrameGate = MpvFirstFrameGate()
     private var pendingUrl: String? = null
     private var pendingUserAgent = ""
     private var pendingReferer = ""
@@ -36,14 +35,18 @@ class MpvFallbackView(
             if (property == "time-pos" && value >= 0) post { onPositionChanged((value * 1000.0).toLong()) }
         }
         override fun event(eventId: Int) {
-            if (eventId == MPVLib.MpvEvent.MPV_EVENT_VIDEO_RECONFIG && !ready) {
-                videoOutputConfigured = true
-                signalVideoOutputReady()
-            } else if (eventId == MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART && !ready) {
-                playbackRestarted = true
-                signalVideoOutputReady()
-            } else if (eventId == MPVLib.MpvEvent.MPV_EVENT_END_FILE && !ready) {
-                post { onPlaybackError("libmpv 在视频输出就绪前结束播放") }
+            when (eventId) {
+                MPVLib.MpvEvent.MPV_EVENT_VIDEO_RECONFIG ->
+                    if (!ready && firstFrameGate.onVideoReconfigured()) signalVideoOutputReady()
+                MPVLib.MpvEvent.MPV_EVENT_PLAYBACK_RESTART ->
+                    if (!ready && firstFrameGate.onPlaybackRestarted()) signalVideoOutputReady()
+                // MPV_EVENT_TICK is emitted after a video frame is displayed. The two
+                // lifecycle signals alone only prove that playback/output were initialized.
+                MPVLib.MpvEvent.MPV_EVENT_TICK ->
+                    if (!ready && firstFrameGate.onFramePresented()) signalVideoOutputReady()
+                MPVLib.MpvEvent.MPV_EVENT_END_FILE -> if (!ready) {
+                    post { onPlaybackError("libmpv 在真实视频首帧显示前结束播放") }
+                }
             }
         }
     }
@@ -57,10 +60,9 @@ class MpvFallbackView(
     }
 
     private fun signalVideoOutputReady() {
-        if (!ready && videoOutputConfigured && playbackRestarted) {
-            ready = true
-            post { onVideoReady() }
-        }
+        if (ready) return
+        ready = true
+        post { if (!destroyed) onVideoReady() }
     }
 
     fun initialize() {
@@ -112,8 +114,7 @@ class MpvFallbackView(
     ) {
         check(initialized && !destroyed) { "libmpv fallback is not initialized" }
         ready = false
-        videoOutputConfigured = false
-        playbackRestarted = false
+        firstFrameGate.reset()
         pendingUrl = url
         pendingUserAgent = userAgent
         pendingReferer = referer
