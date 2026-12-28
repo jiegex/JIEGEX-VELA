@@ -166,14 +166,9 @@ class Diagnostics(context: Context) {
         engine: PlaybackEngineKind?,
         routeNumber: Int
     ) {
-        val detail = buildString {
-            append("from=").append(previous?.name ?: "NONE")
-            append(";to=").append(current.name)
-            append(";routeRole=").append(routeRole?.name ?: "UNKNOWN")
-            append(";engine=").append(engine?.name ?: "UNKNOWN")
-            append(";route=").append(routeNumber.coerceAtLeast(0))
-        }
-        log(sessionId, "STATE_TRANSITION", detail)
+        log(sessionId, "STATE_TRANSITION", buildStateTransitionDiagnosticDetail(
+            previous, current, routeRole, engine, routeNumber
+        ))
     }
 
     fun dump(): String {
@@ -185,3 +180,18 @@ class Diagnostics(context: Context) {
         }.asReversed().joinToString("\n").ifBlank { "暂无播放诊断记录" }
     }
 }
+
+internal fun buildStateTransitionDiagnosticDetail(
+    previous: PlaybackUiState?,
+    current: PlaybackUiState,
+    routeRole: RouteRole?,
+    engine: PlaybackEngineKind?,
+    routeNumber: Int
+): String = buildString {
+    append("from=").append(previous?.name ?: "NONE")
+    append(";to=").append(current.name)
+    append(";routeRole=").append(routeRole?.name ?: "UNKNOWN")
+    append(";engine=").append(engine?.name ?: "UNKNOWN")
+    append(";route=").append(routeNumber.coerceAtLeast(0))
+}
+
