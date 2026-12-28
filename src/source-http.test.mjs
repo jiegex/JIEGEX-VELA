@@ -25,12 +25,14 @@ test("SourceHttp falls from GitHub Raw to jsDelivr without changing the pinned r
   const requested = [];
   const client = new SourceHttp({
     cache: null,
-    fetchImpl: async (input) => {
-      assert.ok(input instanceof Request);
-      assert.equal(input.headers.has("user-agent"), false);
-      requested.push(input.url);
-      if (input.url.includes("raw.githubusercontent.com")) return new Response("upstream unavailable", { status: 503 });
-      if (input.url.includes("cdn.jsdelivr.net")) return new Response(validPlaylist, { status: 200 });
+    fetchImpl: async (input, init) => {
+      assert.equal(typeof input, "string");
+      assert.equal(init.method, "GET");
+      assert.equal(init.redirect, "follow");
+      assert.equal(new Headers(init.headers).has("user-agent"), false);
+      requested.push(input);
+      if (input.includes("raw.githubusercontent.com")) return new Response("upstream unavailable", { status: 503 });
+      if (input.includes("cdn.jsdelivr.net")) return new Response(validPlaylist, { status: 200 });
       throw new Error("unexpected request");
     },
   });
@@ -45,7 +47,9 @@ test("SourceHttp falls from GitHub Raw to jsDelivr without changing the pinned r
 
 test("SourceHttp always uses the approved immutable revision without a mutable branch lookup", async () => {
   const requested = [];
-  const client = new SourceHttp({ cache: null, fetchImpl: async (input) => { assert.ok(input instanceof Request); assert.equal(input.headers.has("user-agent"), false); requested.push(input.url); return new Response(validPlaylist, { status: 200 }); } });
+  const client = new SourceHttp({ cache: null, fetchImpl: async (input, init) => { assert.equal(typeof input, "string");
+      assert.equal(init.method, "GET");
+      assert.equal(init.redirect, "follow"); assert.equal(new Headers(init.headers).has("user-agent"), false); requested.push(input); return new Response(validPlaylist, { status: 200 }); } });
   const result = await client.fetchPlaylist(rawMain);
   assert.equal(result.revision, revision);
   assert.equal(requested.length, 1);
@@ -54,9 +58,11 @@ test("SourceHttp always uses the approved immutable revision without a mutable b
 test("SourceHttp rejects invalid playlist bodies and never returns an error page", async () => {
   const client = new SourceHttp({
     cache: null,
-    fetchImpl: async (input) => {
-      assert.ok(input instanceof Request);
-      assert.equal(input.headers.has("user-agent"), false);
+    fetchImpl: async (input, init) => {
+      assert.equal(typeof input, "string");
+      assert.equal(init.method, "GET");
+      assert.equal(init.redirect, "follow");
+      assert.equal(new Headers(init.headers).has("user-agent"), false);
       return new Response("<html>stale mirror</html>", { status: 200 });
     },
   });

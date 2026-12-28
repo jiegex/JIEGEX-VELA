@@ -2,15 +2,18 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../worker/index.js";
 import { LIVE_PLAYLIST_BASELINE } from "../worker/live-playlist-baseline.js";
+import { SPORTS_PLAYLIST_BASELINE } from "../worker/sports-playlist-baseline.js";
+import { sha256Hex } from "../worker/source-http.js";
 
 test("cold edge serves the pinned embedded playlist and exposes sanitized mirror diagnostics", async () => {
   const originalFetch = globalThis.fetch;
   const requested = [];
-  globalThis.fetch = async (input) => {
-    assert.ok(input instanceof Request);
-    assert.equal(input.headers.has("user-agent"), false);
-    assert.ok(input.signal instanceof AbortSignal);
-    const value = input.url;
+  globalThis.fetch = async (input, init) => {
+    assert.equal(typeof input, "string");
+    assert.equal(new Headers(init.headers).has("user-agent"), false);
+    assert.equal(init.method, "GET");
+    assert.equal(init.redirect, "follow");
+    const value = input;
     requested.push(value);
     if (value.includes("raw.githubusercontent.com")) return new Response("forbidden", { status: 403 });
     if (value.includes("cdn.jsdelivr.net")) return new Response("rate limited", { status: 429 });
@@ -76,5 +79,36 @@ test("warm edge serves stale cached playlist after both pinned mirrors fail", as
     globalThis.fetch = originalFetch;
     if (originalCaches === undefined) delete globalThis.caches;
     else globalThis.caches = originalCaches;
+  }
+});
+
+
+test("cold sports aliases use the independently pinned sports baseline, never the live baseline", async (t) => {
+  const originalFetch = globalThis.fetch;
+  const originalCaches = globalThis.caches;
+  globalThis.fetch = async () => { throw new TypeError("fetch failed"); };
+  if (originalCaches !== undefined) delete globalThis.caches;
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  });
+
+  const expectedHash = "e622efd21bd53982d203c0013d8b9d23dbfb5a2e32018e25cdc227aa2182b916";
+  assert.equal(await sha256Hex(SPORTS_PLAYLIST_BASELINE), expectedHash);
+  assert.notEqual(await sha256Hex(SPORTS_PLAYLIST_BASELINE), await sha256Hex(LIVE_PLAYLIST_BASELINE));
+
+  for (const path of ["/sports.m3u", "/VELA-SPORTS.m3u"]) {
+    const response = await worker.fetch(
+      new Request("https://velatv.jiegex.workers.dev" + path),
+      { CF_VERSION_METADATA: { id: "sports-fallback-test" }, VELA_DISTRIBUTION_REVISION: "p3-test" },
+    );
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get("x-vela-source"), "embedded-baseline", path);
+    assert.equal(response.headers.get("x-vela-stale"), "1", path);
+    assert.equal(response.headers.get("x-vela-content-sha256"), expectedHash, path);
+    const body = await response.text();
+    assert.equal(body, SPORTS_PLAYLIST_BASELINE, path);
+    assert.notEqual(body, LIVE_PLAYLIST_BASELINE, path);
   }
 });

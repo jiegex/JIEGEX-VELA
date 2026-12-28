@@ -1,5 +1,6 @@
 import { SourceHttp, sha256Hex } from "./source-http.js";
 import { LIVE_PLAYLIST_BASELINE } from "./live-playlist-baseline.js";
+import { SPORTS_PLAYLIST_BASELINE } from "./sports-playlist-baseline.js";
 
 const LIVE = "https://raw.githubusercontent.com/jiegex/jieiptv/351a8a169970daf4072ac2adf699737a01d49669/JIEGEX-IPTV.m3u";
 const SPORTS = "https://raw.githubusercontent.com/jiegex/jieiptv/351a8a169970daf4072ac2adf699737a01d49669/VELA-SPORTS.m3u";
@@ -253,6 +254,7 @@ export default {
       : null;
 
     if (upstream) {
+        const fallbackBaseline = upstream === SPORTS ? SPORTS_PLAYLIST_BASELINE : LIVE_PLAYLIST_BASELINE;
         let cache = null;
         let cached = null;
         const cacheKey = new Request(new URL(url.pathname, url.origin).toString(), { method: "GET" });
@@ -320,7 +322,7 @@ export default {
 
           // Last-resort immutable snapshot: a cold edge with both external mirrors down
           // must still serve the verified playlist rather than return a 502.
-          const contentHash = await sha256Hex(LIVE_PLAYLIST_BASELINE);
+          const contentHash = await sha256Hex(fallbackBaseline);
           const headers = new Headers({
             ...CORS,
             "Content-Type": "audio/x-mpegurl; charset=utf-8",
@@ -335,7 +337,7 @@ export default {
             "X-VELA-Stale": "1",
           });
           for (const [key, value] of diagnosticHeaders) headers.set(key, value);
-          const fallback = new Response(LIVE_PLAYLIST_BASELINE, { status: 200, headers });
+          const fallback = new Response(fallbackBaseline, { status: 200, headers });
           try { await cache?.put(cacheKey, fallback.clone()); } catch {}
           return request.method === "HEAD"
             ? new Response(null, { status: 200, headers })
