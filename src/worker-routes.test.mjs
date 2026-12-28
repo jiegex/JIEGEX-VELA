@@ -2,8 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import worker from "../worker/index.js";
 
-const revision = "d26bccf8d9227aeccc2e07902c0dc413c85b877d";
-const revisionApi = "https://api.github.com/repos/jiegex/jieiptv/commits/main";
+const revision = "351a8a169970daf4072ac2adf699737a01d49669";
 const liveUrl = `https://raw.githubusercontent.com/jiegex/jieiptv/${revision}/JIEGEX-IPTV.m3u`;
 const sportsUrl = `https://raw.githubusercontent.com/jiegex/jieiptv/${revision}/VELA-SPORTS.m3u`;
 
@@ -30,7 +29,6 @@ test("velatv aliases proxy the matching public M3U with CORS", async (t) => {
     ["/VELA-SPORTS.m3u", sportsUrl],
   ]) {
     globalThis.fetch = async (url) => {
-      if (String(url) === revisionApi) return Response.json({ sha: revision });
       assert.equal(String(url), expectedUrl);
       return new Response("#EXTM3U\\n", { status: 200 });
     };
@@ -43,6 +41,31 @@ test("velatv aliases proxy the matching public M3U with CORS", async (t) => {
     assert.equal(response.headers.get("access-control-allow-origin"), "*");
     assert.match(await response.text(), /^#EXTM3U/);
   }
+});
+
+test("vela /live.m3u proxies the same immutable playlist as velatv", async (t) => {
+  const originalFetch = globalThis.fetch;
+  const originalCaches = globalThis.caches;
+  const requested = [];
+  globalThis.caches = { default: { match: async () => null, put: async () => {} } };
+  globalThis.fetch = async (url) => {
+    requested.push(String(url));
+    return new Response("#EXTM3U\\n#EXTINF:-1,VELA\\nhttps://stream.test/live.m3u8\\n", { status: 200 });
+  };
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  });
+  const response = await worker.fetch(
+    new Request("https://vela.jiegex.workers.dev/live.m3u"),
+    { CF_VERSION_METADATA: { id: "vela-test" }, VELA_DISTRIBUTION_REVISION: "vela-2026-12-28-p2", ASSETS: { fetch: async () => new Response("asset") } },
+  );
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type"), /audio\\/x-mpegurl/i);
+  assert.equal(response.headers.get("X-VELA-Upstream-Revision"), revision);
+  assert.deepEqual(requested, [liveUrl]);
+  assert.match(await response.text(), /^#EXTM3U/);
 });
 
 test("vela VOD aliases serve the built static asset with JSON and CORS", async () => {
@@ -68,7 +91,6 @@ test("both Cloudflare public entry points report the same Worker version and ver
   const originalFetch = globalThis.fetch;
   t.after(() => { globalThis.fetch = originalFetch; });
   globalThis.fetch = async (url) => {
-    if (String(url) === revisionApi) return Response.json({ sha: revision });
     assert.equal(String(url), liveUrl);
     return new Response("#EXTM3U\\n#EXTINF:-1,Versioned\\nhttps://stream.test/versioned.m3u8\\n", { status: 200 });
   };
@@ -84,6 +106,7 @@ test("both Cloudflare public entry points report the same Worker version and ver
   };
   const catalog = await worker.fetch(new Request("https://vela.jiegex.workers.dev/vod.json"), env);
   const live = await worker.fetch(new Request("https://velatv.jiegex.workers.dev/live.m3u"), env);
+  const velaLive = await worker.fetch(new Request("https://vela.jiegex.workers.dev/live.m3u"), env);
   assert.equal(catalog.headers.get("X-VELA-Worker-Version"), "deployment-version-test");
   assert.equal(live.headers.get("X-VELA-Worker-Version"), "deployment-version-test");
   assert.equal(catalog.headers.get("X-VELA-Distribution-Revision"), "vela-2026-12-28-p2");
@@ -92,6 +115,8 @@ test("both Cloudflare public entry points report the same Worker version and ver
   assert.equal(live.headers.get("X-VELA-Upstream-Revision"), revision);
   assert.match(live.headers.get("X-VELA-Content-SHA256"), /^[a-f0-9]{64}$/);
   assert.equal(live.headers.get("X-VELA-Proxy"), "cloudflare-worker");
+  assert.equal(velaLive.headers.get("X-VELA-Upstream-Revision"), revision);
+  assert.equal(velaLive.headers.get("X-VELA-Content-SHA256"), live.headers.get("X-VELA-Content-SHA256"));
 });
 
 test("preflight requests receive permissive CORS headers", async () => {
@@ -103,13 +128,13 @@ test("preflight requests receive permissive CORS headers", async () => {
   assert.equal(response.headers.get("access-control-allow-origin"), "*");
 });
 
-test("routes remain scoped to their configured workers.dev hostnames", async () => {
+test("unconfigured hostnames do not receive the built-in playlist proxy", async () => {
   let proxied = false;
   const originalFetch = globalThis.fetch;
   globalThis.fetch = async () => { proxied = true; return new Response("#EXTM3U"); };
   try {
     const response = await worker.fetch(
-      new Request("https://vela.jiegex.workers.dev/live.m3u"),
+      new Request("https://example.com/live.m3u"),
       { ASSETS: { fetch: async () => new Response("fallback", { status: 200 }) } },
     );
     assert.equal(response.status, 200);
