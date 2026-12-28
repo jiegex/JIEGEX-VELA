@@ -5,7 +5,7 @@ import { RoutePreferenceStore, networkBucket, classifyAdEvidence, classifySource
 import { createPlaybackSessionGuard } from './playback-session.js'
 import { createRouteFailureGuard } from './route-failover.js'
 let vodCatalogModulePromise
-import { fetchTextCached, readSourceCacheEntry } from './source-cache.js'
+import { clearSourceCache, fetchTextCached, readSourceCacheEntry } from './source-cache.js'
 import { hydrateChannelLogos } from './channel-logo-cache.js'
 import { resolveChannelLogo } from './channel-logo-map.js'
 import { describeBrowserPlaybackFailure } from './browser-media-errors.js'
@@ -495,6 +495,29 @@ function formatCacheAge(ageMs){
  const hours=Math.floor(minutes/60),remaining=minutes%60
  return hours+'小时'+(remaining?remaining+'分钟':'')
 }
+let localWorkerVersionPromise
+async function getLocalWorkerVersion(){
+ if(!location.hostname.endsWith('jiegex.workers.dev'))return null
+ if(!localWorkerVersionPromise)localWorkerVersionPromise=fetch(new URL('/',location.origin),{method:'HEAD',cache:'no-store'})
+  .then(response=>response.headers.get('x-vela-worker-version'))
+  .catch(()=>null)
+ return localWorkerVersionPromise
+}
+async function filterConsistentCloudflareFeeds(feeds,localVersion){
+ const rejected=new Set()
+ for(const feed of feeds){
+  const version=feed.responseMetadata?.['x-vela-worker-version']
+  if(version&&localVersion&&localVersion!=='unavailable'&&version!==localVersion)rejected.add(feed.url)
+ }
+ const managed=feeds.filter(feed=>feed.responseMetadata?.['x-vela-upstream-revision']&&!rejected.has(feed.url))
+ const revisions=new Set(managed.map(feed=>feed.responseMetadata['x-vela-upstream-revision']))
+ if(revisions.size>1)managed.forEach(feed=>rejected.add(feed.url))
+ if(rejected.size){
+  await Promise.all([...rejected].map(url=>clearSourceCache(url)))
+  console.warn('[VELA] skipped mismatched Cloudflare source versions', [...rejected])
+ }
+ return feeds.filter(feed=>!rejected.has(feed.url))
+}
 function formatLiveUpdateLabel(feeds){
  const stamps=feeds.map(feed=>{
   const raw=(feed.text.match(/^# JIEGEX-UPDATED:\s*(.+)$/m)||[])[1]||''
@@ -511,17 +534,19 @@ async function loadLive(force=false){
  const mode='all'
  if(loadedFeedMode===mode&&channels.length&&!force){render();maybeStartDefaultLive();return}
  const urls=getLiveSourceUrls()
+ const localVersion=await getLocalWorkerVersion()
  const cached=await Promise.all(urls.map(url=>readSourceCacheEntry(url,{maxAgeMs:LIVE_SOURCE_CACHE_MAX_AGE_MS})))
- const cachedFeeds=cached.map((entry,index)=>entry&&isValidM3u(entry.text)?{url:urls[index],text:entry.text,fromCache:true,cacheAgeMs:entry.ageMs}:null).filter(Boolean)
+ const cachedFeeds=await filterConsistentCloudflareFeeds(cached.map((entry,index)=>entry&&isValidM3u(entry.text)?{url:urls[index],text:entry.text,fromCache:true,cacheAgeMs:entry.ageMs,responseMetadata:entry.metadata}:null).filter(Boolean),localVersion)
  if(cachedFeeds.length){
   channels=mirrorCctvFiveIntoCctvGroup(mergeLiveFeeds(cachedFeeds.map(feed=>parseM3U(feed.text))))
   $('#live-updated').textContent=formatLiveUpdateLabel(cachedFeeds)
   loadedFeedMode=mode;selectedGroup=groups[0][0]
   render();maybeStartDefaultLive()
  }else if(!channels.length)$('#channel-grid').innerHTML='<p>正在读取直播列表…</p>'
- const results=await Promise.all(urls.map(async url=>{
+ let results=await Promise.all(urls.map(async url=>{
   try{return {url,...await fetchTextCached(url,{validate:isValidM3u,invalidMessage:'直播源格式无效或没有有效频道',maxStaleMs:LIVE_SOURCE_CACHE_MAX_AGE_MS})}}catch(error){return {url,error}}
  }))
+ results=await filterConsistentCloudflareFeeds(results.filter(result=>typeof result.text==='string'&&result.text.trim()),localVersion)
  const feeds=results.filter(result=>typeof result.text==='string'&&result.text.trim())
  if(feeds.length){
   channels=mirrorCctvFiveIntoCctvGroup(mergeLiveFeeds(feeds.map(feed=>parseM3U(feed.text))))
