@@ -37,7 +37,7 @@ class RouteRecoveryPolicyTest {
             ParsedRoute("https://main.example/live.m3u8", sourceId = "main-source"),
             ParsedRoute("https://backup.example/live.m3u8", sourceId = "backup-source")
         )
-        val primary = activeRouteIdentity(routes, 0, PlaybackEngineKind.MEDIA3)
+        val primary = buildActiveRouteIdentity(routes, 0, PlaybackEngineKind.MEDIA3)
         val backup = activeRouteIdentity(routes, 1, PlaybackEngineKind.MEDIA3)
         val takeover = activeRouteIdentity(routes, 1, PlaybackEngineKind.LIBMPV)
         assertEquals(RouteRole.PRIMARY, primary?.role)

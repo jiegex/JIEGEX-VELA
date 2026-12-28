@@ -12,7 +12,7 @@ data class ActiveRouteIdentity(
     val sourceId: String? get() = route.sourceId
 }
 
-fun activeRouteIdentity(
+fun buildActiveRouteIdentity(
     routes: List<ParsedRoute>,
     routeIndex: Int,
     engine: PlaybackEngineKind

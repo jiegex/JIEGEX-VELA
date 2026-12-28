@@ -712,7 +712,7 @@ class MainActivity : Activity() {
         cancelFirstFrameTimeout()
         val url = routes[routeIndex]
         val routeInfo = routeMetadata.getOrNull(routeIndex)
-        activeRouteIdentity = activeRouteIdentity(routeMetadata, routeIndex, PlaybackEngineKind.MEDIA3)
+        activeRouteIdentity = buildActiveRouteIdentity(routeMetadata, routeIndex, PlaybackEngineKind.MEDIA3)
         // Keep session history and source preferences aligned with the actual selected failover route.
         currentSourceId = routeInfo?.sourceId ?: currentSourceId
         routeStatusControl?.text = (if (routeIndex == 0) "主源" else "备用源") + " · 线路${routeIndex + 1}" +
@@ -772,7 +772,7 @@ class MainActivity : Activity() {
         }
         cancelFirstFrameTimeout()
         usingMpvFallback = true
-        activeRouteIdentity = activeRouteIdentity(routeMetadata, routeIndex, PlaybackEngineKind.LIBMPV)
+        activeRouteIdentity = buildActiveRouteIdentity(routeMetadata, routeIndex, PlaybackEngineKind.LIBMPV)
         diagnostics.log(activeSessionId!!, "MPV_FALLBACK_START", reason + "; role=${activeRouteIdentity?.role}; engine=LIBMPV")
         player?.let { exo ->
             runCatching { exo.pause(); exo.stop(); exo.clearVideoSurface() }
