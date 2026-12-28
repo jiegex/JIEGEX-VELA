@@ -1,7 +1,7 @@
 const REVISION_API = "https://api.github.com/repos/jiegex/jieiptv/commits/main";
 export const DEFAULT_PLAYLIST_REVISION = "d26bccf8d9227aeccc2e07902c0dc413c85b877d";
 const RAW_PREFIX = "https://raw.githubusercontent.com/jiegex/jieiptv/main/";
-const REVISION_CACHE_KEY = new Request(REVISION_API, { method: "GET" });
+const REVISION_CACHE_KEY = new Request("https://velatv.jiegex.workers.dev/__vela-source-revision", { method: "GET" });
 
 function isCommitSha(value) {
   return typeof value === "string" && /^[a-f0-9]{40}$/i.test(value);
