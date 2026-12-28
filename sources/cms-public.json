@@ -3,18 +3,6 @@
   "description": "Explicit public MacCMS API candidates. They are probed periodically; only a sample-verified media URL is eligible for the built-in default source set.",
   "providers": [
     {
-      "name": "红牛",
-      "api": "https://www.hongniuzy2.com/api.php/provide/vod",
-      "board": "影视点播",
-      "cookieFree": true,
-      "requiresSpiderJar": false,
-      "requiresRemoteJs": false,
-      "verification": "pending-sample-check",
-      "enabledByDefault": false,
-      "probeStatus": "not-verified-by-current-public-web-fetcher",
-      "mediaStreamProbe": "not-performed"
-    },
-    {
       "name": "魔都",
       "api": "https://caiji.moduapi.cc/api.php/provide/vod",
       "board": "影视点播",
@@ -53,30 +41,6 @@
     {
       "name": "CK",
       "api": "https://ckzy.me/api.php/provide/vod",
-      "board": "影视点播",
-      "cookieFree": true,
-      "requiresSpiderJar": false,
-      "requiresRemoteJs": false,
-      "verification": "pending-sample-check",
-      "enabledByDefault": false,
-      "probeStatus": "not-verified-by-current-public-web-fetcher",
-      "mediaStreamProbe": "not-performed"
-    },
-    {
-      "name": "厂长",
-      "api": "https://api.changzhang.tv/api.php/provide/vod",
-      "board": "影视点播",
-      "cookieFree": true,
-      "requiresSpiderJar": false,
-      "requiresRemoteJs": false,
-      "verification": "pending-sample-check",
-      "enabledByDefault": false,
-      "probeStatus": "not-verified-by-current-public-web-fetcher",
-      "mediaStreamProbe": "not-performed"
-    },
-    {
-      "name": "DD",
-      "api": "https://dd.jzcbed.xyz/api.php/provide/vod",
       "board": "影视点播",
       "cookieFree": true,
       "requiresSpiderJar": false,
