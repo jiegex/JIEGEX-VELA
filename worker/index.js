@@ -1,7 +1,7 @@
 import { SourceHttp, sha256Hex } from "./source-http.js";
 
-const LIVE = "https://raw.githubusercontent.com/jiegex/jieiptv/main/JIEGEX-IPTV.m3u";
-const SPORTS = "https://raw.githubusercontent.com/jiegex/jieiptv/main/VELA-SPORTS.m3u";
+const LIVE = "https://raw.githubusercontent.com/jiegex/jieiptv/351a8a169970daf4072ac2adf699737a01d49669/JIEGEX-IPTV.m3u";
+const SPORTS = "https://raw.githubusercontent.com/jiegex/jieiptv/351a8a169970daf4072ac2adf699737a01d49669/VELA-SPORTS.m3u";
 
 const CORS = {
   "Access-Control-Allow-Origin": "*",
@@ -247,14 +247,13 @@ export default {
 
     const isTvHost = host === "velatv.jiegex.workers.dev";
 
-    if (isTvHost) {
-      const livePaths = new Set(["/live.m3u", "/JIEGEX-IPTV.m3u"]);
-      const sportsPaths = new Set(["/sports.m3u", "/VELA-SPORTS.m3u"]);
-      const upstream = livePaths.has(url.pathname) ? LIVE
-        : sportsPaths.has(url.pathname) ? SPORTS
-        : null;
+    const livePaths = new Set(["/live.m3u", "/JIEGEX-IPTV.m3u"]);
+    const sportsPaths = new Set(["/sports.m3u", "/VELA-SPORTS.m3u"]);
+    const upstream = livePaths.has(url.pathname) && (isTvHost || isVelaHost) ? LIVE
+      : isTvHost && sportsPaths.has(url.pathname) ? SPORTS
+      : null;
 
-      if (upstream) {
+    if (upstream) {
         let cache = null;
         let cached = null;
         const cacheKey = new Request(new URL(url.pathname, url.origin).toString(), { method: "GET" });
@@ -304,7 +303,6 @@ export default {
             : new Response(cached.body, { status: cached.status, headers });
         }
         return textError("Playlist upstreams unavailable and no cached valid version exists", 502);
-      }
     }
 
     if (isVelaHost && ["/vod.json", "/sources/vod.json", "/ktv.json", "/sources/ktv.json"].includes(url.pathname)) {
