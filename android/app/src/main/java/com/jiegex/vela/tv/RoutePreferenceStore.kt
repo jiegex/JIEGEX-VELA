@@ -104,6 +104,13 @@ class RoutePreferenceStore(context: Context) {
         return if (preferred == null) available else listOf(preferred) + available.filterNot { it == preferred }
     }
 
+    /** True only when this exact route identity is the user's persisted explicit pin. */
+    fun isManualRoutePinned(channelId: String, route: ParsedRoute): Boolean {
+        val channel = channelHash(channelId)
+        val bucket = networkBucket()
+        return RoutePreferencePolicy.isManualPin(preferenceSnapshot(channel, bucket), routeHash(route))
+    }
+
     /** Full route records retain source and request-header identity across ordering and blocklisting. */
     fun orderParsedRoutes(channelId: String, routes: List<ParsedRoute>): List<ParsedRoute> {
         val channel = channelHash(channelId)

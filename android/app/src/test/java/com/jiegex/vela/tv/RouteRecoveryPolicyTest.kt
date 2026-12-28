@@ -50,6 +50,31 @@ class RouteRecoveryPolicyTest {
     }
 
     @Test
+    fun reorderedAutomaticSuccessDoesNotRedefineTheCanonicalPrimary() {
+        val primary = ParsedRoute("https://main.example/live.m3u8", sourceId = "main-source")
+        val rememberedBackup = ParsedRoute("https://backup.example/live.m3u8", sourceId = "backup-source")
+        // The preference store moves the last successful backup to the front for startup.
+        val ordered = listOf(rememberedBackup, primary)
+
+        val activeBackup = buildActiveRouteIdentity(
+            ordered, 0, PlaybackEngineKind.MEDIA3, primary.identityKey
+        )
+        val canonicalPrimary = buildActiveRouteIdentity(
+            ordered, 1, PlaybackEngineKind.MEDIA3, primary.identityKey
+        )
+        val mpvTakeover = buildActiveRouteIdentity(
+            ordered, 0, PlaybackEngineKind.LIBMPV, primary.identityKey
+        )
+
+        assertEquals(RouteRole.BACKUP, activeBackup?.role)
+        assertEquals("backup-source", activeBackup?.sourceId)
+        assertEquals(RouteRole.PRIMARY, canonicalPrimary?.role)
+        assertEquals("main-source", canonicalPrimary?.sourceId)
+        assertEquals(RouteRole.BACKUP, mpvTakeover?.role)
+        assertEquals(PlaybackEngineKind.LIBMPV, mpvTakeover?.engine)
+    }
+
+    @Test
     fun primaryProbeRejectsHtmlJsonEmptyAndNonSuccessfulResponses() {
         assertFalse(PrimaryRouteProbePolicy.accepts(503, "video/mp2t", "https://main.example/live.ts", byteArrayOf(1)))
         assertFalse(PrimaryRouteProbePolicy.accepts(200, "text/html", "https://main.example/live.ts", "<html>offline</html>".toByteArray()))

@@ -10,6 +10,9 @@ data class RoutePreferenceSnapshot(
 object RoutePreferencePolicy {
     const val AUTO_SUCCESS_TTL_MS = 5 * 60_000L
 
+    fun isManualPin(snapshot: RoutePreferenceSnapshot, routeHash: String): Boolean =
+        routeHash.isNotBlank() && snapshot.manualRouteHash == routeHash
+
     fun preferredHash(
         snapshot: RoutePreferenceSnapshot,
         availableRouteHashes: Set<String>,

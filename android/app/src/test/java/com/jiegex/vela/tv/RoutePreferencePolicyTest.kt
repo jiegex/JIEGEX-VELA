@@ -43,6 +43,24 @@ class RoutePreferencePolicyTest {
     }
 
     @Test
+    fun persistedManualPinRemainsDistinctFromAutomaticSuccessMemory() {
+        val snapshot = RoutePreferenceSnapshot(
+            manualRouteHash = "user-selected-backup",
+            automaticSuccessHash = "recent-auto-route",
+            automaticSuccessAtMs = 50_000L
+        )
+
+        assertTrue(RoutePreferencePolicy.isManualPin(snapshot, "user-selected-backup"))
+        assertFalse(RoutePreferencePolicy.isManualPin(snapshot, "recent-auto-route"))
+        assertEquals(
+            "user-selected-backup",
+            RoutePreferencePolicy.preferredHash(
+                snapshot, setOf("user-selected-backup", "recent-auto-route"), 51_000L
+            )
+        )
+    }
+
+    @Test
     fun automaticSuccessMemoryExpiresAndRejectsClockRollback() {
         val snapshot = RoutePreferenceSnapshot(automaticSuccessHash = "backup", automaticSuccessAtMs = 10_000L)
         assertEquals("backup", RoutePreferencePolicy.preferredHash(snapshot, setOf("backup"), 10_000L + RoutePreferencePolicy.AUTO_SUCCESS_TTL_MS))
