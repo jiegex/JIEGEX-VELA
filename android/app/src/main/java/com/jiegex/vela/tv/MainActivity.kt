@@ -784,6 +784,9 @@ class MainActivity : Activity() {
             return
         }
         cancelFirstFrameTimeout()
+        // A new libmpv route must earn its own real first-frame signal; never inherit
+        // the previous Media3 or libmpv route's rendered-frame state.
+        firstFrameRendered = false
         usingMpvFallback = true
         activeRouteIdentity = buildActiveRouteIdentity(routeMetadata, routeIndex, PlaybackEngineKind.LIBMPV, primaryRouteIdentityKey)
         diagnostics.log(activeSessionId!!, "MPV_FALLBACK_START", reason + "; role=${activeRouteIdentity?.role}; engine=LIBMPV")
