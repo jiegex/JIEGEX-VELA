@@ -64,6 +64,7 @@ class MainActivity : Activity() {
     private val episodeSkipStore by lazy { EpisodeSkipStore(this) }
     private val danmakuStore by lazy { DanmakuStore(this) }
     private val diagnostics by lazy { Diagnostics(this) }
+    private val playbackStateTransitions = PlaybackStateTransitionTracker()
     private val io = Executors.newSingleThreadExecutor()
     private val oauthExecutor = Executors.newSingleThreadExecutor()
     private var oauthFuture: Future<*>? = null
@@ -557,6 +558,7 @@ class MainActivity : Activity() {
         invalidateSession()
         releasePlayerOnly()
         val generation = sessionGeneration
+        playbackStateTransitions.reset()
         activeSessionId = UUID.randomUUID().toString()
         sessionStartedAtMs = System.currentTimeMillis()
         diagnostics.log(activeSessionId!!, "SESSION_START", "routes=${parsed.size}")
@@ -3358,6 +3360,17 @@ class MainActivity : Activity() {
 
     private fun updatePlaybackState(state: PlaybackUiState) {
         playbackStateLabel?.let { view -> view.text = state.label; view.visibility = View.VISIBLE }
+        val transition = playbackStateTransitions.transitionTo(state) ?: return
+        activeSessionId?.let { sessionId ->
+            diagnostics.logStateTransition(
+                sessionId = sessionId,
+                previous = transition.previous,
+                current = transition.current,
+                routeRole = activeRouteIdentity?.role,
+                engine = activeRouteIdentity?.engine,
+                routeNumber = if (routeMetadata.isEmpty()) 0 else routeIndex + 1
+            )
+        }
     }
 
     private fun updateStatus(message: String) {
