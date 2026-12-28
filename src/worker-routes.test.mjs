@@ -30,8 +30,9 @@ test("velatv aliases proxy the matching public M3U with CORS", async (t) => {
     ["/VELA-SPORTS.m3u", sportsUrl],
   ]) {
     globalThis.fetch = async (url) => {
-      assert.equal(url, expectedUrl);
-      return new Response("#EXTM3U\n", { status: 200 });
+      if (String(url) === revisionApi) return Response.json({ sha: revision });
+      assert.equal(String(url), expectedUrl);
+      return new Response("#EXTM3U\\n", { status: 200 });
     };
     const response = await worker.fetch(
       new Request("https://velatv.jiegex.workers.dev" + path),
