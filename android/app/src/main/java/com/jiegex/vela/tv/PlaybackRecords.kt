@@ -158,6 +158,24 @@ class Diagnostics(context: Context) {
         prefs.edit().putString("events", arr.toString()).apply()
     }
 
+    fun logStateTransition(
+        sessionId: String,
+        previous: PlaybackUiState?,
+        current: PlaybackUiState,
+        routeRole: RouteRole?,
+        engine: PlaybackEngineKind?,
+        routeNumber: Int
+    ) {
+        val detail = buildString {
+            append("from=").append(previous?.name ?: "NONE")
+            append(";to=").append(current.name)
+            append(";routeRole=").append(routeRole?.name ?: "UNKNOWN")
+            append(";engine=").append(engine?.name ?: "UNKNOWN")
+            append(";route=").append(routeNumber.coerceAtLeast(0))
+        }
+        log(sessionId, "STATE_TRANSITION", detail)
+    }
+
     fun dump(): String {
         val arr = runCatching { JSONArray(prefs.getString("events", "[]")) }.getOrElse { JSONArray() }
         return (0 until arr.length()).map { i ->
