@@ -1,0 +1,151 @@
+{
+  "schemaVersion": 1,
+  "auditedAt": "2026-12-28",
+  "policy": "Audit-only exclusions. These endpoints returned CMS metadata, but sampled playback URLs were not usable as direct media. They are excluded from the runtime catalog and Worker proxy allowlist. No cookies, credentials, remote scripts, JARs, or executable plugins are retained.",
+  "excludedSources": [
+    {
+      "name": "红牛",
+      "api": "https://www.hongniuzy2.com/api.php/provide/vod",
+      "grade": "C",
+      "gradeReason": "reachable-but-incomplete-or-media-unverified",
+      "httpStatus": 200,
+      "categoryStatus": "readable",
+      "categoryCount": 44,
+      "detailStatus": "readable",
+      "playbackUrlStatus": "present",
+      "mediaSampleStatus": "not-readable",
+      "samplePlaybackStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "samplePlaybackChecks": [
+        {
+          "url": "https://hn.bfvvs.com/play/av29Znma",
+          "httpStatus": 206,
+          "contentType": "text/html; charset=utf-8",
+          "sampleBytes": 1564,
+          "verified": false,
+          "responseMs": 1652,
+          "grade": "C",
+          "gradeReason": "sample-not-readable-or-blocked"
+        },
+        {
+          "url": "https://hn.bfvvs.com/play/dBBR6VXd",
+          "httpStatus": 206,
+          "contentType": "text/html; charset=utf-8",
+          "sampleBytes": 1564,
+          "verified": false,
+          "responseMs": 618,
+          "grade": "C",
+          "gradeReason": "sample-not-readable-or-blocked"
+        },
+        {
+          "url": "https://hn.bfvvs.com/play/bmZMy1Od",
+          "httpStatus": 206,
+          "contentType": "text/html; charset=utf-8",
+          "sampleBytes": 1564,
+          "verified": false,
+          "responseMs": 559,
+          "grade": "C",
+          "gradeReason": "sample-not-readable-or-blocked"
+        }
+      ],
+      "cookieFree": true,
+      "requiresSpiderJar": false,
+      "requiresRemoteJs": false,
+      "decision": "exclude-from-runtime-catalog"
+    },
+    {
+      "name": "厂长",
+      "api": "https://api.changzhang.tv/api.php/provide/vod",
+      "grade": "C",
+      "gradeReason": "reachable-but-incomplete-or-media-unverified",
+      "httpStatus": 200,
+      "categoryStatus": "readable",
+      "categoryCount": 43,
+      "detailStatus": "readable",
+      "playbackUrlStatus": "present",
+      "mediaSampleStatus": "not-readable",
+      "samplePlaybackStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "samplePlaybackChecks": [
+        {
+          "url": "https://svip11.czzyplay.com/share/151176/e1",
+          "httpStatus": 200,
+          "contentType": "text/html; charset=utf-8",
+          "sampleBytes": 901,
+          "verified": false,
+          "responseMs": 668,
+          "grade": "C",
+          "gradeReason": "sample-not-readable-or-blocked"
+        },
+        {
+          "url": "https://svip11.czzyplay.com/share/151176/e2",
+          "httpStatus": 200,
+          "contentType": "text/html; charset=utf-8",
+          "sampleBytes": 901,
+          "verified": false,
+          "responseMs": 612,
+          "grade": "C",
+          "gradeReason": "sample-not-readable-or-blocked"
+        },
+        {
+          "url": "https://svip11.czzyplay.com/share/151176/e3",
+          "httpStatus": 200,
+          "contentType": "text/html; charset=utf-8",
+          "sampleBytes": 901,
+          "verified": false,
+          "responseMs": 180,
+          "grade": "C",
+          "gradeReason": "sample-not-readable-or-blocked"
+        }
+      ],
+      "cookieFree": true,
+      "requiresSpiderJar": false,
+      "requiresRemoteJs": false,
+      "decision": "exclude-from-runtime-catalog"
+    },
+    {
+      "name": "DD",
+      "api": "https://dd.jzcbed.xyz/api.php/provide/vod",
+      "grade": "C",
+      "gradeReason": "reachable-but-incomplete-or-media-unverified",
+      "httpStatus": 200,
+      "categoryStatus": "readable",
+      "categoryCount": 6,
+      "detailStatus": "readable",
+      "playbackUrlStatus": "present",
+      "mediaSampleStatus": "not-readable",
+      "samplePlaybackStatus": "not-tested",
+      "firstFrameStatus": "not-tested",
+      "samplePlaybackChecks": [
+        {
+          "url": "https://play.hhuus.com/play/azpxXrYd/index.m3u8",
+          "httpStatus": 0,
+          "verified": false,
+          "error": "Remote end closed connection without response",
+          "grade": "C",
+          "gradeReason": "sample-not-readable-or-blocked"
+        },
+        {
+          "url": "https://play.hhuus.com/play/dJ67Q42d/index.m3u8",
+          "httpStatus": 0,
+          "verified": false,
+          "error": "Remote end closed connection without response",
+          "grade": "C",
+          "gradeReason": "sample-not-readable-or-blocked"
+        },
+        {
+          "url": "https://play.hhuus.com/play/bqxMZg2a/index.m3u8",
+          "httpStatus": 0,
+          "verified": false,
+          "error": "Remote end closed connection without response",
+          "grade": "C",
+          "gradeReason": "sample-not-readable-or-blocked"
+        }
+      ],
+      "cookieFree": true,
+      "requiresSpiderJar": false,
+      "requiresRemoteJs": false,
+      "decision": "exclude-from-runtime-catalog"
+    }
+  ]
+}
