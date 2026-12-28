@@ -338,7 +338,7 @@ export default {
         const versioned = withHeaders(response, "application/json; charset=utf-8", env);
         const headers = new Headers(versioned.headers);
         const assetEtag = response.headers.get("ETag");
-        if (assetEtag) headers.set("X-VELA-Asset-ETag", "X-Upstream-Raw-Status", "X-Upstream-Raw-Ms", "X-Upstream-Raw-Error", "X-Upstream-Jsdelivr-Status", "X-Upstream-Jsdelivr-Ms", "X-Upstream-Jsdelivr-Error", assetEtag);
+        if (assetEtag) headers.set("X-VELA-Asset-ETag", assetEtag);
         return new Response(versioned.body, { status: versioned.status, statusText: versioned.statusText, headers });
       } catch {
         return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", 404);
