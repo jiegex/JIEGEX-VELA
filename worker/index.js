@@ -306,7 +306,17 @@ export default {
           console.error("[vela-playlist] pinned upstream fetch failed", JSON.stringify(diagnostics));
           // Retain sanitized diagnostics on either fallback response so preview curl can
           // identify HTTP status, timeout/TLS exception category, and elapsed time.
+          let cachedMatchesRouteBaseline = false;
           if (cached) {
+            try {
+              const cachedHash = await sha256Hex(await cached.clone().text());
+              const baselineHash = await sha256Hex(fallbackBaseline);
+              cachedMatchesRouteBaseline = cachedHash === baselineHash;
+            } catch {
+              // An unreadable cache entry is not safe to serve as a stale playlist.
+            }
+          }
+          if (cached && cachedMatchesRouteBaseline) {
             const headers = new Headers(cached.headers);
             for (const [key, value] of Object.entries(CORS)) headers.set(key, value);
             for (const [key, value] of diagnosticHeaders) headers.set(key, value);
@@ -318,6 +328,9 @@ export default {
             return request.method === "HEAD"
               ? new Response(null, { status: cached.status, headers })
               : new Response(cached.body, { status: cached.status, headers });
+          }
+          if (cached && !cachedMatchesRouteBaseline) {
+            console.warn("[vela-playlist] rejected stale cache that does not match the route baseline", url.pathname);
           }
 
           // Last-resort immutable snapshot: a cold edge with both external mirrors down

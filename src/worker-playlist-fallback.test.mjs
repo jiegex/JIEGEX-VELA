@@ -112,3 +112,37 @@ test("cold sports aliases use the independently pinned sports baseline, never th
     assert.notEqual(body, LIVE_PLAYLIST_BASELINE, path);
   }
 });
+
+
+test("sports route rejects a legacy live-playlist cache entry and serves the sports baseline", async (t) => {
+  const originalFetch = globalThis.fetch;
+  const originalCaches = globalThis.caches;
+  let replacementWritten = false;
+  globalThis.fetch = async () => { throw new TypeError("fetch failed"); };
+  globalThis.caches = {
+    default: {
+      match: async () => new Response(LIVE_PLAYLIST_BASELINE, {
+        status: 200,
+        headers: { "Content-Type": "audio/x-mpegurl; charset=utf-8", "X-VELA-Source": "legacy-cache" },
+      }),
+      put: async (_request, response) => {
+        replacementWritten = (await response.clone().text()) === SPORTS_PLAYLIST_BASELINE;
+      },
+    },
+  };
+  t.after(() => {
+    globalThis.fetch = originalFetch;
+    if (originalCaches === undefined) delete globalThis.caches;
+    else globalThis.caches = originalCaches;
+  });
+
+  const response = await worker.fetch(
+    new Request("https://velatv.jiegex.workers.dev/sports.m3u"),
+    { CF_VERSION_METADATA: { id: "sports-cache-repair-test" }, VELA_DISTRIBUTION_REVISION: "p3-test" },
+  );
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("x-vela-source"), "embedded-baseline");
+  assert.equal(response.headers.get("x-vela-content-sha256"), "e622efd21bd53982d203c0013d8b9d23dbfb5a2e32018e25cdc227aa2182b916");
+  assert.equal(await response.text(), SPORTS_PLAYLIST_BASELINE);
+  assert.equal(replacementWritten, true, "Bad live cache entry should be replaced with the sports baseline");
+});
