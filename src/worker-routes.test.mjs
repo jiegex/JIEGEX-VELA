@@ -50,7 +50,7 @@ test("vela /live.m3u proxies the same immutable playlist as velatv", async (t) =
   globalThis.caches = { default: { match: async () => null, put: async () => {} } };
   globalThis.fetch = async (url) => {
     requested.push(String(url));
-    return new Response("#EXTM3U\\n#EXTINF:-1,VELA\\nhttps://stream.test/live.m3u8\\n", { status: 200 });
+    return new Response("#EXTM3U\n#EXTINF:-1,VELA\nhttps://stream.test/live.m3u8\n", { status: 200 });
   };
   t.after(() => {
     globalThis.fetch = originalFetch;
@@ -62,7 +62,7 @@ test("vela /live.m3u proxies the same immutable playlist as velatv", async (t) =
     { CF_VERSION_METADATA: { id: "vela-test" }, VELA_DISTRIBUTION_REVISION: "vela-2026-12-28-p2", ASSETS: { fetch: async () => new Response("asset") } },
   );
   assert.equal(response.status, 200);
-  assert.match(response.headers.get("content-type"), /audio\\/x-mpegurl/i);
+  assert.match(response.headers.get("content-type"), /audio\/x-mpegurl/i);
   assert.equal(response.headers.get("X-VELA-Upstream-Revision"), revision);
   assert.deepEqual(requested, [liveUrl]);
   assert.match(await response.text(), /^#EXTM3U/);
