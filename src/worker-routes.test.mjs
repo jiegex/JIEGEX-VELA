@@ -64,6 +64,33 @@ test("vela VOD aliases serve the built static asset with JSON and CORS", async (
   }
 });
 
+test("both Cloudflare public entry points report the same Worker version and verifiable source revision", async (t) => {
+  const originalFetch = globalThis.fetch;
+  t.after(() => { globalThis.fetch = originalFetch; });
+  globalThis.fetch = async (url) => {
+    if (String(url) === revisionApi) return Response.json({ sha: revision });
+    assert.equal(String(url), liveUrl);
+    return new Response("#EXTM3U\\n#EXTINF:-1,Versioned\\nhttps://stream.test/versioned.m3u8\\n", { status: 200 });
+  };
+  const env = {
+    CF_VERSION_METADATA: { id: "deployment-version-test" },
+    ASSETS: {
+      fetch: async () => new Response('{"schemaVersion":1}', {
+        status: 200,
+        headers: { "Content-Type": "application/json", ETag: '"catalog-etag-1"' },
+      }),
+    },
+  };
+  const catalog = await worker.fetch(new Request("https://vela.jiegex.workers.dev/vod.json"), env);
+  const live = await worker.fetch(new Request("https://velatv.jiegex.workers.dev/live.m3u"), env);
+  assert.equal(catalog.headers.get("X-VELA-Worker-Version"), "deployment-version-test");
+  assert.equal(live.headers.get("X-VELA-Worker-Version"), catalog.headers.get("X-VELA-Worker-Version"));
+  assert.equal(catalog.headers.get("X-VELA-Asset-ETag"), '"catalog-etag-1"');
+  assert.equal(live.headers.get("X-VELA-Upstream-Revision"), revision);
+  assert.match(live.headers.get("X-VELA-Content-SHA256"), /^[a-f0-9]{64}$/);
+  assert.equal(live.headers.get("X-VELA-Proxy"), "cloudflare-worker");
+});
+
 test("preflight requests receive permissive CORS headers", async () => {
   const response = await worker.fetch(
     new Request("https://velatv.jiegex.workers.dev/live.m3u", { method: "OPTIONS" }),
