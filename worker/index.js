@@ -10,7 +10,7 @@ const CORS = {
   "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Range",
   "Access-Control-Max-Age": "86400",
-  "Access-Control-Expose-Headers": "X-VELA-Worker-Version, X-VELA-Source, X-VELA-Upstream-Revision, X-VELA-Content-SHA256, X-VELA-Proxy, X-VELA-Distribution-Revision, X-VELA-Stale, X-VELA-Asset-ETag, X-Upstream-Raw-Status, X-Upstream-Raw-Ms, X-Upstream-Raw-Error, X-Upstream-Jsdelivr-Status, X-Upstream-Jsdelivr-Ms, X-Upstream-Jsdelivr-Error",
+  "Access-Control-Expose-Headers": "X-VELA-Worker-Version, X-VELA-Source, X-VELA-Upstream-Revision, X-VELA-Content-SHA256, X-VELA-Proxy, X-VELA-Distribution-Revision, X-VELA-Stale, X-VELA-Asset-ETag, X-Upstream-Raw-Status, X-Upstream-Raw-Ms, X-Upstream-Raw-Error, X-Upstream-Raw-Phase, X-Upstream-Raw-Detail, X-Upstream-Jsdelivr-Status, X-Upstream-Jsdelivr-Ms, X-Upstream-Jsdelivr-Error, X-Upstream-Jsdelivr-Phase, X-Upstream-Jsdelivr-Detail",
 };
 
 function workerVersion(env) {
@@ -297,11 +297,15 @@ export default {
             diagnosticHeaders.set("X-Upstream-Raw-Status", raw.status);
             diagnosticHeaders.set("X-Upstream-Raw-Ms", String(raw.elapsedMs));
             diagnosticHeaders.set("X-Upstream-Raw-Error", raw.errorType);
+            diagnosticHeaders.set("X-Upstream-Raw-Phase", raw.phase || "unknown");
+            diagnosticHeaders.set("X-Upstream-Raw-Detail", String(raw.errorMessage || "").replace(/[^\\x20-\\x7E]/g, " ").slice(0, 160));
           }
           if (jsdelivr) {
             diagnosticHeaders.set("X-Upstream-Jsdelivr-Status", jsdelivr.status);
             diagnosticHeaders.set("X-Upstream-Jsdelivr-Ms", String(jsdelivr.elapsedMs));
             diagnosticHeaders.set("X-Upstream-Jsdelivr-Error", jsdelivr.errorType);
+            diagnosticHeaders.set("X-Upstream-Jsdelivr-Phase", jsdelivr.phase || "unknown");
+            diagnosticHeaders.set("X-Upstream-Jsdelivr-Detail", String(jsdelivr.errorMessage || "").replace(/[^\\x20-\\x7E]/g, " ").slice(0, 160));
           }
           console.error("[vela-playlist] pinned upstream fetch failed", JSON.stringify(diagnostics));
           // Retain sanitized diagnostics on either fallback response so preview curl can
