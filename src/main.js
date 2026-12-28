@@ -506,8 +506,10 @@ async function getLocalWorkerVersion(){
 async function filterConsistentCloudflareFeeds(feeds,localVersion){
  const rejected=new Set()
  for(const feed of feeds){
+  const isVelaLive=(()=>{try{return new URL(feed.url).hostname==='velatv.jiegex.workers.dev'}catch{return false}})()
   const version=feed.responseMetadata?.['x-vela-worker-version']
-  if(version&&localVersion&&localVersion!=='unavailable'&&version!==localVersion)rejected.add(feed.url)
+  const revision=feed.responseMetadata?.['x-vela-upstream-revision']
+  if(isVelaLive&&localVersion&&localVersion!=='unavailable'&&(!version||version!==localVersion||!revision))rejected.add(feed.url)
  }
  const managed=feeds.filter(feed=>feed.responseMetadata?.['x-vela-upstream-revision']&&!rejected.has(feed.url))
  const revisions=new Set(managed.map(feed=>feed.responseMetadata['x-vela-upstream-revision']))
