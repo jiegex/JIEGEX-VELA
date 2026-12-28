@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-28T09:56:44.145838+00:00",
+  "generatedAt": "2026-12-28T12:47:52.701254+00:00",
   "sourcePolicy": "public-no-key; empty means upstream unavailable",
   "sources": {
     "movies": "Cinemeta public top catalogue",
@@ -1267,7 +1267,7 @@
       {
         "id": "49877",
         "title": "Seitokai ni mo Ana wa Aru!",
-        "poster": "https://kitsu-production-media.s3.us-west-002.backblazeb2.com/anime/49877/poster_image/4850b0a42082f0554af1dd38bf4e7bfe.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=002d6013655cdc00000000003%2F20261228%2Fus-west-002%2Fs3%2Faws4_request&X-Amz-Date=20261228T095641Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=cb8cbdab9adf61018f7f414ce144fb53dce5771e20579e39cd318e139a2d6960",
+        "poster": "https://kitsu-production-media.s3.us-west-002.backblazeb2.com/anime/49877/poster_image/4850b0a42082f0554af1dd38bf4e7bfe.jpg?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=002d6013655cdc00000000003%2F20261228%2Fus-west-002%2Fs3%2Faws4_request&X-Amz-Date=20261228T124750Z&X-Amz-Expires=900&X-Amz-SignedHeaders=host&X-Amz-Signature=90f123808a312efbb6804ab38957a102c449fe8ec85597e38eacf90b406c358d",
         "rating": "8.0",
         "year": "2026",
         "overview": "This is Fujinasu Academy, a private high school with top-achieving students located on the outskirts of town.\nHigh School 1st-Year Ume Mizunoe has excellent grades in Japanese language class and has received multiple literary awards. However, his terrible grades in the sciences are affecting his ability to move up a grade. To avoid repeating a year, he becomes a member of the student council to improve his academic standing.\n\nHowever, in the student council, he meets the charismatic yet sullen student council president Kotobuki Hisako, and the scary yet kind and refined treasurer, Arisu Terui. Other members include a cheeky and cute boy, Tan Otori, and Komaro Michinoku, the admin who's like a small abandoned cat. This is the start of a slapstick, heartful, rom-com about a busy student council full of cute, mismatched, and quirky students!\n\n(Source: Even the Student Council Has Its Holes! Official Site)"
@@ -1289,12 +1289,12 @@
         "overview": "Gol D. Roger was known as the \"Pirate King,\" the strongest and most infamous being to have sailed the Grand Line. The capture and death of Roger by the World Government brought a change throughout the world. His last words before his death revealed the existence of the greatest treasure in the world, One Piece. It was this revelation that brought about the Grand Age of Pirates, men who dreamed of finding One Piece—which promises an unlimited amount of riches and fame—and quite possibly the pinnacle of glory and the title of the Pirate King.\nEnter Monkey D. Luffy, a 17-year-old boy who defies your standard definition of a pirate. Rather than the popular persona of a wicked, hardened, toothless pirate ransacking villages for fun, Luffy’s reason for being a pirate is one of pure wonder: the thought of an exciting adventure that leads him to intriguing people and ultimately, the promised treasure. Following in the footsteps of his childhood hero, Luffy and his crew travel across the Grand Line, experiencing crazy adventures, unveiling dark mysteries and battling strong enemies, all in order to reach the most coveted of all fortunes—One Piece.\n[Written by MAL Rewrite]"
       },
       {
-        "id": "6448",
-        "title": "Hunter x Hunter (2011)",
-        "poster": "https://media.kitsu.app/anime/poster_images/6448/large.jpg",
-        "rating": "8.4",
-        "year": "2011",
-        "overview": "Hunter x Hunter is set in a world where Hunters exist to perform all manner of dangerous tasks like capturing criminals and bravely searching for lost treasures in uncharted territories. Twelve-year-old Gon Freecss is determined to become the best Hunter possible in hopes of finding his father, who was a Hunter himself and had long ago abandoned his young son. However, Gon soon realizes the path to achieving his goals is far more challenging than he could have ever imagined.\n\nAlong the way to becoming an official Hunter, Gon befriends the lively doctor-in-training Leorio, vengeful Kurapika, and rebellious ex-assassin Killua. To attain their own goals and desires, together the four of them take the Hunter Exam, notorious for its low success rate and high probability of death. Throughout their journey, Gon and his friends embark on an adventure that puts them through many hardships and struggles. They will meet a plethora of monsters, creatures, and characters—all while learning what being a Hunter truly means.\n\n(Source: MAL Rewrite)"
+        "id": "11614",
+        "title": "Kimi no Na wa.",
+        "poster": "https://media.kitsu.app/anime/poster_images/11614/large.jpg",
+        "rating": "8.3",
+        "year": "2016",
+        "overview": "From director Makoto Shinkai, the innovative mind behind Voices of a Distant Star and 5 Centimeters Per Second, comes a beautiful masterpiece about time, the thread of fate, and the hearts of two young souls.\n\nThe day the stars fell, two lives changed forever. High schoolers Mitsuha and Taki are complete strangers living separate lives. But one night, they suddenly switch places. Mitsuha wakes up in Taki’s body, and he in hers. This bizarre occurrence continues to happen randomly, and the two must adjust their lives around each other. Yet, somehow, it works. They build a connection and communicate by leaving notes, messages, and more importantly, an imprint.\n\nWhen a dazzling comet lights up the night’s sky, it dawns on them. They want something more from this connection—a chance to meet, an opportunity to truly know each other. Tugging at the string of fate, they try to find a way to each other. But distance isn’t the only thing keeping them apart. Is their bond strong enough to face the cruel irony of time? Or is their meeting nothing more than a wish upon the stars?\n\n(Source: FUNimation Films)"
       }
     ],
     "短剧": [
