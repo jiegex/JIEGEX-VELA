@@ -8,8 +8,14 @@ data class ParsedRoute(
     val userAgent: String? = null,
     val referer: String? = null,
     val authorization: String? = null,
-    val latencyMs: Long? = null
-)
+    val latencyMs: Long? = null,
+    val sourceId: String? = null
+) {
+    /** Stable identity excludes mutable probe latency but includes origin and all request headers. */
+    val identityKey: String get() = listOf(
+        sourceId.orEmpty(), url, userAgent.orEmpty(), referer.orEmpty(), authorization.orEmpty()
+    ).joinToString("\u001f") { "${it.length}:$it" }
+}
 data class ParsedChannel(val name: String, val group: String, val routes: List<ParsedRoute>) {
     val route: ParsedRoute get() = routes.first()
 }
@@ -53,14 +59,14 @@ object LiveSourceParser {
         }
     }
 
-    fun parse(text: String): List<ParsedChannel> {
+    fun parse(text: String, sourceId: String? = null): List<ParsedChannel> {
         require(text.isNotBlank()) { "订阅内容为空" }
         val single = text.trim().removePrefix("\uFEFF")
         if ((single.startsWith("http://", true) || single.startsWith("https://", true)) &&
             !single.contains('\n') && !single.contains('\r')) {
             val path = runCatching { java.net.URL(single).path.lowercase() }.getOrDefault(single.substringBefore('?').lowercase())
             if (listOf(".m3u8", ".mp4", ".flv", ".ts", ".m4v", ".mpd", ".mov", ".mkv").any { path.endsWith(it) }) {
-                return listOf(ParsedChannel("快速测试直播", "快速测试", listOf(ParsedRoute(single))))
+                return listOf(ParsedChannel("快速测试直播", "快速测试", listOf(ParsedRoute(single, sourceId = sourceId))))
             }
         }
         val channels = linkedMapOf<String, MutableList<ParsedRoute>>()
@@ -76,8 +82,8 @@ object LiveSourceParser {
             val name = normalizeChannelName(nameValue.trim().ifBlank { url.substringAfterLast('/').substringBefore('?').ifBlank { "未命名频道" } })
             val key = name.lowercase().replace(Regex("[\\s_\\-—:：]+"), "").replace(Regex("高清|超清|HD|FHD|4K|备用", RegexOption.IGNORE_CASE), "")
             val routes = channels.getOrPut(key) { mutableListOf() }
-            val route = ParsedRoute(url, userAgent?.takeIf { it.isNotBlank() }, referer?.takeIf { it.isNotBlank() })
-            if (routes.none { it.url == route.url }) routes += route
+            val route = ParsedRoute(url, userAgent?.takeIf { it.isNotBlank() }, referer?.takeIf { it.isNotBlank() }, sourceId = sourceId)
+            if (routes.none { it.identityKey == route.identityKey }) routes += route
             if (key !in metadata) metadata[key] = normalizeLiveGroup(group, name) to name
             pendingName = ""
             userAgent = null
@@ -125,7 +131,7 @@ object LiveSourceParser {
 
 /** Compatibility facade retained for callers from earlier VELA revisions. */
 object M3UParser {
-    fun parse(text: String): List<ParsedChannel> = LiveSourceParser.parse(text)
+    fun parse(text: String, sourceId: String? = null): List<ParsedChannel> = LiveSourceParser.parse(text, sourceId)
 }
 
 object CmsJsonParser {
