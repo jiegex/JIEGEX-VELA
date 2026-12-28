@@ -50,17 +50,24 @@ export class SourceHttp {
       const startedAt = Date.now();
       const diagnostic = { source: candidate.source, status: "no-response", elapsedMs: 0, errorType: "none" };
       try {
-        const response = await this.fetchImpl(candidate.url, {
-          method: "GET",
-          headers: {
-            "User-Agent": "JIEGEX-VELA-Worker/1.0",
-            "Accept": "audio/x-mpegurl, application/vnd.apple.mpegurl, text/plain, */*",
-          },
-          // Keep redirect handling explicit so diagnostics distinguish an HTTP response
-          // from a TLS/network/timeout failure in the Worker runtime.
-          redirect: "follow",
-          signal: AbortSignal.timeout(this.timeoutMs),
-        });
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
+        let response;
+        try {
+          // Cloudflare Workers owns the User-Agent header; setting it explicitly can
+          // throw a TypeError before any network request is issued. Build a standard
+          // Request and let the runtime supply its own UA.
+          const request = new Request(candidate.url, {
+            method: "GET",
+            headers: {
+              "Accept": "audio/x-mpegurl, application/vnd.apple.mpegurl, text/plain, */*",
+            },
+            signal: controller.signal,
+          });
+          response = await this.fetchImpl(request);
+        } finally {
+          clearTimeout(timeoutId);
+        }
         diagnostic.status = String(response.status);
         if (!response.ok) {
           diagnostic.errorType = "http-status";
