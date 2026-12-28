@@ -286,7 +286,6 @@ test("edge cache read failure does not block a healthy primary playlist", async 
     },
   };
   globalThis.fetch = async (url) => {
-    if (String(url) === revisionApi) return Response.json({ sha: revision });
     assert.equal(String(url), liveUrl);
     return new Response("#EXTM3U\\n#EXTINF:-1,Primary\\nhttps://stream.test/primary.m3u8\\n", { status: 200 });
   };
@@ -312,7 +311,6 @@ test("edge cache write failure does not discard a healthy upstream response", as
     },
   };
   globalThis.fetch = async (url) => {
-    if (String(url) === revisionApi) return Response.json({ sha: revision });
     assert.equal(String(url), liveUrl);
     return new Response("#EXTM3U\\n#EXTINF:-1,Primary\\nhttps://stream.test/primary.m3u8\\n", { status: 200 });
   };
@@ -340,7 +338,6 @@ test("primary playlist failure falls through to the jsDelivr mirror", async (t) 
   };
   const mirrorUrl = `https://cdn.jsdelivr.net/gh/jiegex/jieiptv@${revision}/JIEGEX-IPTV.m3u`;
   globalThis.fetch = async (url) => {
-    if (String(url) === revisionApi) return Response.json({ sha: revision });
     if (String(url) === liveUrl) return new Response("primary unavailable", { status: 503 });
     assert.equal(String(url), mirrorUrl);
     return new Response("#EXTM3U\\n#EXTINF:-1,Mirror\\nhttps://stream.test/mirror.m3u8\\n", { status: 200 });
