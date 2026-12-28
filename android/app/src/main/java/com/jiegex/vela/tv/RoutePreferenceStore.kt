@@ -59,8 +59,38 @@ class RoutePreferenceStore(context: Context) {
         require(route.url.startsWith("http://", true) || route.url.startsWith("https://", true)) { "线路必须是 HTTP(S) 地址" }
         return digest(route.identityKey)
     }
-    private fun preferenceKey(channel: String, bucket: String) = "preferred:" + channel + ":" + bucket
+    private fun manualRouteKey(channel: String, bucket: String) = "manual-route:" + channel + ":" + bucket
+    private fun automaticRouteKey(channel: String, bucket: String) = "automatic-success:" + channel + ":" + bucket
+    private fun automaticRouteAtKey(channel: String, bucket: String) = "automatic-success-at:" + channel + ":" + bucket
     private fun blockKey(channel: String, route: String) = "blocked:" + channel + ":" + route
+
+    private fun preferenceSnapshot(channel: String, bucket: String) = RoutePreferenceSnapshot(
+        manualRouteHash = prefs.getString(manualRouteKey(channel, bucket), null),
+        automaticSuccessHash = prefs.getString(automaticRouteKey(channel, bucket), null),
+        automaticSuccessAtMs = prefs.getLong(automaticRouteAtKey(channel, bucket), 0L)
+    )
+
+    private fun persistPreferenceSnapshot(channel: String, bucket: String, snapshot: RoutePreferenceSnapshot) {
+        val editor = prefs.edit()
+        val manualKey = manualRouteKey(channel, bucket)
+        val automaticKey = automaticRouteKey(channel, bucket)
+        val automaticAtKey = automaticRouteAtKey(channel, bucket)
+        if (snapshot.manualRouteHash.isNullOrBlank()) editor.remove(manualKey)
+        else editor.putString(manualKey, snapshot.manualRouteHash)
+        if (snapshot.automaticSuccessHash.isNullOrBlank()) {
+            editor.remove(automaticKey).remove(automaticAtKey)
+        } else {
+            editor.putString(automaticKey, snapshot.automaticSuccessHash)
+                .putLong(automaticAtKey, snapshot.automaticSuccessAtMs)
+        }
+        editor.apply()
+    }
+
+    /** Clear only the current network bucket's explicit pin when automatic failover takes over. */
+    fun clearManualLock(channelId: String) {
+        val channel = channelHash(channelId)
+        prefs.edit().remove(manualRouteKey(channel, networkBucket())).apply()
+    }
 
     fun orderRoutes(channelId: String, urls: List<String>): List<String> {
         val channel = channelHash(channelId)
@@ -68,12 +98,9 @@ class RoutePreferenceStore(context: Context) {
         val available = urls.distinct().filter { url ->
             runCatching { !isBlocked(channel, routeHash(url)) }.getOrDefault(false)
         }
-        val preferenceKey = preferenceKey(channel, bucket)
-        val preferredHash = prefs.getString(preferenceKey, null)
-        val manual = prefs.getBoolean("manual:" + channel + ":" + bucket, false)
-        val rememberedAt = prefs.getLong("remembered-at:" + channel + ":" + bucket, 0L)
-        val fresh = manual || (rememberedAt > 0L && System.currentTimeMillis() - rememberedAt <= 5 * 60_000L)
-        val preferred = if (fresh) available.firstOrNull { url -> runCatching { routeHash(url) == preferredHash }.getOrDefault(false) } else null
+        val hashes = available.mapNotNull { url -> runCatching { routeHash(url) }.getOrNull() }.toSet()
+        val preferredHash = RoutePreferencePolicy.preferredHash(preferenceSnapshot(channel, bucket), hashes, System.currentTimeMillis())
+        val preferred = available.firstOrNull { url -> runCatching { routeHash(url) == preferredHash }.getOrDefault(false) }
         return if (preferred == null) available else listOf(preferred) + available.filterNot { it == preferred }
     }
 
@@ -84,12 +111,9 @@ class RoutePreferenceStore(context: Context) {
         val available = routes.distinctBy { it.identityKey }.filter { route ->
             runCatching { !isBlocked(channel, routeHash(route)) }.getOrDefault(false)
         }
-        val preferredKey = preferenceKey(channel, bucket)
-        val preferredHash = prefs.getString(preferredKey, null)
-        val manual = prefs.getBoolean("manual:" + channel + ":" + bucket, false)
-        val rememberedAt = prefs.getLong("remembered-at:" + channel + ":" + bucket, 0L)
-        val fresh = manual || (rememberedAt > 0L && System.currentTimeMillis() - rememberedAt <= 5 * 60_000L)
-        val preferred = if (fresh) available.firstOrNull { route -> runCatching { routeHash(route) == preferredHash }.getOrDefault(false) } else null
+        val hashes = available.mapNotNull { route -> runCatching { routeHash(route) }.getOrNull() }.toSet()
+        val preferredHash = RoutePreferencePolicy.preferredHash(preferenceSnapshot(channel, bucket), hashes, System.currentTimeMillis())
+        val preferred = available.firstOrNull { route -> runCatching { routeHash(route) == preferredHash }.getOrDefault(false) }
         return if (preferred == null) available else listOf(preferred) + available.filterNot { it.identityKey == preferred.identityKey }
     }
 
@@ -98,12 +122,10 @@ class RoutePreferenceStore(context: Context) {
         val routeKey = routeHash(route)
         if (isBlocked(channel, routeKey)) return
         val bucket = networkBucket()
-        val manualKey = "manual:" + channel + ":" + bucket
-        val keepManualPin = manual || (prefs.getBoolean(manualKey, false) &&
-            prefs.getString(preferenceKey(channel, bucket), null) == routeKey)
-        prefs.edit().putString(preferenceKey(channel, bucket), routeKey)
-            .putBoolean(manualKey, keepManualPin)
-            .putLong("remembered-at:" + channel + ":" + bucket, System.currentTimeMillis()).apply()
+        val next = RoutePreferencePolicy.recordSuccess(
+            preferenceSnapshot(channel, bucket), routeKey, manual, System.currentTimeMillis()
+        )
+        persistPreferenceSnapshot(channel, bucket, next)
     }
 
     fun blockRoute(channelId: String, route: ParsedRoute, reason: String) {
@@ -125,12 +147,10 @@ class RoutePreferenceStore(context: Context) {
         val route = routeHash(routeUrl)
         if (isBlocked(channel, route)) return
         val bucket = networkBucket()
-        val manualKey = "manual:" + channel + ":" + bucket
-        val keepManualPin = manual || (prefs.getBoolean(manualKey, false) &&
-            prefs.getString(preferenceKey(channel, bucket), null) == route)
-        prefs.edit().putString(preferenceKey(channel, bucket), route)
-            .putBoolean(manualKey, keepManualPin)
-            .putLong("remembered-at:" + channel + ":" + bucket, System.currentTimeMillis()).apply()
+        val next = RoutePreferencePolicy.recordSuccess(
+            preferenceSnapshot(channel, bucket), route, manual, System.currentTimeMillis()
+        )
+        persistPreferenceSnapshot(channel, bucket, next)
     }
 
     fun blockRoute(channelId: String, routeUrl: String, reason: String) {
