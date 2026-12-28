@@ -76,7 +76,6 @@ const VOD_UPSTREAMS = Object.freeze({
   "360cms": "https://360zy.com/api.php/provide/vod/",
   "ck": "https://ckzy.me/api.php/provide/vod/",
   "mdzy": "https://www.mdzyapi.com/api.php/provide/vod/",
-  "quantum": "https://cj.lziapi.com/api.php/provide/vod/",
 });
 
 function vodProxyError(message, status, details = {}) {
