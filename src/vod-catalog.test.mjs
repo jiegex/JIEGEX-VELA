@@ -2,6 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { BUILTIN_BROWSE_SOURCES, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, gradeVodSource, mergeDuplicateVodItems, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
 import sourceCatalog from '../sources/vod.json' with { type: 'json' }
+import excludedCatalog from '../sources/vod-excluded.json' with { type: 'json' }
 
 test('CMS V10 categories are read from class and class_list',()=>{
   assert.deepEqual(extractCmsCategories({class:[{type_id:1,type_name:'电影'},{type_id:2,type_name:'短剧'}]}),[
@@ -196,4 +197,27 @@ test('VOD catalogue grading follows evidence and browse candidates satisfy field
     assert.equal(evidence.mediaSampleStatus,'byte-range-readable')
     assert.equal(gradeVodSource(evidence),'B')
   }
+})
+
+test('runtime VOD catalog keeps five media-readable public CMS sources and audits three excluded sources',()=>{
+  const publicSources=sourceCatalog.publicCmsApis||[]
+  assert.equal(publicSources.length,5,'only five public CMS sources with readable media samples remain active')
+  assert.deepEqual(publicSources.map(source=>source.name).sort(),['360zy','CK','如意','魔都','魔都备用'].sort())
+  for(const source of publicSources){
+    assert.equal(source.grade,'B',source.name+' must remain a byte-readable B-grade candidate')
+    assert.equal(source.cookieFree,true)
+    assert.equal(source.mediaSampleStatus,'byte-range-readable')
+    assert.equal(source.firstFrameStatus,'not-tested','byte-readable media must not be promoted to first-frame verified')
+  }
+  const excluded=excludedCatalog.excludedSources||[]
+  assert.equal(excluded.length,3)
+  assert.deepEqual(excluded.map(source=>source.name).sort(),['DD','厂长','红牛'].sort())
+  for(const source of excluded){
+    assert.equal(source.grade,'C',source.name+' must remain excluded while sampled media is unreadable')
+    assert.equal(source.decision,'exclude-from-runtime-catalog')
+    assert.equal(source.cookieFree,true)
+    assert.equal(source.requiresSpiderJar,false)
+    assert.equal(source.requiresRemoteJs,false)
+  }
+  assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>!source.id.includes('hongniu')),'Red Bull must not enter the VOD browse wall')
 })
