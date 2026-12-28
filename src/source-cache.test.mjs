@@ -111,3 +111,32 @@ test('network failure uses cache only inside the configured stale window', async
   assert.equal(await readSourceCacheEntry(url), null);
   await clearSourceCache(url);
 });
+
+
+test('expired cache is removed after upstream failure instead of lingering for repeated fallback attempts', async () => {
+  const url = 'https://cache.test/expired-cleanup.m3u';
+  await clearSourceCache(url);
+  const original = '#EXTM3U\\n#EXTINF:-1,Expired\\nhttps://stream.test/expired.m3u8\\n';
+  await writeSourceCache(url, original, { now: 10_000 });
+  await assert.rejects(fetchTextCached(url, {
+    now: 20_001,
+    maxStaleMs: 10_000,
+    fetchImpl: async () => { throw new Error('origin unavailable'); },
+    validate: validM3u,
+  }), /origin unavailable/);
+  assert.equal(await readSourceCacheEntry(url, { now: 20_001 }), null);
+  await clearSourceCache(url);
+});
+
+test('cache freshness boundary is inclusive and future timestamps never produce negative age', async () => {
+  const url = 'https://cache.test/freshness-boundary.m3u';
+  await clearSourceCache(url);
+  const original = '#EXTM3U\\n#EXTINF:-1,Boundary\\nhttps://stream.test/boundary.m3u8\\n';
+  await writeSourceCache(url, original, { now: 20_000 });
+  const boundary = await readSourceCacheEntry(url, { now: 25_000, maxAgeMs: 5_000 });
+  assert.equal(boundary.ageMs, 5_000);
+  assert.equal(boundary.text, original);
+  const future = await readSourceCacheEntry(url, { now: 19_000 });
+  assert.equal(future.ageMs, 0);
+  await clearSourceCache(url);
+});
