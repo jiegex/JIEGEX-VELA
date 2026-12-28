@@ -1,4 +1,5 @@
 import { SourceHttp, sha256Hex } from "./source-http.js";
+import { LIVE_PLAYLIST_BASELINE } from "./live-playlist-baseline.js";
 
 const LIVE = "https://raw.githubusercontent.com/jiegex/jieiptv/351a8a169970daf4072ac2adf699737a01d49669/JIEGEX-IPTV.m3u";
 const SPORTS = "https://raw.githubusercontent.com/jiegex/jieiptv/351a8a169970daf4072ac2adf699737a01d49669/VELA-SPORTS.m3u";
@@ -8,7 +9,7 @@ const CORS = {
   "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Range",
   "Access-Control-Max-Age": "86400",
-  "Access-Control-Expose-Headers": "X-VELA-Worker-Version, X-VELA-Source, X-VELA-Upstream-Revision, X-VELA-Content-SHA256, X-VELA-Proxy, X-VELA-Distribution-Revision, X-VELA-Stale, X-VELA-Asset-ETag",
+  "Access-Control-Expose-Headers": "X-VELA-Worker-Version, X-VELA-Source, X-VELA-Upstream-Revision, X-VELA-Content-SHA256, X-VELA-Proxy, X-VELA-Distribution-Revision, X-VELA-Stale, X-VELA-Asset-ETag, X-Upstream-Raw-Status, X-Upstream-Raw-Ms, X-Upstream-Raw-Error, X-Upstream-Jsdelivr-Status, X-Upstream-Jsdelivr-Ms, X-Upstream-Jsdelivr-Error",
 };
 
 function workerVersion(env) {
@@ -288,22 +289,60 @@ export default {
             ? new Response(null, { status: 200, headers })
             : cachedResponse;
         } catch (error) {
-          console.error("[vela-playlist] pinned upstream fetch failed", error instanceof Error ? error.message : String(error));
-          // The pinned Raw and jsDelivr mirrors failed; use the last known-good Cloudflare edge copy below.
-        }
-        if (cached) {
-          const headers = new Headers(cached.headers);
-          for (const [key, value] of Object.entries(CORS)) headers.set(key, value);
-          headers.set("X-VELA-Source", "edge-stale-fallback");
-          headers.set("X-VELA-Proxy", "cloudflare-worker");
-          headers.set("X-VELA-Worker-Version", workerVersion(env));
-          headers.set("X-VELA-Distribution-Revision", distributionRevision(env));
-          headers.set("X-VELA-Stale", "1");
+          const diagnostics = Array.isArray(error?.diagnostics) ? error.diagnostics : [];
+          const raw = diagnostics.find((item) => item.source === "github-raw");
+          const jsdelivr = diagnostics.find((item) => item.source === "jsdelivr");
+          const diagnosticHeaders = new Headers();
+          if (raw) {
+            diagnosticHeaders.set("X-Upstream-Raw-Status", raw.status);
+            diagnosticHeaders.set("X-Upstream-Raw-Ms", String(raw.elapsedMs));
+            diagnosticHeaders.set("X-Upstream-Raw-Error", raw.errorType);
+          }
+          if (jsdelivr) {
+            diagnosticHeaders.set("X-Upstream-Jsdelivr-Status", jsdelivr.status);
+            diagnosticHeaders.set("X-Upstream-Jsdelivr-Ms", String(jsdelivr.elapsedMs));
+            diagnosticHeaders.set("X-Upstream-Jsdelivr-Error", jsdelivr.errorType);
+          }
+          console.error("[vela-playlist] pinned upstream fetch failed", JSON.stringify(diagnostics));
+          // Retain sanitized diagnostics on either fallback response so preview curl can
+          // identify HTTP status, timeout/TLS exception category, and elapsed time.
+          if (cached) {
+            const headers = new Headers(cached.headers);
+            for (const [key, value] of Object.entries(CORS)) headers.set(key, value);
+            for (const [key, value] of diagnosticHeaders) headers.set(key, value);
+            headers.set("X-VELA-Source", "edge-stale-fallback");
+            headers.set("X-VELA-Proxy", "cloudflare-worker");
+            headers.set("X-VELA-Worker-Version", workerVersion(env));
+            headers.set("X-VELA-Distribution-Revision", distributionRevision(env));
+            headers.set("X-VELA-Stale", "1");
+            return request.method === "HEAD"
+              ? new Response(null, { status: cached.status, headers })
+              : new Response(cached.body, { status: cached.status, headers });
+          }
+
+          // Last-resort immutable snapshot: a cold edge with both external mirrors down
+          // must still serve the verified playlist rather than return a 502.
+          const contentHash = await sha256Hex(LIVE_PLAYLIST_BASELINE);
+          const headers = new Headers({
+            ...CORS,
+            "Content-Type": "audio/x-mpegurl; charset=utf-8",
+            "Cache-Control": "public, max-age=60, s-maxage=300",
+            "X-Content-Type-Options": "nosniff",
+            "X-VELA-Worker-Version": workerVersion(env),
+            "X-VELA-Distribution-Revision": distributionRevision(env),
+            "X-VELA-Source": "embedded-baseline",
+            "X-VELA-Proxy": "cloudflare-worker",
+            "X-VELA-Upstream-Revision": "351a8a169970daf4072ac2adf699737a01d49669",
+            "X-VELA-Content-SHA256": contentHash,
+            "X-VELA-Stale": "1",
+          });
+          for (const [key, value] of diagnosticHeaders) headers.set(key, value);
+          const fallback = new Response(LIVE_PLAYLIST_BASELINE, { status: 200, headers });
+          try { await cache?.put(cacheKey, fallback.clone()); } catch {}
           return request.method === "HEAD"
-            ? new Response(null, { status: cached.status, headers })
-            : new Response(cached.body, { status: cached.status, headers });
+            ? new Response(null, { status: 200, headers })
+            : fallback;
         }
-        return textError("Playlist upstreams unavailable and no cached valid version exists", 502);
     }
 
     if (isVelaHost && ["/vod.json", "/sources/vod.json", "/ktv.json", "/sources/ktv.json"].includes(url.pathname)) {

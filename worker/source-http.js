@@ -47,30 +47,52 @@ export class SourceHttp {
     const revision = await this.resolveRevision();
     const failures = [];
     for (const candidate of playlistCandidates(rawUrl, revision)) {
+      const startedAt = Date.now();
+      const diagnostic = { source: candidate.source, status: "no-response", elapsedMs: 0, errorType: "none" };
       try {
-        const response = await this.fetchImpl(candidate.url, {
-          method: "GET",
-          headers: {
-            "User-Agent": "JIEGEX-VELA-Worker/1.0",
-            "Accept": "audio/x-mpegurl, application/vnd.apple.mpegurl, text/plain, */*",
-          },
-          signal: AbortSignal.timeout(this.timeoutMs),
-        });
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
+        let response;
+        let body;
+        try {
+          // Cloudflare Workers owns the User-Agent header; setting it explicitly can
+          // throw a TypeError before any network request is issued. Build a standard
+          // Request and let the runtime supply its own UA.
+          const request = new Request(candidate.url, {
+            method: "GET",
+            headers: {
+              "Accept": "audio/x-mpegurl, application/vnd.apple.mpegurl, text/plain, */*",
+            },
+            signal: controller.signal,
+          });
+          response = await this.fetchImpl(request);
+          diagnostic.status = String(response.status);
+          if (response.ok) body = await response.text();
+        } finally {
+          clearTimeout(timeoutId);
+        }
         if (!response.ok) {
-          failures.push(candidate.source + ":HTTP " + response.status);
+          diagnostic.errorType = "http-status";
+          diagnostic.elapsedMs = Date.now() - startedAt;
+          failures.push(diagnostic);
           continue;
         }
-        const body = await response.text();
+        diagnostic.elapsedMs = Date.now() - startedAt;
         if (!isValidPlaylist(body)) {
-          failures.push(candidate.source + ":invalid-playlist");
+          diagnostic.errorType = "invalid-playlist-header";
+          failures.push(diagnostic);
           continue;
         }
         return { body, source: candidate.source, revision, upstreamUrl: candidate.url };
       } catch (error) {
-        failures.push(candidate.source + ":" + (error instanceof Error ? error.name : "request-failed"));
+        diagnostic.elapsedMs = Date.now() - startedAt;
+        diagnostic.errorType = error instanceof Error ? error.name : "request-failed";
+        failures.push(diagnostic);
       }
     }
-    throw new Error("Pinned GitHub playlist mirrors unavailable (" + failures.join(",") + ")");
+    const error = new Error("Pinned GitHub playlist mirrors unavailable");
+    error.diagnostics = failures;
+    throw error;
   }
 }
 
