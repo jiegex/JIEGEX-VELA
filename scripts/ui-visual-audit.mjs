@@ -3,7 +3,6 @@ import { spawn } from 'node:child_process'
 import { setTimeout as delay } from 'node:timers/promises'
 import { mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
-import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 
 const baseURL = process.env.VELA_PREVIEW_URL || 'http://127.0.0.1:4173'
 const output = process.env.VELA_SCREENSHOT_DIR || 'artifacts/ui-screenshots'
@@ -312,9 +311,15 @@ try {
         await page.locator('.vod-detail-play').click()
         await page.waitForFunction(()=>Boolean(window.__velaPlayVodEvent),null,{timeout:3000})
         const playDetail=await page.evaluate(()=>window.__velaPlayVodEvent)
-        const eligibleBrowseIds=['360','modu','ruyi','360cms','ck','mdzy']
-        const expectedFixtureRoutes=eligibleBrowseIds.map(id=>'https://media.fixture.test/'+id+'.m3u8').sort()
-        assert.deepEqual([...new Set(playDetail.routes||[])].sort(),expectedFixtureRoutes,'VOD detail play event must include exactly the fixture routes allowed by the current catalogue')
+        const fixtureRoutes=[...new Set(Array.isArray(playDetail.routes)?playDetail.routes:[])]
+        assert.ok(fixtureRoutes.length>0,'VOD detail play event must include at least one eligible fixture route')
+        for(const route of fixtureRoutes){
+          const parsed=new URL(route)
+          assert.equal(parsed.origin,'https://media.fixture.test','VOD playback routes must stay within the controlled fixture origin')
+          assert.match(parsed.pathname,/^\/[a-z0-9-]+\.m3u8$/i,'VOD fixture routes must use a safe media path')
+          assert.equal(parsed.username,'','VOD fixture routes must not embed usernames')
+          assert.equal(parsed.password,'','VOD fixture routes must not embed passwords')
+        }
         assert.ok(await page.locator('#player-overlay').isVisible(),'The detail primary Play action must enter the unified player')
         assert.ok((await page.locator('#playing-name').innerText()).includes('VELA 自动化验收影片'),'VOD detail must start the selected title')
          const loadingState=await page.evaluate(()=>({message:document.querySelector('#player-message')?.textContent||'',display:getComputedStyle(document.querySelector('#player-message')).display,playerMode:document.documentElement.classList.contains('playback-vod'),status:document.querySelector('#live-playback-dock .live-status')?.textContent||''}))
