@@ -8,16 +8,21 @@ const CORS = {
   "Access-Control-Allow-Methods": "GET, HEAD, POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Range",
   "Access-Control-Max-Age": "86400",
-  "Access-Control-Expose-Headers": "X-VELA-Worker-Version, X-VELA-Source, X-VELA-Upstream-Revision, X-VELA-Content-SHA256, X-VELA-Proxy, X-VELA-Stale, X-VELA-Asset-ETag",
+  "Access-Control-Expose-Headers": "X-VELA-Worker-Version, X-VELA-Source, X-VELA-Upstream-Revision, X-VELA-Content-SHA256, X-VELA-Proxy, X-VELA-Distribution-Revision, X-VELA-Stale, X-VELA-Asset-ETag",
 };
 
 function workerVersion(env) {
   return env?.CF_VERSION_METADATA?.id || "unavailable";
 }
 
+function distributionRevision(env) {
+  return env?.VELA_DISTRIBUTION_REVISION || "unversioned";
+}
+
 function withWorkerVersion(response, env) {
   const headers = new Headers(response.headers);
   headers.set("X-VELA-Worker-Version", workerVersion(env));
+  headers.set("X-VELA-Distribution-Revision", distributionRevision(env));
   return new Response(response.body, { status: response.status, statusText: response.statusText, headers });
 }
 
@@ -27,6 +32,7 @@ function withHeaders(response, contentType = response.headers.get("Content-Type"
   headers.set("Content-Type", contentType);
   headers.set("X-Content-Type-Options", "nosniff");
   headers.set("X-VELA-Worker-Version", workerVersion(env));
+  headers.set("X-VELA-Distribution-Revision", distributionRevision(env));
   headers.set("Cache-Control", "public, max-age=300");
   return new Response(response.body, {
     status: response.status,
@@ -267,6 +273,7 @@ export default {
             "Cache-Control": "public, max-age=300, s-maxage=300, stale-if-error=604800",
             "X-Content-Type-Options": "nosniff",
             "X-VELA-Worker-Version": workerVersion(env),
+            "X-VELA-Distribution-Revision": distributionRevision(env),
             "X-VELA-Source": resolved.source,
             "X-VELA-Proxy": "cloudflare-worker",
             "X-VELA-Upstream-Revision": resolved.revision,
@@ -290,6 +297,7 @@ export default {
           headers.set("X-VELA-Source", "edge-stale-fallback");
           headers.set("X-VELA-Proxy", "cloudflare-worker");
           headers.set("X-VELA-Worker-Version", workerVersion(env));
+          headers.set("X-VELA-Distribution-Revision", distributionRevision(env));
           headers.set("X-VELA-Stale", "1");
           return request.method === "HEAD"
             ? new Response(null, { status: cached.status, headers })
