@@ -23,7 +23,7 @@ function openDatabase() {
 function normalizeEntry(value) {
   if (typeof value === 'string') return { text: value, savedAt: 0 };
   if (!value || typeof value.text !== 'string') return null;
-  return { text: value.text, savedAt: Number.isFinite(value.savedAt) ? value.savedAt : 0 };
+  return { text: value.text, savedAt: Number.isFinite(value.savedAt) ? value.savedAt : 0, metadata: value.metadata && typeof value.metadata === "object" ? value.metadata : {} };
 }
 
 async function readEntry(key) {
@@ -62,7 +62,7 @@ export async function readSourceCache(key, options = {}) {
 export async function writeSourceCache(key, text, options = {}) {
   if (typeof text !== 'string' || !text.trim()) return;
   const entry = { key, text, savedAt: Number.isFinite(options.savedAt) ? options.savedAt
-    : Number.isFinite(options.now) ? options.now : Date.now() };
+    : Number.isFinite(options.now) ? options.now : Date.now(), metadata: options.metadata && typeof options.metadata === "object" ? options.metadata : {} };
   memory.set(key, entry);
   const db = await openDatabase();
   if (!db) return;
@@ -102,13 +102,14 @@ export async function fetchTextCached(url, options = {}) {
     if (typeof options.validate === 'function' && !options.validate(text)) {
       throw new Error(options.invalidMessage || '源内容格式无效');
     }
-    await writeSourceCache(url, text, { now });
-    return { text, fromCache: false, cacheAgeMs: 0, savedAt: now, responseMetadata: safeResponseMetadata(response.headers) };
+    const responseMetadata = safeResponseMetadata(response.headers);
+    await writeSourceCache(url, text, { now, metadata: responseMetadata });
+    return { text, fromCache: false, cacheAgeMs: 0, savedAt: now, responseMetadata };
   } catch (error) {
     const cached = await readSourceCacheEntry(url, { now });
     if (cached !== null && cached.ageMs <= maxStaleMs &&
       (typeof options.validate !== 'function' || options.validate(cached.text))) {
-      return { text: cached.text, fromCache: true, error, cacheAgeMs: cached.ageMs, savedAt: cached.savedAt };
+      return { text: cached.text, fromCache: true, error, cacheAgeMs: cached.ageMs, savedAt: cached.savedAt, responseMetadata: cached.metadata };
     }
     if (cached !== null || await readEntry(url)) await clearSourceCache(url);
     throw error;
