@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { BUILTIN_BROWSE_SOURCES, BUILTIN_DEFAULT_SOURCES, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, gradeVodSource, mergeDuplicateVodItems, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
+import { BUILTIN_BROWSE_SOURCES, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, gradeVodSource, mergeDuplicateVodItems, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
 import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 
 test('CMS V10 categories are read from class and class_list',()=>{
