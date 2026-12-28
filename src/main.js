@@ -5,7 +5,7 @@ import { RoutePreferenceStore, networkBucket, classifyAdEvidence, classifySource
 import { createPlaybackSessionGuard } from './playback-session.js'
 import { createRouteFailureGuard } from './route-failover.js'
 let vodCatalogModulePromise
-import { fetchTextCached, readSourceCache } from './source-cache.js'
+import { fetchTextCached, readSourceCacheEntry } from './source-cache.js'
 import { hydrateChannelLogos } from './channel-logo-cache.js'
 import { resolveChannelLogo } from './channel-logo-map.js'
 import { describeBrowserPlaybackFailure } from './browser-media-errors.js'
@@ -486,6 +486,15 @@ function mirrorCctvFiveIntoCctvGroup(rows){
 function isValidM3u(text){
  return typeof text==='string' && text.trimStart().startsWith('#EXTM3U') && parseM3U(text).length>0
 }
+const LIVE_SOURCE_CACHE_MAX_AGE_MS=6*60*60*1000
+function formatCacheAge(ageMs){
+ if(!Number.isFinite(ageMs))return '时间未知'
+ const minutes=Math.max(0,Math.floor(ageMs/60000))
+ if(minutes<1)return '不足1分钟'
+ if(minutes<60)return minutes+'分钟'
+ const hours=Math.floor(minutes/60),remaining=minutes%60
+ return hours+'小时'+(remaining?remaining+'分钟':'')
+}
 function formatLiveUpdateLabel(feeds){
  const stamps=feeds.map(feed=>{
   const raw=(feed.text.match(/^# JIEGEX-UPDATED:\s*(.+)$/m)||[])[1]||''
@@ -493,15 +502,17 @@ function formatLiveUpdateLabel(feeds){
   return match?match[1]+' '+match[2]:null
  }).filter(Boolean).sort()
  const latest=stamps.at(-1)
- const cached=feeds.some(feed=>feed.fromCache)
- return latest?'最新更新：'+latest+(cached?'（本地缓存）':''):cached?'频道列表来自本机缓存':'频道列表已加载'
+ const cachedFeeds=feeds.filter(feed=>feed.fromCache)
+ const cacheAge=cachedFeeds.length?Math.max(...cachedFeeds.map(feed=>feed.cacheAgeMs||0)):null
+ const cacheLabel=cachedFeeds.length?'（本机缓存，约'+formatCacheAge(cacheAge)+'前）':''
+ return latest?'最新更新：'+latest+cacheLabel:cachedFeeds.length?'频道列表来自本机缓存（约'+formatCacheAge(cacheAge)+'前）':'频道列表已加载'
 }
 async function loadLive(force=false){
  const mode='all'
  if(loadedFeedMode===mode&&channels.length&&!force){render();maybeStartDefaultLive();return}
  const urls=getLiveSourceUrls()
- const cached=await Promise.all(urls.map(url=>readSourceCache(url)))
- const cachedFeeds=cached.map((text,index)=>isValidM3u(text)?{url:urls[index],text,fromCache:true}:null).filter(Boolean)
+ const cached=await Promise.all(urls.map(url=>readSourceCacheEntry(url,{maxAgeMs:LIVE_SOURCE_CACHE_MAX_AGE_MS})))
+ const cachedFeeds=cached.map((entry,index)=>entry&&isValidM3u(entry.text)?{url:urls[index],text:entry.text,fromCache:true,cacheAgeMs:entry.ageMs}:null).filter(Boolean)
  if(cachedFeeds.length){
   channels=mirrorCctvFiveIntoCctvGroup(mergeLiveFeeds(cachedFeeds.map(feed=>parseM3U(feed.text))))
   $('#live-updated').textContent=formatLiveUpdateLabel(cachedFeeds)
@@ -509,7 +520,7 @@ async function loadLive(force=false){
   render();maybeStartDefaultLive()
  }else if(!channels.length)$('#channel-grid').innerHTML='<p>正在读取直播列表…</p>'
  const results=await Promise.all(urls.map(async url=>{
-  try{return {url,...await fetchTextCached(url,{validate:isValidM3u,invalidMessage:'直播源格式无效或没有有效频道'})}}catch(error){return {url,error}}
+  try{return {url,...await fetchTextCached(url,{validate:isValidM3u,invalidMessage:'直播源格式无效或没有有效频道',maxStaleMs:LIVE_SOURCE_CACHE_MAX_AGE_MS})}}catch(error){return {url,error}}
  }))
  const feeds=results.filter(result=>typeof result.text==='string'&&result.text.trim())
  if(feeds.length){
