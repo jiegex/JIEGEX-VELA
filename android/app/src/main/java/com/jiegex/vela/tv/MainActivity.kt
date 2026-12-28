@@ -108,7 +108,8 @@ class MainActivity : Activity() {
     private var activeRouteIdentity: ActiveRouteIdentity? = null
     private val primaryRecoveryGate = PrimaryRouteRecoveryGate()
     private var primaryRecoveryTask: Runnable? = null
-    private var primaryProbeInFlightGeneration: Long? = null
+    private var primaryProbeToken = 0L
+    private var primaryProbeInFlightToken: Long? = null
     private var activeRouteChannelId = ""
     private var activeSessionTitle = ""
     private var manualRouteSelectedForSession = false
@@ -561,7 +562,7 @@ class MainActivity : Activity() {
         diagnostics.log(activeSessionId!!, "SESSION_START", "routes=${parsed.size}")
         routes = parsed
         routeIndex = 0
-        routeList.adapter = remoteListAdapter(routeMetadata.mapIndexed { index, route -> "线路${index + 1}${route.latencyMs?.let { " · ${it}ms" } ?: ""}${if (index == 0) " · 极速" else ""}  ${route.url.take(42)}" })
+        routeList.adapter = remoteListAdapter(routeMetadata.mapIndexed { index, route -> "${if (index == 0) "主源" else "备用源"} · 线路${index + 1}${route.latencyMs?.let { " · ${it}ms" } ?: ""}  ${route.url.take(42)}" })
         routeList.setOnItemClickListener { _, _, index, _ -> selectPlaybackRoute(index, "用户手动选择线路") }
 
         // Resolve the network client and request headers from the selected ParsedRoute.
@@ -714,7 +715,7 @@ class MainActivity : Activity() {
         activeRouteIdentity = activeRouteIdentity(routeMetadata, routeIndex, PlaybackEngineKind.MEDIA3)
         // Keep session history and source preferences aligned with the actual selected failover route.
         currentSourceId = routeInfo?.sourceId ?: currentSourceId
-        routeStatusControl?.text = "线路${routeIndex + 1}" +
+        routeStatusControl?.text = (if (routeIndex == 0) "主源" else "备用源") + " · 线路${routeIndex + 1}" +
             (routeInfo?.latencyMs?.let { " · ${it}ms" } ?: "") +
             if (routeIndex == 0) " · 极速" else ""
         updatePlaybackState(if (routeIndex > 0) PlaybackUiState.SWITCHING else PlaybackUiState.CONNECTING)
@@ -1118,7 +1119,7 @@ class MainActivity : Activity() {
             routes = remaining.map { it.url }
             routeIndex = 0
             routeList.adapter = remoteListAdapter(routeMetadata.mapIndexed { index, item ->
-                "线路" + (index + 1) + "  " + item.url.take(42)
+                (if (index == 0) "主源" else "备用源") + " · 线路" + (index + 1) + "  " + item.url.take(42)
             })
             startRoute(sessionGeneration)
         } else {
@@ -1151,7 +1152,7 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle("选择播放线路 · ${routes.size} 条")
             .setSingleChoiceItems(routes.mapIndexed { index, url ->
-                "${if (index == routeIndex) "● " else ""}${index + 1}. ${url.take(76)}"
+                "${if (index == routeIndex) "● " else ""}${if (index == 0) "主源" else "备用源"} · ${index + 1}. ${url.take(76)}"
             }.toTypedArray(), routeIndex) { dialog, which ->
                 selectPlaybackRoute(which, "菜单手动切换")
                 dialog.dismiss()
@@ -3274,14 +3275,15 @@ class MainActivity : Activity() {
     private fun cancelPrimaryRecovery() {
         primaryRecoveryTask?.let(handler::removeCallbacks)
         primaryRecoveryTask = null
-        primaryProbeInFlightGeneration = null
+        primaryProbeToken += 1L
+        primaryProbeInFlightToken = null
     }
 
     private fun schedulePrimaryRecovery(generation: Long) {
         if (generation != sessionGeneration || activeSessionId == null ||
             routeIndex <= 0 || manualRouteSelectedForSession || usingMpvFallback ||
             !firstFrameRendered || primaryRecoveryTask != null ||
-            primaryProbeInFlightGeneration == generation
+            primaryProbeInFlightToken != null
         ) return
         val task = Runnable {
             primaryRecoveryTask = null
@@ -3294,12 +3296,13 @@ class MainActivity : Activity() {
     private fun probePrimaryRoute(generation: Long) {
         if (generation != sessionGeneration || activeSessionId == null ||
             routeIndex <= 0 || manualRouteSelectedForSession || usingMpvFallback ||
-            !firstFrameRendered || primaryProbeInFlightGeneration == generation
+            !firstFrameRendered || primaryProbeInFlightToken != null
         ) return
         val primary = routeMetadata.firstOrNull() ?: return
         val current = routeMetadata.getOrNull(routeIndex) ?: return
         if (primary.identityKey == current.identityKey) return
-        primaryProbeInFlightGeneration = generation
+        val probeToken = ++primaryProbeToken
+        primaryProbeInFlightToken = probeToken
         io.execute {
             val recovered = runCatching {
                 val request = Request.Builder().url(primary.url).get().header("Range", "bytes=0-0").apply {
@@ -3315,8 +3318,8 @@ class MainActivity : Activity() {
                 client.newCall(request).execute().use { response -> response.isSuccessful }
             }.getOrDefault(false)
             handler.post {
-                if (primaryProbeInFlightGeneration == generation) primaryProbeInFlightGeneration = null
-                if (generation != sessionGeneration || activeSessionId == null ||
+                if (primaryProbeInFlightToken == probeToken) primaryProbeInFlightToken = null
+                if (primaryProbeToken != probeToken || generation != sessionGeneration || activeSessionId == null ||
                     routeIndex <= 0 || manualRouteSelectedForSession || usingMpvFallback || !firstFrameRendered
                 ) return@post
                 val now = System.currentTimeMillis()
