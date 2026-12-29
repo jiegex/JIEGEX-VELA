@@ -19,7 +19,7 @@ try{
   const url=response.url()
   if(/velatv\.jiegex\\.workers\\.dev\\/(live|sports)\\.m3u|\/vod-source\//i.test(url)){
    const item={url,status:response.status(),contentType:response.headers()['content-type']||''}
-   if(/\/vod-source\//i.test(url)){
+   if(url.includes('/vod-source/')){
     try{const body=await response.json();const rows=Array.isArray(body?.list)?body.list:Array.isArray(body?.data?.list)?body.data.list:Array.isArray(body?.data)?body.data:Array.isArray(body)?body:[];item.rowKeys=Object.keys(rows[0]||{});item.posterFields=['vod_pic','pic','poster','cover','vod_pic_thumb','vod_pic_url','vod_image','image','cover_url','stream_icon','movie_image'].filter(k=>rows.some(row=>row?.[k]))}catch{}
    }
    networkEvidence.push(item)
@@ -80,7 +80,7 @@ try{
  const vodStatus=await page.locator('#catalog-content .vod-status').innerText().catch(()=>'(no status)')
  const vodCards=await page.locator('#catalog-content .vod-card').count()
  const posterImages=await page.locator('#catalog-content .vod-poster img').evaluateAll(nodes=>nodes.map(img=>({field:img.dataset.posterField||'unknown',src:img.currentSrc||img.src,complete:img.complete,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight})))
- const vodNetwork=networkEvidence.filter(item=>/\/vod-source\//i.test(item.url))
+ const vodNetwork=networkEvidence.filter(item=>item.url.includes('/vod-source/'))
  console.log('VOD_NETWORK_STATUS '+JSON.stringify(vodNetwork)+' VOD_STATUS '+JSON.stringify(vodStatus)+' VOD_CARDS '+vodCards+' POSTER_IMAGES '+JSON.stringify(posterImages.slice(0,20)))
  await page.screenshot({path:out+'/1920x1080-vod-poster-network-audit.png',fullPage:false})
  await page.keyboard.press('Home')
