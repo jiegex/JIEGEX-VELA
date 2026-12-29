@@ -13,8 +13,9 @@ assert.ok(ready,'Vite preview did not start')
 const browser=await chromium.launch({headless:true})
 try{
  const page=await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:1})
- await page.route('http://127.0.0.1:4175/vod-source/**',async route=>{const target=new URL(route.request().url());target.protocol='https:';target.host='vela.jiegex.workers.dev';target.port='';const response=await route.fetch({url:target.href,timeout:20000});return route.fulfill({response})})
- const pageErrors=[];const networkEvidence=[]
+ await page.route('http://127.0.0.1:4175/vod-source/**',async route=>{try{const target=new URL(route.request().url());target.protocol='https:';target.host='vela.jiegex.workers.dev';target.port='';const response=await route.fetch({url:target.href,timeout:20000});return await route.fulfill({response})}catch{try{await route.abort('failed')}catch{}}})
+ const pageErrors=[];const networkEvidence=[];const failedNetwork=[]
+ page.on('requestfailed',request=>{if(request.resourceType()==='image'||request.url().includes('/vod-source/'))failedNetwork.push({url:request.url(),error:request.failure()?.errorText||'request failed'})})
  page.on('pageerror',error=>pageErrors.push(error.message))
  page.on('response',async response=>{
   const url=response.url()
@@ -96,7 +97,8 @@ try{
  const posterImages=await page.locator('#catalog-content .vod-poster img').evaluateAll(nodes=>nodes.map(img=>({field:img.dataset.posterField||'unknown',src:img.currentSrc||img.src,complete:img.complete,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight})))
  const vodNetwork=networkEvidence.filter(item=>item.url.includes('/vod-source/'))
  const posterNetwork=networkEvidence.filter(item=>posterImages.some(img=>img.src===item.url))
- console.log('VOD_NETWORK_STATUS '+JSON.stringify(vodNetwork)+' POSTER_NETWORK_STATUS '+JSON.stringify(posterNetwork)+' VOD_STATUS '+JSON.stringify(vodStatus)+' VOD_CARDS '+vodCards+' POSTER_IMAGES '+JSON.stringify(posterImages.slice(0,20)))
+ console.log('VOD_NETWORK_STATUS '+JSON.stringify(vodNetwork)+' POSTER_NETWORK_STATUS '+JSON.stringify(posterNetwork)+' VOD_FAILED_REQUESTS '+JSON.stringify(failedNetwork)+' VOD_STATUS '+JSON.stringify(vodStatus)+' VOD_CARDS '+vodCards+' POSTER_IMAGES '+JSON.stringify(posterImages.slice(0,20)))
+ await page.unrouteAll({behavior:'ignoreErrors'})
  await page.screenshot({path:out+'/1920x1080-vod-poster-network-audit.png',fullPage:false})
  await page.keyboard.press('Home')
  await page.locator('#home-view').waitFor({state:'visible',timeout:5000})
