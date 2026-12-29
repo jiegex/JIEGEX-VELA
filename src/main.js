@@ -18,7 +18,7 @@ const SPORTS_URL = 'https://velatv.jiegex.workers.dev/sports.m3u'
 const ua=navigator.userAgent||''
 const androidVersion=Number((ua.match(/Android\s+(\d+)/i)||[])[1]||0)
 const lowHardware=(Number(navigator.deviceMemory)||4)<=2||(Number(navigator.hardwareConcurrency)||4)<=2
-if((androidVersion>0&&androidVersion<=7)||lowHardware||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('vela-low-effects')
+if((androidVersion>0&&androidVersion<=7)||lowHardware||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('vela-low-effects')
 const lanLiveSourceConfig = createEmptyLanLiveSourceConfig()
 const groups = [
   ['央视频道','央视频道'],['卫视频道','卫视频道'],['国际频道','国际频道'],
@@ -266,7 +266,7 @@ $('#search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.pr
 $('#global-search-results').addEventListener('click',event=>{
  if(event.target.closest('[data-global-search-close]')){closeGlobalSearch();return}
  if(event.target.closest('[data-global-youtube]')){const query=$('#search').value.trim();window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(query),'_blank','noopener,noreferrer');return}
- const channelButton=event.target.closest('[data-global-channel]');if(channelButton){const query=$('#search').value.trim();const channel=channels.filter(c=>(c.name+' '+c.group).toLocaleLowerCase().includes(query.toLocaleLowerCase()))[Number(channelButton.dataset.globalChannel)];if(channel){closeGlobalSearch();page('电视直播');selectedGroup=channel.group;render();setTimeout(()=>document.querySelector('.channel-play[data-name="'+CSS.escape(channel.name)+'"]')?.focus(),80)}return}
+ const channelButton=event.target.closest('[data-global-channel]');if(channelButton){const query=$('#search').value.trim();const channel=channels.filter(c=>(c.name+' '+c.group).toLocaleLowerCase().includes(query.toLocaleLowerCase()))[Number(channelButton.dataset.globalChannel)];if(channel){closeGlobalSearch();page('电视直播');selectedGroup=channel.group;render();setTimeout(()=>[...document.querySelectorAll('.channel-play')].find(button=>button.dataset.name===channel.name)?.focus(),80)}return}
  const vodButton=event.target.closest('[data-global-vod]');if(vodButton){const item=globalSearchItems[Number(vodButton.dataset.globalVod)];if(item){closeGlobalSearch();page('精选');setTimeout(()=>window.velaOpenVodDetail?.(item),450)}return}
  const operaButton=event.target.closest('[data-global-opera]');if(operaButton){const item=globalSearchOperaItems[Number(operaButton.dataset.globalOpera)];if(item){closeGlobalSearch();page('精选');setTimeout(()=>window.velaOpenVodDetail?.(item),450)}}
 })
