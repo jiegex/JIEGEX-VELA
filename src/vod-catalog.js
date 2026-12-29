@@ -197,7 +197,7 @@ async function fetchM3u(source) {
 export function isEdgeVodCategory(name=''){
   return /伦理|福利|限制级|成人|情色|三级片|AV片|18\+|色情/i.test(String(name||''))
 }
-function categorySort(name) {
+export function categorySort(name) {
   const value = String(name||'')
   if(isEdgeVodCategory(value))return 10000
   const order = ['电影','电视剧','综艺','动漫','短剧','电影解说','纪录片','少儿','体育','音乐','其他','未分类']
@@ -350,7 +350,7 @@ export async function searchVodCatalog(query) {
     .map(source=>[source.id||source.api||source.url||JSON.stringify(source),source])).values()]
   const loaded=await Promise.allSettled(sources.map(groupsForSource))
   const groups=loaded.flatMap(result=>result.status==='fulfilled'?result.value:[])
-    .filter(group=>group.board==='影视点播'||group.board==='短剧')
+    .filter(group=>(group.board==='影视点播'||group.board==='短剧')&&!isEdgeVodCategory(group.name))
   const scanned=await mapLimit(groups,4,async group=>({group,items:await group.loader()}))
   const matches=[],operaMatches=[]
   scanned.filter(Boolean).forEach(({group,items})=>{
