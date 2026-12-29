@@ -17,7 +17,7 @@ try{
  page.on('pageerror',error=>pageErrors.push(error.message))
  page.on('response',async response=>{
   const url=response.url()
-  if(/velatv\.jiegex\\.workers\\.dev\\/(live|sports)\\.m3u|\/vod-source\//i.test(url)){
+  if(url.includes('velatv.jiegex.workers.dev/live.m3u')||url.includes('velatv.jiegex.workers.dev/sports.m3u')||url.includes('/vod-source/')){
    const item={url,status:response.status(),contentType:response.headers()['content-type']||''}
    if(url.includes('/vod-source/')){
     try{const body=await response.json();const rows=Array.isArray(body?.list)?body.list:Array.isArray(body?.data?.list)?body.data.list:Array.isArray(body?.data)?body.data:Array.isArray(body)?body:[];item.rowKeys=Object.keys(rows[0]||{});item.posterFields=['vod_pic','pic','poster','cover','vod_pic_thumb','vod_pic_url','vod_image','image','cover_url','stream_icon','movie_image'].filter(k=>rows.some(row=>row?.[k]))}catch{}
@@ -61,7 +61,7 @@ try{
  await page.screenshot({path:out+'/1920x1080-live-two-column.png',fullPage:false})
  console.log('PASS screenshot 1920x1080-live-two-column.png')
 
- const liveNetwork=networkEvidence.filter(item=>/velatv\.jiegex\\.workers\\.dev\\/(live|sports)\\.m3u/i.test(item.url))
+ const liveNetwork=networkEvidence.filter(item=>item.url.includes('velatv.jiegex.workers.dev/live.m3u')||item.url.includes('velatv.jiegex.workers.dev/sports.m3u'))
  console.log('LIVE_NETWORK_STATUS '+JSON.stringify(liveNetwork))
  const groupOrder=groups.split('\n').map(value=>value.trim()).filter(Boolean)
  assert.deepEqual(groupOrder,['央视频道','卫视频道','国际频道','体育频道','赛事直播'],'Existing five live categories must remain complete and ordered')
