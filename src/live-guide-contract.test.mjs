@@ -201,7 +201,7 @@ test("TV channel cards wrap readable names inside the responsive grid", async ()
 test("web live card uses the S-curve SVG silhouette without a rectangular shell",()=>{
   assert.ok(web.includes('<div class="vela-live-card live-guide" id="live-guide" hidden><svg class="vela-live-card-bg" viewBox="0 0 461 480"'));
   assert.ok(web.includes('M18 0 H441 C453 0 459 8 459 20 C459 56 447 104 453 192 C459 252 459 324 453 384 C447 424 459 448 459 460 C459 472 453 480 441 480'));
-  assert.ok(web.includes('id="velaShoulderGlow"')===false || web.includes('velaShoulderGlow'));
+  assert.ok(web.includes('id="velaShoulderGlow"'));
   assert.ok(web.includes('class="vela-live-card-edge-glow"'));
   assert.ok(web.includes('class="vela-live-card-glow-fill"'));
   assert.ok(web.includes('stroke-width="2" vector-effect="non-scaling-stroke"'));
