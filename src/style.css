@@ -1749,16 +1749,21 @@ html.live-playback #playback-brand{display:none!important}
 #catalog-content .vod-category-menu button{font-size:14px!important;font-weight:650!important;color:#234b5a!important}
 
 /* Sea-mist-white source dialog: no duplicate file picker, compact when content fits. */
-#catalog-content .vod-import-panel{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;z-index:1501!important;width:min(680px,calc(100vw - 28px))!important;max-height:calc(100dvh - 32px)!important;overflow:auto!important;overscroll-behavior:contain!important;padding:24px!important;border:1px solid rgba(91,139,151,.30)!important;border-radius:22px!important;background:linear-gradient(145deg,#fbfdfc 0%,#edf5f4 58%,#e7f0f1 100%)!important;box-shadow:0 28px 90px rgba(12,38,52,.34)!important;color:#173f50!important}
+#catalog-content .vod-import-panel{position:fixed!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%)!important;z-index:1501!important;box-sizing:border-box!important;width:min(680px,calc(100vw - 32px))!important;max-width:calc(100vw - 32px)!important;max-height:calc(100dvh - 32px)!important;overflow:auto!important;overscroll-behavior:contain!important;padding:clamp(16px,2.5vw,24px)!important;border:1px solid rgba(91,139,151,.30)!important;border-radius:22px!important;background:linear-gradient(145deg,#fbfdfc 0%,#edf5f4 58%,#e7f0f1 100%)!important;box-shadow:0 28px 90px rgba(12,38,52,.34)!important;color:#173f50!important}
 #catalog-content .vod-import-panel header b{color:#173f50!important;font-size:17px!important}
-#catalog-content .vod-import-fields{gap:13px!important}
-#catalog-content .vod-import-fields label{color:#315b68!important;font-size:12px!important;font-weight:650!important}
+#catalog-content .vod-import-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:13px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#catalog-content .vod-import-fields label{min-width:0!important;box-sizing:border-box!important;color:#315b68!important;font-size:12px!important;font-weight:650!important}
 #catalog-content .vod-import-fields input,#catalog-content .vod-import-fields select{min-height:42px!important;border:1px solid rgba(55,101,115,.34)!important;border-radius:10px!important;background:#fff!important;color:#173f50!important;padding:9px 12px!important;box-sizing:border-box!important}
-#catalog-content .vod-import-fields button[data-vod-open-file]{justify-self:start!important;min-height:38px!important;padding:0 14px!important;border:1px solid rgba(174,137,82,.44)!important;border-radius:10px!important;background:rgba(255,255,255,.88)!important;color:#234b57!important}
-#catalog-content .vod-import-panel footer{display:flex!important;justify-content:flex-end!important;gap:10px!important;margin-top:12px!important}
+#catalog-content .vod-import-fields button[data-vod-open-file]{justify-self:stretch!important;align-self:end!important;width:100%!important;max-width:100%!important;min-width:0!important;min-height:42px!important;box-sizing:border-box!important;white-space:nowrap!important;padding:0 14px!important;border:1px solid rgba(174,137,82,.44)!important;border-radius:10px!important;background:rgba(255,255,255,.88)!important;color:#234b57!important}
+#catalog-content .vod-import-panel footer{display:flex!important;flex-wrap:wrap!important;justify-content:flex-end!important;gap:10px!important;min-width:0!important;margin-top:12px!important}
 #catalog-content .vod-import-panel footer button{min-height:40px!important;padding:0 14px!important;border:1px solid rgba(55,101,115,.24)!important;border-radius:11px!important;background:#fff!important;color:#234b57!important}
 #catalog-content .vod-import-panel footer [data-vod-save-source]{background:#234b57!important;color:#fff!important}
 #catalog-content .vod-import-panel button:focus-visible,#catalog-content .vod-import-panel input:focus-visible,#catalog-content .vod-import-panel select:focus-visible{outline:1px solid #c99a59!important;outline-offset:1px!important;box-shadow:0 0 0 2px rgba(201,154,89,.16)!important}
+
+
+/* Modal panels use border-box sizing so declared viewport bounds include padding and borders. */
+.vod-qr-panel,.vod-episode-panel,.vod-detail-panel{box-sizing:border-box!important;max-width:100%!important;min-width:0!important}
+#catalog-content .vod-episode-panel{max-height:min(84dvh,820px)!important}
 
 /* Cinema detail: wide still, single primary play action, compact horizontal source rail. */
 #catalog-content .vod-detail-panel{width:min(1040px,94vw)!important;max-height:min(88vh,900px)!important;overflow:auto!important;background:#0b1c2d!important}
