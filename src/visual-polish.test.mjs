@@ -7,18 +7,22 @@ import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8')
 
-test('live guide is rectangular and channel grid fills the panel', async () => {
- const [shell,design]=await Promise.all([read('./main.js'),read('./styles/design-system.css')])
+test('live guide uses the VELA 396x460 V2 CLEAN crescent card', async () => {
+ const [shell,cinema]=await Promise.all([read('./main.js'),read('./styles/obsidian-cinema.css')])
  assert.doesNotMatch(shell,/live-guide-edge/)
- assert.doesNotMatch(shell,/data-home-page="体育赛事"/)
- assert.match(design,/border-radius:24px!important/)
- assert.match(design,/grid-template-columns:minmax\(0,1fr\)!important/)
- assert.match(design,/#app #live-view \.live-channels\{display:block!important;position:relative!important;flex:1 1 auto!important;width:100%!important/)
- assert.match(design,/overflow-y:auto!important/)
- assert.match(design,/#catalog-content \.vod-import-panel header b\{color:#173f50!important\}/)
- assert.match(design,/#catalog-content \.vod-import-panel \.vod-import-fields label\{color:#315866!important\}/)
- assert.match(design,/#catalog-content \.vod-detail-description[\s\S]*color:#d4e1ec!important/)
-})
+ assert.match(shell,/viewBox="0 0 396 460" width="396" height="460" overflow="visible"/)
+ assert.match(shell,/M16 0 H364 C384 0 396 12 393 32 C384 148 364 304 334 440/)
+ assert.match(shell,/<ul class="vela-live-channel-list" id="channel-grid">/)
+ assert.match(cinema,/left:40px!important/)
+ assert.match(cinema,/top:320px!important/)
+ assert.match(cinema,/width:396px!important/)
+ assert.match(cinema,/height:460px!important/)
+ assert.match(cinema,/grid-template-columns:148px 248px!important/)
+ assert.match(cinema,/clip-path:url\(#velaCrescentClip\)!important/)
+ assert.match(cinema,/overflow:visible!important/)
+ assert.match(cinema,/text-overflow:ellipsis/)
+});
+
 test('VOD browse wall enforces evidence-based grades, complete fields and safe routes',()=>{
  const catalogueRows=[
   ...(sourceCatalog.publicCmsApis||[]),
@@ -134,13 +138,13 @@ test('playback controls stay in their own lane while the primary Dock remains hi
   assert.match(styles, /html\.live-playback #app > #live-playback-dock\{bottom:calc\(16px/)
 })
 
-test('Back restores playback controls without revealing the primary Dock; duplicate live brand is hidden only during playback', async () => {
-  const [shell, styles] = await Promise.all([read('./main.js'), read('./style.css')])
+test('V2 live guide uses the VELA text wordmark without a duplicate image mark', async () => {
+  const shell = await read('./main.js')
   assert.doesNotMatch(shell, /player-main-dock-visible/)
   assert.match(shell, /if\(document\.documentElement\.classList\.contains\('player-chrome-hidden'\)\)\{showPlayerChrome\(\);return\}void close\(\);return/)
-  assert.match(styles, /html\.live-playback #live-view \.live-guide-head \.live-guide-brand img\{display:none!important/)
-  assert.doesNotMatch(styles, /(?:^|\n)#live-view \.live-guide-head \.live-guide-brand img\{display:none!important/)
-})
+  assert.match(shell, /<span class="vela-live-brand">VELA<\/span>/)
+  assert.doesNotMatch(shell, /class="live-guide-brand[^"]*">\s*<img/)
+});
 
 test('shared route policy ranks dirty sources and restores a recovered primary without cluttering the route picker', async () => {
   const shell = await read('./main.js')
@@ -184,14 +188,16 @@ test('LAN NAS live-source reservation stays disabled, empty and local-only', asy
   assert.match(styles, /\.lan-live-source-slot\{[^}]*border:1px solid/s)
 })
 
-test('live guide uses a rectangular single-column panel and the shared lower-right Dock', async () => {
-  const [shell, styles] = await Promise.all([read('./main.js'), read('./styles/design-system.css')])
+test('live guide V2 preserves the compact crescent card and independent playback Dock', async () => {
+  const [shell, styles] = await Promise.all([read('./main.js'), read('./styles/obsidian-cinema.css')])
   assert.doesNotMatch(shell, /live-guide-edge/)
-  assert.match(styles, /border-radius:24px!important/)
-  assert.match(styles, /grid-template-columns:minmax\(0,1fr\)!important/)
-  assert.match(styles, /grid-template-columns:minmax\(0,1fr\)!important/)
-  assert.match(styles, /white-space:normal!important/)
-  assert.match(styles, /html\.live-page #app > \.floating-dock\{left:auto!important;right:22px!important/)
-  assert.match(styles, /html\.live-page\.live-playback #app > #live-playback-dock\{border:1px/)
+  assert.match(styles, /grid-template-columns:148px 248px!important/)
+  assert.match(styles, /grid-template-columns:148px 248px!important/)
+  assert.match(styles, /height:44px!important/)
+  assert.match(styles, /height:460px!important/)
+  assert.match(styles, /\.vela-live-channel-row \{/)
+  assert.match(styles, /\.vela-live-active-dot\.is-playing/)
+  assert.ok(styles.includes('html:not(.live-page) #app > #floating-dock{') && styles.includes('width:min(820px,calc(100vw - 64px))'))
+  assert.match(styles, /html\.live-page\.live-playback #app > #live-playback-dock/)
   assert.match(shell, /id="choose-other-channel" type="button" aria-expanded="false">收起选台/)
-})
+});
