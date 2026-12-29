@@ -254,7 +254,7 @@ test("vela KTV aliases serve the independent built static catalog with JSON and 
   const assets = {
     fetch: async (request) => {
       assert.equal(new URL(request.url).pathname, "/sources/ktv.json");
-      return new Response('{"schemaVersion":1,"catalog":"VELA-KTV","songs":[]}', { status: 200 });
+      return new Response('{"schemaVersion":1,"catalog":"VELA-KTV","songs":[]}', { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } });
     },
   };
   for (const path of ["/ktv.json", "/sources/ktv.json"]) {
