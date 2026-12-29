@@ -77,6 +77,8 @@ verify_git_pin() {
 
 if [[ "${VELA_NATIVE_CACHE_HIT:-false}" == "true" ]]; then
   echo "Exact native cache restored; validating source lock and artifacts."
+  set -x
+  trap 'echo "[M04-FAIL] line=${LINENO} cmd=${BASH_COMMAND} status=$?" >&2' ERR
   test -s "$WORK/vela-native-source-lock.json"
   verify_source_lock
   test -s "$DEST/armeabi-v7a/libmpv.so"
