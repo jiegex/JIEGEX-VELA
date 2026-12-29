@@ -88,6 +88,7 @@ try{
  assert.ok(interiorAudit.playingMarkers<=1&&interiorAudit.loadingMarkers<=1&&interiorAudit.duplicateRows===0,'The live list must show at most one explicit dual-state marker and never duplicate it: '+JSON.stringify(interiorAudit))
  console.log('LIVE_INTERIOR_AUDIT '+JSON.stringify(interiorAudit))
  console.log('LIVE_CARD '+JSON.stringify(cardMetrics)+' LIVE_LIST '+JSON.stringify(listMetrics)+' GROUP_FONT '+groupFont+' EDGE_AUDIT '+JSON.stringify(edge)+' LIVE_GROUPS '+JSON.stringify(groups.split('\n').filter(Boolean))+' LIVE_LAYOUT_COLUMNS '+layoutCols+' CHANNEL_GRID_COLUMNS '+gridCols)
+ assert.equal(await page.locator('#live-hotzone').evaluate(el=>el.tabIndex),-1,'Expanded card must remove the 28px left hotzone from remote sequential focus');
  const markerCard=page.locator('#channel-grid .channel-card').first()
  await markerCard.evaluate(el=>{el.classList.add('is-playing','is-playing-loading');el.dataset.playbackState='loading';let dot=el.querySelector('.vela-live-active-dot');if(!dot){dot=document.createElement('span');dot.className='vela-live-active-dot';el.append(dot)}else{dot.className='vela-live-active-dot'}})
  const loadingMarker=await markerCard.locator('.vela-live-active-dot').evaluate(el=>({right:getComputedStyle(el).right,centerDelta:Math.abs((el.getBoundingClientRect().top+el.getBoundingClientRect().height/2)-(el.closest('.vela-live-channel-row').getBoundingClientRect().top+el.closest('.vela-live-channel-row').getBoundingClientRect().height/2)),transform:getComputedStyle(el).transform,opacity:getComputedStyle(el).opacity,background:getComputedStyle(el).backgroundColor}))
@@ -98,13 +99,14 @@ try{
  assert.equal(playingMarker.right,'14px')
  assert.equal(playingMarker.background,'rgb(255, 77, 79)','First-frame marker must brighten')
  assert.equal(playingMarker.opacity,'1','First-frame marker must be fully visible')
- await markerCard.locator('.channel-play').focus()
+ await markerCard.locator('.channel-play').focus();assert.equal(await page.locator('#live-guide').isVisible(),true,'Moving focus to a channel must not close the guide');assert.equal(await page.evaluate(()=>document.activeElement?.closest('.vela-live-channel-row')?.matches(':focus-within')),true,'Remote focus must remain on a channel row, not the left hotzone')
  console.log('LIVE_MARKER_STATE_AUDIT '+JSON.stringify({loadingMarker,playingMarker}))
  const backdropPoster=finalHomePosterAudit.images.find(image=>image.loaded&&image.naturalWidth>0)?.src
  assert.ok(backdropPoster,'A real production home poster is required for the live-card background proof')
  await page.evaluate(async src=>{const app=document.querySelector('#app');if(!app)throw new Error('Missing VELA app root for screenshot backdrop');const backdrop=document.createElement('img');backdrop.className='vela-evidence-backdrop';backdrop.src=src;backdrop.alt='';backdrop.setAttribute('aria-hidden','true');await backdrop.decode();Object.assign(backdrop.style,{position:'fixed',inset:'0',width:'100vw',height:'100vh',objectFit:'cover',objectPosition:'center',opacity:'.58',zIndex:'90',pointerEvents:'none'});app.prepend(backdrop);app.style.background='transparent';for(const selector of ['#live-view','#player-overlay','#player-overlay .player-window'])document.querySelectorAll(selector).forEach(el=>{el.style.backgroundColor='transparent';el.style.backgroundImage='none'});document.querySelectorAll('#player-overlay video').forEach(video=>{video.pause();video.removeAttribute('controls');video.style.display='none'})},backdropPoster)
  await page.screenshot({path:out+'/1920x1080-live-card-v2-clean-background.png',fullPage:false})
  console.log('PASS screenshot 1920x1080-live-card-v2-clean-background.png')
+ await page.keyboard.press('Escape');await page.locator('#live-guide').waitFor({state:'hidden'});assert.equal(await page.locator('#live-hotzone').evaluate(el=>el.tabIndex),0,'Closing the guide must restore the hotzone tab stop');await page.locator('#live-hotzone').click({force:true});await page.locator('#live-guide').waitFor({state:'visible'});assert.equal(await page.locator('#live-hotzone').evaluate(el=>el.tabIndex),-1,'Reopening the guide must remove the hotzone tab stop again')
 
  const liveNetwork=networkEvidence.filter(item=>item.url.includes('velatv.jiegex.workers.dev/live.m3u')||item.url.includes('velatv.jiegex.workers.dev/sports.m3u'))
  console.log('LIVE_NETWORK_STATUS '+JSON.stringify(liveNetwork))
