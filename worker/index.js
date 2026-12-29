@@ -290,7 +290,11 @@ export default {
       return textError("Method Not Allowed", 405);
     }
 
-    if (isVelaHost && url.pathname === "/youtube/public/search" && request.method === "GET") {\n      return handleYouTubePublicSearch(request, url, env);\n    }\n\n    if (isVelaHost && url.pathname.startsWith("/vod-source/")) {
+    if (isVelaHost && url.pathname === "/youtube/public/search" && request.method === "GET") {
+      return handleYouTubePublicSearch(request, url, env);
+    }
+
+    if (isVelaHost && url.pathname.startsWith("/vod-source/")) {
       const sourceId = url.pathname.split("/")[2] || "";
       return handleVodSource(request, url, sourceId);
     }
