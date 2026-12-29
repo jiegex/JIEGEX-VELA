@@ -46,7 +46,11 @@ export function combineSourceOptions(builtins=[], imported=[]) {
 const DB_NAME = 'vela-vod-local-index'
 const DB_STORE = 'indexes'
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const httpUrl = value => { try { const u = new URL(String(value || '').trim()); return ['http:','https:'].includes(u.protocol) && !u.username && !u.password ? u.href : '' } catch { return '' } }
+const httpUrl = (value,base='') => { try { let raw=String(value||'').trim();if(!raw)return '';if(raw.startsWith('//'))raw='https:'+raw;const u=base?new URL(raw,base):new URL(raw);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:'' } catch { return '' } }
+export function resolveVodPoster(row={},fields=['vod_pic','pic','poster','cover','vod_pic_thumb','vod_pic_url','vod_image','image','cover_url'],base='') {
+  for(const field of fields){const url=httpUrl(row?.[field],base);if(url)return {url,field}}
+  return {url:'',field:''}
+}
 const safeJson = value => { try { return JSON.parse(value) } catch { return null } }
 const readSources = () => {
   try {
@@ -190,15 +194,49 @@ async function fetchM3u(source) {
   if(cached.error)sourceAccessNotice=describeBrowserFetchFailure(cached.error,source.url,location.origin)
   return cached.text
 }
-function categorySort(name) {
+export function isEdgeVodCategory(name=''){
+  return /伦理|福利|限制级|成人|情色|三级片|AV片|18\+|色情/i.test(String(name||''))
+}
+export function categorySort(name) {
   const value = String(name||'')
-  const order = ['电影','电视剧','短剧','综艺','动漫','纪录片','少儿','体育','音乐','其他','未分类']
+  if(isEdgeVodCategory(value))return 10000
+  if(value.includes('电影解说'))return 5
+  const order = ['电影','电视剧','综艺','动漫','短剧','纪录片','少儿','体育','音乐','其他','未分类']
   const index = order.findIndex(key=>value.includes(key))
   return index < 0 ? 100 : index
 }
 function makeGroup(source, id, name, loader) {
   const board=source.boardExplicit?source.board:classifyBoard(source.name,name)
   return {key:source.id+'::'+id,sourceId:source.id,sourceName:source.name||'本机源',sourceUrl:source.api||source.url||source.baseUrl||'',id,name,board,loader}
+}
+const CMS_DETAIL_CACHE_TTL=7*24*60*60*1000
+function cmsDetailCacheKey(source,id){return 'vela-cms-detail-v1:'+String(source.id||source.api)+':'+String(id)}
+async function fetchCmsDetailRows(source,rows){
+ const wanted=rows.filter(row=>row?.vod_id!==undefined&&row?.vod_id!==null&&!resolveVodPoster(row,undefined,source.upstreamApi||source.api).url)
+ const cached=new Map(),missing=[]
+ for(const row of wanted){
+  const id=String(row.vod_id)
+  try{
+   const value=JSON.parse(localStorage.getItem(cmsDetailCacheKey(source,id))||'null')
+   if(value?.expiresAt>Date.now()&&value.detail)cached.set(id,value.detail)
+   else missing.push(id)
+  }catch{missing.push(id)}
+ }
+ for(let offset=0;offset<missing.length;offset+=20){
+  const ids=missing.slice(offset,offset+20)
+  try{
+   const payload=await fetchJson(cmsApiUrl(source.api,{ac:'detail',ids:ids.join(',')}))
+   const details=rowsOf(payload)
+   const detailMap=new Map(details.map(detail=>[String(detail.vod_id??detail.id??''),detail]).filter(([id])=>id))
+   for(const id of ids){
+    const detail=detailMap.get(id)
+    if(!detail)continue
+    cached.set(id,detail)
+    try{localStorage.setItem(cmsDetailCacheKey(source,id),JSON.stringify({expiresAt:Date.now()+CMS_DETAIL_CACHE_TTL,detail}))}catch{}
+   }
+  }catch(error){sourceAccessNotice=sourceAccessNotice||('详情海报暂时无法补全：'+(error?.message||'网络错误'))}
+ }
+ return rows.map(row=>({...row,...(cached.get(String(row.vod_id??''))||{})}))
 }
 async function cmsGroups(source) {
   const payload = await fetchJson(cmsApiUrl(source.api,{ac:'list',pg:1}))
@@ -208,14 +246,15 @@ async function cmsGroups(source) {
     const params = {ac:'list',pg:1}
     if (category.id !== 'all') params.t = category.id
     const result = await fetchJson(cmsApiUrl(source.api,params))
-    const rows = rowsOf(result)
-    const resolved = rows.slice(0,120).map(row=>{
+    const rows = rowsOf(result).slice(0,120)
+    const hydratedRows = await fetchCmsDetailRows(source,rows)
+    const resolved = hydratedRows.map(row=>{
       const vodId=String(row.vod_id??row.id??'')
       const episodes=extractCmsEpisodes(row)
       const title=String(row.vod_name??row.title??'').trim()
-      const poster=httpUrl(row.vod_pic??row.pic)
+      const posterMatch=resolveVodPoster(row,undefined,source.upstreamApi||source.api);const poster=posterMatch.url
       if(!title||!poster)return null
-      return {id:vodId||title,title,year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',popularity:Number(row.vod_hits??row.hits??0)||0,publishedAt:String(row.vod_time??row.vod_time_add??row.update_time??''),poster,description:String(row.vod_content??row.vod_blurb??row.description??''),rating:String(row.vod_score??row.score??'').trim(),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),cast:String(row.vod_actor??row.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(row.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(row.vod_pic_slide??row.backdrop??row.vod_pic??row.pic),source:source.name,sourceApi:source.api,vodId,episodes,group:category.name,browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
+      return {id:vodId||title,title,year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',popularity:Number(row.vod_hits??row.hits??0)||0,publishedAt:String(row.vod_time??row.vod_time_add??row.update_time??''),poster,posterField:posterMatch.field,description:String(row.vod_content??row.vod_blurb??row.description??''),rating:String(row.vod_score??row.score??'').trim(),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),cast:String(row.vod_actor??row.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(row.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(row.vod_pic_slide??row.backdrop??row.vod_pic??row.pic,source.upstreamApi||source.api),source:source.name,sourceApi:source.api,vodId,episodes,group:category.name,browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
     })
     return resolved.filter(Boolean)
   }))
@@ -234,7 +273,7 @@ async function xtreamGroups(source) {
     if (!Array.isArray(rows)) throw new Error('Xtream 片单格式无效')
     return rows.filter(row=>row.stream_id&&row.name).map(row=>({
       id:String(row.stream_id),title:String(row.name),year:String(row.year||row.releaseDate||'').match(/\d{4}/)?.[0]||'',popularity:Number(row.views??row.play_count??0)||0,publishedAt:String(row.added??row.last_modified??row.releaseDate??''),
-      poster:httpUrl(row.stream_icon),source:source.name,group:category.category_name,
+      poster:resolveVodPoster(row,['stream_icon','cover','movie_image','poster','image'],source.baseUrl).url,posterField:resolveVodPoster(row,['stream_icon','cover','movie_image','poster','image'],source.baseUrl).field,source:source.name,group:category.category_name,
       episodes:[{name:String(row.name),url:new URL('movie/'+encodeURIComponent(source.username)+'/'+encodeURIComponent(source.password)+'/'+row.stream_id+'.'+(row.container_extension||'mp4'),base).href}]
     }))
   }))
@@ -251,7 +290,7 @@ async function staticJsonGroups(source,payload) {
     return rows.map(row=>{
       const episodes=extractCmsEpisodes(row)
       if(!episodes.length)return null
-      return {id:String(row.vod_id??row.id??episodes[0].url),title:String(row.vod_name??row.name??row.title??'未命名影片'),year:String(row.vod_year??row.year??'').match(/\d{4}/)?.[0]||'',poster:httpUrl(row.vod_pic??row.pic??row.poster),source:source.name,group:category.name,episodes}
+      return {id:String(row.vod_id??row.id??episodes[0].url),title:String(row.vod_name??row.name??row.title??'未命名影片'),year:String(row.vod_year??row.year??'').match(/\d{4}/)?.[0]||'',poster:resolveVodPoster(row,undefined,source.upstreamApi||source.api).url,posterField:resolveVodPoster(row,undefined,source.upstreamApi||source.api).field,source:source.name,group:category.name,episodes}
     }).filter(Boolean)
   }))
 }
@@ -301,6 +340,38 @@ async function groupsForSource(source) {
   if (source.type==='uz'||source.type==='cms-file') return uzGroups(source)
   return []
 }
+
+/** Search real enabled VOD sources across all VOD categories; no synthetic rows are created. */
+export async function searchVodCatalog(query) {
+  const needle=String(query||'').trim().toLocaleLowerCase()
+  if(!needle)return {items:[],operaItems:[],failures:0,groups:0}
+  const sources=[...new Map([...BUILTIN_DEFAULT_SOURCES,...BUILTIN_BROWSE_SOURCES,...readSources()]
+    .filter(source=>source&&['cms','m3u','xtream','uz','cms-file'].includes(source.type))
+    .filter(source=>!source.boardExplicit||['影视点播','短剧'].includes(source.board))
+    .map(source=>[source.id||source.api||source.url||JSON.stringify(source),source])).values()]
+  const loaded=await Promise.allSettled(sources.map(groupsForSource))
+  const groups=loaded.flatMap(result=>result.status==='fulfilled'?result.value:[])
+    .filter(group=>(group.board==='影视点播'||group.board==='短剧')&&!isEdgeVodCategory(group.name))
+  const scanned=await mapLimit(groups,4,async group=>({group,items:await group.loader()}))
+  const matches=[],operaMatches=[]
+  scanned.filter(Boolean).forEach(({group,items})=>{
+    const isOpera=/戏曲|戏剧|京剧|豫剧|昆曲|越剧|黄梅戏|粤剧|评剧/.test(group.name)
+    for(const item of items){
+      if(!httpUrl(item.poster)||!String(item.title||'').trim())continue
+      if(![item.title,item.year,item.group,item.source,item.description,item.director,item.actors].join(' ').toLocaleLowerCase().includes(needle))continue
+      const row={...item,source:item.source||group.sourceName,group:item.group||group.name}
+      if(isOpera){if(item.firstFrameStatus==='verified'||item.grade==='A')operaMatches.push(row)}
+      else matches.push(row)
+    }
+  })
+  return {
+    items:mergeDuplicateVodItems(matches),
+    operaItems:mergeDuplicateVodItems(operaMatches),
+    failures:loaded.filter(result=>result.status==='rejected').length,
+    groups:groups.length
+  }
+}
+
 async function mapLimit(items,limit,mapper) {
   const output=new Array(items.length);let next=0
   const workers=Array.from({length:Math.min(limit,items.length)},async()=>{
@@ -318,7 +389,7 @@ function renderGuide(message,detail='') {
 function renderSourceCards(items) {
   const posterItems=items.map((item,index)=>({item,index})).filter(({item})=>httpUrl(item.poster)&&String(item.title||'').trim())
   if(!posterItems.length)return '<p class="vod-empty-inline">暂时没有读取到真实海报片单。</p>'
-  return '<div class="vod-grid">'+posterItems.map(({item,index})=>'<button type="button" class="vod-card" data-vod-item="'+index+'" aria-label="查看 '+esc(item.title)+' 详情"><span class="vod-poster"><img loading="lazy" src="'+esc(item.poster)+'" alt=""></span><b class="vod-card-title" title="'+esc(item.title)+'">'+esc(item.title)+'</b></button>').join('')+'</div>'
+  return '<div class="vod-grid">'+posterItems.map(({item,index})=>'<button type="button" class="vod-card" data-vod-item="'+index+'" aria-label="查看 '+esc(item.title)+' 详情"><span class="vod-poster"><img loading="lazy" data-poster-field="'+esc(item.posterField||'unknown')+'" src="'+esc(item.poster)+'" alt=""></span><b class="vod-card-title" title="'+esc(item.title)+'">'+esc(item.title)+'</b></button>').join('')+'</div>'
 }
 
 function normalizeVodTitle(value){
@@ -620,6 +691,7 @@ export function mountVodCatalog(category,root) {
     loaded.forEach((result,index)=>{if(result.status==='fulfilled')groups.push(...result.value);else setStatus(sources[index].name+' 分类读取失败：'+result.reason.message)})
     const pageBoard=category==='影视直播'?'影视直播':category==='短剧'?'短剧':'影视点播'
     groups=groups.filter(group=>group.board===pageBoard)
+    if(category==='精选')groups=groups.filter(group=>!isEdgeVodCategory(group.name))
     const compatibilityNotices=sources.map(source=>source.compatibilityNotice).filter(Boolean)
     const notice=root.querySelector('[data-vod-compat-notice]')
     if(notice&&compatibilityNotices.length){notice.textContent=[...new Set(compatibilityNotices)].join('；');notice.hidden=false}

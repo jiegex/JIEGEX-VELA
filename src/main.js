@@ -1,5 +1,6 @@
 import './style.css'
 import './styles/design-system.css'
+import './styles/obsidian-cinema.css'
 import { ASPECT_RATIO_MODES, ASPECT_RATIO_ORDER, normalizeAspectRatioMode, applyBrowserAspectRatio } from './playback-presentation.js'
 import { attachActivityListeners } from './input-events.js'
 import { RoutePreferenceStore, networkBucket, classifyAdEvidence, classifySourceHealth, routeSafetyPenalty, createRouteRecovery } from './playback-policy.js'
@@ -14,6 +15,10 @@ import { createEmptyLanLiveSourceConfig, LAN_LIVE_SOURCE_CONFIG_KEY } from './la
 
 const LIVE_URL = 'https://velatv.jiegex.workers.dev/live.m3u'
 const SPORTS_URL = 'https://velatv.jiegex.workers.dev/sports.m3u'
+const ua=navigator.userAgent||''
+const androidVersion=Number((ua.match(/Android\s+(\d+)/i)||[])[1]||0)
+const lowHardware=(Number(navigator.deviceMemory)||4)<=2||(Number(navigator.hardwareConcurrency)||4)<=2
+if((androidVersion>0&&androidVersion<=7)||lowHardware||(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches))document.documentElement.classList.add('vela-low-effects')
 const lanLiveSourceConfig = createEmptyLanLiveSourceConfig()
 const groups = [
   ['央视频道','央视频道'],['卫视频道','卫视频道'],['国际频道','国际频道'],
@@ -49,19 +54,19 @@ app.innerHTML = `
 <header class="topbar">
 <a class="brand" href="#" aria-label="VELA"><img class="brand-logo" src="./brand/vela-wordmark.webp" alt="VELA"><img class="brand-logo-ink" src="./brand/vela-wordmark.webp" alt="" aria-hidden="true"></a>
 <nav class="nav">${pages.map(([p,icon],i)=>'<button class="nav-item '+(i===0?'active':'')+'" data-page="'+p+'"><span class="nav-icon" aria-hidden="true">'+icon+'</span><span>'+p+'</span></button>').join('')}</nav>
-<label class="search">⌕ <input id="search" placeholder="搜索频道 / 片名" aria-label="搜索频道或片名"><kbd>/</kbd></label>
+<label class="search global-search">⌕ <input id="search" placeholder="全局搜索频道、影视、戏曲…" aria-label="全局搜索频道、影视和已验证戏曲内容" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="global-search-results"><kbd>/</kbd></label><section id="global-search-results" class="global-search-results" hidden aria-label="全局搜索结果" role="region"></section>
 </header>
 <main>
-<section class="hero" id="home-view"><div class="hero-backdrop"></div><div class="hero-art" aria-hidden="true"><div class="orb"></div><span>VELA</span></div><div class="hero-copy"><h1>让好内容，<br><em>自然呈现。</em></h1><p class="hero-note">电影、直播与家庭影音，一个入口。</p><button class="discover" id="go-live">▶ 立即观看</button></div><div class="home-tools"><button class="glass-tool" id="home-search" aria-label="搜索">⌕</button><button class="glass-tool" id="home-settings" aria-label="设置">⚙</button></div></section>
+<section class="hero" id="home-view"><div class="hero-backdrop"></div><div class="hero-copy"><h1>让好内容，<br><em>自然呈现。</em></h1><p class="hero-note">电影、直播与家庭影音，一个入口。</p><button class="discover" id="go-live">▶ 立即观看</button></div><div class="home-tools"><button class="glass-tool" id="home-search" aria-label="搜索">⌕</button><button class="glass-tool" id="home-settings" aria-label="设置">⚙</button></div><aside class="home-live-quick" aria-label="直播分类快切"><b>直播快切</b><button data-live-quick="央视频道">央视</button><button data-live-quick="卫视频道">卫视</button><button data-live-quick="国际频道">国际</button><button data-live-quick="体育频道">体育</button><button data-live-quick="赛事">赛事直播</button></aside></section>
 <section class="home-resume-shelf" id="home-resume-shelf" aria-label="继续观看与最近观看" hidden></section>
 <section class="section home-spacer" id="quick-view" aria-label="VELA 主导航区域"></section>
-<section class="section live-cinema" id="live-view" hidden><button class="live-hotzone" id="live-hotzone" aria-label="打开频道节目单"></button><div class="live-empty" id="live-empty"><span>选择一个频道，开始观看</span><button class="choose-channel" id="choose-channel" type="button">选择频道</button></div><aside class="live-guide" id="live-guide" hidden><div class="live-guide-head"><div class="live-guide-brand"><b>电视直播</b><span id="live-updated">最新更新：读取中</span></div><button id="refresh-live" class="glass-tool" aria-label="刷新频道">↻</button></div><div class="live-layout"><nav id="live-sidebar"><div id="group-list"></div></nav><div class="live-channels"><div class="channel-heading"><h3 id="group-title">📺 央视频道</h3><span id="channel-count"></span></div><div class="channel-grid" id="channel-grid"><p>正在读取直播列表…</p></div></div></div></aside></section>
-<section class="section" id="catalog-view" hidden><div class="catalog-page-heading"><h2 id="catalog-title" class="subpage-title"></h2><nav class="catalog-subnav" aria-label="点播分类"><button type="button" data-catalog-subcategory="精选">精选</button><button type="button" data-catalog-subcategory="电影">电影</button><button type="button" data-catalog-subcategory="电视剧">电视剧</button><button type="button" data-catalog-subcategory="综艺">综艺</button><button type="button" data-catalog-subcategory="动漫">动漫</button><button type="button" data-catalog-subcategory="短剧">短剧</button><button type="button" data-catalog-subcategory="电影解说">电影解说</button></nav></div><div id="catalog-content"></div></section><section class="section subpage-view" id="youtube-view" hidden><h2 class="subpage-title">YouTube</h2><p class="catalog-status">搜索 YouTube 公开视频与频道；播放能力将在统一播放器接入阶段完成。</p><div class="youtube-search"><input id="youtube-keyword" placeholder="搜索频道或视频关键词" aria-label="YouTube 搜索关键词"><button id="youtube-search-button">搜索 YouTube</button></div><div class="youtube-shortcuts"><button data-youtube-query="热门音乐">热门音乐</button><button data-youtube-query="新闻直播">新闻直播</button><button data-youtube-query="纪录片">纪录片</button><button data-youtube-query="科技频道">科技频道</button></div><p id="youtube-status" class="catalog-status">输入关键词即可打开 YouTube 搜索结果。</p></section><section class="section subpage-view" id="cloud-view" hidden><h2 class="subpage-title">云盘</h2><p class="catalog-status">连接你自己的家庭 NAS、OpenList 或 WebDAV。凭据仅用于当前连接，不会写入出厂源文件。</p><div class="cloud-layout"><aside class="cloud-categories"><a href="#cloud-api-panel">家庭 NAS / OpenList</a><a href="#cloud-webdav-panel">WebDAV</a><a href="#cloud-share-url">分享链接</a></aside><div class="cloud-content"><div class="cloud-api-panel" id="cloud-api-panel"><h3>家庭 NAS / OpenList</h3><div class="cloud-connect"><input id="cloud-api-url" type="url" placeholder="https://你的 OpenList 地址" aria-label="OpenList API 地址" autocomplete="off"><input id="cloud-api-token" type="password" placeholder="OpenList API Token（仅本次会话）" aria-label="OpenList API Token" autocomplete="off"><input id="cloud-mount-path" placeholder="填写你自己的挂载路径，例如 /Movies" aria-label="OpenList 存储挂载路径" autocomplete="off"><button id="cloud-api-connect">连接 OpenList</button></div><p id="cloud-api-status" class="catalog-status">连接后可浏览对应挂载目录；缓存清理仅在取得真实容量数据后启用。</p><button id="cloud-webdav-toggle" type="button" aria-expanded="false">高级连接方式：WebDAV</button><div class="cloud-connect"><input id="cloud-share-url" placeholder="粘贴网盘分享链接或直链" aria-label="网盘分享链接"><button id="cloud-transfer">识别网盘链接</button></div><div id="cloud-api-list" class="cloud-list"></div></div><div class="cloud-webdav-panel" id="cloud-webdav-panel"><h3>WebDAV 兼容入口</h3><div class="cloud-connect"><input id="cloud-url" type="url" placeholder="https://你的 NAS 或 WebDAV 地址/dav" aria-label="WebDAV 地址" autocomplete="off"><input id="cloud-user" placeholder="用户名（仅本次连接）" aria-label="WebDAV 用户名" autocomplete="off"><input id="cloud-password" type="password" placeholder="密码（仅本次连接）" aria-label="WebDAV 密码" autocomplete="off"><button id="cloud-connect-button">连接 WebDAV</button><label class="cloud-remember"><input id="cloud-remember-credentials" type="checkbox">记住 NAS 凭据（Windows 当前用户 DPAPI 加密）</label><button id="cloud-clear-credentials" type="button">清除授权</button></div><p id="cloud-status" class="catalog-status">可使用现有 WebDAV 目录浏览。</p><div id="cloud-list" class="cloud-list"></div></div></div></div></section><section class="section subpage-view" id="ktv-view" hidden><h2 class="subpage-title">KTV</h2><p class="catalog-status">KTV 曲库、点歌队列与同步歌词正在独立接入。当前版本不会展示虚构曲库或假装已连接麦克风。</p></section><section class="section subpage-view" id="more-view" hidden><h2 class="subpage-title">设置</h2><p class="catalog-status">尚未闭环的功能收纳于此，不占用主导航位置。</p><h3 class="settings-hub-title">播放设置</h3><div class="settings-panel"><label>默认线路策略<select id="default-route-mode"><option value="auto">自动优选与故障顺延</option><option value="manual">手动选择线路</option></select></label><label>默认画面比例<select id="default-fit-mode"><option value="original">原始比例</option><option value="fit">适应屏幕</option><option value="fill">铺满屏幕</option><option value="stretch">拉伸画面</option></select></label><label>浏览器解码方式<select id="default-decoder-mode"><option value="auto">自动（浏览器管理）</option><option value="hardware" disabled>硬件解码（不可强制指定）</option><option value="software" disabled>软件解码（不可强制指定）</option></select></label><p>设置保存在本机；浏览器解码器由设备系统管理，原生 Android TV 提供独立解码方式选择。</p></div><h3 class="settings-hub-title">来源管理</h3><div class="extension-grid"><button type="button" id="source-settings"><span>⚙</span><b>直播源与线路</b><small>自定义直播源、默认地址与恢复出厂线路</small></button><button type="button" data-home-page="影视点播"><span>▧</span><b>影视源管理</b><small>导入、扫码、启停来源与分类检索</small></button></div><article class="lan-live-source-slot" id="lan-live-source-reservation" data-enabled="${lanLiveSourceConfig.enabled}" data-source-count="${lanLiveSourceConfig.sources.length}" data-config-key="${LAN_LIVE_SOURCE_CONFIG_KEY}"><div class="lan-live-source-slot-head"><span class="lan-live-source-mark">NAS</span><span class="lan-live-source-status">预留位 · 空配置</span></div><h4>局域网 NAS 自定义直播源</h4><p>为后续从家庭局域网 NAS 读取自定义 M3U 预留独立入口。当前尚未启用，不会扫描设备、连接 NAS 或读取播放列表。</p><small>默认配置：关闭 · 0 条源。未来配置只保存在当前设备，不写入公共源文件或 VELA Worker。</small></article><h3 class="settings-hub-title">我的资源</h3><div class="extension-grid"><button type="button" data-home-page="云盘"><span>▥</span><b>云盘</b><small>浏览和播放自己的 NAS / OpenList / WebDAV 内容</small></button></div></section>
+<section class="section live-cinema" id="live-view" hidden><button class="live-hotzone" id="live-hotzone" aria-label="打开频道节目单"></button><div class="live-empty" id="live-empty"><span>选择一个频道，开始观看</span><button class="choose-channel" id="choose-channel" type="button">选择频道</button></div><div class="vela-live-card live-guide" id="live-guide" hidden><svg class="vela-live-card-bg" viewBox="0 0 461 480" width="461" height="480" aria-hidden="true"><defs><linearGradient id="velaGoldEdge" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#d8c18f" stop-opacity="0.08"/><stop offset="14%" stop-color="#d8c18f" stop-opacity="0.22"/><stop offset="50%" stop-color="#f5e2b3" stop-opacity="0.82"/><stop offset="86%" stop-color="#d8c18f" stop-opacity="0.22"/><stop offset="100%" stop-color="#d8c18f" stop-opacity="0.08"/></linearGradient><radialGradient id="velaShoulderGlow" cx="72%" cy="32%" r="62%"><stop offset="0%" stop-color="#f5e2b3" stop-opacity="0.13"/><stop offset="55%" stop-color="#d8c18f" stop-opacity="0.04"/><stop offset="100%" stop-color="#0c0e14" stop-opacity="0"/></radialGradient><filter id="velaGoldGlow" x="-40%" y="-5%" width="180%" height="110%"><feGaussianBlur stdDeviation="3"/></filter></defs><path d="M18 0 H441 C453 0 459 8 459 20 C459 56 447 104 453 192 C459 252 459 324 453 384 C447 424 459 448 459 460 C459 472 453 480 441 480 H18 A18 18 0 0 1 0 462 V18 A18 18 0 0 1 18 0 Z" fill="rgba(9, 12, 18, 0.91)"/><path class="vela-live-card-glow-fill" d="M18 0 H441 C453 0 459 8 459 20 C459 56 447 104 453 192 C459 252 459 324 453 384 C447 424 459 448 459 460 C459 472 453 480 441 480 H18 A18 18 0 0 1 0 462 V18 A18 18 0 0 1 18 0 Z" fill="url(#velaShoulderGlow)"/><path class="vela-live-card-edge-glow" d="M459 56 C447 104 453 150 453 192 C459 252 459 324 453 384" fill="none" stroke="url(#velaGoldEdge)" stroke-width="4" stroke-opacity="0.28" filter="url(#velaGoldGlow)" vector-effect="non-scaling-stroke"/><path d="M441 0 C453 0 459 8 459 20 C459 56 447 104 453 192 C459 252 459 324 453 384 C447 424 459 448 459 460 C459 472 453 480 441 480" fill="none" stroke="url(#velaGoldEdge)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg><div class="vela-live-card-content"><div class="live-guide-head"><div class="live-guide-brand"><b>VELA | 电视直播</b><span id="live-updated">最新更新：读取中</span></div><button id="refresh-live" class="glass-tool" aria-label="刷新频道">↻</button></div><div class="live-layout"><nav id="live-sidebar"><div id="group-list"></div><p class="live-guide-hint">按返回键隐藏 · 3.5s 自动收起</p></nav><div class="live-channels"><div class="channel-heading"><h3 id="group-title">📺 央视频道</h3><span id="channel-count"></span></div><div class="channel-grid" id="channel-grid"><p>正在读取直播列表…</p></div></div></div></div></div></section>
+<section class="section" id="catalog-view" hidden><div class="catalog-page-heading"><h2 id="catalog-title" class="subpage-title"></h2><nav class="catalog-subnav" aria-label="点播分类"><button type="button" data-catalog-subcategory="精选">精选</button><button type="button" data-catalog-subcategory="电影">电影</button><button type="button" data-catalog-subcategory="电视剧">电视剧</button><button type="button" data-catalog-subcategory="综艺">综艺</button><button type="button" data-catalog-subcategory="动漫">动漫</button><button type="button" data-catalog-subcategory="短剧">短剧</button><button type="button" data-catalog-subcategory="电影解说">电影解说</button></nav></div><div id="catalog-content"></div></section><section class="section subpage-view" id="youtube-view" hidden><h2 class="subpage-title">YouTube</h2><p class="catalog-status">仅检索公开公开视频。无需登录个人账号；不读取 Cookie、Session 或私人凭据。</p><nav class="youtube-category-tabs" aria-label="YouTube 内容分类"><button type="button" data-youtube-category="热门精选">热门精选</button><button type="button" data-youtube-category="经典影视">经典影视</button><button type="button" data-youtube-category="纪录片">纪录片</button><button type="button" data-youtube-category="音乐现场">音乐现场</button></nav><div class="youtube-search"><input id="youtube-keyword" placeholder="搜索公开频道或视频关键词" aria-label="YouTube 搜索关键词"><button id="youtube-search-button" type="button">搜索公开内容</button></div><p id="youtube-status" class="catalog-status" role="status">正在读取公开精选目录；无需登录 YouTube 账号。</p><div id="youtube-results" class="youtube-results"></div><button type="button" id="youtube-load-more" hidden>加载更多</button><section id="youtube-player-panel" class="youtube-player-panel" hidden aria-label="YouTube 官方播放器"><div class="youtube-player-heading"><b id="youtube-playing-title">正在使用 YouTube 官方播放器</b><button type="button" id="youtube-player-close">关闭播放器</button></div><div class="youtube-iframe-wrap"><iframe id="youtube-official-player" title="YouTube 官方播放器" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="youtube-player-note">画质与 CC 字幕由 YouTube 官方播放器提供；如嵌入播放受限，可直接打开官方播放页。</p><a id="youtube-open-official" target="_blank" rel="noopener noreferrer">打开 YouTube 官方播放页 ↗</a></section><button type="button" id="youtube-official-fallback">打开 YouTube 官方搜索</button></section><section class="section subpage-view" id="cloud-view" hidden><h2 class="subpage-title">云盘</h2><p class="catalog-status">连接你自己的家庭 NAS、OpenList 或 WebDAV。凭据仅用于当前连接，不会写入出厂源文件。</p><div class="cloud-layout"><aside class="cloud-categories"><a href="#cloud-api-panel">家庭 NAS / OpenList</a><a href="#cloud-webdav-panel">WebDAV</a><a href="#cloud-share-url">分享链接</a></aside><div class="cloud-content"><div class="cloud-api-panel" id="cloud-api-panel"><h3>家庭 NAS / OpenList</h3><div class="cloud-connect"><input id="cloud-api-url" type="url" placeholder="https://你的 OpenList 地址" aria-label="OpenList API 地址" autocomplete="off"><input id="cloud-api-token" type="password" placeholder="OpenList API Token（仅本次会话）" aria-label="OpenList API Token" autocomplete="off"><input id="cloud-mount-path" placeholder="填写你自己的挂载路径，例如 /Movies" aria-label="OpenList 存储挂载路径" autocomplete="off"><button id="cloud-api-connect">连接 OpenList</button></div><p id="cloud-api-status" class="catalog-status">连接后可浏览对应挂载目录；缓存清理仅在取得真实容量数据后启用。</p><button id="cloud-webdav-toggle" type="button" aria-expanded="false">高级连接方式：WebDAV</button><div class="cloud-connect"><input id="cloud-share-url" placeholder="粘贴网盘分享链接或直链" aria-label="网盘分享链接"><button id="cloud-transfer">识别网盘链接</button></div><div id="cloud-api-list" class="cloud-list"></div></div><div class="cloud-webdav-panel" id="cloud-webdav-panel"><h3>WebDAV 兼容入口</h3><div class="cloud-connect"><input id="cloud-url" type="url" placeholder="https://你的 NAS 或 WebDAV 地址/dav" aria-label="WebDAV 地址" autocomplete="off"><input id="cloud-user" placeholder="用户名（仅本次连接）" aria-label="WebDAV 用户名" autocomplete="off"><input id="cloud-password" type="password" placeholder="密码（仅本次连接）" aria-label="WebDAV 密码" autocomplete="off"><button id="cloud-connect-button">连接 WebDAV</button><label class="cloud-remember"><input id="cloud-remember-credentials" type="checkbox">记住 NAS 凭据（Windows 当前用户 DPAPI 加密）</label><button id="cloud-clear-credentials" type="button">清除授权</button></div><p id="cloud-status" class="catalog-status">可使用现有 WebDAV 目录浏览。</p><div id="cloud-list" class="cloud-list"></div></div></div></div></section><section class="section subpage-view" id="ktv-view" hidden><h2 class="subpage-title">KTV</h2><p class="catalog-status">KTV 曲库、点歌队列与同步歌词正在独立接入。当前版本不会展示虚构曲库或假装已连接麦克风。</p></section><section class="section subpage-view" id="more-view" hidden><h2 class="subpage-title">设置</h2><p class="catalog-status">尚未闭环的功能收纳于此，不占用主导航位置。</p><h3 class="settings-hub-title">播放设置</h3><div class="settings-panel"><label>默认线路策略<select id="default-route-mode"><option value="auto">自动优选与故障顺延</option><option value="manual">手动选择线路</option></select></label><label>默认画面比例<select id="default-fit-mode"><option value="original">原始比例</option><option value="fit">适应屏幕</option><option value="fill">铺满屏幕</option><option value="stretch">拉伸画面</option></select></label><label>浏览器解码方式<select id="default-decoder-mode"><option value="auto">自动（浏览器管理）</option><option value="hardware" disabled>硬件解码（不可强制指定）</option><option value="software" disabled>软件解码（不可强制指定）</option></select></label><p>设置保存在本机；浏览器解码器由设备系统管理，原生 Android TV 提供独立解码方式选择。</p></div><h3 class="settings-hub-title">来源管理</h3><div class="extension-grid"><button type="button" id="source-settings"><span>⚙</span><b>直播源与线路</b><small>自定义直播源、默认地址与恢复出厂线路</small></button><button type="button" data-home-page="影视点播"><span>▧</span><b>影视源管理</b><small>导入、扫码、启停来源与分类检索</small></button></div><article class="lan-live-source-slot" id="lan-live-source-reservation" data-enabled="${lanLiveSourceConfig.enabled}" data-source-count="${lanLiveSourceConfig.sources.length}" data-config-key="${LAN_LIVE_SOURCE_CONFIG_KEY}"><div class="lan-live-source-slot-head"><span class="lan-live-source-mark">NAS</span><span class="lan-live-source-status">预留位 · 空配置</span></div><h4>局域网 NAS 自定义直播源</h4><p>为后续从家庭局域网 NAS 读取自定义 M3U 预留独立入口。当前尚未启用，不会扫描设备、连接 NAS 或读取播放列表。</p><small>默认配置：关闭 · 0 条源。未来配置只保存在当前设备，不写入公共源文件或 VELA Worker。</small></article><h3 class="settings-hub-title">我的资源</h3><div class="extension-grid"><button type="button" data-home-page="云盘"><span>▥</span><b>云盘</b><small>浏览和播放自己的 NAS / OpenList / WebDAV 内容</small></button></div></section>
 </main></div>
 <nav class="floating-dock" id="floating-dock" aria-label="VELA 主导航">
 <button data-home-page="电视直播"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="27" rx="4"/><path d="M17 42h14M24 37v5M16 4l8 6 8-6"/></svg><b>电视直播</b></button>
 <button data-home-page="影视点播"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 13h34v27H7zM7 13l5-8h34l-5 8M16 5l-5 8M27 5l-5 8M38 5l-5 8M15 22h18M15 29h18"/></svg><b>影视点播</b></button>
-<button data-home-page="戏曲" aria-label="戏曲专区，资源验证中"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 36h34M11 36V17l13-9 13 9v19M17 36V23h14v13M20 23v13M28 23v13"/></svg><b>戏曲</b></button>
+<button data-home-page="戏曲" aria-label="戏曲"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 35c7-18 27-25 35-18-2 11-17 23-35 18Z"/><path d="M10 33c9-8 18-12 29-15M15 36c5-10 11-17 20-21M20 38c2-8 7-15 13-21M8 13c5-5 11-7 17-7M24 6c6 0 11 2 15 6"/></svg><b>戏曲</b></button>
 <button data-home-page="YouTube"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="10" width="40" height="28" rx="8"/><path d="m20 17 12 7-12 7z"/></svg><b>YouTube</b></button>
 <button data-home-page="KTV"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M29 7v25a8 8 0 1 1-5-7V13l16-4v18a8 8 0 1 1-5-7V7z"/></svg><b>KTV</b></button>
 </nav>
@@ -147,6 +152,7 @@ function armPlaybackWatchdogs(video,sessionToken,mode){
   setTimeout(()=>document.documentElement.classList.remove('first-frame-confirmed'),520)
   $('#player-message').textContent='正在播放'
   $('#live-playback-dock .live-status').textContent=activePlaybackMode==='live'?'● 直播中':'● 正在播放'
+  if(currentPage==='电视直播')render()
  }
  if(typeof video.requestVideoFrameCallback==='function'){
   const onFrame=()=>{if(!playbackSession.isCurrent(sessionToken)||firstFrameSeen)return;markFirstFrame()}
@@ -189,6 +195,7 @@ function parseM3U(raw){
 }
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
 function channelMark(name){return String(name||'TV').replace(/[^a-z0-9\u4e00-\u9fff]/gi,'').slice(0,6).toUpperCase()||'TV'}
+function liveEpgProgram(channel){const candidates=[channel?.epg?.currentProgram,channel?.epg?.now?.title,channel?.currentProgram,channel?.epgProgram];for(const value of candidates){const title=typeof value==='string'?value:value&&typeof value==='object'?(value.title||value.name||''):'';if(typeof title==='string'&&title.trim())return title.trim()}return ''}
 function compareChannelNames(a,b){const parse=name=>{const m=String(name).match(/CCTV[-_ ]?(\d{1,2})(\+)?/i);return m?{n:Number(m[1]),plus:!!m[2]}:null};const x=parse(a),y=parse(b);if(x&&y)return x.n-y.n||Number(x.plus)-Number(y.plus);if(x)return -1;if(y)return 1;if(/^CGTN/i.test(a)&&!/^CGTN/i.test(b))return -1;if(/^CGTN/i.test(b)&&!/^CGTN/i.test(a))return 1;return String(a).localeCompare(String(b),'zh-CN',{numeric:true,sensitivity:'base'})}
 function showProductNotice(message){let toast=document.querySelector('.app-status-toast');if(!toast){toast=document.createElement('div');toast.className='app-status-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast)}toast.textContent=message;toast.classList.add('visible');clearTimeout(toast._hideTimer);toast._hideTimer=setTimeout(()=>toast.classList.remove('visible'),4200)}
 async function page(p){
@@ -198,7 +205,7 @@ async function page(p){
  if(p!==currentPage&&!$('#player-overlay').hidden)await close()
  currentPage=p
  
- const liveGuideTitle=$('#live-guide .live-guide-brand b');if(liveGuideTitle)liveGuideTitle.textContent='电视直播'
+ const liveGuideTitle=$('#live-guide .live-guide-brand b');if(liveGuideTitle)liveGuideTitle.textContent='VELA | 电视直播'
  const homeShelf=$('#home-resume-shelf');if(homeShelf&&p!=='首页'){homeShelf.hidden=true;homeShelf.innerHTML=''}
  document.documentElement.classList.toggle('secondary-page',p!=='首页')
  document.documentElement.classList.toggle('live-page',p==='电视直播')
@@ -225,6 +232,7 @@ async function page(p){
  }
  
  if(p==='电视直播'){liveAutoStartPending=true;loadLive(false);openLiveGuide()}
+ if(p==='YouTube'&&!$('#youtube-results [data-youtube-video]')){youtubeCurrentCategory='热门精选';youtubeCurrentQuery='';const first=document.querySelector('[data-youtube-category="热门精选"]');first?.classList.add('active');$('#youtube-keyword').value='';void searchYouTubePublic('')}
  if(p==='首页')renderHomeResumeShelf()
  
 
@@ -237,10 +245,38 @@ document.querySelectorAll('[data-extension-page]').forEach(b=>b.addEventListener
 attachActivityListeners(document,showBrand)
 setTimeout(()=>document.documentElement.classList.add('brand-idle'),3500)
 $('#home-search').addEventListener('click',()=>{const search=$('.topbar .search');search.style.display='flex';$('#search').focus()})
-$('#search').addEventListener('keydown',event=>{if(event.key!=='Enter')return;const query=$('#search').value.trim();if(!query)return;if(!$('#live-view').hidden){render();return}page('精选');const apply=()=>{const input=$('#catalog-content [data-vod-search]');if(input){input.value=query;input.dispatchEvent(new Event('input',{bubbles:true}))}};setTimeout(apply,80);setTimeout(apply,350)})
+let globalSearchTimer=0,globalSearchItems=[],globalSearchOperaItems=[]
+function closeGlobalSearch(){const panel=$('#global-search-results');panel.hidden=true;$('#search').setAttribute('aria-expanded','false')}
+function renderGlobalSearchResults(query,liveMatches,vodResult){
+ globalSearchItems=vodResult.items||[];globalSearchOperaItems=vodResult.operaItems||[]
+ const panel=$('#global-search-results')
+ const channelHtml=liveMatches.length?liveMatches.slice(0,8).map((channel,index)=>'<button type="button" class="global-search-result" data-global-channel="'+index+'"><span class="global-search-kind">直播</span><b>'+escapeHtml(channel.name)+'</b><small>'+escapeHtml(channel.group)+'</small></button>').join(''):'<p class="global-search-empty">没有匹配的直播频道</p>'
+ const vodHtml=globalSearchItems.length?globalSearchItems.slice(0,12).map((item,index)=>'<button type="button" class="global-search-result" data-global-vod="'+index+'"><span class="global-search-kind">影视</span><b>'+escapeHtml(item.title)+'</b><small>'+escapeHtml(item.group||'影视点播')+(item.year?' · '+escapeHtml(item.year):'')+'</small></button>').join(''):'<p class="global-search-empty">影视点播暂无匹配的真实片目</p>'
+ const operaHtml=globalSearchOperaItems.length?globalSearchOperaItems.slice(0,6).map((item,index)=>'<button type="button" class="global-search-result" data-global-opera="'+index+'"><span class="global-search-kind">戏曲</span><b>'+escapeHtml(item.title)+'</b><small>'+escapeHtml(item.group||'已验证戏曲')+'</small></button>').join(''):'<p class="global-search-empty">暂无通过播放验证的戏曲内容</p>'
+ panel.innerHTML='<div class="global-search-heading"><b>搜索结果</b><small>关键词：'+escapeHtml(query)+'</small><button type="button" data-global-search-close aria-label="关闭搜索结果">关闭</button></div><section><h3>电视直播</h3>'+channelHtml+'</section><section><h3>影视点播 · 含短剧</h3>'+vodHtml+'</section><section><h3>已验证戏曲</h3>'+operaHtml+'</section><section class="global-search-external"><h3>YouTube</h3><p>使用 YouTube 官方搜索查看公开视频。</p><button type="button" data-global-youtube>在 YouTube 搜索“'+escapeHtml(query)+'”</button></section><section class="global-search-locked"><b>KTV 暂未开放</b><small>曲库尚未接入，不生成搜索结果。</small></section><p class="global-search-foot">影视来源失败 '+Number(vodResult.failures||0)+' 项；只展示真实接口返回的数据。</p>'
+ panel.hidden=false;$('#search').setAttribute('aria-expanded','true')
+}
+async function runGlobalSearch(){
+ const query=$('#search').value.trim();if(!query){closeGlobalSearch();return}
+ const panel=$('#global-search-results');panel.hidden=false;$('#search').setAttribute('aria-expanded','true')
+ panel.innerHTML='<p class="global-search-loading">正在检索直播频道与真实影视来源…</p>'
+ const liveMatches=channels.filter(channel=>(channel.name+' '+channel.group).toLocaleLowerCase().includes(query.toLocaleLowerCase()))
+ try{if(!vodCatalogModulePromise)vodCatalogModulePromise=import('./vod-catalog.js');const {searchVodCatalog}=await vodCatalogModulePromise;const vodResult=await searchVodCatalog(query);renderGlobalSearchResults(query,liveMatches,vodResult)}
+ catch(error){renderGlobalSearchResults(query,liveMatches,{items:[],operaItems:[],failures:1,groups:0});panel.insertAdjacentHTML('beforeend','<p class="global-search-error">影视搜索暂时失败：'+escapeHtml(error.message)+'</p>')}
+}
+$('#search').addEventListener('input',()=>{clearTimeout(globalSearchTimer);const query=$('#search').value.trim();if(!query){closeGlobalSearch();if(!$('#live-view').hidden)render();return}globalSearchTimer=setTimeout(runGlobalSearch,260)})
+$('#search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();clearTimeout(globalSearchTimer);void runGlobalSearch()}if(event.key==='Escape')closeGlobalSearch()})
+$('#global-search-results').addEventListener('click',event=>{
+ if(event.target.closest('[data-global-search-close]')){closeGlobalSearch();return}
+ if(event.target.closest('[data-global-youtube]')){const query=$('#search').value.trim();window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(query),'_blank','noopener,noreferrer');return}
+ const channelButton=event.target.closest('[data-global-channel]');if(channelButton){const query=$('#search').value.trim();const channel=channels.filter(c=>(c.name+' '+c.group).toLocaleLowerCase().includes(query.toLocaleLowerCase()))[Number(channelButton.dataset.globalChannel)];if(channel){closeGlobalSearch();page('电视直播');selectedGroup=channel.group;render();setTimeout(()=>[...document.querySelectorAll('.channel-play')].find(button=>button.dataset.name===channel.name)?.focus(),80)}return}
+ const vodButton=event.target.closest('[data-global-vod]');if(vodButton){const item=globalSearchItems[Number(vodButton.dataset.globalVod)];if(item){closeGlobalSearch();page('精选');setTimeout(()=>window.velaOpenVodDetail?.(item),450)}return}
+ const operaButton=event.target.closest('[data-global-opera]');if(operaButton){const item=globalSearchOperaItems[Number(operaButton.dataset.globalOpera)];if(item){closeGlobalSearch();page('精选');setTimeout(()=>window.velaOpenVodDetail?.(item),450)}}
+})
 $('#home-settings').addEventListener('click',()=>{page('设置');setTimeout(()=>$('#source-settings')?.focus(),0)})
 $('#cloud-view').addEventListener('click',event=>{if(!event.target.closest('#cloud-webdav-toggle'))return;const expanded=$('#cloud-view').classList.toggle('webdav-expanded');$('#cloud-webdav-toggle').setAttribute('aria-expanded',String(expanded));$('#cloud-webdav-toggle').textContent=expanded?'收起 WebDAV 连接':'高级连接方式：WebDAV'})
 $('#live-hotzone').addEventListener('click',openLiveGuide)
+document.querySelectorAll('[data-live-quick]').forEach(button=>button.addEventListener('click',()=>{selectedGroup=button.dataset.liveQuick;page('电视直播');openLiveGuide()}))
 let liveGuideReturnFocus=null
 function openLiveGuide(){const panel=$('#live-guide');if(!panel)return;if(panel.hidden&&currentPage==='电视直播'){const active=document.activeElement;liveGuideReturnFocus=active&&active!==document.body&&!panel.contains(active)?active:null}panel.hidden=false;panel.classList.add('guide-visible');document.documentElement.classList.toggle('live-guide-over-player',!$('#player-overlay').hidden);$('#choose-other-channel').textContent='收起选台';$('#choose-other-channel').setAttribute('aria-expanded','true');if(currentPage==='电视直播')requestAnimationFrame(()=>{const current=currentPlaybackMeta?.title;const target=current?panel.querySelector('.channel-play[data-name="'+CSS.escape(current)+'"]'):null;(target||panel.querySelector('.channel-play'))?.focus({preventScroll:true})})}
 function closeLiveGuide(restoreFocus=true){const panel=$('#live-guide');if(!panel)return;const wasOpen=!panel.hidden;panel.classList.remove('guide-visible');panel.hidden=true;document.documentElement.classList.remove('live-guide-over-player');$('#choose-other-channel').textContent='返回选台';$('#choose-other-channel').setAttribute('aria-expanded','false');if(wasOpen&&restoreFocus&&currentPage==='电视直播')requestAnimationFrame(()=>{const playbackOpen=!$('#player-overlay').hidden;const remembered=liveGuideReturnFocus?.isConnected&&!panel.contains(liveGuideReturnFocus)&&liveGuideReturnFocus.getClientRects().length?liveGuideReturnFocus:null;const target=playbackOpen?$('#choose-other-channel'):(remembered||$('#live-hotzone'));target?.focus?.({preventScroll:true});liveGuideReturnFocus=null})}
@@ -347,10 +383,89 @@ function openSourceManager(){
  }
 }
 $('#source-settings').addEventListener('click',openSourceManager)
-function openYouTubeSearch(query){const value=String(query||$('#youtube-keyword').value||'').trim();if(!value){$('#youtube-status').textContent='请输入频道或视频关键词。';return}$('#youtube-keyword').value=value;$('#youtube-status').textContent='正在打开 YouTube 搜索：'+value;window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(value),'_blank','noopener,noreferrer')}
-$('#youtube-search-button').addEventListener('click',()=>openYouTubeSearch())
-$('#youtube-keyword').addEventListener('keydown',event=>{if(event.key==='Enter')openYouTubeSearch()})
-document.querySelectorAll('[data-youtube-query]').forEach(button=>button.addEventListener('click',()=>openYouTubeSearch(button.dataset.youtubeQuery)))
+const YOUTUBE_CATEGORY_IDS={'热门精选':'popular','经典影视':'classic','纪录片':'documentary','音乐现场':'music'}
+let youtubeCurrentQuery=''
+let youtubeCurrentCategory='热门精选'
+let youtubeNextPageToken=''
+let youtubeRequestController=null
+function openYouTubeSearch(query){
+ const value=String(query||$('#youtube-keyword').value||'').trim()
+ if(!value){$('#youtube-status').textContent='请输入频道或视频关键词。';return}
+ $('#youtube-keyword').value=value
+ window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(value),'_blank','noopener,noreferrer')
+ $('#youtube-status').textContent='已打开 YouTube 官方搜索网页。'
+}
+function renderYouTubeCards(items,append=false){
+ const results=$('#youtube-results')
+ const markup=items.length?items.map(item=>'<button type="button" class="youtube-result-card" data-youtube-video="'+escapeHtml(item.videoId)+'" data-youtube-url="'+escapeHtml(item.officialUrl)+'" data-youtube-title="'+escapeHtml(item.title)+'">'+(item.thumbnail?'<img loading="lazy" src="'+escapeHtml(item.thumbnail)+'" alt="">':'')+'<b>'+escapeHtml(item.title)+'</b><small>'+escapeHtml(item.channelName)+'</small><span class="youtube-duration">'+escapeHtml(item.duration||'时长未知')+'</span></button>').join(''):'<p class="global-search-empty">当前分类暂时没有可展示的公开视频。</p>'
+ if(append){const empty=results.querySelector('.global-search-empty');if(empty)empty.remove();results.insertAdjacentHTML('beforeend',markup)}else results.innerHTML=markup
+}
+async function searchYouTubePublic(query,pageToken=''){
+ const value=String(query??$('#youtube-keyword').value??'').trim()
+ if(value)youtubeCurrentQuery=value
+ else if(!youtubeCurrentCategory){$('#youtube-status').textContent='请输入频道或视频关键词。';return}
+ const status=$('#youtube-status'),results=$('#youtube-results'),more=$('#youtube-load-more')
+ if(youtubeRequestController)youtubeRequestController.abort()
+ const controller=new AbortController();youtubeRequestController=controller
+ const timeout=setTimeout(()=>controller.abort(),12000)
+ if(!pageToken){youtubeNextPageToken='';more.hidden=true;results.innerHTML='<p class="youtube-loading">正在加载公开内容…</p>'}
+ status.textContent=pageToken?'正在读取下一页公开视频…':'正在读取 YouTube 公开目录…'
+ try{
+  const params=new URLSearchParams()
+  if(value)params.set('q',value)
+  else params.set('category',YOUTUBE_CATEGORY_IDS[youtubeCurrentCategory]||'popular')
+  if(pageToken)params.set('pageToken',pageToken)
+  const response=await fetch('/youtube/public/search?'+params.toString(),{headers:{Accept:'application/json'},credentials:'omit',cache:'default',signal:controller.signal})
+  const payload=await response.json().catch(()=>null)
+  if(!response.ok){
+   const code=payload?.error?.code||'upstreamError'
+   const messages={notConfigured:'YouTube 服务尚未完成 Worker 密钥配置，请稍后再试或直接打开 YouTube 官方搜索。',quotaExceeded:'YouTube 今日公开目录配额已用完，请稍后再试或打开官方搜索。',keyInvalid:'YouTube 服务密钥暂不可用，请联系维护者检查 Worker 配置。',networkUnavailable:'当前网络无法连接 YouTube 目录服务，可重试或打开官方搜索。',metadataUnavailable:'YouTube 视频资料暂时无法读取，可重试或打开官方播放页。',invalidCategory:'YouTube 分类暂时不可用，请重新选择分类。'}
+   throw new Error(messages[code]||'YouTube 目录暂时不可用（HTTP '+response.status+'）。')
+  }
+  const items=Array.isArray(payload?.items)?payload.items:[]
+  renderYouTubeCards(items,!!pageToken)
+  youtubeNextPageToken=String(payload?.nextPageToken||'')
+  more.hidden=!youtubeNextPageToken
+  status.textContent='已载入 '+$('#youtube-results').querySelectorAll('.youtube-result-card').length+' 条公开视频。播放由 YouTube 官方播放器处理。'
+ }catch(error){
+  if(!pageToken)results.innerHTML='<p class="youtube-error">'+(error.name==='AbortError'?'YouTube 请求超时或已取消。':escapeHtml(error.message||'网络连接失败。'))+' 请重试，或打开 YouTube 官方页面。</p>'
+  status.textContent=(error.name==='AbortError'?'YouTube 请求超时或已取消。':escapeHtml(error.message||'网络连接失败。'))+' 已停止加载；可重试或打开官方页面。'
+ }finally{clearTimeout(timeout);if(youtubeRequestController===controller)youtubeRequestController=null}
+}
+function playYouTubeOfficial(videoId,officialUrl,title){
+ const panel=$('#youtube-player-panel'),frame=$('#youtube-official-player')
+ $('#youtube-playing-title').textContent=title||'YouTube 官方播放器'
+ $('#youtube-open-official').href=officialUrl||('https://www.youtube.com/watch?v='+encodeURIComponent(videoId))
+ frame.src='https://www.youtube.com/embed/'+encodeURIComponent(videoId)+'?autoplay=1&playsinline=1&cc_load_policy=1'
+ panel.hidden=false
+ panel.scrollIntoView({behavior:'smooth',block:'nearest'})
+}
+$('#youtube-search-button').addEventListener('click',()=>{youtubeCurrentQuery=$('#youtube-keyword').value.trim();youtubeCurrentCategory=null;void searchYouTubePublic(youtubeCurrentQuery)})
+$('#youtube-keyword').addEventListener('keydown',event=>{if(event.key==='Enter'){youtubeCurrentQuery=$('#youtube-keyword').value.trim();youtubeCurrentCategory=null;void searchYouTubePublic(youtubeCurrentQuery)}})
+$('#youtube-load-more').addEventListener('click',()=>{if(youtubeNextPageToken)void searchYouTubePublic(youtubeCurrentQuery,youtubeNextPageToken)})
+document.querySelectorAll('[data-youtube-category]').forEach(button=>button.addEventListener('click',()=>{
+ const category=button.dataset.youtubeCategory
+ document.querySelectorAll('[data-youtube-category]').forEach(item=>item.classList.toggle('active',item===button))
+ youtubeCurrentCategory=category
+ youtubeCurrentQuery=''
+ youtubeNextPageToken=''
+ $('#youtube-keyword').value=''
+ void searchYouTubePublic('')
+}))
+$('#youtube-results').addEventListener('click',event=>{
+ const card=event.target.closest('[data-youtube-video]')
+ if(card)playYouTubeOfficial(card.dataset.youtubeVideo,card.dataset.youtubeUrl,card.dataset.youtubeTitle)
+})
+$('#youtube-player-close').addEventListener('click',()=>{
+ $('#youtube-official-player').src='about:blank'
+ $('#youtube-player-panel').hidden=true
+})
+$('#youtube-official-fallback').addEventListener('click',()=>openYouTubeSearch())
+$('#youtube-open-official').addEventListener('click',event=>{
+ const url=event.currentTarget.href
+ if(!url||url==='#')return
+})
+document.querySelectorAll('[data-youtube-query]').forEach(button=>button.addEventListener('click',()=>{page('YouTube');$('#youtube-keyword').value=button.dataset.youtubeQuery;void searchYouTubePublic()}))
 let openListClient=null,openListMount='';let openListCurrent='';let webDavSessionToken='',webDavRootUrl='',webDavCurrentUrl='';
 function renderWebDavListing(xml,baseUrl){
  const list=$('#cloud-list'),doc=new DOMParser().parseFromString(xml,'application/xml')
@@ -454,10 +569,10 @@ $('#go-live').addEventListener('click',()=>page('电视直播'))
 function render(){
  const all=groups
  const list=channels.filter(c=>c.group===selectedGroup&&(!$('#search').value||c.name.toLowerCase().includes($('#search').value.toLowerCase()))).sort((a,b)=>Number(favorites.has(b.name))-Number(favorites.has(a.name))||compareChannelNames(a.name,b.name))
- $('#group-list').innerHTML=groups.map(g=>'<button class="group-button '+(selectedGroup===g[0]?'selected':'')+'" data-group="'+g[0]+'">'+g[1]+'</button>').join('')
+ $('#group-list').innerHTML=groups.map(g=>'<button class="group-button '+(selectedGroup===g[0]?'selected vela-live-cat-active':'')+'" data-group="'+g[0]+'">'+g[1]+'</button>').join('')
  document.querySelectorAll('[data-group]').forEach(b=>b.addEventListener('click',()=>{selectedGroup=b.dataset.group;render()}))
  $('#group-title').textContent=(all.find(g=>g[0]===selectedGroup)||all[0])[1];$('#channel-count').textContent=list.length+' 个频道'
- $('#channel-grid').innerHTML=list.length?list.map(c=>'<div class="channel-card"><button class="channel-play" data-name="'+escapeHtml(c.name)+'" data-routes="'+encodeURIComponent(JSON.stringify(c.routes))+'"><span class="channel-logo"><span class="logo-fallback">'+escapeHtml(channelMark(c.name))+'</span>'+((c.logo||resolveChannelLogo(c.name))?'<img data-logo-src="'+escapeHtml(c.logo||resolveChannelLogo(c.name))+'" data-logo-fallback="'+escapeHtml(c.logo&&resolveChannelLogo(c.name)?resolveChannelLogo(c.name):'')+'" alt="" loading="eager" decoding="async" fetchpriority="high">':'')+'</span><b>'+escapeHtml(c.name)+'</b>'+'</button>'+'<button class="favorite-toggle" data-name="'+escapeHtml(c.name)+'" aria-label="收藏频道">'+(favorites.has(c.name)?'★':'☆')+'</button>'+'</div>').join(''):'<div class="channel-empty-state"><b>没有找到匹配频道</b><span>试试其他关键词或切换频道分类。</span></div>'
+ $('#channel-grid').innerHTML=list.length?list.map(c=>{const program=liveEpgProgram(c);const isPlaying=!!(firstFrameSeen&&!$('#player-overlay').hidden&&currentPlaybackMeta?.title===c.name);return '<div class="channel-card'+(isPlaying?' is-playing':'')+'"'+(isPlaying?' aria-label="'+escapeHtml(c.name)+'，正在播放"':'')+'><button class="channel-play" data-name="'+escapeHtml(c.name)+'" data-routes="'+encodeURIComponent(JSON.stringify(c.routes))+'"><span class="channel-logo"><span class="logo-fallback">'+escapeHtml(channelMark(c.name))+'</span>'+((c.logo||resolveChannelLogo(c.name))?'<img data-logo-src="'+escapeHtml(c.logo||resolveChannelLogo(c.name))+'" data-logo-fallback="'+escapeHtml(c.logo&&resolveChannelLogo(c.name)?resolveChannelLogo(c.name):'')+'" alt="" loading="eager" decoding="async" fetchpriority="high">':'')+'</span><span class="channel-copy"><b>'+escapeHtml(c.name)+'</b>'+(program?'<small class="channel-program">'+escapeHtml(program)+'</small>':'')+'</span></button>'+'<button class="favorite-toggle" data-name="'+escapeHtml(c.name)+'" aria-label="收藏频道">'+(favorites.has(c.name)?'★':'☆')+'</button></div>'}).join(''):'<div class="channel-empty-state"><b>没有找到匹配频道</b><span>试试其他关键词或切换频道分类。</span></div>'
  hydrateChannelLogos($('#channel-grid'))
  document.querySelectorAll('.channel-play').forEach(b=>{b.addEventListener('focus',()=>{if(currentPage!=='电视直播')return;const list=$('#channel-grid'),row=b.closest('.channel-card');if(!list||!row)return;const rowRect=row.getBoundingClientRect(),listRect=list.getBoundingClientRect();list.scrollTo({top:Math.max(0,list.scrollTop+rowRect.top-listRect.top-(list.clientHeight-rowRect.height)/2),behavior:'smooth'})});b.addEventListener('click',()=>{const routes=JSON.parse(decodeURIComponent(b.dataset.routes));closeLiveGuide();play(routes[0],b.dataset.name,routes)})})
  document.querySelectorAll('.favorite-toggle').forEach(b=>b.addEventListener('click',()=>{const name=b.dataset.name;if(favorites.has(name))favorites.delete(name);else favorites.add(name);try{localStorage.setItem('vela-favorites',JSON.stringify([...favorites]))}catch{}render()}))
@@ -552,7 +667,7 @@ async function loadLive(force=false){
  if(cachedFeeds.length){
   channels=mirrorCctvFiveIntoCctvGroup(mergeLiveFeeds(cachedFeeds.map(feed=>parseM3U(feed.text))))
   $('#live-updated').textContent=formatLiveUpdateLabel(cachedFeeds)
-  loadedFeedMode=mode;selectedGroup=groups[0][0]
+  loadedFeedMode=mode;if(!groups.some(group=>group[0]===selectedGroup))selectedGroup=groups[0][0]
   render();maybeStartDefaultLive()
  }else if(!channels.length)$('#channel-grid').innerHTML='<p>正在读取直播列表…</p>'
  let results=await Promise.all(urls.map(async url=>{

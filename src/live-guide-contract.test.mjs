@@ -6,6 +6,7 @@ const readText = async path => (await readFile(new URL(path, import.meta.url), "
 const web = await readText("./main.js");
 const vod = await readText("./vod-catalog.js");
 const style = await readText("./style.css");
+const cinemaStyle = await readText("./styles/obsidian-cinema.css");
 const android = await readText("../android/app/src/main/java/com/jiegex/vela/tv/MainActivity.kt");
 const velaBrand = await readFile(new URL("../public/brand/vela-app-icon.svg", import.meta.url), "utf8");
 const velaWordmark = await readFile(new URL("../public/brand/vela-wordmark.webp", import.meta.url));
@@ -194,4 +195,24 @@ test("TV channel cards wrap readable names inside the responsive grid", async ()
   assert.ok(design.includes('overflow-wrap:anywhere!important'));
   assert.ok(design.includes('white-space:normal!important'));
   assert.doesNotMatch(web, /live-guide-edge/);
+});
+
+
+test("web live card uses the S-curve SVG silhouette without a rectangular shell",()=>{
+  assert.ok(web.includes('<div class="vela-live-card live-guide" id="live-guide" hidden><svg class="vela-live-card-bg" viewBox="0 0 461 480"'));
+  assert.ok(web.includes('M18 0 H441 C453 0 459 8 459 20 C459 56 447 104 453 192 C459 252 459 324 453 384 C447 424 459 448 459 460 C459 472 453 480 441 480'));
+  assert.ok(web.includes('id="velaShoulderGlow"'));
+  assert.ok(web.includes('class="vela-live-card-edge-glow"'));
+  assert.ok(web.includes('class="vela-live-card-glow-fill"'));
+  assert.ok(web.includes('stroke-width="2" vector-effect="non-scaling-stroke"'));
+  assert.ok(web.includes('<div class="vela-live-card-content"><div class="live-guide-head"'));
+  assert.ok(cinemaStyle.includes('background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important'));
+  assert.ok(cinemaStyle.includes('#live-guide.vela-live-card::after{content:none!important'));
+});
+
+test("web live channel list fades at the bottom and title contains one separator",()=>{
+  assert.ok(cinemaStyle.includes('mask-image:linear-gradient(to bottom,#000 84%,transparent 100%)'));
+  assert.ok(web.includes('<b>VELA | 电视直播</b>'));
+  assert.ok(cinemaStyle.includes('.live-guide-brand b:before'));
+  assert.ok(cinemaStyle.includes('content:none!important;display:none!important'));
 });

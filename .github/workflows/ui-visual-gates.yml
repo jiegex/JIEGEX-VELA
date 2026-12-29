@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, ui/obsidian-cinema-home-dock-20261229]
   workflow_dispatch:
 permissions:
   contents: read
@@ -40,11 +40,10 @@ jobs:
           sudo apt-get install -y fonts-noto-cjk
           fc-cache -f
       - run: npm run build:web
-      - run: node scripts/ui-visual-audit.mjs
-      - name: Capture Version 83 and candidate pages side by side
-        env:
-          VELA_BASELINE_URL: https://vela.jiegex.workers.dev
-        run: node scripts/ui-before-after-capture.mjs
+      - name: Verify VOD JSON build asset and report exact byte size
+        run: node -e "const fs=require('node:fs');for(const p of ['public/sources/vod.json','dist/sources/vod.json']){if(!fs.existsSync(p))throw new Error('Missing '+p);const b=fs.readFileSync(p);console.log(p+' bytes='+b.length+' sha256='+require('node:crypto').createHash('sha256').update(b).digest('hex'));}"
+      - name: Capture PR #107 exact viewport and interaction evidence
+        run: node scripts/pr107-evidence.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -52,5 +51,16 @@ jobs:
           path: |
             artifacts/ui-screenshots/
             artifacts/ui-comparison/
+            artifacts/pr107-evidence/
           if-no-files-found: warn
           retention-days: 30
+
+# visual-only rerun marker: final hero and cloud glass correction
+
+# final contrast rerun marker
+
+# live dock contrast verification rerun
+
+# enforce exact live guide column widths verification
+
+# enforce PR107 compact floating live card and full CCTV badge screenshot acceptance

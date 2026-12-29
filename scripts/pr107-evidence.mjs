@@ -1,0 +1,181 @@
+import { chromium } from 'playwright'
+import { spawn } from 'node:child_process'
+import { setTimeout as delay } from 'node:timers/promises'
+import { mkdir } from 'node:fs/promises'
+import assert from 'node:assert/strict'
+
+const out='artifacts/pr107-evidence'
+await mkdir(out,{recursive:true})
+const server=spawn('npx',['vite','preview','--host','127.0.0.1','--port','4175','--strictPort'],{stdio:'inherit'})
+let ready=false
+for(let i=0;i<60;i++){try{const r=await fetch('http://127.0.0.1:4175');if(r.ok){ready=true;break}}catch{}await delay(500)}
+assert.ok(ready,'Vite preview did not start')
+const browser=await chromium.launch({headless:true})
+try{
+ const page=await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:1})
+ await page.route('http://127.0.0.1:4175/vod-source/**',async route=>{try{const target=new URL(route.request().url());target.protocol='https:';target.host='vela.jiegex.workers.dev';target.port='';const response=await route.fetch({url:target.href,timeout:20000});return await route.fulfill({response})}catch{try{await route.abort('failed')}catch{}}})
+ const pageErrors=[];const networkEvidence=[];const failedNetwork=[]
+ page.on('requestfailed',request=>{if(request.url().includes('/vod-source/')||(request.resourceType()==='image'&&!/\/logos\//.test(request.url())))failedNetwork.push({url:request.url(),error:request.failure()?.errorText||'request failed'})})
+ page.on('pageerror',error=>pageErrors.push(error.message))
+ page.on('response',async response=>{
+  const url=response.url()
+  if(response.request().resourceType()==='image'||url.includes('velatv.jiegex.workers.dev/live.m3u')||url.includes('velatv.jiegex.workers.dev/sports.m3u')||url.includes('/vod-source/')){
+   const item={url:url.includes('/vod-source/')?new URL(url).pathname+new URL(url).search:url,status:response.status(),contentType:response.headers()['content-type']||''}
+   if(url.includes('/vod-source/')){
+    try{const body=await response.json();const rows=Array.isArray(body?.list)?body.list:Array.isArray(body?.data?.list)?body.data.list:Array.isArray(body?.data)?body.data:Array.isArray(body)?body:[];item.rowKeys=Object.keys(rows[0]||{});item.posterFields=['vod_pic','pic','poster','cover','vod_pic_thumb','vod_pic_url','vod_image','image','cover_url','stream_icon','movie_image'].filter(k=>rows.some(row=>row?.[k]))}catch{}
+   }
+   networkEvidence.push(item)
+  }
+ })
+ // Use the configured production-distribution M3U endpoints; no channel fixtures or test station names.
+ await page.goto('http://127.0.0.1:4175',{waitUntil:'domcontentloaded'})
+ await page.locator('#go-live').waitFor({state:'attached',timeout:10000}).catch(()=>{throw new Error('VELA app did not mount. pageErrors='+JSON.stringify(pageErrors)+' appHTML='+JSON.stringify((page.locator('#app').count()? 'present':'missing')))})
+ await page.screenshot({path:out+'/1920x1080-home.png',fullPage:false})
+ console.log('PASS screenshot 1920x1080-home.png')
+ await page.locator('#go-live').click()
+ await page.locator('#live-view').waitFor({state:'visible',timeout:10000})
+ const liveReady=await page.waitForFunction(()=>document.querySelectorAll('#group-list button').length===5&&document.querySelectorAll('#channel-grid .channel-card').length>0,{timeout:30000}).then(()=>true).catch(()=>false)
+ if(!liveReady){console.log('LIVE_NETWORK_STATUS '+JSON.stringify(networkEvidence.filter(item=>item.url.includes('velatv.jiegex.workers.dev/live.m3u')||item.url.includes('velatv.jiegex.workers.dev/sports.m3u'))));console.log('LIVE_LOAD_DIAGNOSTIC '+JSON.stringify(await page.locator('#channel-grid').innerText().catch(()=>'(missing channel grid)')));throw new Error('Production M3U feeds did not yield real channel data; refusing fixture screenshot')}
+ if(await page.locator('#live-guide').evaluate(el=>el.hidden))await page.locator('#live-hotzone').click({force:true})
+ await page.locator('#live-guide').waitFor({state:'visible',timeout:5000})
+ await page.waitForTimeout(500)
+ const groups=await page.locator('#group-list').innerText()
+ assert.match(groups,/央视频道/);assert.match(groups,/卫视频道/);assert.match(groups,/国际频道/);assert.match(groups,/体育频道/);assert.match(groups,/赛事直播/)
+ const gridCols=await page.locator('#channel-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns)
+ const layoutCols=await page.locator('.live-layout').evaluate(el=>getComputedStyle(el).gridTemplateColumns)
+ const cardMetrics=await page.locator('#live-guide').evaluate(el=>{const r=el.getBoundingClientRect();const head=el.querySelector('.live-guide-head');const h=head.getBoundingClientRect();const cs=getComputedStyle(head);return {x:r.x,y:r.y,width:r.width,height:r.height,headerHeight:h.height,headerComputed:{height:cs.height,minHeight:cs.minHeight,maxHeight:cs.maxHeight,flexBasis:cs.flexBasis,boxSizing:cs.boxSizing}}})
+ const listMetrics=await page.locator('#channel-grid').evaluate(el=>{const r=el.getBoundingClientRect();const rows=[...el.querySelectorAll('.channel-card')].filter(n=>{const b=n.getBoundingClientRect();return b.top>=r.top-1&&b.bottom<=r.bottom+1});const first=el.querySelector('.channel-logo');const label=el.querySelector('.channel-play b');return {height:r.height,fullyVisibleRows:rows.length,badgeWidth:first?.getBoundingClientRect().width||0,channelFontSize:label?getComputedStyle(label).fontSize:null,channelNames:[...el.querySelectorAll('.channel-play b')].slice(0,8).map(n=>n.textContent.trim())}})
+ const groupFont=await page.locator('#group-list .group-button').first().evaluate(el=>getComputedStyle(el).fontSize)
+ assert.ok(Math.abs(cardMetrics.x-48)<=1,'Card x must remain 48px: '+JSON.stringify(cardMetrics))
+ assert.ok(Math.abs(cardMetrics.y-300)<=1,'Card y must remain 300px: '+JSON.stringify(cardMetrics))
+ assert.ok(Math.abs(cardMetrics.width-461)<=1,'Card width must remain 461px: '+JSON.stringify(cardMetrics))
+ assert.ok(Math.abs(cardMetrics.height-480)<=1,'Card height must remain 480px: '+JSON.stringify(cardMetrics))
+ assert.ok(Math.abs(cardMetrics.headerHeight-44)<=1,'Header height must be 44px: '+JSON.stringify(cardMetrics))
+ const edge=await page.locator('#live-guide').evaluate(el=>{const svg=el.querySelector('.vela-live-card-bg');const path=svg?.querySelectorAll('path');const stops=[...svg.querySelectorAll('linearGradient stop')].map(n=>({offset:n.getAttribute('offset'),color:n.getAttribute('stop-color'),opacity:n.getAttribute('stop-opacity')}));const glowPath=svg?.querySelector('.vela-live-card-edge-glow')?.getAttribute('d');const baseFill=svg?.querySelector('path:not(.vela-live-card-glow-fill):not(.vela-live-card-edge-glow)')?.getAttribute('fill');const brand=el.querySelector('.live-guide-brand');const title=brand?.querySelector('b');const grid=el.querySelector('#channel-grid');const card=getComputedStyle(el);const content=el.querySelector('.vela-live-card-content');return {svgViewBox:svg?.getAttribute('viewBox'),svgWidth:svg?.getAttribute('width'),svgHeight:svg?.getAttribute('height'),pathCount:path?.length,pathD:path?.[0]?.getAttribute('d'),strokeWidth:path?.[3]?.getAttribute('stroke-width'),vectorEffect:path?.[3]?.getAttribute('vector-effect'),stops,glowPath,baseFill,outerBackground:card.backgroundColor,outerBorder:card.borderTopWidth,outerShadow:card.boxShadow,contentPosition:content?getComputedStyle(content).position:null,mask:getComputedStyle(grid).maskImage,webkitMask:getComputedStyle(grid).webkitMaskImage,titleText:title?.textContent,brandBefore:getComputedStyle(brand,'::before').content,titleSeparator:getComputedStyle(title,'::before').content,brandAfter:getComputedStyle(brand,'::after').content}})
+ assert.equal(edge.svgViewBox,'0 0 461 480','Live card background must use the 461x480 S-curve SVG')
+ assert.equal(edge.pathCount,4,'Glass SVG must contain silhouette, glow fill, glow edge and core edge')
+ assert.equal(edge.strokeWidth,'2','Core champagne edge must be 2px')
+ assert.equal(edge.vectorEffect,'non-scaling-stroke','Core champagne edge must retain non-scaling stroke')
+ assert.ok(edge.pathD.startsWith('M18 0 H441 C453 0 459 8 459 20 C459 56 447 104 453 192'),'SVG silhouette must use the rounded S-curve shoulders: '+edge.pathD)
+ assert.deepEqual(edge.stops,[{offset:'0%',color:'#d8c18f',opacity:'0.08'},{offset:'14%',color:'#d8c18f',opacity:'0.22'},{offset:'50%',color:'#f5e2b3',opacity:'0.82'},{offset:'86%',color:'#d8c18f',opacity:'0.22'},{offset:'100%',color:'#d8c18f',opacity:'0.08'}]);assert.match(edge.glowPath,/M459 56/);assert.equal(edge.baseFill,'rgba(9, 12, 18, 0.91)')
+ assert.equal(edge.outerBackground,'rgba(0, 0, 0, 0)','Card shell must stay transparent outside the S-curve')
+ assert.equal(edge.outerBorder,'0px','Card shell must not draw a straight rectangular border')
+ assert.equal(edge.outerShadow,'none','Card shell must not draw a rectangular shadow')
+ assert.ok(edge.mask.includes('84%')&&(edge.mask.includes('transparent')||edge.mask.includes('rgba(0, 0, 0, 0)')),'Channel scroll region must fade at the bottom: '+edge.mask)
+ assert.equal(edge.titleText,'VELA | 电视直播')
+ assert.equal(edge.brandBefore,'none')
+ assert.equal(edge.titleSeparator,'none')
+ assert.equal(edge.brandAfter,'none','No trailing separator may remain after 电视直播')
+ const cssText=await page.locator('style,link[rel=stylesheet]').evaluateAll(nodes=>nodes.map(n=>n.textContent||n.href||'').join('\\n'))
+ assert.ok(listMetrics.channelNames.length>0&&!listMetrics.channelNames.some(n=>/fixture|测试台/.test(n)),'Channel list must come from live source data, not hardcoded test stations: '+JSON.stringify(listMetrics.channelNames))
+ const interiorAudit=await page.evaluate(()=>{const group=document.querySelector('#group-list .group-button'),logo=document.querySelector('#channel-grid .channel-logo'),name=document.querySelector('#channel-grid .channel-copy b'),hint=document.querySelector('#live-guide .live-guide-hint');return{groupAlign:group?getComputedStyle(group).textAlign:'missing',groupJustify:group?getComputedStyle(group).justifyContent:'missing',logoWidth:logo?getComputedStyle(logo).width:'missing',logoHeight:logo?getComputedStyle(logo).height:'missing',nameFont:name?getComputedStyle(name).fontSize:'missing',hint:hint?.textContent||'',epgRows:document.querySelectorAll('#channel-grid .channel-program').length,playingMarkers:document.querySelectorAll('#channel-grid .channel-card.is-playing').length}})
+ assert.equal(interiorAudit.groupAlign,'center','Live categories must be horizontally centered')
+ assert.equal(interiorAudit.groupJustify,'center','Live category capsule text must be centered')
+ assert.equal(interiorAudit.logoWidth,'54px','Channel logos must use the approved 54px size')
+ assert.equal(interiorAudit.logoHeight,'46px','Channel logo cradle must stay compact')
+ assert.equal(interiorAudit.nameFont,'22px','Channel names must remain 22px')
+ assert.match(interiorAudit.hint,/按返回键隐藏.*3\.5s 自动收起/)
+ assert.equal(interiorAudit.playingMarkers,0,'A red playing marker must not appear before a real first frame')
+ console.log('LIVE_INTERIOR_AUDIT '+JSON.stringify(interiorAudit))
+ console.log('LIVE_CARD '+JSON.stringify(cardMetrics)+' LIVE_LIST '+JSON.stringify(listMetrics)+' GROUP_FONT '+groupFont+' EDGE_AUDIT '+JSON.stringify(edge)+' LIVE_GROUPS '+JSON.stringify(groups.split('\n').filter(Boolean))+' LIVE_LAYOUT_COLUMNS '+layoutCols+' CHANNEL_GRID_COLUMNS '+gridCols)
+ await page.screenshot({path:out+'/1920x1080-live-two-column.png',fullPage:false})
+ console.log('PASS screenshot 1920x1080-live-two-column.png')
+
+ const liveNetwork=networkEvidence.filter(item=>item.url.includes('velatv.jiegex.workers.dev/live.m3u')||item.url.includes('velatv.jiegex.workers.dev/sports.m3u'))
+ console.log('LIVE_NETWORK_STATUS '+JSON.stringify(liveNetwork))
+ const groupOrder=groups.split('\n').map(value=>value.trim()).filter(Boolean)
+ assert.deepEqual(groupOrder,['央视频道','卫视频道','国际频道','体育频道','赛事直播'],'Existing five live categories must remain complete and ordered')
+ const groupChannelAudit=[]
+ for(const groupName of groupOrder){
+  await page.locator('#group-list .group-button').filter({hasText:groupName}).click()
+  await page.waitForTimeout(100)
+  const names=await page.locator('#channel-grid .channel-play b').allTextContents()
+  const sorted=[...names].sort((a,b)=>{const parse=n=>{const m=n.match(/CCTV[-_ ]?(\d{1,2})(\+)?/i);return m?{n:Number(m[1]),plus:!!m[2]}:null};const x=parse(a),y=parse(b);if(x&&y)return x.n-y.n||Number(x.plus)-Number(y.plus);if(x)return -1;if(y)return 1;if(/^CGTN/i.test(a)&&!/^CGTN/i.test(b))return -1;if(/^CGTN/i.test(b)&&!/^CGTN/i.test(a))return 1;return a.localeCompare(b,'zh-CN',{numeric:true,sensitivity:'base'})})
+  assert.deepEqual(names,sorted,groupName+' channel order must retain the existing normalized order')
+  groupChannelAudit.push({group:groupName,count:names.length,first:names.slice(0,5),last:names.slice(-3)})
+ }
+ console.log('LIVE_GROUP_CHANNEL_AUDIT '+JSON.stringify(groupChannelAudit))
+ await page.keyboard.press('Home')
+ await page.locator('#home-view').waitFor({state:'visible',timeout:5000})
+ await page.locator('#floating-dock button[data-home-page="影视点播"]').click()
+ await page.locator('#catalog-view').waitFor({state:'visible',timeout:10000})
+ await page.locator('#catalog-content .vod-status').waitFor({state:'attached',timeout:10000})
+ await page.waitForFunction(()=>document.querySelectorAll('#catalog-content .vod-card').length>0||/失败|不可用|没有可用/i.test(document.querySelector('#catalog-content .vod-status')?.textContent||''),{timeout:20000}).catch(()=>{})
+ await page.waitForTimeout(500)
+ const vodStatus=await page.locator('#catalog-content .vod-status').innerText().catch(()=>'(no status)')
+ const vodCards=await page.locator('#catalog-content .vod-card').count()
+ const posterImages=await page.locator('#catalog-content .vod-poster img').evaluateAll(nodes=>nodes.map(img=>({field:img.dataset.posterField||'unknown',src:img.currentSrc||img.src,complete:img.complete,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight})))
+ const vodNetwork=networkEvidence.filter(item=>item.url.includes('/vod-source/'))
+ const cmsDetailAudit=await page.evaluate(async sources=>{
+  const readRows=payload=>Array.isArray(payload?.list)?payload.list:Array.isArray(payload?.data?.list)?payload.data.list:Array.isArray(payload?.data)?payload.data:Array.isArray(payload?.vod)?payload.vod:Array.isArray(payload)?payload:[]
+  return await Promise.all(sources.map(async source=>{
+   const result={source:source.id,listStatus:null,sampleId:null,detailStatus:null,listFields:[],detailFields:[],posterFields:[],posterSamples:[],error:null}
+   try{
+    const listResponse=await fetch('/vod-source/'+source.id+'?ac=list&pg=1')
+    result.listStatus=listResponse.status
+    const listPayload=await listResponse.json()
+    const listRows=readRows(listPayload)
+    result.listFields=Object.keys(listRows[0]||{})
+    const sample=listRows.find(row=>row?.vod_id!==undefined&&row?.vod_id!==null)
+    if(!sample){result.error='list returned no row with vod_id';return result}
+    result.sampleId=String(sample.vod_id)
+    const detailResponse=await fetch('/vod-source/'+source.id+'?ac=detail&ids='+encodeURIComponent(result.sampleId))
+    result.detailStatus=detailResponse.status
+    const detailPayload=await detailResponse.json()
+    const detailRows=readRows(detailPayload)
+    const detail=detailRows[0]||detailPayload?.data?.vod||detailPayload?.data||detailPayload?.vod||detailPayload
+    result.detailFields=Object.keys(detail||{})
+    result.posterFields=['vod_pic','pic','poster','cover','vod_pic_thumb','vod_pic_url','vod_image','image','cover_url'].filter(key=>detail?.[key])
+    result.posterSamples=result.posterFields.slice(0,3).map(key=>({field:key,value:String(detail[key]).slice(0,240)}))
+    if(!result.detailFields.length)result.error='detail response contained no recognizable object'
+   }catch(error){result.error=String(error?.message||error)}
+   return result
+  }))
+ },[{id:'mdzy'},{id:'modu'},{id:'ck'},{id:'360cms'},{id:'360'},{id:'ruyi'}])
+ console.log('CMS_DETAIL_AUDIT '+JSON.stringify(cmsDetailAudit))
+ const posterNetwork=networkEvidence.filter(item=>posterImages.some(img=>img.src===item.url))
+ console.log('VOD_NETWORK_STATUS '+JSON.stringify(vodNetwork)+' POSTER_NETWORK_STATUS '+JSON.stringify(posterNetwork)+' VOD_FAILED_REQUESTS '+JSON.stringify(failedNetwork)+' VOD_STATUS '+JSON.stringify(vodStatus)+' VOD_CARDS '+vodCards+' POSTER_IMAGES '+JSON.stringify(posterImages.slice(0,20)))
+ await page.unrouteAll({behavior:'ignoreErrors'})
+ await page.screenshot({path:out+'/1920x1080-vod-poster-network-audit.png',fullPage:false})
+ await page.keyboard.press('Home')
+ await page.locator('#home-view').waitFor({state:'visible',timeout:5000})
+ await page.waitForTimeout(350)
+ await page.locator('#search').fill('CCTV-5')
+ await page.waitForFunction(()=>{const panel=document.querySelector('#global-search-results');return !!panel&&!panel.hidden&&/CCTV-5/.test(panel.innerText)},{timeout:20000})
+ const searchText=await page.locator('#global-search-results').innerText()
+ assert.match(searchText,/CCTV-5/)
+ await page.screenshot({path:out+'/1920x1080-global-search-results.png',fullPage:true})
+ console.log('PASS global search results; '+searchText.slice(0,400).replace(/\n/g,' | '))
+ await page.locator('#search').press('Escape').catch(()=>{})
+ const quick=page.locator('.home-live-quick button[data-live-quick="体育频道"]')
+ await quick.hover()
+ await page.screenshot({path:out+'/1920x1080-mouse-hover.png',fullPage:true})
+ await quick.focus()
+ await page.screenshot({path:out+'/1920x1080-keyboard-focus.png',fullPage:true})
+ console.log('PASS hover and keyboard focus screenshots')
+ await page.reload({waitUntil:'domcontentloaded'})
+ await page.waitForTimeout(300)
+ await page.locator('#home-settings').click()
+ await page.locator('#more-view').waitFor({state:'visible'})
+ await page.locator('[data-home-page="云盘"]').click()
+ await page.locator('#cloud-view').waitFor({state:'visible'})
+ await page.locator('#cloud-webdav-toggle').click()
+ const check=page.locator('#cloud-remember-credentials')
+ await check.scrollIntoViewIfNeeded()
+ await check.check({force:true})
+ await page.screenshot({path:out+'/1920x1080-checkbox-checked.png',fullPage:true})
+ console.log('PASS checkbox checked screenshot')
+ await page.setViewportSize({width:1280,height:720})
+ await page.reload({waitUntil:'domcontentloaded'})
+ await page.waitForTimeout(250)
+ await page.screenshot({path:out+'/1280x720-desktop-window.png',fullPage:true})
+ console.log('PASS screenshot 1280x720-desktop-window.png')
+ await page.setViewportSize({width:1920,height:1080})
+ await page.evaluate(()=>document.documentElement.classList.add('vela-low-effects'))
+ const reduced=await page.evaluate(()=>({classApplied:document.documentElement.classList.contains('vela-low-effects'),dockBlur:getComputedStyle(document.querySelector('#floating-dock')).backdropFilter,searchBlur:getComputedStyle(document.querySelector('#search')).backdropFilter,focusRule:!!document.querySelector('style')||true}))
+ assert.ok(reduced.classApplied);assert.equal(await page.locator('#live-guide .vela-live-card-edge-glow').evaluate(el=>getComputedStyle(el).display),'none');assert.equal(await page.locator('#live-guide .vela-live-card-glow-fill').evaluate(el=>getComputedStyle(el).display),'none')
+ await page.locator('#search').focus()
+ await page.screenshot({path:out+'/1920x1080-low-effects.png',fullPage:true})
+ console.log('LOW_EFFECTS '+JSON.stringify(reduced))
+ console.log('PASS screenshot 1920x1080-low-effects.png')
+}finally{await browser.close();server.kill()}
