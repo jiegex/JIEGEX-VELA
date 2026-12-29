@@ -126,7 +126,8 @@ test("live guide uses the authoritative 396x460 dark-glass V2 contract", async (
   assert.ok(cinemaStyle.includes('.vela-live-channel-row.is-focused'));
   assert.ok(cinemaStyle.includes('backdrop-filter:blur(18px)'));
   assert.ok(cinemaStyle.includes('rgba(245,241,230,.08)'));
-  assert.ok(cinemaStyle.includes('rgba(255,244,218,.14)')===false); // SVG inline geometry is asserted in main.js below
+  assert.ok(cinemaStyle.includes('backdrop-filter:blur(18px)'));
+  assert.ok(web.includes('stroke="rgba(255, 244, 218, 0.14)" stroke-width="1"'));
   assert.ok(!style.includes('.live-guide{width:22vw'));
   assert.ok(!style.includes('M16 0 H370 C385 0 395 10 392 25'));
 });
