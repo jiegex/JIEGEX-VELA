@@ -21,4 +21,7 @@ test('both production entrypoints deploy the same static asset contract and Work
   assert.ok(vela.assets.run_worker_first.includes('/live.m3u'));
   assert.ok(vela.assets.run_worker_first.includes('/sports.m3u'));
   assert.ok(vela.assets.run_worker_first.includes('/vod-source/*'));
+  for (const path of ['/vod.json','/sources/vod.json','/ktv.json','/sources/ktv.json']) {
+    assert.ok(vela.assets.run_worker_first.includes(path), path+' must bypass SPA static fallback and execute the Worker route');
+  }
 });
