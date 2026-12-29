@@ -6,7 +6,10 @@ export const ASPECT_RATIO_MODES = Object.freeze({
   stretch: Object.freeze({ label: '拉伸画面', shortLabel: '拉伸', objectFit: 'fill' }),
 })
 export function normalizeAspectRatioMode(value) {
-  return Object.hasOwn(ASPECT_RATIO_MODES, String(value || '')) ? String(value) : 'fit'
+  const mode = String(value || '')
+  if (mode === 'cover') return 'fill'
+  if (mode === 'contain') return 'fit'
+  return Object.prototype.hasOwnProperty.call(ASPECT_RATIO_MODES, mode) ? mode : 'fit'
 }
 export function applyBrowserAspectRatio(video, value) {
   if (!video) return normalizeAspectRatioMode(value)
