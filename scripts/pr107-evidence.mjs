@@ -14,7 +14,8 @@ const browser=await chromium.launch({headless:true})
 try{
  const page=await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:1})
  const pageErrors=[];page.on('pageerror',error=>pageErrors.push(error.message))
- // Use the configured production-distribution M3U endpoints; no channel fixtures or test station names.\n await page.goto('http://127.0.0.1:4175',{waitUntil:'domcontentloaded'})
+ // Use the configured production-distribution M3U endpoints; no channel fixtures or test station names.
+ await page.goto('http://127.0.0.1:4175',{waitUntil:'domcontentloaded'})
  await page.locator('#go-live').waitFor({state:'attached',timeout:10000}).catch(()=>{throw new Error('VELA app did not mount. pageErrors='+JSON.stringify(pageErrors)+' appHTML='+JSON.stringify((page.locator('#app').count()? 'present':'missing')))})
  await page.screenshot({path:out+'/1920x1080-home.png',fullPage:false})
  console.log('PASS screenshot 1920x1080-home.png')
