@@ -1238,3 +1238,28 @@ html.vela-low-effects .vela-live-card-glow-fill{
 html.vela-low-effects.live-page #app #live-view .vela-live-cat-active{
   box-shadow:none!important;
 }
+
+
+/* Final pixel-level lock: literal single-separator title and translucent active pill. */
+html.live-page #app #live-view #live-guide .live-guide-brand:before,
+html.live-page #app #live-view #live-guide .live-guide-brand:after,
+html.live-page #app #live-view #live-guide .live-guide-brand b:before,
+html.live-page #app #live-view #live-guide .live-guide-brand b:after{
+  content:none!important;display:none!important;
+}
+html.live-page #app #live-view #live-guide .live-guide-brand b{
+  font-size:22px!important;line-height:1.1!important;font-weight:650!important;
+  color:#f7f4ec!important;white-space:nowrap!important;
+}
+html.live-page #app #live-view #live-guide #group-list>.group-button.selected,
+html.live-page #app #live-view #live-guide #group-list>.group-button.vela-live-cat-active{
+  background:rgba(227,193,125,.28)!important;
+  background-image:none!important;
+  border:1px solid #f3dfa8!important;
+  color:#f7f4ec!important;
+  box-shadow:0 0 14px rgba(243,223,168,.28)!important;
+}
+html.vela-low-effects.live-page #app #live-view #live-guide #group-list>.group-button.selected,
+html.vela-low-effects.live-page #app #live-view #live-guide #group-list>.group-button.vela-live-cat-active{
+  box-shadow:none!important;
+}
