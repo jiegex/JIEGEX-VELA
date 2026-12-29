@@ -37,3 +37,15 @@ A route may carry HTTP headers, user agent and referer metadata. Adapters must p
 | Windows | mpv | external player handoff |
 | Android TV | Media3 | libmpv, then optional external player handoff |
 | Vite preview | hls.js/native browser HLS | preview only; not a native-client substitute |
+
+
+## Product-level decoder and aspect-ratio controls
+
+The player coordinator may expose these application-level preferences without changing any decoder implementation:
+
+- `setDecoderMode(sessionId, mode)`, where `mode` is `auto`, `hardware`, or `software`.
+- `setAspectRatio(sessionId, mode)`, where `mode` is `original`, `fit`, `fill`, or `stretch`.
+
+The platform adapter must report supported modes and the effective engine separately from the requested preference. Unsupported modes must be unavailable or clearly reported; never silently claim a change. A decoder-mode change is serialized with the active session and must not bind two engines to one surface. The existing recovery policy remains authoritative: classify the failure, attempt the existing route-recovery path, then use an already-shipped compatibility path where supported. Do not change Media3, libmpv, FFmpeg source, native ABI composition, decoder defaults, or the existing first-frame/session-generation contracts to add these controls.
+
+Aspect-ratio changes are renderer/layout-only operations. They must not recreate the playback session, change routes, or modify decoder selection. `original` preserves source dimensions/aspect without cropping; `fit` scales proportionally inside the viewport; `fill` scales proportionally to cover and may crop; `stretch` fills the viewport without preserving aspect ratio.
