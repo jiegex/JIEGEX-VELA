@@ -74,7 +74,6 @@ button,input,select{font:inherit}
  #catalog-content .vod-empty-guide{min-height:190px;padding:22px}
 }
 #app #live-view #live-updated{display:none!important}
-#app #live-view .favorite-toggle{width:26px!important;height:26px!important;flex:0 0 26px!important;border:0!important;background:transparent!important;color:#b08a55!important}
 #app #live-view #live-playback-dock{position:fixed!important;right:22px!important;bottom:22px!important;left:auto!important;max-width:calc(100vw - 32px)!important;border:1px solid rgba(107,151,159,.22)!important;border-radius:18px!important;background:rgba(247,251,250,.94)!important;color:#234653!important;box-shadow:0 10px 30px rgba(4,18,28,.18)!important;backdrop-filter:blur(18px)!important}
 #catalog-content .vod-import-panel header b{color:#173f50!important}
 #catalog-content .vod-import-panel .vod-import-fields label{color:#315866!important}
