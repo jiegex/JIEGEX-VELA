@@ -348,7 +348,7 @@ class MainActivity : Activity() {
             addView(label("VELA  ·  为大屏而生", 20, Color.rgb(30, 52, 62)).apply {
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
             })
-            addView(label("电视直播 · 影视点播 · 戏曲 · YouTube · KTV", 15, Color.rgb(89, 112, 119)).apply {
+            addView(label("电视直播 · 影视点播 · 短剧 · YouTube · 云盘 · KTV", 15, Color.rgb(89, 112, 119)).apply {
                 setPadding(0, dp(7), 0, 0)
             })
         }
@@ -508,8 +508,9 @@ class MainActivity : Activity() {
         }
          dockItem("电视直播") { showLiveDrawer() }
          dockItem("影视点播") { showCmsSourcePicker("电影") }
-         dockItem("戏曲") { Toast.makeText(this, "戏曲专区暂未开放：秦腔、蒲剧资源仍在进行来源合法性、直连与连续播放验证，不展示空壳内容。", Toast.LENGTH_LONG).show() }
+         dockItem("短剧") { showCmsSourcePicker("短剧") }
          dockItem("YouTube") { showYouTubeHub() }
+         dockItem("云盘") { showSourceManager("WEBDAV") }
          dockItem("KTV") { Toast.makeText(this, "KTV 曲库与点歌能力仍在接入，当前不展示虚构曲库。", Toast.LENGTH_LONG).show() }
         shellDock = dock
         shell.addView(dock, LinearLayout.LayoutParams.MATCH_PARENT, dp(68))
@@ -1758,14 +1759,13 @@ class MainActivity : Activity() {
         }
     
         private fun showMoreHub() {
-            val entries = arrayOf("我的资源 → 云盘", "订阅源 / 设置", "播放诊断日志")
+            val entries = arrayOf("订阅源 / 设置", "播放诊断日志")
             AlertDialog.Builder(this)
                 .setTitle("设置")
                 .setItems(entries) { _, which ->
                     when (which) {
-                        0 -> showSourceManager("WEBDAV")
-                        1 -> showSourceManager()
-                        2 -> showDiagnostics()
+                        0 -> showSourceManager()
+                        1 -> showDiagnostics()
                     }
                 }
                 .setNegativeButton("关闭", null)
