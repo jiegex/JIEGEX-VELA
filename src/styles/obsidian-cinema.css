@@ -1101,3 +1101,9 @@ html.live-page #app #live-view .channel-card .favorite-toggle{display:none!impor
 }
 
 html.live-page #app #live-view #live-guide[hidden]{display:none!important}
+
+/* Hard-lock the live guide title row to the measured 44px box. */
+html.live-page #app #live-view #live-guide > .live-guide-head{
+  flex:0 0 44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;
+  box-sizing:border-box!important;margin:0 24px 8px!important;padding:0 18px 0 0!important;
+}
