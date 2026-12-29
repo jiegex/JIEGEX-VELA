@@ -12,7 +12,7 @@ test('live marker has loading and first-frame states tied to the current playbac
   assert.match(main,/if\(!playbackSession\.isCurrent\(sessionToken\)\|\|firstFrameSeen\)return/)
   assert.match(main,/playbackMarkerState='playing';render\(\)/)
   assert.match(main,/playbackMarkerState=null;render\(\)/)
-  assert.match(main,/currentPlaybackMeta=null;playbackMarkerState=null/)
+  assert.match(main,/currentPlaybackMeta=null;\$\('#live-dock-channel'\)\.textContent='';\$\('#route-bar'\)\.replaceChildren\(\);playbackMarkerState=null/)
 })
 
 test('live marker stays 18px inside the S-curve and remains distinct from gold focus',()=>{
