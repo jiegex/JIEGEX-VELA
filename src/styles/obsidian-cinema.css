@@ -769,6 +769,7 @@ html:not(.live-page) #app > #floating-dock button b{font-size:15px!important;lin
 .vela-live-channel-row .channel-play:focus-visible {
   outline:none; box-shadow:none; background:transparent; transform:none;
 }
+html.live-page #app #live-view #live-guide[hidden] { display:none!important; }
 /* Exact desktop geometry; parent and SVG must never clip the outside bloom. */
 #app #live-view, #app #live-view .live-cinema { overflow:visible!important; }
 #app #live-view #live-guide.vela-live-card {
