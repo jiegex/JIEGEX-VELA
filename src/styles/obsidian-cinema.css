@@ -1494,3 +1494,10 @@ html.vela-low-effects.live-page #app #live-view #live-guide .group-button.select
 html.vela-low-effects.live-page #app #live-view #live-guide .channel-card.is-playing-playing::after{
  box-shadow:none!important
 }
+
+
+html.live-page #app #live-view #live-guide .vela-live-channel-row .channel-logo,
+html.live-page #app #live-view #live-guide .vela-live-channel-row .channel-logo img{
+ flex:0 0 42px!important;width:42px!important;min-width:42px!important;max-width:42px!important;
+ height:42px!important;min-height:42px!important;max-height:42px!important;
+}
