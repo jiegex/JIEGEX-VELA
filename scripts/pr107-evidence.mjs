@@ -32,7 +32,8 @@ try{
  console.log('PASS screenshot 1920x1080-home.png')
  await page.locator('#go-live').click()
  await page.locator('#live-view').waitFor({state:'visible',timeout:10000})
- await page.waitForFunction(()=>document.querySelectorAll('#group-list button').length===5&&document.querySelectorAll('#channel-grid .channel-card').length>0,{timeout:30000})
+ const liveReady=await page.waitForFunction(()=>document.querySelectorAll('#group-list button').length===5&&document.querySelectorAll('#channel-grid .channel-card').length>0,{timeout:30000}).then(()=>true).catch(()=>false)
+ if(!liveReady){console.log('LIVE_NETWORK_STATUS '+JSON.stringify(networkEvidence.filter(item=>item.url.includes('velatv.jiegex.workers.dev/live.m3u')||item.url.includes('velatv.jiegex.workers.dev/sports.m3u'))));console.log('LIVE_LOAD_DIAGNOSTIC '+JSON.stringify(await page.locator('#channel-grid').innerText().catch(()=>'(missing channel grid)')));throw new Error('Production M3U feeds did not yield real channel data; refusing fixture screenshot')}
  if(await page.locator('#live-guide').evaluate(el=>el.hidden))await page.locator('#live-hotzone').click({force:true})
  await page.locator('#live-guide').waitFor({state:'visible',timeout:5000})
  await page.waitForTimeout(500)
