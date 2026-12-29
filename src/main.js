@@ -59,7 +59,7 @@ app.innerHTML = `
 <label class="search global-search">⌕ <input id="search" placeholder="全局搜索频道、影视、戏曲…" aria-label="全局搜索频道、影视和已验证戏曲内容" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="global-search-results"><kbd>/</kbd></label><section id="global-search-results" class="global-search-results" hidden aria-label="全局搜索结果" role="region"></section>
 </header>
 <main>
-<section class="hero" id="home-view"><div class="hero-backdrop"></div><div class="hero-copy"><h1>让好内容，<br><em>自然呈现。</em></h1><p class="hero-note">电影、电视剧、综艺与动漫，精选呈现。</p><button class="discover" id="go-live">▶ 立即观看精选</button></div><section class="home-featured" id="home-featured" aria-label="热门影视海报"><div class="home-featured-loading">正在精选热门影视…</div></section><div class="home-tools"><button class="glass-tool" id="home-search" aria-label="搜索">⌕</button><button class="glass-tool" id="home-settings" aria-label="设置">⚙</button></div><aside class="home-live-quick" aria-label="直播分类快切"><b>直播快切</b><button data-live-quick="央视频道">央视</button><button data-live-quick="卫视频道">卫视</button><button data-live-quick="国际频道">国际</button><button data-live-quick="体育频道">体育</button><button data-live-quick="赛事">赛事直播</button></aside></section>
+<section class="hero" id="home-view"><div class="hero-backdrop"></div><div class="home-brand-signature" aria-label="VELA — Crafted by JIEGEX"><span>VELA</span><small>— Crafted by JIEGEX</small></div><div class="hero-copy"><h1>让好内容，<br><em>自然呈现。</em></h1><p class="hero-note">电影、电视剧、综艺与动漫，精选呈现。</p><button class="discover" id="go-live">▶ 立即观看精选</button></div><section class="home-featured" id="home-featured" aria-label="热门影视海报"><div class="home-featured-loading">正在精选热门影视…</div></section><div class="home-tools"><button class="glass-tool" id="home-search" aria-label="搜索">⌕</button><button class="glass-tool" id="home-settings" aria-label="设置">⚙</button></div><aside class="home-live-quick" aria-label="直播分类快切"><b>直播快切</b><button data-live-quick="央视频道">央视</button><button data-live-quick="卫视频道">卫视</button><button data-live-quick="国际频道">国际</button><button data-live-quick="体育频道">体育</button><button data-live-quick="赛事">赛事直播</button></aside></section>
 <section class="home-resume-shelf" id="home-resume-shelf" aria-label="继续观看与最近观看" hidden></section>
 <section class="section home-spacer" id="quick-view" aria-label="VELA 主导航区域"></section>
 <section class="section live-cinema" id="live-view" hidden><button class="live-hotzone" id="live-hotzone" aria-label="打开频道节目单"></button><div class="live-empty" id="live-empty"><span>选择一个频道，开始观看</span><button class="choose-channel" id="choose-channel" type="button">选择频道</button></div><aside class="vela-live-card live-guide" id="live-guide" aria-label="电视直播频道列表" hidden>
@@ -590,7 +590,28 @@ window.addEventListener('beforeunload',()=>{if(webDavSessionToken&&window.velaWi
 $('#go-live').addEventListener('click',()=>{const first=$('#home-featured [data-home-vod]');if(first)first.click();else page('精选')})
 async function loadHomeFeaturedShelf(){
  const root=$('#home-featured');if(!root||homeFeaturedLoadPromise)return homeFeaturedLoadPromise
- homeFeaturedLoadPromise=(async()=>{try{const {loadHomeFeatured,selectHomeFeatured}=await import('./home-featured.js');const items=await loadHomeFeatured();if(currentPage!=='首页')return;homeFeaturedItems=selectHomeFeatured(items,5);root.innerHTML=homeFeaturedItems.length?homeFeaturedItems.map((item,index)=>'<button type="button" class="home-feature-card '+(index===0?'is-featured':'')+'" data-home-vod="'+index+'" aria-label="立即观看 '+escapeHtml(item.title)+'"><span class="home-feature-art '+(item.posterField==='vod_pic_slide'?'is-landscape':'is-portrait')+'"><img src="'+escapeHtml(item.poster)+'" alt="" loading="'+(index<3?'eager':'lazy')+'" decoding="async" onerror="this.closest(\'.home-feature-art\').classList.add(\'poster-failed\');this.remove()"></span><span class="home-feature-copy"><small>'+escapeHtml(item.kind)+(item.year?' · '+escapeHtml(item.year):'')+'</small><b>'+escapeHtml(item.title)+'</b><em>立即观看</em></span></button>').join(''):'<div class="home-featured-empty"><b>热门影视正在准备中</b><span>网络恢复后自动显示真实海报</span></div>';}catch(error){root.innerHTML='<div class="home-featured-empty"><b>热门影视暂不可用</b><span>可继续使用直播与影视点播</span></div>';console.warn('[VELA] Home featured posters unavailable',error)}finally{homeFeaturedLoadPromise=null}})();return homeFeaturedLoadPromise
+ homeFeaturedLoadPromise=(async()=>{try{
+  const {loadHomeFeatured,selectHomeFeatured}=await import('./home-featured.js')
+  const items=await loadHomeFeatured()
+  if(currentPage!=='首页')return
+  homeFeaturedItems=selectHomeFeatured(items,5)
+  root.innerHTML=homeFeaturedItems.length?homeFeaturedItems.map((item,index)=>'<button type="button" class="home-feature-card '+(index===0?'is-featured':'')+'" data-home-vod="'+index+'" aria-label="立即观看 '+escapeHtml(item.title)+'"><span class="home-feature-art" data-poster-state="pending"><img src="'+escapeHtml(item.poster)+'" alt="" loading="eager" decoding="async"></span><span class="home-feature-copy"><small>'+escapeHtml(item.kind)+(item.year?' · '+escapeHtml(item.year):'')+'</small><b>'+escapeHtml(item.title)+'</b><em>立即观看</em></span></button>').join(''):'<div class="home-featured-empty"><b>热门影视正在准备中</b><span>网络恢复后自动显示真实海报</span></div>'
+  const settlePoster=(img,failed=false)=>{
+   const art=img.closest('.home-feature-art');if(!art)return
+   if(failed||!img.naturalWidth||!img.naturalHeight){art.classList.add('poster-failed');art.dataset.posterState='fallback';img.remove();return}
+   art.dataset.posterState='loaded'
+   if(!art.closest('.home-feature-card')?.classList.contains('is-featured')){
+    const portrait=img.naturalWidth<img.naturalHeight
+    art.classList.toggle('is-portrait',portrait);art.classList.toggle('is-landscape',!portrait)
+    img.style.objectFit=portrait?'contain':'cover';img.style.objectPosition='center'
+   }
+  }
+  root.querySelectorAll('.home-feature-art img').forEach(img=>{
+   img.addEventListener('load',()=>settlePoster(img),{once:true})
+   img.addEventListener('error',()=>settlePoster(img,true),{once:true})
+   if(img.complete)queueMicrotask(()=>settlePoster(img,!img.naturalWidth||!img.naturalHeight))
+  })
+ }catch(error){root.innerHTML='<div class="home-featured-empty"><b>热门影视暂不可用</b><span>可继续使用直播与影视点播</span></div>';console.warn('[VELA] Home featured posters unavailable',error)}finally{homeFeaturedLoadPromise=null}})();return homeFeaturedLoadPromise
 }
 $('#home-featured').addEventListener('click',event=>{const card=event.target.closest('[data-home-vod]');if(!card)return;const item=homeFeaturedItems[Number(card.dataset.homeVod)];if(!item)return;window.velaPendingVodDetail=item;page('精选')})
 void loadHomeFeaturedShelf()
