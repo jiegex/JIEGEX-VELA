@@ -596,8 +596,11 @@ async function loadHomeFeaturedShelf(){
   if(currentPage!=='首页')return
   homeFeaturedItems=selectHomeFeatured(items,5)
   root.innerHTML=homeFeaturedItems.length?homeFeaturedItems.map((item,index)=>'<button type="button" class="home-feature-card '+(index===0?'is-featured':'')+'" data-home-vod="'+index+'" aria-label="立即观看 '+escapeHtml(item.title)+'"><span class="home-feature-art" data-poster-state="pending"><img src="'+escapeHtml(item.poster)+'" alt="" loading="eager" decoding="async"></span><span class="home-feature-copy"><small>'+escapeHtml(item.kind)+(item.year?' · '+escapeHtml(item.year):'')+'</small><b>'+escapeHtml(item.title)+'</b><em>立即观看</em></span></button>').join(''):'<div class="home-featured-empty"><b>热门影视正在准备中</b><span>网络恢复后自动显示真实海报</span></div>'
+  const posterTimers=new WeakMap()
   const settlePoster=(img,failed=false)=>{
+   const timer=posterTimers.get(img);if(timer)clearTimeout(timer)
    const art=img.closest('.home-feature-art');if(!art)return
+   art.dataset.posterUrl=img.currentSrc||img.src
    if(failed||!img.naturalWidth||!img.naturalHeight){art.classList.add('poster-failed');art.dataset.posterState='fallback';img.remove();return}
    art.dataset.posterState='loaded'
    if(!art.closest('.home-feature-card')?.classList.contains('is-featured')){
@@ -609,7 +612,8 @@ async function loadHomeFeaturedShelf(){
   root.querySelectorAll('.home-feature-art img').forEach(img=>{
    img.addEventListener('load',()=>settlePoster(img),{once:true})
    img.addEventListener('error',()=>settlePoster(img,true),{once:true})
-   if(img.complete)queueMicrotask(()=>settlePoster(img,!img.naturalWidth||!img.naturalHeight))
+   posterTimers.set(img,setTimeout(()=>settlePoster(img,true),10000))
+   if(img.complete)Promise.resolve().then(()=>settlePoster(img,!img.naturalWidth||!img.naturalHeight))
   })
  }catch(error){root.innerHTML='<div class="home-featured-empty"><b>热门影视暂不可用</b><span>可继续使用直播与影视点播</span></div>';console.warn('[VELA] Home featured posters unavailable',error)}finally{homeFeaturedLoadPromise=null}})();return homeFeaturedLoadPromise
 }
