@@ -58,7 +58,7 @@ jobs:
       - run: npm install
       - run: npm test
       - name: Build browser-only static frontend
-        run: npm run build:web
+        run: npm run build
       - name: Verify Cloudflare static asset output
         run: test -s dist/index.html
 
