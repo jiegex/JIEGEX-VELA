@@ -170,7 +170,7 @@ function isoDurationToLabel(value){
 }
 const YOUTUBE_PUBLIC_CATEGORIES={
  popular:{q:"popular science technology travel culture official",order:"viewCount",videoDuration:"medium"},
- classic:{q:"public domain classic film restored cinema archive film history",videoCategoryId:"1",videoDuration:"long",order:"viewCount"},
+ classic:{q:"public domain classic film restored cinema archive film history",videoCategoryId:"1",videoDuration:"long",videoLicense:"creativeCommon",order:"viewCount"},
  documentary:{q:"full documentary nature science history culture",videoCategoryId:"27",videoDuration:"long",order:"viewCount"},
  music:{q:"live concert full performance music festival official",videoCategoryId:"10",videoDuration:"long",order:"viewCount"}
 }
