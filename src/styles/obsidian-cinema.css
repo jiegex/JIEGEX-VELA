@@ -1197,3 +1197,44 @@ html.live-page #app #live-view #live-guide.vela-live-card .vela-live-card-conten
   flex:0 0 44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;
   box-sizing:border-box!important;margin:0 24px 8px!important;padding:0 18px 0 0!important;
 }
+
+
+/* PR #107 user-approved live-card glass edge + champagne selection treatment.
+   Visual-only: preserve the measured 461x480 card, 194px/267px columns,
+   44px title row, 22px channel typography, channel data and playback engines. */
+html.live-page #app #live-view #live-guide.vela-live-card{
+  position:fixed!important;width:461px!important;height:480px!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+  overflow:visible!important;
+}
+html.live-page #app #live-view .vela-live-card-bg{
+  position:absolute!important;inset:0!important;width:461px!important;height:480px!important;
+  display:block!important;pointer-events:none!important;z-index:0!important;overflow:visible!important;
+}
+html.live-page #app #live-view .vela-live-card-content{
+  position:relative!important;z-index:1!important;
+}
+html.live-page #app #live-view .vela-live-card-edge-glow{
+  pointer-events:none!important;
+}
+html.live-page #app #live-view .group-button.vela-live-cat-active,
+html.live-page #app #live-view .vela-live-cat-active{
+  background:rgba(227,193,125,.28)!important;
+  border:1px solid #f3dfa8!important;
+  color:#f7f4ec!important;
+  box-shadow:0 0 14px rgba(243,223,168,.28)!important;
+}
+html.live-page #app #live-view .vela-live-cat-active small{
+  color:#f7f4ec!important;
+}
+html.live-page #app #live-view #channel-grid{
+  -webkit-mask-image:linear-gradient(to bottom,#000 84%,transparent 100%)!important;
+  mask-image:linear-gradient(to bottom,#000 84%,transparent 100%)!important;
+}
+html.vela-low-effects .vela-live-card-edge-glow,
+html.vela-low-effects .vela-live-card-glow-fill{
+  display:none!important;
+}
+html.vela-low-effects.live-page #app #live-view .vela-live-cat-active{
+  box-shadow:none!important;
+}
