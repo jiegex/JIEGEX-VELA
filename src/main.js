@@ -152,6 +152,7 @@ function armPlaybackWatchdogs(video,sessionToken,mode){
   setTimeout(()=>document.documentElement.classList.remove('first-frame-confirmed'),520)
   $('#player-message').textContent='正在播放'
   $('#live-playback-dock .live-status').textContent=activePlaybackMode==='live'?'● 直播中':'● 正在播放'
+  if(currentPage==='电视直播')render()
  }
  if(typeof video.requestVideoFrameCallback==='function'){
   const onFrame=()=>{if(!playbackSession.isCurrent(sessionToken)||firstFrameSeen)return;markFirstFrame()}
