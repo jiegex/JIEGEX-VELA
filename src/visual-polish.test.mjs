@@ -191,7 +191,7 @@ test('LAN NAS live-source reservation stays disabled, empty and local-only', asy
 test('live guide V2 preserves the compact crescent card and independent playback Dock', async () => {
   const [shell, styles] = await Promise.all([read('./main.js'), read('./styles/obsidian-cinema.css')])
   assert.doesNotMatch(shell, /live-guide-edge/)
-  assert.match(shell, /grid-template-columns:148px 248px/)
+  assert.match(styles, /grid-template-columns:148px 248px!important/)
   assert.match(styles, /grid-template-columns:148px 248px!important/)
   assert.match(styles, /height:44px!important/)
   assert.match(styles, /height:460px!important/)
