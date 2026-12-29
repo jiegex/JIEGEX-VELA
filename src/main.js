@@ -281,7 +281,7 @@ document.addEventListener('keydown',event=>{
  if(active?.tagName==='INPUT'&&active.id!=='search')return
  if(active?.id==='search'){
   if(event.key==='ArrowDown'){}
-  else if(event.key==='ArrowRight'&&active.selectionStart===active.selectionEnd&&active.selectionEnd===active.value.length){}
+  else if(event.key==='ArrowRight'&&active.selectionStart===active.selectionEnd&&active.selectionEnd===active.value.length){event.preventDefault();event.stopImmediatePropagation();$('#home-settings').focus({preventScroll:true});return}
   else return
  }
  if(active?.id==='home-settings'){
