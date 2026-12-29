@@ -56,11 +56,10 @@ app.innerHTML = `
 <header class="topbar">
 <a class="brand" href="#" aria-label="VELA"><img class="brand-logo" src="./brand/vela-wordmark.webp" alt="VELA"><img class="brand-logo-ink" src="./brand/vela-wordmark.webp" alt="" aria-hidden="true"></a><span class="home-brand-signature" aria-label="Crafted by JIEGEX">— Crafted by JIEGEX</span>
 <nav class="nav">${pages.map(([p,icon],i)=>'<button class="nav-item '+(i===0?'active':'')+'" data-page="'+p+'"><span class="nav-icon" aria-hidden="true">'+icon+'</span><span>'+p+'</span></button>').join('')}</nav>
-<label class="search global-search">⌕ <input id="search" placeholder="全局搜索频道、影视、戏曲…" aria-label="全局搜索频道、影视和已验证戏曲内容" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="global-search-results"><kbd>/</kbd></label><section id="global-search-results" class="global-search-results" hidden aria-label="全局搜索结果" role="region"></section>
+<label class="search global-search">⌕ <input id="search" placeholder="让好内容，自然呈现。" aria-label="全局搜索频道、影视、戏曲" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="global-search-results"><kbd>/</kbd></label><section id="global-search-results" class="global-search-results" hidden aria-label="全局搜索结果" role="region"></section>
 </header>
 <main>
-<section class="hero" id="home-view"><div class="hero-backdrop" aria-hidden="true"><img class="home-atmosphere-image" alt=""></div><div class="home-slogan">让好内容，自然呈现。</div><div class="hero-copy"><h1>让好内容，<br><em>自然呈现。</em></h1><p class="hero-note">电影、电视剧、综艺与动漫，精选呈现。</p><button class="discover" id="go-live">▶ 立即观看精选</button></div><section class="home-featured" id="home-featured" aria-label="热门影视海报"><div class="home-featured-loading">正在精选热门影视…</div></section><div class="home-tools"><button class="glass-tool" id="home-search" aria-label="搜索">⌕</button><button class="glass-tool" id="home-settings" aria-label="设置">⚙</button></div><aside class="home-live-quick" aria-label="直播分类快切"><b>直播快切</b><button data-live-quick="央视频道">央视</button><button data-live-quick="卫视频道">卫视</button><button data-live-quick="国际频道">国际</button><button data-live-quick="体育频道">体育</button><button data-live-quick="赛事">赛事直播</button></aside></section>
-<section class="home-resume-shelf" id="home-resume-shelf" aria-label="继续观看与最近观看" hidden></section>
+<section class="hero" id="home-view"><div class="hero-backdrop" aria-hidden="true"><img class="home-atmosphere-image" alt=""></div><div class="hero-copy"><h1>让好内容，<br><em>自然呈现。</em></h1><p class="hero-note">电影、电视剧、综艺与动漫，精选呈现。</p><button class="discover" id="go-live">▶ 立即观看精选</button></div><section class="home-featured" id="home-featured" aria-label="精选影视海报"><div class="home-featured-loading">正在读取真实精选内容…</div></section><div class="home-tools"><button class="glass-tool" id="home-search" aria-label="搜索">⌕</button><button class="glass-tool" id="home-settings" aria-label="设置">⚙</button></div><aside class="home-live-quick" aria-label="直播分类快切"><b>直播快切</b><button data-live-quick="央视频道">央视频道</button><button data-live-quick="卫视频道">卫视频道</button><button data-live-quick="国际频道">国际频道</button><button data-live-quick="体育频道">体育频道</button><button data-live-quick="赛事">赛事直播</button></aside><section class="home-discovery" aria-label="按类型探索"><h2 class="home-discovery-head">按类型探索</h2><div class="home-discovery-grid"><button type="button" data-home-category="电影"><span>01</span><b>电影</b><small>进入电影片单</small></button><button type="button" data-home-category="电视剧"><span>02</span><b>电视剧</b><small>进入电视剧片单</small></button><button type="button" data-home-category="综艺"><span>03</span><b>综艺</b><small>进入综艺片单</small></button><button type="button" data-home-category="动漫"><span>04</span><b>动漫</b><small>进入动漫片单</small></button><button type="button" data-home-category="短剧"><span>05</span><b>短剧</b><small>进入短剧片单</small></button></div></section><section class="home-resume-shelf" id="home-resume-shelf" aria-label="继续观看与最近观看" hidden></section></section>
 <section class="section home-spacer" id="quick-view" aria-label="VELA 主导航区域"></section>
 <section class="section live-cinema" id="live-view" hidden><button class="live-hotzone" id="live-hotzone" aria-label="打开频道节目单"></button><div class="live-empty" id="live-empty"><span>选择一个频道，开始观看</span><button class="choose-channel" id="choose-channel" type="button">选择频道</button></div><aside class="vela-live-card live-guide" id="live-guide" aria-label="电视直播频道列表" hidden>
 <svg class="vela-live-card-bg" viewBox="0 0 396 460" width="396" height="460" aria-hidden="true">
@@ -219,6 +218,9 @@ function channelMark(name){return String(name||'TV').replace(/[^a-z0-9\u4e00-\u9
 function liveEpgProgram(channel){const candidates=[channel?.epg?.currentProgram,channel?.epg?.now?.title,channel?.currentProgram,channel?.epgProgram];for(const value of candidates){const title=typeof value==='string'?value:value&&typeof value==='object'?(value.title||value.name||''):'';if(typeof title==='string'&&title.trim())return title.trim()}return ''}
 function compareChannelNames(a,b){const parse=name=>{const m=String(name).match(/CCTV[-_ ]?(\d{1,2})(\+)?/i);return m?{n:Number(m[1]),plus:!!m[2]}:null};const x=parse(a),y=parse(b);if(x&&y)return x.n-y.n||Number(x.plus)-Number(y.plus);if(x)return -1;if(y)return 1;if(/^CGTN/i.test(a)&&!/^CGTN/i.test(b))return -1;if(/^CGTN/i.test(b)&&!/^CGTN/i.test(a))return 1;return String(a).localeCompare(String(b),'zh-CN',{numeric:true,sensitivity:'base'})}
 function showProductNotice(message){let toast=document.querySelector('.app-status-toast');if(!toast){toast=document.createElement('div');toast.className='app-status-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast)}toast.textContent=message;toast.classList.add('visible');clearTimeout(toast._hideTimer);toast._hideTimer=setTimeout(()=>toast.classList.remove('visible'),4200)}
+function syncHomeSearchPlaceholder(){const input=$('#search');if(!input)return;input.setAttribute('aria-label','全局搜索频道、影视、戏曲');input.placeholder=document.activeElement===input?'':(currentPage==='首页'?'让好内容，自然呈现。':'全局搜索频道、影视、戏曲…')}
+$('#search').addEventListener('focus',()=>{$('#search').placeholder=''})
+$('#search').addEventListener('blur',syncHomeSearchPlaceholder)
 async function page(p){
  if(p==='戏曲'){showProductNotice('戏曲专区暂未开放：秦腔、蒲剧资源正在进行来源合法性、直连与连续播放验证，不展示空壳节目。');return}
  if(p==='体育赛事')p='电视直播'
@@ -228,6 +230,8 @@ async function page(p){
  
  const liveGuideTitle=$('#live-guide .live-guide-brand b');if(liveGuideTitle)liveGuideTitle.textContent='VELA | 电视直播'
  const homeShelf=$('#home-resume-shelf');if(homeShelf&&p!=='首页'){homeShelf.hidden=true;homeShelf.innerHTML=''}
+ if(p!=='首页'&&document.activeElement===$('#search'))$('#search').blur()
+ syncHomeSearchPlaceholder()
  document.documentElement.classList.toggle('secondary-page',p!=='首页')
  document.documentElement.classList.toggle('live-page',p==='电视直播')
  document.documentElement.classList.remove('dock-idle')
@@ -262,7 +266,23 @@ async function page(p){
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)))
 document.querySelectorAll('[data-home-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.homePage)))
 document.querySelectorAll('[data-catalog-subcategory]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.catalogSubcategory)))
+document.querySelectorAll('[data-home-category]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.homeCategory)))
 document.querySelectorAll('[data-extension-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.extensionPage)))
+// TV remote spatial navigation: only visible home actions participate; one capture-phase handler owns each arrow press.
+document.addEventListener('keydown',event=>{
+ if(currentPage!=='首页'||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)||!$('#player-overlay').hidden||!$('#global-search-results').hidden)return
+ const active=document.activeElement
+ if(active?.tagName==='INPUT'&&active.id!=='search')return
+ if(active?.id==='search'&&event.key!=='ArrowDown')return
+ const selector='#search,#home-featured .home-feature-card,#home-live-quick button,.home-discovery-grid button,#home-resume-shelf:not([hidden]) button,#floating-dock button'
+ const nodes=[...document.querySelectorAll(selector)].filter(el=>!el.disabled&&!el.closest('[hidden]')&&getComputedStyle(el).display!=='none'&&el.getClientRects().length)
+ if(!nodes.includes(active))return
+ const a=active.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2
+ const dirs={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]},[dx,dy]=dirs[event.key]
+ const candidates=nodes.filter(el=>el!==active).map(el=>{const r=el.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,primary=dx?(x-ax)*dx:(y-ay)*dy,cross=dx?Math.abs(y-ay):Math.abs(x-ax);return{el,primary,cross,score:primary+cross*1.35}}).filter(v=>v.primary>8).sort((a,b)=>a.score-b.score)
+ event.preventDefault();event.stopPropagation();event.stopImmediatePropagation()
+ if(candidates[0])candidates[0].el.focus({preventScroll:true})
+},true)
 
 attachActivityListeners(document,showBrand)
 setTimeout(()=>document.documentElement.classList.add('brand-idle'),3500)
@@ -595,7 +615,7 @@ async function loadHomeFeaturedShelf(){
   const items=await loadHomeFeatured()
   if(currentPage!=='首页')return
   homeFeaturedItems=selectHomeFeatured(items,5)
-  root.innerHTML=homeFeaturedItems.length?homeFeaturedItems.map((item,index)=>'<button type="button" class="home-feature-card '+(index===0?'is-featured':'')+'" data-home-vod="'+index+'" aria-label="立即观看 '+escapeHtml(item.title)+'"><span class="home-feature-art" data-poster-state="pending"><img src="'+escapeHtml(item.poster)+'" alt="" loading="eager" decoding="async"></span><span class="home-feature-copy"><small>'+escapeHtml(item.kind)+(item.year?' · '+escapeHtml(item.year):'')+'</small><b>'+escapeHtml(item.title)+'</b><em>立即观看</em></span></button>').join(''):'<div class="home-featured-empty"><b>热门影视正在准备中</b><span>网络恢复后自动显示真实海报</span></div>'
+  root.innerHTML=homeFeaturedItems.length?homeFeaturedItems.map((item,index)=>'<button type="button" class="home-feature-card" data-home-vod="'+index+'" aria-label="查看影片详情 '+escapeHtml(item.title)+'"><span class="home-feature-art" data-poster-state="pending"><img src="'+escapeHtml(item.poster)+'" alt="" loading="eager" decoding="async"></span><span class="home-feature-copy"><small>'+escapeHtml(item.kind)+(item.year?' · '+escapeHtml(item.year):'')+'</small><b>'+escapeHtml(item.title)+'</b><em>查看详情</em></span></button>').join(''):'<div class="home-featured-empty"><b>热门影视正在准备中</b><span>网络恢复后自动显示真实海报</span></div>'
   root.classList.remove('has-posters','no-posters');root.classList.add('is-settling')
   const backdrop=root.closest('#home-view')?.querySelector('.home-atmosphere-image')
   const syncAtmosphere=()=>{
@@ -895,7 +915,7 @@ function renderHomeResumeShelf(){
  shelf.hidden=false;
  const vodCard=vod?'<button type="button" class="home-resume-card continue-card" data-home-resume="vod"><span class="resume-art">'+(vod.poster?'<img src="'+escapeHtml(vod.poster)+'" alt="">':'<i>▶</i>')+'</span><span class="resume-copy"><b>'+escapeHtml(vod.title||'继续观看')+'</b><small>'+escapeHtml(vod.episode||'上次播放')+' · '+(vod.duration?Math.min(100,Math.round(vod.position/vod.duration*100))+'%':'已开始播放')+'</small><em>继续播放 →</em></span></button>':'';
  const liveCards=live.map((record,index)=>'<button type="button" class="home-resume-card recent-live-card" data-home-resume="live" data-home-history-index="'+index+'"><span class="resume-art"><i>◉</i></span><span class="resume-copy"><b>最近常看频道</b><small>'+escapeHtml(record.title||'电视直播')+'</small><em>回到频道 →</em></span></button>').join('');
- shelf.innerHTML='<div class="home-resume-head"><div><small>VELA · 本机观看记录</small><h2>接着看 / 最近常看频道</h2></div><span>仅显示本机真实播放记录，无记录时不展示</span></div><div class="home-resume-cards">'+vodCard+liveCards+'</div>';
+ shelf.innerHTML='<div class="home-resume-head"><b>继续观看</b></div><div class="home-resume-cards">'+vodCard+liveCards+'</div>';
  shelf.querySelectorAll('[data-home-resume]').forEach(button=>button.addEventListener('click',()=>{
   if(button.dataset.homeResume==='live'){const record=live[Number(button.dataset.homeHistoryIndex)];if(record){page('电视直播');play(record.url,record.title,[record.url],'live')}return}
   if(!vod)return;
