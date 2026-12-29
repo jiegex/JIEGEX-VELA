@@ -305,31 +305,34 @@ async function groupsForSource(source) {
 /** Search real enabled VOD sources across all VOD categories; no synthetic rows are created. */
 export async function searchVodCatalog(query) {
   const needle=String(query||'').trim().toLocaleLowerCase()
-  if(!needle)return {items:[],failures:0,groups:0}
+  if(!needle)return {items:[],operaItems:[],failures:0,groups:0}
   const sources=[...new Map([...BUILTIN_DEFAULT_SOURCES,...BUILTIN_BROWSE_SOURCES,...readSources()]
     .filter(source=>source&&['cms','m3u','xtream','uz','cms-file'].includes(source.type))
     .filter(source=>!source.boardExplicit||['影视点播','短剧'].includes(source.board))
     .map(source=>[source.id||source.api||source.url||JSON.stringify(source),source])).values()]
   const loaded=await Promise.allSettled(sources.map(groupsForSource))
   const groups=loaded.flatMap(result=>result.status==='fulfilled'?result.value:[])
-  const candidateGroups=groups.filter(group=>group.board==='影视点播'||group.board==='短剧')
-  const results=await mapLimit(candidateGroups,4,async group=>{
-    const rows=await group.loader()
-    return rows.filter(item=>{
-      if(!httpUrl(item.poster)||!String(item.title||'').trim())return false
-      return [item.title,item.year,item.group,item.source,item.description,item.director,item.actors].join(' ').toLocaleLowerCase().includes(needle)
-    }).map(item=>({...item,source:item.source||group.sourceName,group:item.group||group.name}))
+    .filter(group=>group.board==='影视点播'||group.board==='短剧')
+  const scanned=await mapLimit(groups,4,async group=>({group,items:await group.loader()}))
+  const matches=[],operaMatches=[]
+  scanned.filter(Boolean).forEach(({group,items})=>{
+    const isOpera=/戏曲|戏剧|京剧|豫剧|昆曲|越剧|黄梅戏|粤剧|评剧/.test(group.name)
+    for(const item of items){
+      if(!httpUrl(item.poster)||!String(item.title||'').trim())continue
+      if(![item.title,item.year,item.group,item.source,item.description,item.director,item.actors].join(' ').toLocaleLowerCase().includes(needle))continue
+      const row={...item,source:item.source||group.sourceName,group:item.group||group.name}
+      if(isOpera){if(item.firstFrameStatus==='verified'||item.grade==='A')operaMatches.push(row)}
+      else matches.push(row)
+    }
   })
-  const items=mergeDuplicateVodItems(results.flat())
-  const operaGroups=groups.filter(group=>/戏曲|戏剧|京剧|豫剧|昆曲|越剧|黄梅戏|粤剧|评剧/.test(group.name))
-  const operaResults=await mapLimit(operaGroups,2,async group=>{
-    const rows=await group.loader()
-    return rows.filter(item=>item.firstFrameStatus==='verified'||item.grade==='A')
-      .filter(item=>[item.title,item.year,item.group,item.source].join(' ').toLocaleLowerCase().includes(needle))
-      .map(item=>({...item,source:item.source||group.sourceName,group:item.group||group.name}))
-  })
-  return {items,operaItems:mergeDuplicateVodItems(operaResults.flat()),failures:loaded.filter(result=>result.status==='rejected').length,groups:candidateGroups.length}
+  return {
+    items:mergeDuplicateVodItems(matches),
+    operaItems:mergeDuplicateVodItems(operaMatches),
+    failures:loaded.filter(result=>result.status==='rejected').length,
+    groups:groups.length
+  }
 }
+
 async function mapLimit(items,limit,mapper) {
   const output=new Array(items.length);let next=0
   const workers=Array.from({length:Math.min(limit,items.length)},async()=>{
