@@ -54,3 +54,5 @@ jobs:
             artifacts/pr107-evidence/
           if-no-files-found: warn
           retention-days: 30
+
+# visual-only rerun marker: final hero and cloud glass correction
