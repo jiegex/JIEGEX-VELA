@@ -135,7 +135,7 @@ jobs:
             echo "$VERIFY_OUTPUT"
             echo "$VERIFY_OUTPUT" | grep -q 'Verified using v1 scheme (JAR signing): true'
             echo "$VERIFY_OUTPUT" | grep -q 'Verified using v2 scheme (APK Signature Scheme v2): true'
-            echo "$VERIFY_OUTPUT" | grep -q 'Signer #1 certificate'
+            echo "$VERIFY_OUTPUT" | grep -q 'V2 Signer: certificate DN:'
           done
           APK_COUNT=$(find "$APK_DIR" -type f -name '*.apk' | wc -l)
           test "$APK_COUNT" -ge 3
