@@ -14,7 +14,7 @@ const browser=await chromium.launch({headless:true})
 try{
  const page=await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:1})
  await page.route('http://127.0.0.1:4175/vod-source/**',async route=>{try{const target=new URL(route.request().url());target.protocol='https:';target.host='vela.jiegex.workers.dev';target.port='';const response=await route.fetch({url:target.href,timeout:20000});return await route.fulfill({response})}catch{try{await route.abort('failed')}catch{}}})
- const pageErrors=[];const networkEvidence=[];const failedNetwork=[];const posterStarted=new Map()
+ const pageErrors=[];const networkEvidence=[];const failedNetwork=[];const posterStarted=new Map();const posterResponses=new Map()
  page.on('request',request=>{if(request.resourceType()==='image')posterStarted.set(request.url(),Date.now())})
  page.on('requestfailed',request=>{if(request.url().includes('/vod-source/')||(request.resourceType()==='image'&&!/\/logos\//.test(request.url())))failedNetwork.push({url:request.url(),error:request.failure()?.errorText||'request failed'})})
  page.on('pageerror',error=>pageErrors.push(error.message))
@@ -22,6 +22,7 @@ try{
   const url=response.url()
   if(response.request().resourceType()==='image'||url.includes('velatv.jiegex.workers.dev/live.m3u')||url.includes('velatv.jiegex.workers.dev/sports.m3u')||url.includes('/vod-source/')){
    const item={url:url.includes('/vod-source/')?new URL(url).pathname+new URL(url).search:url,status:response.status(),contentType:response.headers()['content-type']||'',loadMs:posterStarted.has(url)?Date.now()-posterStarted.get(url):null}
+   if(response.request().resourceType()==='image')posterResponses.set(url,item)
    if(url.includes('/vod-source/')){
     try{const body=await response.json();const rows=Array.isArray(body?.list)?body.list:Array.isArray(body?.data?.list)?body.data.list:Array.isArray(body?.data)?body.data:Array.isArray(body)?body:[];item.rowKeys=Object.keys(rows[0]||{});item.posterFields=['vod_pic','pic','poster','cover','vod_pic_thumb','vod_pic_url','vod_image','image','cover_url','stream_icon','movie_image'].filter(k=>rows.some(row=>row?.[k]))}catch{}
    }
@@ -32,7 +33,6 @@ try{
  await page.goto('http://127.0.0.1:4175',{waitUntil:'domcontentloaded'})
  await page.locator('#go-live').waitFor({state:'attached',timeout:10000}).catch(()=>{throw new Error('VELA app did not mount. pageErrors='+JSON.stringify(pageErrors)+' appHTML='+JSON.stringify((page.locator('#app').count()? 'present':'missing')))})
  await page.waitForFunction(()=>document.querySelectorAll('#home-featured .home-feature-card').length>0||!!document.querySelector('#home-featured .home-featured-empty'),{timeout:30000})
- const posterResponses=new Map(networkEvidence.filter(item=>item.contentType!==undefined).map(item=>[item.url,item]))
  const posterFailures=new Map(failedNetwork.filter(item=>item.url).map(item=>[item.url,item.error]))
  await page.waitForFunction(()=>{const arts=[...document.querySelectorAll('#home-featured .home-feature-art')];return arts.length===5&&arts.every(art=>['loaded','fallback'].includes(art.dataset.posterState))},{timeout:12000}).catch(()=>{})
  await page.locator('#home-featured').evaluate(root=>root.querySelectorAll('.home-feature-art').forEach(art=>{if(!['loaded','fallback'].includes(art.dataset.posterState)){art.classList.add('poster-failed');art.dataset.posterState='fallback';art.querySelector('img')?.remove()}}))
