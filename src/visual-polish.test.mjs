@@ -197,7 +197,7 @@ test('live guide V2 preserves the compact crescent card and independent playback
   assert.match(styles, /height:460px!important/)
   assert.match(styles, /\.vela-live-channel-row \{/)
   assert.match(styles, /\.vela-live-active-dot\.is-playing/)
-  assert.match(styles, /html:not\(\.live-page\) #app > #floating-dock\{width:min\(820px/)
+  assert.ok(styles.includes('html:not(.live-page) #app > #floating-dock{') && styles.includes('width:min(820px,calc(100vw - 64px))'))
   assert.match(styles, /html\.live-page\.live-playback #app > #live-playback-dock/)
   assert.match(shell, /id="choose-other-channel" type="button" aria-expanded="false">收起选台/)
 });
