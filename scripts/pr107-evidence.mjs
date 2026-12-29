@@ -87,7 +87,7 @@ try{
  console.log('LIVE_INTERIOR_AUDIT '+JSON.stringify(interiorAudit))
  console.log('LIVE_CARD '+JSON.stringify(cardMetrics)+' LIVE_LIST '+JSON.stringify(listMetrics)+' GROUP_FONT '+groupFont+' EDGE_AUDIT '+JSON.stringify(edge)+' LIVE_GROUPS '+JSON.stringify(groups.split('\n').filter(Boolean))+' LIVE_LAYOUT_COLUMNS '+layoutCols+' CHANNEL_GRID_COLUMNS '+gridCols)
  const markerCard=page.locator('#channel-grid .channel-card').first()
- await markerCard.evaluate(el=>{el.classList.add('is-playing','is-playing-loading');el.dataset.playbackState='loading';let dot=el.querySelector('.vela-live-active-dot');if(!dot){dot=document.createElement('span');dot.className='vela-live-active-dot';el.append(dot)}else{dot.className='vela-live-active-dot'}}})
+ await markerCard.evaluate(el=>{el.classList.add('is-playing','is-playing-loading');el.dataset.playbackState='loading';let dot=el.querySelector('.vela-live-active-dot');if(!dot){dot=document.createElement('span');dot.className='vela-live-active-dot';el.append(dot)}else{dot.className='vela-live-active-dot'}})
  const loadingMarker=await markerCard.locator('.vela-live-active-dot').evaluate(el=>({right:getComputedStyle(el).right,opacity:getComputedStyle(el).opacity,background:getComputedStyle(el).backgroundColor}))
  assert.equal(loadingMarker.right,'12px','V2 red marker must stay inset within the row')
  assert.ok(loadingMarker.background.includes('0.58'),'Selected/loading marker must remain dim: '+JSON.stringify(loadingMarker))
@@ -99,7 +99,7 @@ try{
  await markerCard.locator('.channel-play').focus()
  console.log('LIVE_MARKER_STATE_AUDIT '+JSON.stringify({loadingMarker,playingMarker}))
  await page.screenshot({path:out+'/1920x1080-live-card-v2-clean.png',fullPage:false})
- console.log('PASS screenshot 1920x1080-live-two-column.png')
+ console.log('PASS screenshot 1920x1080-live-card-v2-clean.png')
 
  const liveNetwork=networkEvidence.filter(item=>item.url.includes('velatv.jiegex.workers.dev/live.m3u')||item.url.includes('velatv.jiegex.workers.dev/sports.m3u'))
  console.log('LIVE_NETWORK_STATUS '+JSON.stringify(liveNetwork))
