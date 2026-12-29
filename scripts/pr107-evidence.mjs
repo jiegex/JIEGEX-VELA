@@ -36,7 +36,7 @@ try{
  const finalHomePosterAudit=await page.locator('#home-featured').evaluate(el=>({cards:el.querySelectorAll('.home-feature-card').length,titles:[...el.querySelectorAll('.home-feature-copy b')].map(node=>node.textContent.trim()),images:[...el.querySelectorAll('.home-feature-art img')].map(img=>({src:img.currentSrc||img.src,loaded:img.complete&&img.naturalWidth>0,naturalWidth:img.naturalWidth})),fallback:!!el.querySelector('.home-featured-empty')}))
  assert.ok(finalHomePosterAudit.cards>0,'Homepage must render real CMS rows; audit='+JSON.stringify(finalHomePosterAudit))
  assert.ok(finalHomePosterAudit.titles.length>0&&finalHomePosterAudit.titles.every(Boolean),'Featured cards must carry real titles')
- assert.ok(finalHomePosterAudit.images.every(image=>/^https?:\\/\\//i.test(image.src)),'Featured image URLs must be real HTTP(S) poster URLs')
+ assert.ok(finalHomePosterAudit.images.every(image=>/^https?:\/\//i.test(image.src)),'Featured image URLs must be real HTTP(S) poster URLs')
  console.log('HOME_FEATURED_AUDIT '+JSON.stringify(finalHomePosterAudit))
  await page.screenshot({path:out+'/1920x1080-home-featured-posters.png',fullPage:false})
  console.log('PASS screenshot 1920x1080-home-featured-posters.png')
