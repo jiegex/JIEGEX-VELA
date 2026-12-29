@@ -30,7 +30,7 @@ const pages = [
   { name: 'vod', nav: '影视点播' },
   { name: 'shortdrama', nav: '短剧' },
   { name: 'youtube', nav: 'YouTube' },
-  { name: 'cloud', nav: '家庭云港' },
+  { name: 'cloud', nav: '云盘' },
   { name: 'ktv', nav: 'KTV' },
 ]
 const failures = []
@@ -65,11 +65,19 @@ try {
     assert.ok(await page.locator('#home-resume-shelf').isVisible(), 'Home-only recent viewing shelf should appear when local history exists')
     if(viewport.width<=620){const shelfCard=await page.locator('#home-resume-shelf .home-resume-card').first().boundingBox();const homeDock=await page.locator('#floating-dock').boundingBox();assert.ok(shelfCard&&homeDock&&shelfCard.y+shelfCard.height<=homeDock.y+1,`Mobile home Dock must not cover the recent-viewing card: ${JSON.stringify({shelfCard,homeDock})}`)}
     const dockLabels=await page.locator('.floating-dock button b').allTextContents()
-    assert.deepEqual(dockLabels,['电视直播','影视点播','家庭云港','短剧','YouTube','KTV'],'Primary Dock must expose the six approved destinations')
-    assert.equal(await page.locator('#floating-dock button').count(),6,'Home Dock must contain exactly six destinations')
+    assert.deepEqual(dockLabels,['电视直播','影视点播','戏曲','YouTube','KTV'],'Primary Dock must expose the five approved destinations')
+    assert.equal(await page.locator('#floating-dock button').count(),5,'Home Dock must contain exactly five destinations')
+    assert.equal(await page.locator('.floating-dock [data-home-page="云盘"]').count(),0,'Cloud storage must not be a Dock destination')
+    assert.equal(await page.locator('[data-catalog-subcategory="电影解说"]').count(),1,'Film explainers must be a VOD subcategory')
     await page.screenshot({ path: `${output}/${viewport.name}-home.png`, fullPage: true })
     await page.locator('#home-settings').click()
     assert.ok(await page.locator('#more-view').isVisible(), 'Settings icon must open the settings hub')
+    assert.equal(await page.locator('#more-view h2').innerText(),'设置','Top-right settings entry must be named 设置')
+    assert.equal(await page.locator('#more-view .settings-hub-title').filter({hasText:'我的资源'}).count(),1,'Settings must contain a 我的资源 section')
+    assert.equal(await page.locator('#more-view [data-home-page="云盘"]').count(),1,'Cloud must be a direct child of Settings → 我的资源')
+    await page.locator('.floating-dock [data-home-page="戏曲"]').click()
+    assert.equal(await page.locator('#opera-view').count(),0,'No placeholder opera page may be created before verified sources exist')
+    assert.ok((await page.locator('.app-status-toast').innerText()).includes('秦腔、蒲剧'),'Opera Dock must explain the verified-resource gate without fake content')
     const lanSourceSlot=page.locator('#lan-live-source-reservation')
     assert.ok(await lanSourceSlot.isVisible(), 'Settings must expose the reserved LAN NAS live-source slot')
     assert.equal(await lanSourceSlot.getAttribute('data-enabled'),'false','LAN NAS live-source config must remain disabled by default')
@@ -87,13 +95,13 @@ try {
     await page.reload({waitUntil:'domcontentloaded'})
     await page.waitForTimeout(300)
     for (const target of pages.slice(1)) {
-      if(target.name==='shortdrama'){
+      if(target.name==='cloud'){
+        await page.locator('#home-settings').evaluate(el=>el.click())
+        await page.locator('#more-view [data-home-page="云盘"]').evaluate(el=>el.click())
+      }
+      else if(target.name==='shortdrama'){
         await page.locator('.floating-dock [data-home-page="影视点播"]').evaluate(el=>el.click())
         await page.locator('[data-catalog-subcategory="短剧"]').click()
-      }
-      else if(target.name==='youtube'||target.name==='ktv'){
-        await page.locator('#home-settings').evaluate(el=>el.click())
-        await page.locator(`[data-extension-page="${target.nav}"]`).evaluate(el=>el.click())
       }
       else await page.locator(`.floating-dock [data-home-page="${target.nav}"]`).evaluate(el=>el.click())
       await page.waitForTimeout(350)
@@ -104,6 +112,17 @@ try {
       assert.deepEqual(visibleHidden,[],'Elements carrying the hidden attribute must not remain visible')
       if (target.name === 'live') {
         await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
+        await page.locator('html').evaluate(el=>el.classList.remove('player-chrome-hidden'))
+        await page.locator('#playback-settings-button').evaluate(el=>el.click())
+        assert.ok(await page.locator('#playback-settings-panel').isVisible(),'Playback settings panel must open from the player')
+        assert.deepEqual(await page.locator('#playback-aspect-mode option').allTextContents(),['原始比例','适应屏幕','铺满屏幕','拉伸画面'],'All four aspect-ratio modes must be available')
+        assert.equal(await page.locator('#playback-decoder-mode').inputValue(),'auto','Browser decoder mode must remain automatic')
+        assert.equal(await page.locator('#playback-decoder-mode option[value="hardware"]').isDisabled(),true,'Browser UI must not falsely claim hardware decoder control')
+        await page.locator('#playback-aspect-mode').selectOption('fill')
+        assert.equal(await page.locator('#video').getAttribute('data-aspect-ratio'),'fill','Aspect ratio selection must apply to the active video element')
+        await page.locator('#playback-aspect-mode').press('Escape')
+        assert.equal(await page.locator('#playback-settings-panel').isVisible(),false,'Escape / remote Back must close playback settings')
+
         assert.equal(await page.locator('#live-dock-channel').innerText(),'CCTV-1','Remembered live channel should auto-resume')
         assert.equal(await page.locator('#live-guide').isVisible(),false,'Auto-start must settle into immersive playback with the guide tucked away')
         const playerBox=await page.locator('#player-overlay .player-window').boundingBox()
@@ -203,7 +222,8 @@ try {
         await page.locator('#floating-dock').waitFor({state:'visible',timeout:2000})
         await page.locator('.floating-dock [data-home-page="影视点播"]').evaluate(el=>el.click())
         await assertPlayerExited('Switching to VOD')
-        await page.locator('.floating-dock [data-home-page="家庭云港"]').evaluate(el=>el.click())
+        await page.locator('#home-settings').evaluate(el=>el.click())
+        await page.locator('#more-view [data-home-page="云盘"]').evaluate(el=>el.click())
         await assertPlayerExited('Switching to cloud')
         await page.locator('.floating-dock [data-home-page="电视直播"]').evaluate(el=>el.click())
         await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
@@ -223,14 +243,14 @@ try {
         const browseDockState=await page.locator('#floating-dock').evaluate(el=>({hidden:el.hidden,display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility,opacity:getComputedStyle(el).opacity,htmlClasses:[...document.documentElement.classList],parentId:el.parentElement?.id,parentDisplay:getComputedStyle(el.parentElement).display}))
         assert.ok(browseDock&&await page.locator('#floating-dock').isVisible()&&browseDock.width<=Math.min(600,viewport.width-16),`The compact primary Dock must stay visible while browsing live channels: ${JSON.stringify({browseDock,visible:await page.locator('#floating-dock').isVisible(),browseDockState,viewport})}`)
         const browseGuide=await page.locator('#live-guide').boundingBox()
-        if(viewport.width>=900)assert.ok(browseGuide&&Math.abs(browseDock.x-browseGuide.x)<=3&&Math.abs(browseDock.width-browseGuide.width)<=8,'Six-item primary Dock must align to the same left edge and width as the live guide: '+JSON.stringify({guide:browseGuide,dock:browseDock}))
+        if(viewport.width>=900)assert.ok(browseGuide&&Math.abs(browseDock.x-browseGuide.x)<=3&&Math.abs(browseDock.width-browseGuide.width)<=8,'Five-item primary Dock must align to the same left edge and width as the live guide: '+JSON.stringify({guide:browseGuide,dock:browseDock}))
         const browseDockOverflow=await page.locator('#floating-dock').evaluate(el=>el.scrollWidth>el.clientWidth)
         assert.equal(browseDockOverflow,false,'The live browsing Dock must not scroll horizontally')
         await page.screenshot({path:`${output}/${viewport.name}-live-browse.png`,fullPage:true})
       }
       if (target.name === 'shortdrama') {
         await page.locator('#catalog-view').waitFor({state:'visible',timeout:5000})
-        assert.equal(await page.locator('#catalog-title').innerText(),'短剧','Short-drama Dock entry must open the short-drama catalog')
+        assert.equal(await page.locator('#catalog-title').innerText(),'短剧','Short drama VOD subcategory must open the short-drama catalog')
         await page.screenshot({path:`${output}/${viewport.name}-shortdrama.png`,fullPage:true})
       }
       if (target.name === 'youtube') {

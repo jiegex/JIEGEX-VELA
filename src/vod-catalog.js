@@ -625,7 +625,7 @@ export function mountVodCatalog(category,root) {
     if(notice&&compatibilityNotices.length){notice.textContent=[...new Set(compatibilityNotices)].join('；');notice.hidden=false}
     else if(notice){notice.textContent='';notice.hidden=true}
     if(category==='戏曲')groups=groups.filter(group=>/戏曲|戏剧|京剧|豫剧|昆曲|越剧|黄梅戏|粤剧|评剧/.test(group.name))
-    const categoryPattern=({电影:/电影/,电视剧:/电视剧|剧集|连续剧/,综艺:/综艺/,动漫:/动漫|动画/,短剧:/短剧|微短剧/})[category]
+    const categoryPattern=({电影:/电影(?!解说)/,电视剧:/电视剧|剧集|连续剧/,综艺:/综艺/,动漫:/动漫|动画/,短剧:/短剧|微短剧/,电影解说:/电影解说|解说/})[category]
     if(categoryPattern)groups=groups.filter(group=>categoryPattern.test(group.name))
     const merged=new Map()
     groups.forEach(group=>{

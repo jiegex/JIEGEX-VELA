@@ -93,6 +93,10 @@ class MainActivity : Activity() {
     private var engineeringUnlockLastAtMs = 0L
     private var liveBrowserPanel: View? = null
     private var activeVideoDecoderName = "未知"
+    private var decoderMode = DecoderMode.AUTO
+    private var aspectRatioMode = AspectRatioMode.FIT
+    private var videoWidthPx = 0
+    private var videoHeightPx = 0
     private var bandwidthMeter: DefaultBandwidthMeter? = null
     private var mpvFallbackView: MpvFallbackView? = null
     private var usingMpvFallback = false
@@ -178,6 +182,8 @@ class MainActivity : Activity() {
         val settings = getSharedPreferences("vela_settings", MODE_PRIVATE)
         NetworkCompat.install(this, settings.getBoolean("legacy_tls", true))
         useTextureView = settings.getBoolean("texture_view", false)
+        decoderMode = DecoderMode.fromStored(settings.getString("decoder_mode", "auto"))
+        aspectRatioMode = AspectRatioMode.fromStored(settings.getString("aspect_ratio_mode", "fit"))
         window.statusBarColor = Color.rgb(238, 245, 246)
         window.navigationBarColor = Color.rgb(238, 245, 246)
         buildConsumerScreen()
@@ -327,7 +333,7 @@ class MainActivity : Activity() {
         }
         panel.addView(status)
 
-        videoContainer = FrameLayout(this).apply { setBackgroundColor(Color.BLACK); isFocusable = true; isFocusableInTouchMode = true }
+        videoContainer = FrameLayout(this).apply { setBackgroundColor(Color.BLACK); isFocusable = true; isFocusableInTouchMode = true; addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyAspectRatioToOutput() } }
         attachVideoOutput(null)
         val screen = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -342,7 +348,7 @@ class MainActivity : Activity() {
             addView(label("VELA  ·  为大屏而生", 20, Color.rgb(30, 52, 62)).apply {
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
             })
-            addView(label("电视直播 · 影视点播 · 短剧 · YouTube · 云盘 · KTV", 15, Color.rgb(89, 112, 119)).apply {
+            addView(label("电视直播 · 影视点播 · 戏曲 · YouTube · KTV", 15, Color.rgb(89, 112, 119)).apply {
                 setPadding(0, dp(7), 0, 0)
             })
         }
@@ -460,7 +466,7 @@ class MainActivity : Activity() {
         })
         header.addView(Button(this).apply {
             text = "⋯"
-             contentDescription = "更多 / 扩展"
+             contentDescription = "设置"
             isAllCaps = false
             textSize = 24f
             setTextColor(Color.WHITE)
@@ -501,9 +507,10 @@ class MainActivity : Activity() {
             })
         }
          dockItem("电视直播") { showLiveDrawer() }
-         dockItem("体育赛事") { showLiveDrawer("⚽ 赛事直播") }
          dockItem("影视点播") { showCmsSourcePicker("电影") }
-         dockItem("家庭云港") { showSourceManager() }
+         dockItem("戏曲") { Toast.makeText(this, "戏曲专区暂未开放：秦腔、蒲剧资源仍在进行来源合法性、直连与连续播放验证，不展示空壳内容。", Toast.LENGTH_LONG).show() }
+         dockItem("YouTube") { showYouTubeHub() }
+         dockItem("KTV") { Toast.makeText(this, "KTV 曲库与点歌能力仍在接入，当前不展示虚构曲库。", Toast.LENGTH_LONG).show() }
         shellDock = dock
         shell.addView(dock, LinearLayout.LayoutParams.MATCH_PARENT, dp(68))
         setContentView(shell)
@@ -639,6 +646,12 @@ class MainActivity : Activity() {
             }
         })
         exo.addListener(object : Player.Listener {
+            override fun onVideoSizeChanged(videoSize: androidx.media3.common.VideoSize) {
+                videoWidthPx = videoSize.width
+                videoHeightPx = videoSize.height
+                applyAspectRatioToOutput()
+            }
+
             override fun onRenderedFirstFrame() {
                 if (generation != sessionGeneration || activeSessionId == null) return
                 firstFrameRendered = true
@@ -734,6 +747,14 @@ class MainActivity : Activity() {
         updatePlaybackState(if (activeRouteIdentity?.role == RouteRole.BACKUP) PlaybackUiState.SWITCHING else PlaybackUiState.CONNECTING)
         updateStatus(playbackRequestLabel?.let { "正在连接播放：$it · ${activeRouteRoleLabel()} ${routeIndex + 1}/${routes.size}" }
             ?: "正在准备${activeRouteRoleLabel()} ${routeIndex + 1}/${routes.size} …")
+        if (decoderMode == DecoderMode.SOFTWARE) {
+            if (NetworkCompat.isWebDavSource(routeInfo?.sourceId ?: currentSourceId)) {
+                updateStatus("当前 WebDAV 来源受安全网络策略保护，本次会话使用 Media3；软件解码设置保留。")
+            } else {
+                startMpvFallback(generation, "当前解码设置为软件解码")
+                return
+            }
+        }
         val exo = player ?: return
         exo.stop()
         exo.clearMediaItems()
@@ -788,6 +809,7 @@ class MainActivity : Activity() {
         // the previous Media3 or libmpv route's rendered-frame state.
         firstFrameRendered = false
         usingMpvFallback = true
+        activeVideoDecoderName = "libmpv · 软件解码"
         activeRouteIdentity = buildActiveRouteIdentity(routeMetadata, routeIndex, PlaybackEngineKind.LIBMPV, primaryRouteIdentityKey)
         diagnostics.log(activeSessionId!!, "MPV_FALLBACK_START", reason + "; role=${activeRouteIdentity?.role}; engine=LIBMPV")
         player?.let { exo ->
@@ -838,6 +860,7 @@ class MainActivity : Activity() {
         mpvFallbackView = fallback
         videoContainer.addView(fallback, FrameLayout.LayoutParams(
             FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+        applyAspectRatioToOutput()
         attachPlaybackOverlays()
         try {
             fallback.initialize()
@@ -1118,6 +1141,8 @@ class MainActivity : Activity() {
             items += "设为片头结束点"; actions += { setCurrentIntroMarker() }
             items += "设为片尾开始点"; actions += { setCurrentOutroMarker() }
         }
+        items += "解码方式 · ${decoderMode.label}"; actions += { showDecoderModePicker() }
+        items += "画面比例 · ${aspectRatioMode.label}"; actions += { showAspectRatioPicker() }
         items += "字幕 / 音轨设置"; actions += { showTrackPicker() }
         items += if (danmakuEnabled) "关闭弹幕" else "开启弹幕"; actions += { toggleDanmaku() }
         items += "弹幕透明度 +"; actions += { setDanmakuAlpha(danmakuAlpha + 0.1f) }
@@ -1128,6 +1153,136 @@ class MainActivity : Activity() {
             .setItems(items.toTypedArray()) { _, which -> actions[which].invoke() }
             .setNegativeButton("关闭", null)
             .show().also { styleDialog(it) }
+    }
+
+    private fun showDecoderModePicker() {
+        if (activeSessionId == null) return
+        val modes = DecoderMode.values()
+        val labels = modes.map { mode ->
+            when (mode) {
+                DecoderMode.AUTO -> "自动（Media3 优先，异常时按现有策略回退）"
+                DecoderMode.HARDWARE -> "硬件解码（Media3 / 设备硬件解码优先，异常允许软解回退）"
+                DecoderMode.SOFTWARE -> "软件解码（现有 libmpv 软件解码路径）"
+            }
+        }.toTypedArray()
+        AlertDialog.Builder(this).setTitle("解码方式")
+            .setSingleChoiceItems(labels, modes.indexOf(decoderMode)) { dialog, which ->
+                val selected = modes.getOrNull(which) ?: return@setSingleChoiceItems
+                val sourceId = routeMetadata.getOrNull(routeIndex)?.sourceId ?: currentSourceId
+                if (selected == DecoderMode.SOFTWARE && NetworkCompat.isWebDavSource(sourceId)) {
+                    Toast.makeText(this, "当前 WebDAV 会话只允许受控 Media3 网络链路，不能切换到 libmpv。", Toast.LENGTH_LONG).show()
+                    return@setSingleChoiceItems
+                }
+                val position = if (usingMpvFallback) mpvFallbackView?.currentPositionMs() ?: 0L
+                    else player?.currentPosition?.coerceAtLeast(0L) ?: 0L
+                decoderMode = selected
+                getSharedPreferences("vela_settings", MODE_PRIVATE).edit().putString("decoder_mode", selected.storedValue).apply()
+                dialog.dismiss()
+                if (selected == DecoderMode.SOFTWARE) {
+                    if (!usingMpvFallback) {
+                        pendingResumePositionMs = position
+                        startMpvFallback(sessionGeneration, "用户选择软件解码")
+                    }
+                } else {
+                    pendingResumePositionMs = position
+                    if (usingMpvFallback) stopMpvFallback()
+                    startRoute(sessionGeneration)
+                }
+                Toast.makeText(this, "解码方式：${selected.label}", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("返回", null)
+            .show().also { styleDialog(it) }
+    }
+
+    private fun showAspectRatioPicker() {
+        val modes = AspectRatioMode.values()
+        AlertDialog.Builder(this).setTitle("画面比例")
+            .setSingleChoiceItems(modes.map { it.label }.toTypedArray(), modes.indexOf(aspectRatioMode)) { dialog, which ->
+                val selected = modes.getOrNull(which) ?: return@setSingleChoiceItems
+                aspectRatioMode = selected
+                getSharedPreferences("vela_settings", MODE_PRIVATE).edit().putString("aspect_ratio_mode", selected.storedValue).apply()
+                val requiresTexture = useTextureView || selected == AspectRatioMode.STRETCH
+                val currentlyTexture = textureView?.parent === videoContainer
+                if (!usingMpvFallback && player != null && requiresTexture != currentlyTexture) {
+                    reattachVideoSurface(requiresTexture)
+                } else {
+                    applyAspectRatioToOutput()
+                }
+                dialog.dismiss()
+                Toast.makeText(this, "画面比例：${selected.label}", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton("返回", null)
+            .show().also { styleDialog(it) }
+    }
+
+    private fun reattachVideoSurface(useTexture: Boolean) {
+        val oldOutput = if (useTexture) {
+            if (::surface.isInitialized && surface.parent === videoContainer) surface else null
+        } else {
+            textureView?.takeIf { it.parent === videoContainer }
+        }
+        if (oldOutput != null) videoContainer.removeView(oldOutput)
+        if (useTexture) {
+            textureView = TextureView(this).apply { isFocusable = false }
+            videoContainer.addView(textureView, 0, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            player?.setVideoTextureView(textureView)
+        } else {
+            textureView = null
+            surface = SurfaceView(this).apply {
+                setBackgroundColor(Color.TRANSPARENT)
+                isFocusable = false
+                setZOrderOnTop(false)
+                setZOrderMediaOverlay(false)
+            }
+            videoContainer.addView(surface, 0, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            player?.setVideoSurfaceView(surface)
+        }
+        applyAspectRatioToOutput()
+    }
+
+    private fun applyAspectRatioToOutput() {
+        if (!::videoContainer.isInitialized) return
+        val viewportWidth = videoContainer.width
+        val viewportHeight = videoContainer.height
+        if (viewportWidth <= 0 || viewportHeight <= 0) return
+        val ratioWidth = videoWidthPx.takeIf { it > 0 } ?: viewportWidth
+        val ratioHeight = videoHeightPx.takeIf { it > 0 } ?: viewportHeight
+        val sourceRatio = ratioWidth.toFloat() / ratioHeight.toFloat()
+        val viewportRatio = viewportWidth.toFloat() / viewportHeight.toFloat()
+        val bounds = when (aspectRatioMode) {
+            AspectRatioMode.ORIGINAL -> {
+                val scale = minOf(1f, viewportWidth.toFloat() / ratioWidth, viewportHeight.toFloat() / ratioHeight)
+                (ratioWidth * scale).toInt() to (ratioHeight * scale).toInt()
+            }
+            AspectRatioMode.FIT -> if (sourceRatio > viewportRatio) {
+                viewportWidth to (viewportWidth / sourceRatio).toInt()
+            } else {
+                (viewportHeight * sourceRatio).toInt() to viewportHeight
+            }
+            AspectRatioMode.FILL -> if (sourceRatio > viewportRatio) {
+                (viewportHeight * sourceRatio).toInt() to viewportHeight
+            } else {
+                viewportWidth to (viewportWidth / sourceRatio).toInt()
+            }
+            AspectRatioMode.STRETCH -> viewportWidth to viewportHeight
+        }
+        val output = when {
+            mpvFallbackView?.parent === videoContainer -> mpvFallbackView
+            textureView?.parent === videoContainer -> textureView
+            ::surface.isInitialized && surface.parent === videoContainer -> surface
+            else -> null
+        }
+        if (output != null && output.parent === videoContainer) {
+            output.layoutParams = FrameLayout.LayoutParams(bounds.first.coerceAtLeast(1), bounds.second.coerceAtLeast(1), Gravity.CENTER)
+        }
+        videoContainer.clipChildren = true
+        player?.setVideoScalingMode(
+            if (aspectRatioMode == AspectRatioMode.FILL)
+                androidx.media3.common.C.VIDEO_SCALING_MODE_SCALE_TO_FIT_WITH_CROPPING
+            else androidx.media3.common.C.VIDEO_SCALING_MODE_SCALE_TO_FIT
+        )
     }
 
     private fun blockCurrentRoute() {
@@ -1304,7 +1459,7 @@ class MainActivity : Activity() {
 
     private fun attachVideoOutput(exo: ExoPlayer?) {
         videoContainer.removeAllViews()
-        if (useTextureView) {
+        if (useTextureView || aspectRatioMode == AspectRatioMode.STRETCH) {
             textureView = TextureView(this).apply { isFocusable = false }
             videoContainer.addView(textureView, FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
@@ -1321,6 +1476,7 @@ class MainActivity : Activity() {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
             if (exo != null) exo.setVideoSurfaceView(surface)
         }
+        videoContainer.post { applyAspectRatioToOutput() }
         attachPlaybackOverlays()
     }
 
@@ -1412,14 +1568,8 @@ class MainActivity : Activity() {
                     .putBoolean("texture_view", useTextureView).apply()
                 startRoute(sessionGeneration)
             }
-            control("解码：" + if (usingMpvFallback) "MPV软解" else "硬解") {
-                if (usingMpvFallback) {
-                    stopMpvFallback()
-                    startRoute(sessionGeneration)
-                } else {
-                    startMpvFallback(sessionGeneration, "用户手动切换到 MPV 软解")
-                }
-            }
+            control("解码方式") { showDecoderModePicker() }
+            control("画面比例") { showAspectRatioPicker() }
             control("字幕 / 音轨") { showTrackPicker() }
             control(if (danmakuEnabled) "弹幕开" else "弹幕关") { toggleDanmaku() }
             playbackControls = controls
@@ -1608,15 +1758,14 @@ class MainActivity : Activity() {
         }
     
         private fun showMoreHub() {
-            val entries = arrayOf("短剧", "YouTube", "KTV", "源管理 / 设置")
+            val entries = arrayOf("我的资源 → 云盘", "订阅源 / 设置", "播放诊断日志")
             AlertDialog.Builder(this)
-                .setTitle("更多 / 扩展")
+                .setTitle("设置")
                 .setItems(entries) { _, which ->
                     when (which) {
-                        0 -> showCmsSourcePicker("短剧")
-                        1 -> showYouTubeHub()
-                        2 -> Toast.makeText(this, "KTV 曲库与点歌模块正在独立接入", Toast.LENGTH_LONG).show()
-                        3 -> showSourceManager()
+                        0 -> showSourceManager("WEBDAV")
+                        1 -> showSourceManager()
+                        2 -> showDiagnostics()
                     }
                 }
                 .setNegativeButton("关闭", null)
@@ -1624,8 +1773,8 @@ class MainActivity : Activity() {
                 .also { styleDialog(it) }
         }
 
-        private fun showSourceManager() {
-            val entries = sourceManager.all()
+        private fun showSourceManager(kindFilter: String? = null) {
+            val entries = sourceManager.all().filter { kindFilter == null || it.kind == kindFilter }
             val content = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(16), dp(8), dp(16), dp(8)) }
             content.addView(Button(this).apply {
                 text = "＋ 自定义点播源（输入 CMS JSON API）"
@@ -1636,7 +1785,7 @@ class MainActivity : Activity() {
                 text = "📱 扫码新增源"; isFocusable = true
                 setOnClickListener { startQrSourceTransfer() }
             }, LinearLayout.LayoutParams.MATCH_PARENT, dp(50))
-            if (entries.isEmpty()) content.addView(label("暂无已添加订阅源。可扫码新增，或手动添加。", 14, Color.rgb(105, 132, 137)))
+            if (entries.isEmpty()) content.addView(label(if (kindFilter == "WEBDAV") "暂无已配置云盘。可在订阅源管理中添加 WebDAV / NAS。 " else "暂无已添加订阅源。可扫码新增，或手动添加。", 14, Color.rgb(105, 132, 137)))
             entries.forEach { source ->
                 val row = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setPadding(dp(10), dp(10), dp(10), dp(10)); setBackgroundColor(Color.rgb(245, 249, 248)) }
                 val count = source.config.optInt("lastChannelCount", -1)
@@ -2938,8 +3087,8 @@ class MainActivity : Activity() {
         }
         val rememberedId = getSharedPreferences("vela_vod_preferences", MODE_PRIVATE).getString("preferred_source_id", null)
         val preferred = sources.firstOrNull { it.id == rememberedId } ?: sources.first()
-        // Reuse the last successful source; do not ask the user to choose a source on every entry.
-        showCmsBrowser(preferred)
+        // Reuse the last successful source; show the approved VOD taxonomy before loading CMS categories.
+        showVodCategoryPicker(preferred)
     }
 
     private fun showVodManifest(source: VelaSource, category: String) {
@@ -2958,7 +3107,7 @@ class MainActivity : Activity() {
                     } else {
                         val provider = providers.first()
                         Toast.makeText(this, "已自动选择真实首帧验证线路：" + provider.name, Toast.LENGTH_SHORT).show()
-                        showCmsBrowser(source.copy(name = provider.name, kind = "CMS_JSON", config = JSONObject().put("url", provider.api)))
+                        showVodCategoryPicker(source.copy(name = provider.name, kind = "CMS_JSON", config = JSONObject().put("url", provider.api)))
                     }
                 }.onFailure { error ->
                     Toast.makeText(this, "影视源清单读取失败：" + (error.message ?: "未知错误"), Toast.LENGTH_LONG).show()
@@ -2966,6 +3115,53 @@ class MainActivity : Activity() {
             }
         }
     }
+    private fun showVodCategoryPicker(source: VelaSource) {
+        val categories = arrayOf("电影", "电视剧", "综艺", "动漫", "短剧", "电影解说")
+        AlertDialog.Builder(this).setTitle("影视点播 · 分类")
+            .setItems(categories) { _, which ->
+                categories.getOrNull(which)?.let { showCmsCategoryByProductLabel(source, it) }
+            }
+            .setNegativeButton("返回", null)
+            .show().also { styleDialog(it) }
+    }
+
+    private fun showCmsCategoryByProductLabel(source: VelaSource, productLabel: String) {
+        val pattern = when (productLabel) {
+            "电影" -> Regex("电影(?!解说)")
+            "电视剧" -> Regex("电视剧|剧集|连续剧")
+            "综艺" -> Regex("综艺")
+            "动漫" -> Regex("动漫|动画")
+            "短剧" -> Regex("短剧|微短剧")
+            "电影解说" -> Regex("电影解说|解说")
+            else -> return
+        }
+        io.execute {
+            val result = runCatching { CmsApiClient.categories(source.config.optString("url"), source.id) }
+            runOnUiThread {
+                result.onSuccess { categories ->
+                    val matches = categories.filter { pattern.containsMatchIn(it.name) }
+                    if (matches.isEmpty()) {
+                        Toast.makeText(this, "当前来源没有提供「$productLabel」分类；不生成虚假内容。", Toast.LENGTH_LONG).show()
+                        return@onSuccess
+                    }
+                    AlertDialog.Builder(this).setTitle("影视点播 · $productLabel")
+                        .setItems(matches.map { it.name }.toTypedArray()) { _, index ->
+                            val selected = matches.getOrNull(index) ?: return@setItems
+                            io.execute {
+                                val items = runCatching { CmsApiClient.categoryItems(source.config.optString("url"), selected.id) }
+                                runOnUiThread {
+                                    items.onSuccess { showCmsItems(source, it, title = selected.name) }
+                                        .onFailure { Toast.makeText(this, "分类加载失败：${it.message}", Toast.LENGTH_LONG).show() }
+                                }
+                            }
+                        }.setNegativeButton("返回", null).show().also { styleDialog(it) }
+                }.onFailure { error ->
+                    Toast.makeText(this, "影视分类读取失败：${error.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
     private fun showCmsBrowser(source: VelaSource) {
         val baseUrl = source.config.optString("url")
         AlertDialog.Builder(this).setTitle("${source.name} · CMS JSON")
@@ -3547,8 +3743,12 @@ class MainActivity : Activity() {
         controls.visibility = View.VISIBLE
         controls.alpha = 1f
         if (!controls.hasFocus()) {
-            val first = controls.getChildAt(0)
-            if (first != null) first.requestFocus() else controls.requestFocus()
+            val row = controls.getChildAt(0) as? LinearLayout
+            val firstFocusable = row?.let { actionRow ->
+                (0 until actionRow.childCount).map { actionRow.getChildAt(it) }
+                    .firstOrNull { it.isFocusable && it.isEnabled && it.visibility == View.VISIBLE }
+            }
+            if (firstFocusable != null) firstFocusable.requestFocus() else controls.requestFocus()
         }
         resetPlaybackControlsTimer()
     }

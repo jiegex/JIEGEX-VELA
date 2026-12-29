@@ -25,6 +25,14 @@ android {
         buildConfigField("String", "YOUTUBE_API_KEY", "\"${youtubeApiKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
     }
 
+    buildTypes {
+        getByName("release") {
+            // Sideload-test signing only. CI's debug keystore makes the APK installable;
+            // production distribution must use a dedicated, persistent release keystore.
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
     // Release outputs are split by ABI so 32-bit boxes never receive arm64 native libraries.
     splits {
         abi {
