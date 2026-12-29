@@ -46,7 +46,7 @@ export function combineSourceOptions(builtins=[], imported=[]) {
 const DB_NAME = 'vela-vod-local-index'
 const DB_STORE = 'indexes'
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const httpUrl = (value,base='') => { try { let raw=String(value||'').trim();if(raw.startsWith('//'))raw='https:'+raw;const u=base?new URL(raw,base):new URL(raw);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:'' } catch { return '' } }
+const httpUrl = (value,base='') => { try { let raw=String(value||'').trim();if(!raw)return '';if(raw.startsWith('//'))raw='https:'+raw;const u=base?new URL(raw,base):new URL(raw);return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password?u.href:'' } catch { return '' } }
 export function resolveVodPoster(row={},fields=['vod_pic','pic','poster','cover','vod_pic_thumb','vod_pic_url','vod_image','image','cover_url'],base='') {
   for(const field of fields){const url=httpUrl(row?.[field],base);if(url)return {url,field}}
   return {url:'',field:''}
