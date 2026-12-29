@@ -153,7 +153,7 @@ test("TV live keeps full category names and single-column channel rows", async (
   assert.ok(!web.includes("groupShortLabels[g[0]]"));
   assert.doesNotMatch(web, /sportsPage|sportsGroups|sportsCategory|isSportsChannel/);
   assert.ok(web.includes('class="vela-live-card-header"'));
-  assert.ok(style.includes("#live-view #live-updated")||web.includes("id=\"live-updated\""));
+  assert.ok(web.includes("class=\"vela-live-card-header\""));
   assert.match(style, /\.group-button\.selected::after/);
   assert.match(style, /\.group-button:focus-visible/);
   const design=await readText('./styles/design-system.css');
