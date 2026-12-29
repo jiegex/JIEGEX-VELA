@@ -163,7 +163,7 @@ function youtubeJson(payload,status=200,cache="public, max-age=0, s-maxage=28800
  return new Response(JSON.stringify(payload),{status,headers:{...CORS,"Content-Type":"application/json; charset=utf-8","Cache-Control":cache,"X-Content-Type-Options":"nosniff"}})
 }
 function isoDurationToLabel(value){
- const m=String(value||"").match(/^PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?$/)
+ const m=String(value||"").match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/)
  if(!m)return ""
  const h=Number(m[1]||0),min=Number(m[2]||0),sec=Number(m[3]||0)
  return h? h+":"+String(min).padStart(2,"0")+":"+String(sec).padStart(2,"0"):min+":"+String(sec).padStart(2,"0")
@@ -178,7 +178,7 @@ async function handleYouTubePublicSearch(request,url,env){
  const query=String(url.searchParams.get("q")||"").trim()
  const category=String(url.searchParams.get("category")||"")
  const pageToken=String(url.searchParams.get("pageToken")||"").trim()
- if((!query&&!YOUTUBE_PUBLIC_CATEGORIES[category])||query.length>120||pageToken.length>2048||/[\\r\\n]/.test(pageToken))
+ if((!query&&!YOUTUBE_PUBLIC_CATEGORIES[category])||query.length>120||pageToken.length>2048||/[\r\n]/.test(pageToken))
   return youtubeJson({error:{code:category&&!YOUTUBE_PUBLIC_CATEGORIES[category]?"invalidCategory":"invalidQuery",message:"请输入有效的公开视频分类或关键词。"}},400,"no-store")
  if(!env.YOUTUBE_DATA_API_KEY)return youtubeJson({error:{code:"notConfigured",message:"YouTube 公共目录尚未配置服务密钥。"}},503,"no-store")
  const config=query?{q:query,order:"viewCount"}:YOUTUBE_PUBLIC_CATEGORIES[category]
