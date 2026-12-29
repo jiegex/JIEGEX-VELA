@@ -17,7 +17,7 @@ try{
  page.on('pageerror',error=>pageErrors.push(error.message))
  page.on('response',async response=>{
   const url=response.url()
-  if(url.includes('velatv.jiegex.workers.dev/live.m3u')||url.includes('velatv.jiegex.workers.dev/sports.m3u')||url.includes('/vod-source/')){
+  if(response.request().resourceType()==='image'||url.includes('velatv.jiegex.workers.dev/live.m3u')||url.includes('velatv.jiegex.workers.dev/sports.m3u')||url.includes('/vod-source/')){
    const item={url,status:response.status(),contentType:response.headers()['content-type']||''}
    if(url.includes('/vod-source/')){
     try{const body=await response.json();const rows=Array.isArray(body?.list)?body.list:Array.isArray(body?.data?.list)?body.data.list:Array.isArray(body?.data)?body.data:Array.isArray(body)?body:[];item.rowKeys=Object.keys(rows[0]||{});item.posterFields=['vod_pic','pic','poster','cover','vod_pic_thumb','vod_pic_url','vod_image','image','cover_url','stream_icon','movie_image'].filter(k=>rows.some(row=>row?.[k]))}catch{}
@@ -56,6 +56,12 @@ try{
  const cssText=await page.locator('style,link[rel=stylesheet]').evaluateAll(nodes=>nodes.map(n=>n.textContent||n.href||'').join('\n'))
  const edgeSvg=decodeURIComponent(edge.background)
  assert.ok(edgeSvg.includes("vector-effect='non-scaling-stroke'")&&edgeSvg.includes("stroke-width='2'"),'SVG edge must use non-scaling 2px non-scaling stroke: '+edgeSvg.slice(0,500))
+ assert.match(edgeSvg,/stop offset='0%25' stop-color='%23d8c18f' stop-opacity='.35'/)
+ assert.match(edgeSvg,/stop offset='35%25' stop-color='%23d8c18f' stop-opacity='.35'/)
+ assert.match(edgeSvg,/stop offset='50%25' stop-color='%23e3c17d' stop-opacity='.95'/)
+ assert.match(edgeSvg,/stop offset='65%25' stop-color='%23d8c18f' stop-opacity='.35'/)
+ assert.match(edgeSvg,/stop offset='100%25' stop-color='%23d8c18f' stop-opacity='.35'/)
+ assert.match(edgeSvg,/M14 0 C2 72 2 132 8 192 C14 252 14 324 8 384 C2 420 2 456 14 480/)
  assert.ok(listMetrics.channelNames.length>0&&!listMetrics.channelNames.some(n=>/fixture|测试台/.test(n)),'Channel list must come from live source data, not hardcoded test stations: '+JSON.stringify(listMetrics.channelNames))
  console.log('LIVE_CARD '+JSON.stringify(cardMetrics)+' LIVE_LIST '+JSON.stringify(listMetrics)+' GROUP_FONT '+groupFont+' EDGE '+JSON.stringify({width:edge.width,height:edge.height})+' LIVE_GROUPS '+JSON.stringify(groups.split('\n').filter(Boolean))+' LIVE_LAYOUT_COLUMNS '+layoutCols+' CHANNEL_GRID_COLUMNS '+gridCols)
  await page.screenshot({path:out+'/1920x1080-live-two-column.png',fullPage:false})
@@ -70,6 +76,8 @@ try{
   await page.locator('#group-list .group-button').filter({hasText:groupName}).click()
   await page.waitForTimeout(100)
   const names=await page.locator('#channel-grid .channel-play b').allTextContents()
+  const sorted=[...names].sort((a,b)=>{const parse=n=>{const m=n.match(/CCTV[-_ ]?(\\d{1,2})(\\+)?/i);return m?{n:Number(m[1]),plus:!!m[2]}:null};const x=parse(a),y=parse(b);if(x&&y)return x.n-y.n||Number(x.plus)-Number(y.plus);if(x)return -1;if(y)return 1;if(/^CGTN/i.test(a)&&!/^CGTN/i.test(b))return -1;if(/^CGTN/i.test(b)&&!/^CGTN/i.test(a))return 1;return a.localeCompare(b,'zh-CN',{numeric:true,sensitivity:'base'})})
+  assert.deepEqual(names,sorted,groupName+' channel order must retain the existing normalized order')
   groupChannelAudit.push({group:groupName,count:names.length,first:names.slice(0,5),last:names.slice(-3)})
  }
  console.log('LIVE_GROUP_CHANNEL_AUDIT '+JSON.stringify(groupChannelAudit))
