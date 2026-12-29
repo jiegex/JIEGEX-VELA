@@ -1201,12 +1201,45 @@ class MainActivity : Activity() {
                 val selected = modes.getOrNull(which) ?: return@setSingleChoiceItems
                 aspectRatioMode = selected
                 getSharedPreferences("vela_settings", MODE_PRIVATE).edit().putString("aspect_ratio_mode", selected.storedValue).apply()
-                applyAspectRatioToOutput()
+                val requiresTexture = useTextureView || selected == AspectRatioMode.STRETCH
+                val currentlyTexture = textureView?.parent === videoContainer
+                if (!usingMpvFallback && player != null && requiresTexture != currentlyTexture) {
+                    reattachVideoSurface(requiresTexture)
+                } else {
+                    applyAspectRatioToOutput()
+                }
                 dialog.dismiss()
                 Toast.makeText(this, "画面比例：${selected.label}", Toast.LENGTH_SHORT).show()
             }
             .setNegativeButton("返回", null)
             .show().also { styleDialog(it) }
+    }
+
+    private fun reattachVideoSurface(useTexture: Boolean) {
+        val oldOutput = if (useTexture) {
+            if (::surface.isInitialized && surface.parent === videoContainer) surface else null
+        } else {
+            textureView?.takeIf { it.parent === videoContainer }
+        }
+        if (oldOutput != null) videoContainer.removeView(oldOutput)
+        if (useTexture) {
+            textureView = TextureView(this).apply { isFocusable = false }
+            videoContainer.addView(textureView, 0, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            player?.setVideoTextureView(textureView)
+        } else {
+            textureView = null
+            surface = SurfaceView(this).apply {
+                setBackgroundColor(Color.TRANSPARENT)
+                isFocusable = false
+                setZOrderOnTop(false)
+                setZOrderMediaOverlay(false)
+            }
+            videoContainer.addView(surface, 0, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
+            player?.setVideoSurfaceView(surface)
+        }
+        applyAspectRatioToOutput()
     }
 
     private fun applyAspectRatioToOutput() {
@@ -1235,7 +1268,12 @@ class MainActivity : Activity() {
             }
             AspectRatioMode.STRETCH -> viewportWidth to viewportHeight
         }
-        val output = mpvFallbackView ?: textureView ?: if (::surface.isInitialized) surface else null
+        val output = when {
+            mpvFallbackView?.parent === videoContainer -> mpvFallbackView
+            textureView?.parent === videoContainer -> textureView
+            ::surface.isInitialized && surface.parent === videoContainer -> surface
+            else -> null
+        }
         if (output != null && output.parent === videoContainer) {
             output.layoutParams = FrameLayout.LayoutParams(bounds.first.coerceAtLeast(1), bounds.second.coerceAtLeast(1), Gravity.CENTER)
         }
@@ -1421,7 +1459,7 @@ class MainActivity : Activity() {
 
     private fun attachVideoOutput(exo: ExoPlayer?) {
         videoContainer.removeAllViews()
-        if (useTextureView) {
+        if (useTextureView || aspectRatioMode == AspectRatioMode.STRETCH) {
             textureView = TextureView(this).apply { isFocusable = false }
             videoContainer.addView(textureView, FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT))
