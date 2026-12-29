@@ -212,7 +212,7 @@ test("web live card uses the S-curve SVG silhouette without a rectangular shell"
 
 test("web live channel list fades at the bottom and title contains one separator",()=>{
   assert.ok(cinemaStyle.includes('mask-image:linear-gradient(to bottom,#000 84%,transparent 100%)'));
-  assert.ok(cinemaStyle.includes('.live-guide-brand:after{content:none!important'));
-  assert.ok(cinemaStyle.includes('.live-guide-brand b:before{'));
-  assert.ok(cinemaStyle.includes('content:" | "!important'));
+  assert.ok(web.includes('<b>VELA | 电视直播</b>'));
+  assert.ok(cinemaStyle.includes('.live-guide-brand b:before'));
+  assert.ok(cinemaStyle.includes('content:none!important;display:none!important'));
 });
