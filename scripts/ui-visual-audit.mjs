@@ -112,6 +112,8 @@ try {
       assert.deepEqual(visibleHidden,[],'Elements carrying the hidden attribute must not remain visible')
       if (target.name === 'live') {
         await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
+        await page.mouse.move(viewport.width-30,40)
+        await page.waitForTimeout(150)
         await page.locator('#playback-settings-button').click()
         assert.ok(await page.locator('#playback-settings-panel').isVisible(),'Playback settings panel must open from the player')
         assert.deepEqual(await page.locator('#playback-aspect-mode option').allTextContents(),['原始比例','适应屏幕','铺满屏幕','拉伸画面'],'All four aspect-ratio modes must be available')
