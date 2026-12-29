@@ -1516,3 +1516,166 @@ html.live-page #app #live-view #live-guide .vela-live-channel-row .channel-logo 
 #app #home-view .home-feature-art.poster-failed:before{content:"VELA";font-size:clamp(16px,1.6vw,24px);font-weight:650;letter-spacing:.24em;color:rgba(227,193,125,.58);text-shadow:0 2px 18px rgba(216,183,122,.12)}
 html.vela-low-effects #app #home-view .home-feature-art.poster-failed{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;background:linear-gradient(145deg,#202a38,#090e16)!important}
 @media(max-width:760px){#app #home-view .home-brand-signature{left:7vw;top:7vh}#app #home-view .hero-copy{transform:translateY(10px)}}
+
+
+/* VELA Obsidian Cinema Hero V2 — home-only brand, five-poster gallery, accessible fallback. */
+.shell>.topbar{
+  position:absolute!important;z-index:70!important;top:0!important;left:0!important;right:0!important;
+  height:72px!important;min-height:72px!important;margin:0!important;padding:0!important;
+  background:transparent!important;border:0!important;box-shadow:none!important;
+}
+.shell>.topbar .brand{
+  position:absolute!important;left:64px!important;top:24px!important;
+  display:block!important;width:112px!important;min-width:112px!important;height:auto!important;
+  margin:0!important;padding:0!important;line-height:0!important;
+}
+.shell>.topbar .brand .brand-logo,.shell>.topbar .brand .brand-logo-ink{
+  display:block!important;width:112px!important;max-width:112px!important;height:auto!important;
+  max-height:28px!important;object-fit:contain!important;
+}
+.shell>.topbar .home-brand-signature{
+  position:absolute!important;left:184px!important;top:31px!important;z-index:2!important;
+  display:block!important;margin:0!important;padding:0!important;
+  color:rgba(216,183,122,.85)!important;font-size:10.5px!important;font-weight:400!important;
+  line-height:16px!important;letter-spacing:.02em!important;white-space:nowrap!important;
+  pointer-events:none!important;
+}
+html.secondary-page .shell>.topbar .home-brand-signature{display:none!important}
+.shell>.topbar .nav{display:none!important}
+.shell>.topbar .search.global-search{
+  top:36px!important;left:50%!important;transform:translate(-50%,-50%)!important;
+  width:min(420px,34vw)!important;height:40px!important;
+  background:rgba(18,25,35,.76)!important;border-color:rgba(216,183,122,.22)!important;
+  box-shadow:none!important;
+}
+#app #home-view{
+  position:relative!important;isolation:isolate!important;
+  height:64vh!important;min-height:620px!important;max-height:740px!important;
+  padding:0!important;overflow:hidden!important;border:0!important;
+  background:#0b1119!important;
+}
+#app #home-view:before,#app #home-view:after{
+  pointer-events:none!important;border:0!important;
+}
+#app #home-view .hero-backdrop{
+  position:absolute!important;inset:0!important;z-index:0!important;
+  overflow:hidden!important;background:#0b1119!important;
+}
+#app #home-view .home-atmosphere-image{
+  position:absolute!important;inset:-5%!important;width:110%!important;height:110%!important;
+  display:block!important;object-fit:cover!important;object-position:center!important;
+  opacity:.28!important;filter:blur(28px) brightness(.28)!important;
+  transform:scale(1.08)!important;pointer-events:none!important;
+}
+#app #home-view .home-slogan{
+  position:absolute!important;z-index:6!important;left:50%!important;top:100px!important;
+  transform:translateX(-50%)!important;margin:0!important;padding:0!important;
+  color:rgba(245,242,235,.90)!important;font-size:22px!important;font-weight:450!important;
+  line-height:1.5!important;letter-spacing:.12em!important;white-space:nowrap!important;
+  text-align:center!important;display:none!important;pointer-events:none!important;
+}
+#app #home-view .hero-copy{display:none!important}
+#app #home-view.has-posters .home-slogan{display:block!important}
+#app #home-view.no-posters .home-slogan{display:none!important}
+#app #home-view.no-posters .hero-copy{
+  display:block!important;position:absolute!important;z-index:5!important;
+  left:64px!important;top:150px!important;bottom:auto!important;
+  max-width:620px!important;padding:0!important;transform:none!important;
+}
+#app #home-view.no-posters .home-featured{display:none!important}
+#app #home-view .home-featured{
+  position:absolute!important;z-index:4!important;left:64px!important;right:300px!important;
+  top:150px!important;bottom:auto!important;height:350px!important;
+  width:auto!important;max-width:1320px!important;margin:0 auto!important;
+  display:flex!important;flex-direction:row!important;gap:24px!important;
+  align-items:stretch!important;justify-content:center!important;
+}
+#app #home-view .home-feature-card{
+  position:relative!important;display:flex!important;flex:1 1 0!important;flex-direction:column!important;
+  width:auto!important;max-width:245px!important;min-width:0!important;height:350px!important;
+  min-height:0!important;padding:0!important;overflow:hidden!important;
+  border:1px solid rgba(231,220,196,.18)!important;border-radius:14px!important;
+  background:linear-gradient(145deg,#202a36,#111923)!important;
+  box-shadow:0 10px 28px rgba(0,0,0,.24)!important;isolation:isolate!important;
+}
+#app #home-view .home-feature-card:hover,#app #home-view .home-feature-card:focus-visible{
+  border-color:#d8b77a!important;outline:2px solid rgba(216,183,122,.42)!important;
+  outline-offset:2px!important;transform:translateY(-2px)!important;
+}
+#app #home-view .home-feature-art{
+  position:relative!important;display:grid!important;place-items:center!important;
+  flex:1 1 auto!important;min-height:0!important;width:100%!important;
+  padding:12px!important;box-sizing:border-box!important;overflow:hidden!important;
+  background:linear-gradient(145deg,#202a36,#111923)!important;
+}
+#app #home-view .home-feature-art img{
+  display:block!important;width:100%!important;height:100%!important;
+  object-fit:contain!important;object-position:center!important;transform:none!important;
+}
+#app #home-view .home-feature-card:hover .home-feature-art img{transform:none!important}
+#app #home-view .home-feature-copy{
+  position:relative!important;z-index:2!important;display:flex!important;flex:0 0 64px!important;
+  flex-direction:column!important;justify-content:center!important;gap:3px!important;
+  height:64px!important;min-height:64px!important;max-height:64px!important;
+  box-sizing:border-box!important;padding:7px 11px!important;
+  background:linear-gradient(180deg,#111923,#0d141d)!important;
+}
+#app #home-view .home-feature-copy small{font-size:10px!important;line-height:1.25!important}
+#app #home-view .home-feature-copy b{font-size:13px!important;line-height:1.25!important}
+#app #home-view .home-feature-copy em{display:none!important}
+#app #home-view .home-feature-art.poster-failed{
+  display:grid!important;place-items:center!important;
+  background:linear-gradient(145deg,#202a36,#111923)!important;
+  border:0!important;
+}
+#app #home-view .home-feature-art.poster-failed:before{
+  content:"VELA";font-size:18px;font-weight:650;letter-spacing:.24em;
+  color:rgba(216,183,122,.56);text-shadow:none!important;
+}
+#app #home-view .home-live-quick{
+  position:absolute!important;z-index:8!important;right:64px!important;top:150px!important;
+  transform:none!important;width:196px!important;height:350px!important;
+  box-sizing:border-box!important;display:grid!important;grid-template-columns:1fr 1fr!important;
+  align-content:start!important;gap:7px!important;padding:14px!important;
+}
+#app #home-view .home-live-quick>b{grid-column:1/-1!important}
+#app #home-view .home-tools{display:none!important}
+html.secondary-page #app #home-view .home-slogan,
+html.secondary-page #app #home-view .home-brand-signature{display:none!important}
+html.vela-low-effects #app #home-view{background:#0b1119!important}
+html.vela-low-effects #app #home-view .hero-backdrop{background:#0b1119!important}
+html.vela-low-effects #app #home-view .home-atmosphere-image{display:none!important;content-visibility:hidden!important;filter:none!important}
+html.vela-low-effects #app #home-view .home-feature-card{
+  background:linear-gradient(145deg,#202a36,#111923)!important;
+  border:1px solid rgba(216,183,122,.22)!important;box-shadow:none!important;
+}
+html.vela-low-effects #app #home-view .home-feature-art{background:#17212c!important}
+html.vela-low-effects #app #home-view .home-feature-art.poster-failed{
+  background:linear-gradient(145deg,#202a36,#111923)!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html.vela-low-effects #app #home-view .home-feature-card:focus,
+html.vela-low-effects #app #home-view .home-feature-card:focus-visible{
+  outline:2px solid #d8b77a!important;outline-offset:2px!important;box-shadow:none!important;
+}
+html.vela-low-effects #app #home-view .home-live-quick{
+  background:#111923!important;border:1px solid rgba(216,183,122,.22)!important;
+  box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html.vela-low-effects .shell>.topbar .search.global-search{
+  background:#111923!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+@media(max-width:1100px){
+  #app #home-view .home-featured{left:32px!important;right:252px!important;gap:12px!important}
+  #app #home-view .home-live-quick{right:32px!important;width:196px!important}
+  #app #home-view .home-feature-card{max-width:none!important}
+}
+@media(max-width:760px){
+  .shell>.topbar .brand{left:20px!important;top:20px!important}
+  .shell>.topbar .home-brand-signature{left:140px!important;top:26px!important}
+  .shell>.topbar .search.global-search{left:auto!important;right:16px!important;transform:translateY(-50%)!important;width:42vw!important}
+  #app #home-view .home-featured{left:16px!important;right:16px!important;top:145px!important;height:260px!important;gap:8px!important}
+  #app #home-view .home-live-quick{display:none!important}
+  #app #home-view .home-feature-copy{padding:5px!important}
+  #app #home-view .home-feature-copy b{font-size:10px!important}
+}
