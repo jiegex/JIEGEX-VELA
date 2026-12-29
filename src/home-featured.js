@@ -17,6 +17,27 @@ export function classifyHomeCategory(name = '') {
   return ''
 }
 
+export function selectHomeFeatured(items = [], limit = 5) {
+  const quotas = { '电影': 2, '电视剧': 1, '综艺': 1, '动漫': 1 }
+  const selected = []
+  const used = new Set()
+  for (const kind of ALLOWED_KINDS) {
+    const count = quotas[kind] || 0
+    for (const item of items.filter(row => row.kind === kind).slice(0, count)) {
+      selected.push(item)
+      used.add(item.id || item.vodId)
+    }
+  }
+  if (selected.length < limit) {
+    for (const item of items) {
+      if (selected.length >= limit) break
+      const key = item.id || item.vodId
+      if (!used.has(key)) { selected.push(item); used.add(key) }
+    }
+  }
+  return selected.slice(0, limit)
+}
+
 export function dedupeHomeFeatured(items = []) {
   const byIdentity = new Map()
   for (const item of items) {
