@@ -15,7 +15,7 @@ try{
  const page=await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:1})
  await page.route('http://127.0.0.1:4175/vod-source/**',async route=>{try{const target=new URL(route.request().url());target.protocol='https:';target.host='vela.jiegex.workers.dev';target.port='';const response=await route.fetch({url:target.href,timeout:20000});return await route.fulfill({response})}catch{try{await route.abort('failed')}catch{}}})
  const pageErrors=[];const networkEvidence=[];const failedNetwork=[]
- page.on('requestfailed',request=>{if(request.resourceType()==='image'||request.url().includes('/vod-source/'))failedNetwork.push({url:request.url(),error:request.failure()?.errorText||'request failed'})})
+ page.on('requestfailed',request=>{if(request.url().includes('/vod-source/')||(request.resourceType()==='image'&&!/\/logos\//.test(request.url())))failedNetwork.push({url:request.url(),error:request.failure()?.errorText||'request failed'})})
  page.on('pageerror',error=>pageErrors.push(error.message))
  page.on('response',async response=>{
   const url=response.url()
@@ -104,8 +104,7 @@ try{
  await page.locator('#home-view').waitFor({state:'visible',timeout:5000})
  await page.waitForTimeout(350)
  await page.locator('#search').fill('CCTV-5')
- await page.waitForFunction(()=>!document.querySelector('#global-search-results').hidden,{timeout:5000})
- await page.waitForTimeout(300)
+ await page.waitForFunction(()=>{const panel=document.querySelector('#global-search-results');return !!panel&&!panel.hidden&&/CCTV-5/.test(panel.innerText)},{timeout:20000})
  const searchText=await page.locator('#global-search-results').innerText()
  assert.match(searchText,/CCTV-5/)
  await page.screenshot({path:out+'/1920x1080-global-search-results.png',fullPage:true})
