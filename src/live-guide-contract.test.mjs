@@ -231,7 +231,7 @@ test("web live card uses the exact V2 CLEAN DOM and crescent geometry", () => {
 });
 
 test("web live channel list retains P1 marker and single champagne focus ring", () => {
-  assert.ok(cinemaStyle.includes('mask-image:linear-gradient(to bottom,#000 84%,transparent 100%)'));
+  assert.ok(cinemaStyle.includes('mask-image:linear-gradient(to bottom,#000 74%,transparent 94%)'));
   assert.ok(web.includes('<span class="vela-live-brand">VELA</span><span class="vela-live-sep"> | </span><span class="vela-live-title">电视直播</span>'));
   assert.ok(!web.includes('按返回键隐藏 · 3.5s 自动收起'));
   assert.ok(!web.includes('favorite-toggle'));
