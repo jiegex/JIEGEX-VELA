@@ -70,7 +70,7 @@ async function fetchJsonCached(url, ttl, now = Date.now()) {
     const cached = JSON.parse(localStorage.getItem(key) || 'null')
     if (cached?.expiresAt > now && cached.payload) return cached.payload
   } catch {}
-  const result = await fetchTextCached(url, { maxStaleMs: ttl * 2, validate: text => {
+  const result = await fetchTextCached(url, { maxStaleMs: ttl * 2, signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined, validate: text => {
     try { const value = JSON.parse(text); return !!value && typeof value === 'object' } catch { return false }
   } })
   const payload = JSON.parse(result.text)
