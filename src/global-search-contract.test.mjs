@@ -54,3 +54,11 @@ test('the Dock keeps the five approved destinations and no cloud or sports desti
   assert.deepEqual([...dock.matchAll(/<b>([^<]+)<\/b>/g)].map(match => match[1]), ['电视直播','影视点播','戏曲','YouTube','KTV'])
   assert.doesNotMatch(dock, /云盘|体育|赛事/)
 })
+
+test('VOD poster resolution falls through empty CMS fields and records the matched cover field', async () => {
+  const vod = await read('./vod-catalog.js')
+  assert.match(vod, /export function resolveVodPoster/)
+  assert.match(vod, /vod_pic','pic','poster','cover','vod_pic_thumb','vod_pic_url','vod_image','image','cover_url/)
+  assert.match(vod, /stream_icon','cover','movie_image','poster','image/)
+  assert.match(vod, /data-poster-field/)
+})
