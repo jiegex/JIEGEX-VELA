@@ -31,7 +31,7 @@ test('YouTube public catalogue uses a Worker-held key and official IFrame playba
   const end = main.indexOf("let openListClient=null", start)
   const youtube = main.slice(start, end)
   assert.ok(start >= 0 && end > start)
-  assert.match(main, /热门精选[\s\S]*经典长片[\s\S]*纪录片[\s\S]*音乐现场/)
+  assert.match(main, /热门精选[\s\S]*经典影视[\s\S]*纪录片[\s\S]*音乐现场/)
   assert.doesNotMatch(main, /戏曲全本/)
   assert.match(youtube, /fetch\('\/youtube\/public\/search\?q=/)
   assert.match(youtube, /youtube\.com\/embed\//)
