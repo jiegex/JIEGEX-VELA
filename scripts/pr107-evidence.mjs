@@ -134,7 +134,7 @@ try{
   return await Promise.all(sources.map(async source=>{
    const result={source:source.id,listStatus:null,sampleId:null,detailStatus:null,listFields:[],detailFields:[],posterFields:[],posterSamples:[],error:null}
    try{
-    const listResponse=await fetch('/vod-source/'+source.id+'?ac=list&pg=1')
+    const listResponse=await fetch('/vod-source/'+source.id+'?ac=list&pg=1',{signal:AbortSignal.timeout(8000)})
     result.listStatus=listResponse.status
     const listPayload=await listResponse.json()
     const listRows=readRows(listPayload)
@@ -142,7 +142,7 @@ try{
     const sample=listRows.find(row=>row?.vod_id!==undefined&&row?.vod_id!==null)
     if(!sample){result.error='list returned no row with vod_id';return result}
     result.sampleId=String(sample.vod_id)
-    const detailResponse=await fetch('/vod-source/'+source.id+'?ac=detail&ids='+encodeURIComponent(result.sampleId))
+    const detailResponse=await fetch('/vod-source/'+source.id+'?ac=detail&ids='+encodeURIComponent(result.sampleId),{signal:AbortSignal.timeout(8000)})
     result.detailStatus=detailResponse.status
     const detailPayload=await detailResponse.json()
     const detailRows=readRows(detailPayload)
