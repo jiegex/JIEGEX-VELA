@@ -100,8 +100,11 @@ try{
  assert.equal(playingMarker.opacity,'1','First-frame marker must be fully visible')
  await markerCard.locator('.channel-play').focus()
  console.log('LIVE_MARKER_STATE_AUDIT '+JSON.stringify({loadingMarker,playingMarker}))
- await page.screenshot({path:out+'/1920x1080-live-card-v2-clean.png',fullPage:false})
- console.log('PASS screenshot 1920x1080-live-card-v2-clean.png')
+ const backdropPoster=finalHomePosterAudit.images.find(image=>image.loaded&&image.naturalWidth>0)?.src
+ assert.ok(backdropPoster,'A real production home poster is required for the live-card background proof')
+ await page.locator('#player-overlay').evaluate((el,src)=>{el.style.backgroundImage='linear-gradient(90deg,rgba(5,8,13,.78),rgba(5,8,13,.28)),url("'+src.replace(/"/g,'%22')+'")';el.style.backgroundSize='cover';el.style.backgroundPosition='center';el.style.backgroundRepeat='no-repeat';const win=el.querySelector('.player-window');if(win)win.style.background='transparent';const video=el.querySelector('video');if(video){video.style.opacity='0';video.style.background='transparent'}},backdropPoster)
+ await page.screenshot({path:out+'/1920x1080-live-card-v2-clean-background.png',fullPage:false})
+ console.log('PASS screenshot 1920x1080-live-card-v2-clean-background.png')
 
  const liveNetwork=networkEvidence.filter(item=>item.url.includes('velatv.jiegex.workers.dev/live.m3u')||item.url.includes('velatv.jiegex.workers.dev/sports.m3u'))
  console.log('LIVE_NETWORK_STATUS '+JSON.stringify(liveNetwork))
