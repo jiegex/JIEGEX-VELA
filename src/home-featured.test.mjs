@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { classifyHomeCategory, dedupeHomeFeatured, loadHomeFeatured } from './home-featured.js'
+import { classifyHomeCategory, dedupeHomeFeatured, loadHomeFeatured, selectHomeFeatured } from './home-featured.js'
 
 test('home categories use only the four approved public categories',()=>{
   assert.equal(classifyHomeCategory('电影'),'电影')
@@ -20,6 +20,14 @@ test('home featured dedupe keeps same-title releases from different years',()=>{
   assert.equal(rows.length,2)
   assert.deepEqual(rows.map(row=>row.year).sort(),['2022','2024'])
   assert.equal(rows.find(row=>row.year==='2022').vodId,'3')
+})
+
+test('home hero selection balances the four approved content types',()=>{
+  const kinds=['电影','电影','电影','电视剧','综艺','动漫']
+  const rows=kinds.map((kind,index)=>({id:String(index),vodId:String(index),title:'片名'+index,year:'2025',kind,group:kind,poster:'https://img.example/'+index+'.jpg'}))
+  const selected=selectHomeFeatured(rows,5)
+  assert.equal(selected.length,5)
+  assert.deepEqual(selected.reduce((counts,item)=>{counts[item.kind]=(counts[item.kind]||0)+1;return counts},{}),{'电影':2,'电视剧':1,'综艺':1,'动漫':1})
 })
 
 test('featured loader uses list then batched detail and excludes edge categories',async()=>{
