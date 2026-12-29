@@ -440,6 +440,7 @@ export function mergeDuplicateVodItems(items=[]){
 function openEpisodePicker(root,item) {
   const old=root.querySelector('.vod-detail-overlay');old?.remove()
   window.velaLastVodDetail=item
+  const bindClose=overlay=>overlay?.addEventListener('click',event=>{if(event.target.closest('[data-episode-close]')){overlay.remove();window.velaRestoreVodDetailOrigin?.()}})
   const episodes=Array.isArray(item.episodes)?item.episodes.filter(ep=>httpUrl(ep.url)):[]
   if(!episodes.length){
     const loading=root.querySelector('.vod-detail-overlay');loading?.remove()
@@ -452,7 +453,7 @@ function openEpisodePicker(root,item) {
       const next={...item,description:String(detail?.vod_content??detail?.vod_blurb??detail?.description??item.description??''),director:String(detail?.vod_director??detail?.director??item.director??''),actors:String(detail?.vod_actor??detail?.actors??item.actors??''),episodes:extractCmsEpisodes(payload)}
       overlay.remove()
       if(next.episodes.length)openEpisodePicker(root,next)
-      else root.insertAdjacentHTML('beforeend','<div class="vod-detail-overlay"><section class="vod-detail-panel"><div class="vod-detail-copy"><h2>'+esc(item.title)+'</h2><p>该影片暂未取得有效播放选集。</p><button type="button" data-episode-close>返回</button></div></section></div>')
+      else{root.insertAdjacentHTML('beforeend','<div class="vod-detail-overlay"><section class="vod-detail-panel"><div class="vod-detail-copy"><h2>'+esc(item.title)+'</h2><p>该影片暂未取得有效播放选集。</p><button type="button" data-episode-close>返回</button></div></section></div>');bindClose(root.querySelector('.vod-detail-overlay'))}
     }).catch(error=>{overlay.querySelector('.vod-detail-copy').innerHTML='<h2>'+esc(item.title)+'</h2><p>暂时无法读取影片选集：'+esc(error.message)+'</p><button type="button" data-episode-close>返回</button>'})
     return
   }
@@ -469,7 +470,7 @@ function openEpisodePicker(root,item) {
   root.insertAdjacentHTML('beforeend','<div class="vod-detail-overlay"><button type="button" class="vod-detail-dismiss" data-episode-close aria-label="关闭详情"></button><section class="vod-detail-panel"><div class="vod-detail-backdrop">'+poster+'<div class="vod-detail-backdrop-shade"></div></div><div class="vod-detail-topline"><span>VELA ORIGINAL EXPERIENCE</span><button type="button" data-episode-close aria-label="关闭详情">×</button></div><div class="vod-detail-copy"><small>影片详情</small><h2>'+esc(item.title||'未命名内容')+'</h2><p>'+esc(item.year||'')+(item.group?' · '+esc(item.group):'')+(item.rating?' · '+esc(item.rating)+'分':'')+'</p><button type="button" class="vod-detail-play" data-episode="'+resumeIndex+'">▶ '+(item.resumeUrl?'继续观看':'播放')+'</button></div><p class="vod-detail-description">'+esc(description||'暂无简介资料，以下内容仅展示当前来源实际提供的信息。')+'</p>'+castMarkup+'<div class="vod-detail-rail"><div class="vod-detail-rail-heading"><b>选集</b><span>选择后直接播放</span></div><div class="vod-detail-route-track">'+sections+'</div></div></section></div>')
   const overlay=root.querySelector('.vod-detail-overlay')
   overlay.addEventListener('click',event=>{
-    if(event.target.closest('[data-episode-close]')){overlay.remove();return}
+    if(event.target.closest('[data-episode-close]')){overlay.remove();window.velaRestoreVodDetailOrigin?.();return}
     const button=event.target.closest('[data-episode]');if(!button)return
     const episode=episodes[Number(button.dataset.episode)];if(!episode?.url)return
     const episodeLabel=String(episode.name||'').split(' · ').at(-1).trim()
@@ -598,7 +599,7 @@ export function mountVodCatalog(category,root) {
   const abortController=new AbortController();root._velaAbortController=abortController
   root.innerHTML='<div class="vod-source-toolbar"><div class="vod-source-discovery"><label class="vod-search-box"><span aria-hidden="true">⌕</span><input type="search" data-vod-search placeholder="搜索片名 / 演员 / 年份" aria-label="搜索当前片单"></label><label class="vod-source-switch-wrap"><span>来源</span><select data-vod-source-switch aria-label="选择影视来源"><option value="all">全部内容</option></select></label></div><div class="vod-source-actions"><button type="button" data-vod-open-import>＋ 添加来源</button></div></div><p class="vod-compat-notice" data-vod-compat-notice hidden></p><div class="vod-category-menu" role="tablist" aria-label="当前生效源的真实分类"></div><p class="vod-status" aria-live="polite">正在读取本机已绑定源…</p><div class="vod-content-list"></div>'+sourceFormMarkup()+qrDialogMarkup()
   root.parentElement?.classList.add('vod-experience-ready');root.classList.add('vela-vod-light');root.classList.add('vela-vod-light')
-  window.velaOpenVodDetail=item=>openEpisodePicker(root,item)
+  window.velaOpenVodDetail=item=>{window.velaVodDetailOriginPage=window.velaCurrentPage||'精选';window.velaVodDetailReturnFocus=document.activeElement;openEpisodePicker(root,item)}
   if(window.velaPendingVodDetail){const pending=window.velaPendingVodDetail;window.velaPendingVodDetail=null;Promise.resolve().then(()=>openEpisodePicker(root,pending))}
   const menu=root.querySelector('.vod-category-menu'),status=root.querySelector('.vod-status'),content=root.querySelector('.vod-content-list')
   const toolbar=root.querySelector('.vod-source-toolbar')
@@ -766,7 +767,7 @@ export function mountVodCatalog(category,root) {
     if(event.target.closest('[data-vod-close-import]')){hideForm();return}
     if(event.target.closest('[data-vod-close-qr]')){closeQr();return}
     const card=event.target.closest('[data-vod-item]')
-    if(card){const item=activeItems[Number(card.dataset.vodItem)];if(item)openEpisodePicker(root,item);return}
+    if(card){const item=activeItems[Number(card.dataset.vodItem)];if(item){window.velaVodDetailOriginPage=window.velaCurrentPage||'精选';window.velaVodDetailReturnFocus=card;openEpisodePicker(root,item)}return}
     if(event.target.closest('[data-vod-save-source]')){
       const button=event.target.closest('[data-vod-save-source]'),label=form.querySelector('.vod-import-status')
       button.disabled=true;label.textContent='正在读取并识别源…'
