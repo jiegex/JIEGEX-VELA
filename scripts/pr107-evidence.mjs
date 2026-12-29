@@ -79,7 +79,7 @@ try{
   await page.locator('#group-list .group-button').filter({hasText:groupName}).click()
   await page.waitForTimeout(100)
   const names=await page.locator('#channel-grid .channel-play b').allTextContents()
-  const sorted=[...names].sort((a,b)=>{const parse=n=>{const m=n.match(/CCTV[-_ ]?(\\d{1,2})(\\+)?/i);return m?{n:Number(m[1]),plus:!!m[2]}:null};const x=parse(a),y=parse(b);if(x&&y)return x.n-y.n||Number(x.plus)-Number(y.plus);if(x)return -1;if(y)return 1;if(/^CGTN/i.test(a)&&!/^CGTN/i.test(b))return -1;if(/^CGTN/i.test(b)&&!/^CGTN/i.test(a))return 1;return a.localeCompare(b,'zh-CN',{numeric:true,sensitivity:'base'})})
+  const sorted=[...names].sort((a,b)=>{if(/^CGTN/i.test(a)&&!/^CGTN/i.test(b))return 1;if(/^CGTN/i.test(b)&&!/^CGTN/i.test(a))return -1;const parse=n=>{const m=n.match(/CCTV[-_ ]?(\\d{1,2})(\\+)?/i);return m?{n:Number(m[1]),plus:!!m[2]}:null};const x=parse(a),y=parse(b);if(x&&y)return x.n-y.n||Number(x.plus)-Number(y.plus);if(x)return -1;if(y)return 1;return a.localeCompare(b,'zh-CN',{numeric:true,sensitivity:'base'})})
   assert.deepEqual(names,sorted,groupName+' channel order must retain the existing normalized order')
   groupChannelAudit.push({group:groupName,count:names.length,first:names.slice(0,5),last:names.slice(-3)})
  }
