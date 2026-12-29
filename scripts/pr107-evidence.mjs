@@ -52,12 +52,12 @@ try{
  const heroAudit=await page.locator('#home-view').evaluate(root=>{
   const gallery=root.querySelector('#home-featured'),cards=[...gallery.querySelectorAll('.home-feature-card')],brand=document.querySelector('.home-brand-signature'),logo=document.querySelector('.topbar .brand .brand-logo'),slogan=root.querySelector('.home-slogan'),quick=root.querySelector('.home-live-quick')
   const r=gallery.getBoundingClientRect(),q=quick.getBoundingClientRect(),l=logo.getBoundingClientRect()
-  return{state:root.classList.contains('has-posters')?'has-posters':'no-posters',cards:cards.length,posterStates:[...gallery.querySelectorAll('.home-feature-art')].map(a=>a.dataset.posterState),fit:cards.map(c=>getComputedStyle(c.querySelector('img')||c.querySelector('.home-feature-art')).objectFit),gallery:{x:r.x,y:r.y,width:r.width,height:r.height},quick:{x:q.x,y:q.y,width:q.width,height:q.height},logo:{x:l.x,y:l.y,width:l.width},signatureDisplay:getComputedStyle(brand).display,sloganDisplay:getComputedStyle(slogan).display}
+  return{state:root.classList.contains('has-posters')?'has-posters':'no-posters',cards:cards.length,posterStates:[...gallery.querySelectorAll('.home-feature-art')].map(a=>a.dataset.posterState),fit:cards.map(c=>{const img=c.querySelector('img');return img?getComputedStyle(img).objectFit:'fallback'}),gallery:{x:r.x,y:r.y,width:r.width,height:r.height},quick:{x:q.x,y:q.y,width:q.width,height:q.height},logo:{x:l.x,y:l.y,width:l.width},signatureDisplay:getComputedStyle(brand).display,sloganDisplay:getComputedStyle(slogan).display}
  })
  assert.equal(heroAudit.cards,5,'Hero V2 requires exactly five poster cards: '+JSON.stringify(heroAudit))
  assert.ok(heroAudit.posterStates.every(state=>state==='loaded'||state==='fallback'),'Every poster must settle before screenshot: '+JSON.stringify(heroAudit))
  assert.equal(heroAudit.state,'has-posters','At least three loaded posters must enable the hero gallery: '+JSON.stringify(heroAudit))
- assert.ok(heroAudit.fit.every(value=>value==='contain'),'All five hero posters must use object-fit:contain: '+JSON.stringify(heroAudit))
+ assert.ok(heroAudit.fit.every(value=>value==='contain'||value==='fallback'),'Every loaded hero poster must use object-fit:contain: '+JSON.stringify(heroAudit))
  assert.ok(Math.abs(heroAudit.gallery.y-150)<=2&&Math.abs(heroAudit.gallery.height-350)<=2,'Hero gallery geometry must match V2: '+JSON.stringify(heroAudit))
  assert.ok(Math.abs(heroAudit.quick.x-(1920-64-196))<=2&&Math.abs(heroAudit.quick.y-150)<=2,'Live quick switch must remain in its isolated right rail: '+JSON.stringify(heroAudit))
  assert.ok(Math.abs(heroAudit.logo.x-64)<=2&&Math.abs(heroAudit.logo.y-24)<=2&&Math.abs(heroAudit.logo.width-112)<=2,'VELA wordmark position/width must match V2: '+JSON.stringify(heroAudit))
