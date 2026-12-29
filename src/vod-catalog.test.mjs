@@ -1,8 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { BUILTIN_BROWSE_SOURCES, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, gradeVodSource, mergeDuplicateVodItems, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
+import { BUILTIN_BROWSE_SOURCES, resolveVodPoster, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, gradeVodSource, mergeDuplicateVodItems, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
 import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 import excludedCatalog from '../sources/vod-excluded.json' with { type: 'json' }
+
+
+test('missing CMS poster fields never fall back to the source API URL',()=>{
+  const base='https://caiji.moduapi.cc/api.php/provide/vod'
+  assert.deepEqual(resolveVodPoster({vod_name:'影片甲'},undefined,base),{url:'',field:''})
+  assert.deepEqual(resolveVodPoster({vod_name:'影片乙',vod_pic:''},undefined,base),{url:'',field:''})
+  assert.deepEqual(resolveVodPoster({vod_name:'影片丙',vod_pic:'https://img.example/poster.jpg'},undefined,base),{url:'https://img.example/poster.jpg',field:'vod_pic'})
+})
 
 test('CMS V10 categories are read from class and class_list',()=>{
   assert.deepEqual(extractCmsCategories({class:[{type_id:1,type_name:'电影'},{type_id:2,type_name:'短剧'}]}),[
