@@ -74,7 +74,7 @@ try{
  assert.equal(interiorAudit.logoWidth,'54px','Channel logos must use the approved 54px size')
  assert.equal(interiorAudit.logoHeight,'46px','Channel logo cradle must stay compact')
  assert.equal(interiorAudit.nameFont,'22px','Channel names must remain 22px')
- assert.match(interiorAudit.hint,/按返回键隐藏.*3\\.5s 自动收起/)
+ assert.match(interiorAudit.hint,/按返回键隐藏.*3\.5s 自动收起/)
  assert.equal(interiorAudit.playingMarkers,0,'A red playing marker must not appear before a real first frame')
  console.log('LIVE_INTERIOR_AUDIT '+JSON.stringify(interiorAudit))
  console.log('LIVE_CARD '+JSON.stringify(cardMetrics)+' LIVE_LIST '+JSON.stringify(listMetrics)+' GROUP_FONT '+groupFont+' EDGE_AUDIT '+JSON.stringify(edge)+' LIVE_GROUPS '+JSON.stringify(groups.split('\n').filter(Boolean))+' LIVE_LAYOUT_COLUMNS '+layoutCols+' CHANNEL_GRID_COLUMNS '+gridCols)
