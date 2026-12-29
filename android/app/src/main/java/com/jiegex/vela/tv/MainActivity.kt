@@ -466,7 +466,7 @@ class MainActivity : Activity() {
         })
         header.addView(Button(this).apply {
             text = "⋯"
-             contentDescription = "更多 / 扩展"
+             contentDescription = "设置"
             isAllCaps = false
             textSize = 24f
             setTextColor(Color.WHITE)
