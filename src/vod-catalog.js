@@ -194,15 +194,48 @@ async function fetchM3u(source) {
   if(cached.error)sourceAccessNotice=describeBrowserFetchFailure(cached.error,source.url,location.origin)
   return cached.text
 }
+export function isEdgeVodCategory(name=''){
+  return /伦理|福利|限制级|成人|情色|三级片|AV片|18\+|色情/i.test(String(name||''))
+}
 function categorySort(name) {
   const value = String(name||'')
-  const order = ['电影','电视剧','短剧','综艺','动漫','纪录片','少儿','体育','音乐','其他','未分类']
+  if(isEdgeVodCategory(value))return 10000
+  const order = ['电影','电视剧','综艺','动漫','短剧','电影解说','纪录片','少儿','体育','音乐','其他','未分类']
   const index = order.findIndex(key=>value.includes(key))
   return index < 0 ? 100 : index
 }
 function makeGroup(source, id, name, loader) {
   const board=source.boardExplicit?source.board:classifyBoard(source.name,name)
   return {key:source.id+'::'+id,sourceId:source.id,sourceName:source.name||'本机源',sourceUrl:source.api||source.url||source.baseUrl||'',id,name,board,loader}
+}
+const CMS_DETAIL_CACHE_TTL=7*24*60*60*1000
+function cmsDetailCacheKey(source,id){return 'vela-cms-detail-v1:'+String(source.id||source.api)+':'+String(id)}
+async function fetchCmsDetailRows(source,rows){
+ const wanted=rows.filter(row=>row?.vod_id!==undefined&&row?.vod_id!==null&&!resolveVodPoster(row,undefined,source.upstreamApi||source.api).url)
+ const cached=new Map(),missing=[]
+ for(const row of wanted){
+  const id=String(row.vod_id)
+  try{
+   const value=JSON.parse(localStorage.getItem(cmsDetailCacheKey(source,id))||'null')
+   if(value?.expiresAt>Date.now()&&value.detail)cached.set(id,value.detail)
+   else missing.push(id)
+  }catch{missing.push(id)}
+ }
+ for(let offset=0;offset<missing.length;offset+=20){
+  const ids=missing.slice(offset,offset+20)
+  try{
+   const payload=await fetchJson(cmsApiUrl(source.api,{ac:'detail',ids:ids.join(',')}))
+   const details=rowsOf(payload)
+   const detailMap=new Map(details.map(detail=>[String(detail.vod_id??detail.id??''),detail]).filter(([id])=>id))
+   for(const id of ids){
+    const detail=detailMap.get(id)
+    if(!detail)continue
+    cached.set(id,detail)
+    try{localStorage.setItem(cmsDetailCacheKey(source,id),JSON.stringify({expiresAt:Date.now()+CMS_DETAIL_CACHE_TTL,detail}))}catch{}
+   }
+  }catch(error){sourceAccessNotice=sourceAccessNotice||('详情海报暂时无法补全：'+(error?.message||'网络错误'))}
+ }
+ return rows.map(row=>({...row,...(cached.get(String(row.vod_id??''))||{})}))
 }
 async function cmsGroups(source) {
   const payload = await fetchJson(cmsApiUrl(source.api,{ac:'list',pg:1}))
@@ -212,8 +245,9 @@ async function cmsGroups(source) {
     const params = {ac:'list',pg:1}
     if (category.id !== 'all') params.t = category.id
     const result = await fetchJson(cmsApiUrl(source.api,params))
-    const rows = rowsOf(result)
-    const resolved = rows.slice(0,120).map(row=>{
+    const rows = rowsOf(result).slice(0,120)
+    const hydratedRows = await fetchCmsDetailRows(source,rows)
+    const resolved = hydratedRows.map(row=>{
       const vodId=String(row.vod_id??row.id??'')
       const episodes=extractCmsEpisodes(row)
       const title=String(row.vod_name??row.title??'').trim()
