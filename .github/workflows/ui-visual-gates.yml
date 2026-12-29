@@ -51,5 +51,6 @@ jobs:
           path: |
             artifacts/ui-screenshots/
             artifacts/ui-comparison/
+            artifacts/pr107-evidence/
           if-no-files-found: warn
           retention-days: 30
