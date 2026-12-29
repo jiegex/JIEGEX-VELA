@@ -1564,7 +1564,7 @@ html.secondary-page .shell>.topbar .home-brand-signature{display:none!important}
 #app #home-view .home-atmosphere-image{
   position:absolute!important;inset:-5%!important;width:110%!important;height:110%!important;
   display:block!important;object-fit:cover!important;object-position:center!important;
-  opacity:.28!important;filter:blur(28px) brightness(.28)!important;
+  opacity:1!important;filter:blur(28px) brightness(.28)!important;
   transform:scale(1.08)!important;pointer-events:none!important;
 }
 #app #home-view .home-slogan{
