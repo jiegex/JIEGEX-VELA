@@ -56,3 +56,5 @@ jobs:
           retention-days: 30
 
 # visual-only rerun marker: final hero and cloud glass correction
+
+# final contrast rerun marker
