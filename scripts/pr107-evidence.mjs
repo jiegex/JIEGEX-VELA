@@ -84,7 +84,7 @@ try{
   groupChannelAudit.push({group:groupName,count:names.length,first:names.slice(0,5),last:names.slice(-3)})
  }
  console.log('LIVE_GROUP_CHANNEL_AUDIT '+JSON.stringify(groupChannelAudit))
- await page.locator('.nav-item[data-page="影视点播"]').click()
+ await page.locator('#floating-dock button[data-home-page="影视点播"]').click()
  await page.locator('#catalog-view').waitFor({state:'visible',timeout:10000})
  await page.locator('#catalog-content .vod-status').waitFor({state:'attached',timeout:10000})
  await page.waitForTimeout(6000)
