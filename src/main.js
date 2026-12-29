@@ -16,6 +16,10 @@ import { searchVodCatalog } from './vod-catalog.js'
 
 const LIVE_URL = 'https://velatv.jiegex.workers.dev/live.m3u'
 const SPORTS_URL = 'https://velatv.jiegex.workers.dev/sports.m3u'
+const ua=navigator.userAgent||''
+const androidVersion=Number((ua.match(/Android\\s+(\\d+)/i)||[])[1]||0)
+const lowHardware=(Number(navigator.deviceMemory)||4)<=2||(Number(navigator.hardwareConcurrency)||4)<=2
+if((androidVersion>0&&androidVersion<=7)||lowHardware||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('vela-low-effects')
 const lanLiveSourceConfig = createEmptyLanLiveSourceConfig()
 const groups = [
   ['央视频道','央视频道'],['卫视频道','卫视频道'],['国际频道','国际频道'],
