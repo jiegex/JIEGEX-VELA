@@ -672,7 +672,7 @@ html:not(.live-page) #app > #floating-dock button b{font-size:15px!important;lin
   pointer-events:auto; position:relative; z-index:1;
   width:100%; height:100%; display:flex; flex-direction:column;
   clip-path:url(#velaCrescentClip);
-  -webkit-backdrop-filter:blur(18px); backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(16px) saturate(1.12); backdrop-filter:blur(16px) saturate(1.12);
 }
 .vela-live-card-header {
   flex:0 0 44px; height:44px; min-height:44px; max-height:44px;
@@ -682,6 +682,7 @@ html:not(.live-page) #app > #floating-dock button b{font-size:15px!important;lin
 .vela-live-brand { color:#e8c882; letter-spacing:.04em; }
 .vela-live-sep { color:rgba(245,241,230,.45); }
 .vela-live-title { color:#f5f1e6; }
+.vela-live-card-header, .vela-live-cat-item, .vela-live-channel-row .channel-play { text-shadow:0 1px 6px rgba(0,0,0,.55); }
 .vela-live-card-cols {
   position:relative; flex:1; min-height:0; display:grid;
   grid-template-columns:148px 248px;
@@ -713,8 +714,8 @@ html:not(.live-page) #app > #floating-dock button b{font-size:15px!important;lin
   margin:0; padding:4px 18px 12px 6px; list-style:none;
   display:flex; flex-direction:column; overflow-y:auto; overflow-x:hidden;
   background:transparent; border:0; box-shadow:none; box-sizing:border-box;
-  -webkit-mask-image:linear-gradient(to bottom,#000 84%,transparent 100%);
-  mask-image:linear-gradient(to bottom,#000 84%,transparent 100%);
+  -webkit-mask-image:linear-gradient(to bottom,#000 74%,transparent 94%);
+  mask-image:linear-gradient(to bottom,#000 74%,transparent 94%);
 }
 .vela-live-channel-row {
   position:relative; display:flex; align-items:center; gap:10px;
@@ -760,7 +761,7 @@ html:not(.live-page) #app > #floating-dock button b{font-size:15px!important;lin
   white-space:nowrap;
 }
 .vela-live-active-dot {
-  position:absolute; top:10px; right:12px; width:7px; height:7px;
+  position:absolute; top:50%; right:14px; transform:translateY(-50%); width:7px; height:7px;
   border-radius:50%; background:rgba(255,86,86,.58); pointer-events:none;
 }
 .vela-live-active-dot.is-playing {
@@ -788,7 +789,7 @@ html.live-page #app #live-view #live-guide[hidden] { display:none!important; }
 #app #live-view #live-guide.vela-live-card .vela-live-card-body {
   width:100%!important; height:100%!important; overflow:visible!important;
   clip-path:url(#velaCrescentClip)!important;
-  -webkit-backdrop-filter:blur(18px)!important; backdrop-filter:blur(18px)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.12)!important; backdrop-filter:blur(16px) saturate(1.12)!important;
 }
 #app #live-view #live-guide.vela-live-card .vela-live-card-header {
   flex:0 0 44px!important; height:44px!important; min-height:44px!important;
@@ -870,6 +871,8 @@ html.live-page #app #live-view #live-guide[hidden] { display:none!important; }
 #app #live-view #live-guide.vela-live-card .vela-live-card-edge-glow,
 #app #live-view #live-guide.vela-live-card .vela-live-card-glow-fill { pointer-events:none!important; }
 #app #live-view #live-guide.vela-live-card .vela-live-channel-list {
+  -webkit-mask-image:linear-gradient(to bottom,#000 74%,transparent 94%)!important;
+  mask-image:linear-gradient(to bottom,#000 74%,transparent 94%)!important;
   scrollbar-width:none!important; -ms-overflow-style:none!important;
 }
 #app #live-view #live-guide.vela-live-card .vela-live-channel-list::-webkit-scrollbar { display:none!important; }
@@ -881,6 +884,7 @@ html.live-page #app #live-view #live-guide[hidden] { display:none!important; }
 .vela-low-effects .vela-live-card-body {
   -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
 }
+.vela-low-effects .vela-live-card-base, html.vela-low-effects .vela-live-card-base { fill:rgba(18,16,14,.78)!important; }
 .vela-low-effects .vela-live-card-edge-glow,
 .vela-low-effects .vela-live-card-glow-fill { display:none!important; }
 .vela-low-effects .vela-live-cat-active,
