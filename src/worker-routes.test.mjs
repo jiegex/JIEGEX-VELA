@@ -76,7 +76,7 @@ test("vela VOD aliases serve the built static asset with JSON and CORS", async (
   const assets = {
     fetch: async (request) => {
       assert.equal(new URL(request.url).pathname, "/sources/vod.json");
-      return new Response('{"schemaVersion":1}', { status: 200 });
+      return new Response('{"schemaVersion":1}', { status: 200, headers: { "Content-Type": "application/json; charset=utf-8" } });
     },
   };
   for (const path of ["/vod.json", "/sources/vod.json"]) {
@@ -88,6 +88,22 @@ test("vela VOD aliases serve the built static asset with JSON and CORS", async (
     assert.match(response.headers.get("content-type"), /application\/json/i);
     assert.equal(response.headers.get("access-control-allow-origin"), "*");
     assert.deepEqual(await response.json(), { schemaVersion: 1 });
+  }
+});
+
+
+test("VOD and KTV routes reject SPA HTML fallback instead of returning false JSON success", async () => {
+  const assets = {
+    fetch: async () => new Response('<!doctype html><html><body>VELA</body></html>', {
+      status: 200,
+      headers: { "Content-Type": "text/html; charset=utf-8" },
+    }),
+  };
+  for (const path of ["/vod.json", "/sources/vod.json", "/ktv.json", "/sources/ktv.json"]) {
+    const response = await worker.fetch(new Request("https://vela.jiegex.workers.dev" + path), { ASSETS: assets });
+    assert.equal(response.status, 502, path);
+    assert.match(response.headers.get("content-type"), /text\/plain/i);
+    assert.match(await response.text(), /missing or is not JSON/);
   }
 });
 
