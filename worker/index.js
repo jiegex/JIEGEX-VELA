@@ -159,6 +159,56 @@ async function handleVodSource(request, url, sourceId) {
   }
 }
 
+function youtubeJson(payload,status=200,cache="public, max-age=300"){
+ return new Response(JSON.stringify(payload),{status,headers:{...CORS,"Content-Type":"application/json; charset=utf-8","Cache-Control":cache,"X-Content-Type-Options":"nosniff"}})
+}
+function isoDurationToLabel(value){
+ const m=String(value||"").match(/^PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?$/)
+ if(!m)return ""
+ const h=Number(m[1]||0),min=Number(m[2]||0),sec=Number(m[3]||0)
+ return h? h+":"+String(min).padStart(2,"0")+":"+String(sec).padStart(2,"0"):min+":"+String(sec).padStart(2,"0")
+}
+async function handleYouTubePublicSearch(request,url,env){
+ const query=String(url.searchParams.get("q")||"").trim()
+ if(!query||query.length>120)return youtubeJson({error:{code:"invalidQuery",message:"请输入有效的公开视频关键词。"}},400,"no-store")
+ if(!env.YOUTUBE_DATA_API_KEY)return youtubeJson({error:{code:"notConfigured",message:"YouTube 公共目录尚未配置服务密钥。"}},503,"no-store")
+ const cacheKey=new Request("https://vela-youtube-cache.invalid/search?q="+encodeURIComponent(query.toLocaleLowerCase()),{method:"GET"})
+ try{
+  const cached=await caches.default.match(cacheKey)
+  if(cached){const headers=new Headers(cached.headers);for(const [k,v] of Object.entries(CORS))headers.set(k,v);return new Response(cached.body,{status:cached.status,headers})}
+ }catch{}
+ try{
+  const searchUrl=new URL("https://www.googleapis.com/youtube/v3/search")
+  for(const [k,v] of Object.entries({part:"snippet",type:"video",maxResults:"12",q:query,key:env.YOUTUBE_DATA_API_KEY}))searchUrl.searchParams.set(k,v)
+  const searchResponse=await fetch(searchUrl,{signal:AbortSignal.timeout(12000),redirect:"error"})
+  const searchPayload=await searchResponse.json().catch(()=>null)
+  if(!searchResponse.ok){
+   const reason=searchPayload?.error?.errors?.[0]?.reason||"upstreamError"
+   const code=reason==="quotaExceeded"?"quotaExceeded":reason==="keyInvalid"?"keyInvalid":"upstreamError"
+   return youtubeJson({error:{code,message:code}},searchResponse.status===403?503:502,"no-store")
+  }
+  const ids=(searchPayload?.items||[]).map(item=>item.id?.videoId).filter(Boolean).slice(0,12)
+  if(!ids.length)return youtubeJson({items:[]})
+  const detailUrl=new URL("https://www.googleapis.com/youtube/v3/videos")
+  for(const [k,v] of Object.entries({part:"snippet,contentDetails,status",id:ids.join(","),key:env.YOUTUBE_DATA_API_KEY}))detailUrl.searchParams.set(k,v)
+  const detailResponse=await fetch(detailUrl,{signal:AbortSignal.timeout(12000),redirect:"error"})
+  const detailPayload=await detailResponse.json().catch(()=>null)
+  if(!detailResponse.ok)return youtubeJson({error:{code:"metadataUnavailable",message:"metadataUnavailable"}},502,"no-store")
+  const items=(detailPayload?.items||[]).filter(item=>item.status?.privacyStatus==="public"&&item.status?.embeddable!==false).map(item=>({
+   videoId:item.id,title:item.snippet?.title||"未命名视频",channelName:item.snippet?.channelTitle||"YouTube",
+   duration:isoDurationToLabel(item.contentDetails?.duration),
+   thumbnail:item.snippet?.thumbnails?.high?.url||item.snippet?.thumbnails?.medium?.url||item.snippet?.thumbnails?.default?.url||"",
+   officialUrl:"https://www.youtube.com/watch?v="+encodeURIComponent(item.id)
+  }))
+  const response=youtubeJson({items})
+  try{await caches.default.put(cacheKey,response.clone())}catch{}
+  return response
+ }catch(error){
+  console.error("[vela-youtube] public metadata request failed",error instanceof Error?error.message:String(error))
+  return youtubeJson({error:{code:"networkUnavailable",message:"networkUnavailable"}},502,"no-store")
+ }
+}
+
 async function handleGoogleOAuth(request, env, pathname) {
   if (request.method !== "POST") return oauthError("Method Not Allowed", 405);
   if (!request.headers.get("content-type")?.toLowerCase().includes("application/json")) {
@@ -240,7 +290,7 @@ export default {
       return textError("Method Not Allowed", 405);
     }
 
-    if (isVelaHost && url.pathname.startsWith("/vod-source/")) {
+    if (isVelaHost && url.pathname === "/youtube/public/search" && request.method === "GET") {\n      return handleYouTubePublicSearch(request, url, env);\n    }\n\n    if (isVelaHost && url.pathname.startsWith("/vod-source/")) {
       const sourceId = url.pathname.split("/")[2] || "";
       return handleVodSource(request, url, sourceId);
     }
