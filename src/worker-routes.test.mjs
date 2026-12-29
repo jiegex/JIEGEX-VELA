@@ -467,7 +467,7 @@ test("public YouTube category catalogue applies official filters, pagination and
  await worker.fetch(new Request(request.url+"&pageToken=page-two"),env);assert.equal(calls.length,4,"Pagination fetches only when requested");assert.equal(calls[2].searchParams.get("pageToken"),"page-two");assert.equal(JSON.stringify(payload).includes("worker-secret"),false);
 });
 test("YouTube classic and music categories use official category IDs and long-form filters",async t=>{
- const originalFetch=globalThis.fetch,calls=[];globalThis.fetch=async input=>{const u=new URL(String(input));calls.push(u);return u.pathname.endsWith("/search")?Response.json({items:[]}):Response.json({items:[]})};
+ const originalFetch=globalThis.fetch,calls=[];globalThis.fetch=async input=>{const u=new URL(String(input));calls.push(u);return u.pathname.endsWith("/search")?Response.json({items:[{id:{videoId:"video-"+calls.length}}]}):Response.json({items:[]})};
  t.after(()=>{globalThis.fetch=originalFetch});const env={ASSETS:{fetch:async()=>new Response()},YOUTUBE_DATA_API_KEY:"secret"};
  await worker.fetch(new Request("https://vela.jiegex.workers.dev/youtube/public/search?category=classic"),env);await worker.fetch(new Request("https://vela.jiegex.workers.dev/youtube/public/search?category=music"),env);
  assert.equal(calls[0].searchParams.get("videoCategoryId"),"1");assert.equal(calls[0].searchParams.get("videoDuration"),"long");assert.equal(calls[0].searchParams.get("videoLicense"),"creativeCommon");assert.equal(calls[2].searchParams.get("videoCategoryId"),"10");assert.equal(calls[2].searchParams.get("videoDuration"),"long");
