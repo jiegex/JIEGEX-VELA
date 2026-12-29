@@ -72,7 +72,7 @@ try{
  assert.equal(edge.strokeWidth,'2','Core champagne edge must be 2px')
  assert.equal(edge.vectorEffect,'non-scaling-stroke','Core champagne edge must retain non-scaling stroke')
  assert.ok(edge.pathD.startsWith('M16 0 H370 C385 0 395 10 392 25 C379 144 358 304 334 444'),'SVG silhouette must use the rounded S-curve shoulders: '+edge.pathD)
-  assert.deepEqual(edge.stops,[{offset:'0%',color:'#f7e7be',opacity:'0'},{offset:'8%',color:'#f7e7be',opacity:'0.92'},{offset:'44%',color:'#e3c17d',opacity:'0.72'},{offset:'82%',color:'#d8c18f',opacity:'0.42'},{offset:'100%',color:'#d8c18f',opacity:'0'}]);assert.match(edge.glowPath,/M370 0/);assert.equal(edge.baseFill,'rgba(12, 14, 20, 0.84)')
+  assert.deepEqual(edge.stops,[{offset:'0%',color:'#fff1d1',opacity:'0'},{offset:'8%',color:'#fff1d1',opacity:'1'},{offset:'44%',color:'#f0d69b',opacity:'0.9'},{offset:'82%',color:'#e4c990',opacity:'0.56'},{offset:'100%',color:'#d8c18f',opacity:'0'}]);assert.match(edge.glowPath,/M370 0/);assert.equal(edge.baseFill,'rgba(12, 14, 20, 0.84)')
  assert.equal(edge.outerBackground,'rgba(0, 0, 0, 0)','Card shell must stay transparent outside the S-curve')
  assert.equal(edge.outerBorder,'0px','Card shell must not draw a straight rectangular border')
  assert.equal(edge.outerShadow,'none','Card shell must not draw a rectangular shadow')
