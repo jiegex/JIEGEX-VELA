@@ -748,7 +748,7 @@ html.vela-low-effects.live-page #app #live-view .vela-live-cat-active{
 #app #live-view .live-cinema { overflow:visible!important; }
 html.live-page #app #live-view #live-guide[hidden] { display:none!important; }
 html.live-page #app #live-view #live-guide.vela-live-card {
- position:fixed!important; z-index:70!important; left:40px!important; right:auto!important; top:320px!important; bottom:auto!important;
+ position:fixed!important; z-index:100!important; left:40px!important; right:auto!important; top:320px!important; bottom:auto!important;
  width:396px!important; min-width:396px!important; max-width:396px!important;
  height:460px!important; min-height:460px!important; max-height:460px!important;
  padding:0!important; margin:0!important; border:0!important; border-radius:0!important;
@@ -760,7 +760,7 @@ html.live-page #app #live-view #live-guide.vela-live-card .vela-live-card-header
 html.live-page #app #live-view #live-guide.vela-live-card .vela-live-card-cols { display:grid!important; grid-template-columns:148px 248px!important; width:396px!important; height:416px!important; max-height:416px!important; overflow:visible!important; }
 html.live-page #app #live-view #live-guide.vela-live-card #live-sidebar { width:148px!important; min-width:148px!important; max-width:148px!important; height:416px!important; padding:8px 14px 12px!important; overflow:visible!important; }
 html.live-page #app #live-view #live-guide.vela-live-card #channel-grid { width:248px!important; min-width:248px!important; max-width:248px!important; height:416px!important; max-height:416px!important; overflow-y:auto!important; overflow-x:hidden!important; }
-html.live-page.live-guide-over-player #app #live-view #live-guide.vela-live-card { z-index:70!important; }
+html.live-page.live-guide-over-player #app #live-view #live-guide.vela-live-card { z-index:100!important; }
 @media(max-width:430px){
  html.live-page #app #live-view #live-guide.vela-live-card { left:3vw!important; top:12vh!important; width:94vw!important; min-width:0!important; max-width:94vw!important; height:min(460px,76vh)!important; min-height:0!important; max-height:76vh!important; }
  html.live-page #app #live-view #live-guide.vela-live-card .vela-live-card-cols { width:100%!important; height:calc(100% - 44px)!important; grid-template-columns:38% 62%!important; }
