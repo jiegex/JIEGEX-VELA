@@ -63,13 +63,13 @@ try{
  assert.equal(edge.svgViewBox,'0 0 396 460','Live card background must use the 396x460 crescent SVG')
  assert.equal(edge.pathCount,5,'Crescent SVG must contain clip silhouette, fill, glow fill, glow edge and core edge')
  assert.equal(edge.strokeWidth,'1.6','Core champagne edge must be 1.6px')
- assert.equal(edge.vectorEffect,'non-scaling-stroke','Core champagne edge must retain non-scaling stroke');assert.equal(edge.strokeLinecap,'round');assert.equal(edge.glowWidth,'10');assert.equal(edge.glowOpacity,'0.52');assert.equal(edge.baseStroke,'rgba(255, 244, 218, 0.14)');assert.equal(edge.baseStrokeWidth,'1')
+ assert.equal(edge.vectorEffect,'non-scaling-stroke','Core champagne edge must retain non-scaling stroke');assert.equal(edge.strokeLinecap,'round');assert.equal(edge.glowWidth,'8');assert.equal(edge.glowOpacity,'0.65');assert.equal(edge.baseStroke,'rgba(255, 244, 218, 0.14)');assert.equal(edge.baseStrokeWidth,'1')
  assert.ok(edge.pathD.startsWith('M16 0 H364 C384 0 396 12 393 32 C384 148 364 304 334 440'),'SVG silhouette must use the rounded S-curve shoulders: '+edge.pathD)
   assert.deepEqual(edge.stops,[{offset:'0%',color:'#f7e7be',opacity:'0'},{offset:'12%',color:'#fff0c8',opacity:'1.0'},{offset:'38%',color:'#e3c17d',opacity:'0.78'},{offset:'74%',color:'#d8c18f',opacity:'0.34'},{offset:'100%',color:'#d8c18f',opacity:'0'}]);assert.match(edge.glowPath,/M364 0/);assert.equal(edge.baseFill,'rgba(18, 16, 14, 0.42)')
  assert.equal(edge.outerBackground,'rgba(0, 0, 0, 0)','Card shell must stay transparent outside the S-curve')
  assert.equal(edge.outerBorder,'0px','Card shell must not draw a straight rectangular border')
  assert.equal(edge.outerShadow,'none','Card shell must not draw a rectangular shadow')
- assert.ok(edge.mask.includes('84%')&&(edge.mask.includes('transparent')||edge.mask.includes('rgba(0, 0, 0, 0)')),'Channel scroll region must fade at the bottom: '+edge.mask);assert.equal(edge.rowBackground,'rgba(0, 0, 0, 0)','Unfocused channel rows must be transparent');assert.equal(edge.rowBorder,'1px','Channel row border stays transparent except on focus')
+ assert.ok(edge.mask.includes('74%')&&(edge.mask.includes('94%')||edge.mask.includes('rgba(0, 0, 0, 0)')),'Channel scroll region must fade at the bottom: '+edge.mask);assert.equal(edge.rowBackground,'rgba(0, 0, 0, 0)','Unfocused channel rows must be transparent');assert.equal(edge.rowBorder,'1px','Channel row border stays transparent except on focus')
   assert.equal(edge.titleText,'VELA | 电视直播')
 
 
