@@ -21,7 +21,7 @@ try{
  page.on('response',async response=>{
   const url=response.url()
   if(response.request().resourceType()==='image'||url.includes('velatv.jiegex.workers.dev/live.m3u')||url.includes('velatv.jiegex.workers.dev/sports.m3u')||url.includes('/vod-source/')){
-   const item={url:url.includes('/vod-source/')?new URL(url).pathname+new URL(url).search:url,status:response.status(),contentType:response.headers()['content-type']||''}
+   const item={url:url.includes('/vod-source/')?new URL(url).pathname+new URL(url).search:url,status:response.status(),contentType:response.headers()['content-type']||'',loadMs:posterStarted.has(url)?Date.now()-posterStarted.get(url):null}
    if(url.includes('/vod-source/')){
     try{const body=await response.json();const rows=Array.isArray(body?.list)?body.list:Array.isArray(body?.data?.list)?body.data.list:Array.isArray(body?.data)?body.data:Array.isArray(body)?body:[];item.rowKeys=Object.keys(rows[0]||{});item.posterFields=['vod_pic','pic','poster','cover','vod_pic_thumb','vod_pic_url','vod_image','image','cover_url','stream_icon','movie_image'].filter(k=>rows.some(row=>row?.[k]))}catch{}
    }
@@ -40,7 +40,7 @@ try{
  assert.equal(finalHomePosterAudit.cards,5,'Homepage must render exactly five featured cards: '+JSON.stringify(finalHomePosterAudit))
  assert.ok(finalHomePosterAudit.titles.length===5&&finalHomePosterAudit.titles.every(Boolean),'All five featured cards must carry real titles')
  assert.equal(finalHomePosterAudit.arts.length,5,'All five poster slots must settle')
- const posterLogs=finalHomePosterAudit.arts.map(art=>{const net=posterResponses.get(art.url)||{};return{card:art.index,url:art.url,httpStatus:net.status??null,contentType:net.contentType||'',requestfailed:posterFailures.get(art.url)||null,loadMs:posterStarted.has(art.url)?Date.now()-posterStarted.get(art.url):null,naturalWidth:art.naturalWidth,naturalHeight:art.naturalHeight,finalStatus:art.state,mode:art.mode}})
+ const posterLogs=finalHomePosterAudit.arts.map(art=>{const net=posterResponses.get(art.url)||{};return{card:art.index,url:art.url,httpStatus:net.status??null,contentType:net.contentType||'',requestfailed:posterFailures.get(art.url)||null,loadMs:net.loadMs??null,naturalWidth:art.naturalWidth,naturalHeight:art.naturalHeight,finalStatus:art.state,mode:art.mode}})
  posterLogs.forEach(item=>console.log('HOME_POSTER_EVIDENCE '+JSON.stringify(item)))
  assert.ok(posterLogs.every(item=>item.finalStatus==='loaded'||item.finalStatus==='fallback'),'Every poster must load or show the designed fallback')
  assert.ok(posterLogs.every(item=>item.finalStatus==='fallback'||(item.httpStatus>=200&&item.httpStatus<300&&item.contentType.startsWith('image/')&&item.naturalWidth>0)),'Loaded posters must have successful image responses and valid dimensions')
