@@ -333,7 +333,7 @@ class MainActivity : Activity() {
         }
         panel.addView(status)
 
-        videoContainer = FrameLayout(this).apply { setBackgroundColor(Color.BLACK); isFocusable = true; isFocusableInTouchMode = true }
+        videoContainer = FrameLayout(this).apply { setBackgroundColor(Color.BLACK); isFocusable = true; isFocusableInTouchMode = true; addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> applyAspectRatioToOutput() } }
         attachVideoOutput(null)
         val screen = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
@@ -1213,10 +1213,7 @@ class MainActivity : Activity() {
         if (!::videoContainer.isInitialized) return
         val viewportWidth = videoContainer.width
         val viewportHeight = videoContainer.height
-        if (viewportWidth <= 0 || viewportHeight <= 0) {
-            videoContainer.post { applyAspectRatioToOutput() }
-            return
-        }
+        if (viewportWidth <= 0 || viewportHeight <= 0) return
         val ratioWidth = videoWidthPx.takeIf { it > 0 } ?: viewportWidth
         val ratioHeight = videoHeightPx.takeIf { it > 0 } ?: viewportHeight
         val sourceRatio = ratioWidth.toFloat() / ratioHeight.toFloat()
