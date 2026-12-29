@@ -641,3 +641,21 @@ html.live-page.live-playback #app > #live-playback-dock button:focus-visible{
   outline:2px solid #f0d29a!important;outline-offset:2px!important;
   box-shadow:0 0 0 4px rgba(216,183,122,.22)!important;
 }
+
+
+/* Lock the exact 194px / 267px live guide columns above all legacy responsive rules. */
+@media(min-width:1501px){
+  html.live-page #app #live-view #live-guide .live-layout{
+    display:grid!important;
+    grid-template-columns:194px 267px!important;
+    gap:0!important;
+    width:461px!important;max-width:461px!important;
+    min-width:461px!important;
+  }
+  html.live-page #app #live-view #live-guide #live-sidebar{
+    width:194px!important;min-width:194px!important;max-width:194px!important;
+  }
+  html.live-page #app #live-view #live-guide .live-channels{
+    width:267px!important;min-width:267px!important;max-width:267px!important;
+  }
+}
