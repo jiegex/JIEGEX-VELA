@@ -218,6 +218,7 @@ function channelMark(name){return String(name||'TV').replace(/[^a-z0-9\u4e00-\u9
 function liveEpgProgram(channel){const candidates=[channel?.epg?.currentProgram,channel?.epg?.now?.title,channel?.currentProgram,channel?.epgProgram];for(const value of candidates){const title=typeof value==='string'?value:value&&typeof value==='object'?(value.title||value.name||''):'';if(typeof title==='string'&&title.trim())return title.trim()}return ''}
 function compareChannelNames(a,b){const parse=name=>{const m=String(name).match(/CCTV[-_ ]?(\d{1,2})(\+)?/i);return m?{n:Number(m[1]),plus:!!m[2]}:null};const x=parse(a),y=parse(b);if(x&&y)return x.n-y.n||Number(x.plus)-Number(y.plus);if(x)return -1;if(y)return 1;if(/^CGTN/i.test(a)&&!/^CGTN/i.test(b))return -1;if(/^CGTN/i.test(b)&&!/^CGTN/i.test(a))return 1;return String(a).localeCompare(String(b),'zh-CN',{numeric:true,sensitivity:'base'})}
 function showProductNotice(message){let toast=document.querySelector('.app-status-toast');if(!toast){toast=document.createElement('div');toast.className='app-status-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast)}toast.textContent=message;toast.classList.add('visible');clearTimeout(toast._hideTimer);toast._hideTimer=setTimeout(()=>toast.classList.remove('visible'),4200)}
+window.velaRestoreVodDetailOrigin=()=>{const origin=window.velaVodDetailOriginPage,target=window.velaVodDetailReturnFocus;window.velaVodDetailOriginPage=null;window.velaVodDetailReturnFocus=null;const restore=()=>requestAnimationFrame(()=>{if(target?.isConnected&&!target.closest('[hidden]'))target.focus({preventScroll:true})});if(origin&&origin!==currentPage)void page(origin).then(restore);else restore()}
 function syncHomeSearchPlaceholder(){const input=$('#search');if(!input)return;input.setAttribute('aria-label','全局搜索频道、影视、戏曲');input.placeholder=document.activeElement===input?'':(currentPage==='首页'?'让好内容，自然呈现。':'全局搜索频道、影视、戏曲…')}
 $('#search').addEventListener('focus',()=>{$('#search').placeholder=''})
 $('#search').addEventListener('blur',syncHomeSearchPlaceholder)
@@ -227,6 +228,7 @@ async function page(p){
  if(p==='影视点播')p='精选';if(p==='家庭云盘'||p==='本地与 NAS'||p==='家庭云港'||p==='云盘')p='我的网盘'
  if(p!==currentPage&&!$('#player-overlay').hidden)await close()
  currentPage=p
+ window.velaCurrentPage=p
  
  const liveGuideTitle=$('#live-guide .live-guide-brand b');if(liveGuideTitle)liveGuideTitle.textContent='VELA | 电视直播'
  const homeShelf=$('#home-resume-shelf');if(homeShelf&&p!=='首页'){homeShelf.hidden=true;homeShelf.innerHTML=''}
@@ -651,7 +653,7 @@ async function loadHomeFeaturedShelf(){
   })
  }catch(error){root.innerHTML='<div class="home-featured-empty"><b>热门影视暂不可用</b><span>可继续使用直播与影视点播</span></div>';console.warn('[VELA] Home featured posters unavailable',error)}finally{homeFeaturedLoadPromise=null}})();return homeFeaturedLoadPromise
 }
-$('#home-featured').addEventListener('click',event=>{const card=event.target.closest('[data-home-vod]');if(!card)return;const item=homeFeaturedItems[Number(card.dataset.homeVod)];if(!item)return;window.velaPendingVodDetail=item;page('精选')})
+$('#home-featured').addEventListener('click',event=>{const card=event.target.closest('[data-home-vod]');if(!card)return;const item=homeFeaturedItems[Number(card.dataset.homeVod)];if(!item)return;window.velaVodDetailOriginPage='首页';window.velaVodDetailReturnFocus=card;window.velaPendingVodDetail=item;page('精选')})
 $('#home-featured').addEventListener('keydown',event=>{if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;const cards=[...$('#home-featured').querySelectorAll('.home-feature-card')];const current=cards.indexOf(document.activeElement);if(current<0)return;event.preventDefault();event.stopImmediatePropagation();const next=Math.max(0,Math.min(cards.length-1,current+(event.key==='ArrowRight'?1:-1)));cards[next]?.focus()})
 void loadHomeFeaturedShelf()
 function render(){
@@ -919,6 +921,7 @@ function renderHomeResumeShelf(){
  shelf.querySelectorAll('[data-home-resume]').forEach(button=>button.addEventListener('click',()=>{
   if(button.dataset.homeResume==='live'){const record=live[Number(button.dataset.homeHistoryIndex)];if(record){page('电视直播');play(record.url,record.title,[record.url],'live')}return}
   if(!vod)return;
+  window.velaVodDetailOriginPage='首页';window.velaVodDetailReturnFocus=button;
   window.velaPendingVodDetail={title:vod.title,year:vod.year,poster:vod.poster,source:vod.source,episodes:Array.isArray(vod.episodes)&&vod.episodes.length?vod.episodes:[{name:vod.episode||'继续观看',url:vod.url}],resumeUrl:vod.url,resumePosition:vod.position};
   page('精选');
  }));
