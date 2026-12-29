@@ -40,7 +40,7 @@ try{
  console.log('HOME_FEATURED_AUDIT '+JSON.stringify(finalHomePosterAudit))
  await page.screenshot({path:out+'/1920x1080-home-featured-posters.png',fullPage:false})
  console.log('PASS screenshot 1920x1080-home-featured-posters.png')
- await page.locator('#go-live').click()
+ await page.locator('.floating-dock button[data-home-page="电视直播"]').click()
  await page.locator('#live-view').waitFor({state:'visible',timeout:10000})
  const liveReady=await page.waitForFunction(()=>document.querySelectorAll('#group-list button').length===5&&document.querySelectorAll('#channel-grid .channel-card').length>0,{timeout:30000}).then(()=>true).catch(()=>false)
  if(!liveReady){console.log('LIVE_NETWORK_STATUS '+JSON.stringify(networkEvidence.filter(item=>item.url.includes('velatv.jiegex.workers.dev/live.m3u')||item.url.includes('velatv.jiegex.workers.dev/sports.m3u'))));console.log('LIVE_LOAD_DIAGNOSTIC '+JSON.stringify(await page.locator('#channel-grid').innerText().catch(()=>'(missing channel grid)')));throw new Error('Production M3U feeds did not yield real channel data; refusing fixture screenshot')}
