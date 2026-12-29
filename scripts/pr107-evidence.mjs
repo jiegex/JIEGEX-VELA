@@ -96,6 +96,33 @@ try{
  const vodCards=await page.locator('#catalog-content .vod-card').count()
  const posterImages=await page.locator('#catalog-content .vod-poster img').evaluateAll(nodes=>nodes.map(img=>({field:img.dataset.posterField||'unknown',src:img.currentSrc||img.src,complete:img.complete,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight})))
  const vodNetwork=networkEvidence.filter(item=>item.url.includes('/vod-source/'))
+ const cmsDetailAudit=await page.evaluate(async sources=>{
+  const readRows=payload=>Array.isArray(payload?.list)?payload.list:Array.isArray(payload?.data?.list)?payload.data.list:Array.isArray(payload?.data)?payload.data:Array.isArray(payload?.vod)?payload.vod:Array.isArray(payload)?payload:[]
+  return await Promise.all(sources.map(async source=>{
+   const result={source:source.id,listStatus:null,sampleId:null,detailStatus:null,listFields:[],detailFields:[],posterFields:[],posterSamples:[],error:null}
+   try{
+    const listResponse=await fetch('/vod-source/'+source.id+'?ac=list&pg=1')
+    result.listStatus=listResponse.status
+    const listPayload=await listResponse.json()
+    const listRows=readRows(listPayload)
+    result.listFields=Object.keys(listRows[0]||{})
+    const sample=listRows.find(row=>row?.vod_id!==undefined&&row?.vod_id!==null)
+    if(!sample){result.error='list returned no row with vod_id';return result}
+    result.sampleId=String(sample.vod_id)
+    const detailResponse=await fetch('/vod-source/'+source.id+'?ac=detail&ids='+encodeURIComponent(result.sampleId))
+    result.detailStatus=detailResponse.status
+    const detailPayload=await detailResponse.json()
+    const detailRows=readRows(detailPayload)
+    const detail=detailRows[0]||detailPayload?.data?.vod||detailPayload?.data||detailPayload?.vod||detailPayload
+    result.detailFields=Object.keys(detail||{})
+    result.posterFields=['vod_pic','pic','poster','cover','vod_pic_thumb','vod_pic_url','vod_image','image','cover_url'].filter(key=>detail?.[key])
+    result.posterSamples=result.posterFields.slice(0,3).map(key=>({field:key,value:String(detail[key]).slice(0,240)}))
+    if(!result.detailFields.length)result.error='detail response contained no recognizable object'
+   }catch(error){result.error=String(error?.message||error)}
+   return result
+  }))
+ },[{id:'mdzy'},{id:'modu'},{id:'ck'},{id:'360cms'},{id:'360'},{id:'ruyi'}])
+ console.log('CMS_DETAIL_AUDIT '+JSON.stringify(cmsDetailAudit))
  const posterNetwork=networkEvidence.filter(item=>posterImages.some(img=>img.src===item.url))
  console.log('VOD_NETWORK_STATUS '+JSON.stringify(vodNetwork)+' POSTER_NETWORK_STATUS '+JSON.stringify(posterNetwork)+' VOD_FAILED_REQUESTS '+JSON.stringify(failedNetwork)+' VOD_STATUS '+JSON.stringify(vodStatus)+' VOD_CARDS '+vodCards+' POSTER_IMAGES '+JSON.stringify(posterImages.slice(0,20)))
  await page.unrouteAll({behavior:'ignoreErrors'})
