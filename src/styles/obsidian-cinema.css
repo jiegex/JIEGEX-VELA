@@ -880,8 +880,6 @@ html.vela-low-effects.live-page #app #live-view .vela-live-cat-active{
   color:rgba(245,241,230,.62)!important; white-space:nowrap!important;
   overflow:hidden!important; text-overflow:ellipsis!important;
 }
-#app #live-view #live-guide.vela-live-card .favorite-toggle,
-#app #live-view #live-guide.vela-live-card .live-guide-hint { display:none!important; }
 #app #live-view #live-guide.vela-live-card .vela-live-card-edge-glow,
 #app #live-view #live-guide.vela-live-card .vela-live-card-glow-fill { pointer-events:none!important; }
 #app #live-view #live-guide.vela-live-card .vela-live-channel-list {
