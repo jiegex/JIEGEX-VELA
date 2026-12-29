@@ -467,3 +467,98 @@ html.vela-low-effects #app .floating-dock button:focus-visible{
 @media(prefers-reduced-motion:reduce){
   #app .floating-dock,#app .live-guide,#app .channel-card{transition:none!important}
 }
+
+
+/* Final screenshot-driven corrections: cover legacy backdrop and cloud panel selectors. */
+#app .topbar{
+  background:linear-gradient(180deg,rgba(7,11,17,.96),rgba(7,11,17,.72))!important;
+  border-bottom:1px solid rgba(216,183,122,.12)!important;
+}
+#app #home-view .hero-backdrop{
+  position:absolute!important;inset:0!important;opacity:1!important;
+  background:
+    radial-gradient(ellipse at 76% 32%,rgba(178,142,87,.15),transparent 31%),
+    linear-gradient(105deg,rgba(7,11,17,.98) 0%,rgba(12,18,27,.92) 54%,rgba(9,14,22,.96) 100%)!important;
+}
+#app #home-view.hero{
+  background:#080b11!important;
+}
+#app #home-view .hero:before,
+#app #home-view .hero:after{
+  background:linear-gradient(180deg,transparent 38%,rgba(8,11,17,.96) 100%)!important;
+}
+#app #home-view .hero-art{opacity:.88!important}
+#app .floating-dock button svg{
+  color:#e3c58f!important;stroke:#e3c58f!important;opacity:1!important;
+}
+#app #floating-dock button b{color:#f4f0e8!important}
+#app #floating-dock button:hover svg,
+#app #floating-dock button:focus-visible svg{stroke:#ffe1aa!important;color:#ffe1aa!important}
+
+/* Cloud workspace's two actual panels were left outside the earlier card selectors. */
+#app #cloud-view .cloud-layout,
+#app #cloud-view .cloud-content{background:transparent!important;color:#f1eee7!important}
+#app #cloud-view .cloud-api-panel,
+#app #cloud-view .cloud-webdav-panel,
+#app #cloud-view .cloud-share-panel,
+#app #cloud-view .cloud-categories,
+#app #cloud-view .cloud-list{
+  background:linear-gradient(145deg,rgba(26,34,45,.98),rgba(13,18,27,.99))!important;
+  border:1px solid rgba(216,183,122,.25)!important;
+  border-radius:18px!important;
+  color:#f1eee7!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.04)!important;
+}
+#app #cloud-view .cloud-api-panel h3,
+#app #cloud-view .cloud-webdav-panel h3,
+#app #cloud-view .cloud-content h3,
+#app #cloud-view .cloud-categories a{color:#f0d29a!important}
+#app #cloud-view .cloud-api-panel p,
+#app #cloud-view .cloud-webdav-panel p,
+#app #cloud-view .cloud-content p,
+#app #cloud-view .cloud-content label{color:#d0d2d5!important}
+#app #cloud-view .cloud-connect input,
+#app #cloud-view .cloud-connect select,
+#app #cloud-view .cloud-connect textarea{
+  background:#090f18!important;color:#f3f0e9!important;
+  border:1px solid rgba(216,183,122,.28)!important;
+}
+#app #cloud-view .cloud-connect button,
+#app #cloud-view .cloud-webdav-panel button,
+#app #cloud-view .cloud-api-panel button{
+  background:rgba(216,183,122,.13)!important;
+  border:1px solid rgba(216,183,122,.42)!important;
+  color:#f3d9a8!important;
+}
+#app #cloud-view #cloud-webdav-toggle{
+  background:rgba(216,183,122,.12)!important;color:#f3d9a8!important;
+}
+#app #cloud-view .cloud-remember{color:#f1eee7!important}
+#app #cloud-view .cloud-remember input{accent-color:#d8b77a!important}
+#app #more-view .lan-live-source-slot{
+  background:linear-gradient(145deg,rgba(26,34,45,.98),rgba(13,18,27,.99))!important;
+  color:#f1eee7!important;border:1px solid rgba(216,183,122,.25)!important;
+}
+#app #more-view .lan-live-source-slot h4{color:#f0d29a!important}
+#app #more-view .lan-live-source-slot p,
+#app #more-view .lan-live-source-slot small{color:#c7cbd0!important}
+
+/* Playback control strip behind the live guide also follows the same glass system. */
+#app>#live-playback-dock,
+#app #live-playback-dock{
+  background:rgba(12,17,25,.96)!important;
+  color:#f3f0e9!important;
+  border:1px solid rgba(216,183,122,.38)!important;
+  box-shadow:0 12px 36px rgba(0,0,0,.48)!important;
+  backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+}
+#app #live-playback-dock button,
+#app #live-playback-dock span,
+#app #live-playback-dock small{color:#eee9df!important}
+#app #live-playback-dock button{background:rgba(216,183,122,.1)!important;border-color:rgba(216,183,122,.28)!important}
+#app #live-playback-dock button:focus-visible{color:#ffe0a8!important;border-color:#e5c58e!important}
+html.vela-low-effects #app .topbar{background:rgba(7,11,17,.98)!important}
+html.vela-low-effects #app #home-view .hero-backdrop{
+  background:linear-gradient(105deg,#080b11,#101722 58%,#090e16)!important;
+}
+html.vela-low-effects #app .floating-dock button svg{stroke:#f0d29a!important}
