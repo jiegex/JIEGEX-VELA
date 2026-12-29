@@ -13,13 +13,13 @@ assert.ok(ready,'Vite preview did not start')
 const browser=await chromium.launch({headless:true})
 try{
  const page=await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:1})
- await page.route('http://127.0.0.1:4175/vod-source/**',async route=>{const target=new URL(route.request().url());target.protocol='https:';target.host='vela.jiegex.workers.dev';const response=await route.fetch({url:target.href});return route.fulfill({response})})
+ await page.route('http://127.0.0.1:4175/vod-source/**',async route=>{const target=new URL(route.request().url());target.protocol='https:';target.host='vela.jiegex.workers.dev';target.port='';const response=await route.fetch({url:target.href,timeout:20000});return route.fulfill({response})})
  const pageErrors=[];const networkEvidence=[]
  page.on('pageerror',error=>pageErrors.push(error.message))
  page.on('response',async response=>{
   const url=response.url()
   if(response.request().resourceType()==='image'||url.includes('velatv.jiegex.workers.dev/live.m3u')||url.includes('velatv.jiegex.workers.dev/sports.m3u')||url.includes('/vod-source/')){
-   const item={url,status:response.status(),contentType:response.headers()['content-type']||''}
+   const item={url:url.includes('/vod-source/')?new URL(url).pathname+new URL(url).search:url,status:response.status(),contentType:response.headers()['content-type']||''}
    if(url.includes('/vod-source/')){
     try{const body=await response.json();const rows=Array.isArray(body?.list)?body.list:Array.isArray(body?.data?.list)?body.data.list:Array.isArray(body?.data)?body.data:Array.isArray(body)?body:[];item.rowKeys=Object.keys(rows[0]||{});item.posterFields=['vod_pic','pic','poster','cover','vod_pic_thumb','vod_pic_url','vod_image','image','cover_url','stream_icon','movie_image'].filter(k=>rows.some(row=>row?.[k]))}catch{}
    }
@@ -89,7 +89,8 @@ try{
  await page.locator('#floating-dock button[data-home-page="影视点播"]').click()
  await page.locator('#catalog-view').waitFor({state:'visible',timeout:10000})
  await page.locator('#catalog-content .vod-status').waitFor({state:'attached',timeout:10000})
- await page.waitForTimeout(6000)
+ await page.waitForFunction(()=>document.querySelectorAll('#catalog-content .vod-card').length>0||/失败|不可用|没有可用/i.test(document.querySelector('#catalog-content .vod-status')?.textContent||''),{timeout:20000}).catch(()=>{})
+ await page.waitForTimeout(500)
  const vodStatus=await page.locator('#catalog-content .vod-status').innerText().catch(()=>'(no status)')
  const vodCards=await page.locator('#catalog-content .vod-card').count()
  const posterImages=await page.locator('#catalog-content .vod-poster img').evaluateAll(nodes=>nodes.map(img=>({field:img.dataset.posterField||'unknown',src:img.currentSrc||img.src,complete:img.complete,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight})))
