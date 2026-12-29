@@ -748,8 +748,12 @@ class MainActivity : Activity() {
         updateStatus(playbackRequestLabel?.let { "正在连接播放：$it · ${activeRouteRoleLabel()} ${routeIndex + 1}/${routes.size}" }
             ?: "正在准备${activeRouteRoleLabel()} ${routeIndex + 1}/${routes.size} …")
         if (decoderMode == DecoderMode.SOFTWARE) {
-            startMpvFallback(generation, "当前解码设置为软件解码")
-            return
+            if (NetworkCompat.isWebDavSource(routeInfo?.sourceId ?: currentSourceId)) {
+                updateStatus("当前 WebDAV 来源受安全网络策略保护，本次会话使用 Media3；软件解码设置保留。")
+            } else {
+                startMpvFallback(generation, "当前解码设置为软件解码")
+                return
+            }
         }
         val exo = player ?: return
         exo.stop()
