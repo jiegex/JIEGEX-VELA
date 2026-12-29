@@ -112,6 +112,16 @@ try {
       assert.deepEqual(visibleHidden,[],'Elements carrying the hidden attribute must not remain visible')
       if (target.name === 'live') {
         await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
+        await page.locator('#playback-settings-button').click()
+        assert.ok(await page.locator('#playback-settings-panel').isVisible(),'Playback settings panel must open from the player')
+        assert.deepEqual(await page.locator('#playback-aspect-mode option').allTextContents(),['原始比例','适应屏幕','铺满屏幕','拉伸画面'],'All four aspect-ratio modes must be available')
+        assert.equal(await page.locator('#playback-decoder-mode').inputValue(),'auto','Browser decoder mode must remain automatic')
+        assert.equal(await page.locator('#playback-decoder-mode option[value="hardware"]').isDisabled(),true,'Browser UI must not falsely claim hardware decoder control')
+        await page.locator('#playback-aspect-mode').selectOption('fill')
+        assert.equal(await page.locator('#video').getAttribute('data-aspect-ratio'),'fill','Aspect ratio selection must apply to the active video element')
+        await page.locator('#playback-aspect-mode').press('Escape')
+        assert.equal(await page.locator('#playback-settings-panel').isVisible(),false,'Escape / remote Back must close playback settings')
+
         assert.equal(await page.locator('#live-dock-channel').innerText(),'CCTV-1','Remembered live channel should auto-resume')
         assert.equal(await page.locator('#live-guide').isVisible(),false,'Auto-start must settle into immersive playback with the guide tucked away')
         const playerBox=await page.locator('#player-overlay .player-window').boundingBox()
