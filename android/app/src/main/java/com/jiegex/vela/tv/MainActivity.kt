@@ -3048,8 +3048,8 @@ class MainActivity : Activity() {
         }
         val rememberedId = getSharedPreferences("vela_vod_preferences", MODE_PRIVATE).getString("preferred_source_id", null)
         val preferred = sources.firstOrNull { it.id == rememberedId } ?: sources.first()
-        // Reuse the last successful source; do not ask the user to choose a source on every entry.
-        showCmsBrowser(preferred)
+        // Reuse the last successful source; show the approved VOD taxonomy before loading CMS categories.
+        showVodCategoryPicker(preferred)
     }
 
     private fun showVodManifest(source: VelaSource, category: String) {
@@ -3068,7 +3068,7 @@ class MainActivity : Activity() {
                     } else {
                         val provider = providers.first()
                         Toast.makeText(this, "已自动选择真实首帧验证线路：" + provider.name, Toast.LENGTH_SHORT).show()
-                        showCmsBrowser(source.copy(name = provider.name, kind = "CMS_JSON", config = JSONObject().put("url", provider.api)))
+                        showVodCategoryPicker(source.copy(name = provider.name, kind = "CMS_JSON", config = JSONObject().put("url", provider.api)))
                     }
                 }.onFailure { error ->
                     Toast.makeText(this, "影视源清单读取失败：" + (error.message ?: "未知错误"), Toast.LENGTH_LONG).show()
@@ -3076,6 +3076,53 @@ class MainActivity : Activity() {
             }
         }
     }
+    private fun showVodCategoryPicker(source: VelaSource) {
+        val categories = arrayOf("电影", "电视剧", "综艺", "动漫", "短剧", "电影解说")
+        AlertDialog.Builder(this).setTitle("影视点播 · 分类")
+            .setItems(categories) { _, which ->
+                categories.getOrNull(which)?.let { showCmsCategoryByProductLabel(source, it) }
+            }
+            .setNegativeButton("返回", null)
+            .show().also { styleDialog(it) }
+    }
+
+    private fun showCmsCategoryByProductLabel(source: VelaSource, productLabel: String) {
+        val pattern = when (productLabel) {
+            "电影" -> Regex("电影")
+            "电视剧" -> Regex("电视剧|剧集|连续剧")
+            "综艺" -> Regex("综艺")
+            "动漫" -> Regex("动漫|动画")
+            "短剧" -> Regex("短剧|微短剧")
+            "电影解说" -> Regex("电影解说|解说")
+            else -> return
+        }
+        io.execute {
+            val result = runCatching { CmsApiClient.categories(source.config.optString("url"), source.id) }
+            runOnUiThread {
+                result.onSuccess { categories ->
+                    val matches = categories.filter { pattern.containsMatchIn(it.name) }
+                    if (matches.isEmpty()) {
+                        Toast.makeText(this, "当前来源没有提供「$productLabel」分类；不生成虚假内容。", Toast.LENGTH_LONG).show()
+                        return@onSuccess
+                    }
+                    AlertDialog.Builder(this).setTitle("影视点播 · $productLabel")
+                        .setItems(matches.map { it.name }.toTypedArray()) { _, index ->
+                            val selected = matches.getOrNull(index) ?: return@setItems
+                            io.execute {
+                                val items = runCatching { CmsApiClient.categoryItems(source.config.optString("url"), selected.id) }
+                                runOnUiThread {
+                                    items.onSuccess { showCmsItems(source, it, title = selected.name) }
+                                        .onFailure { Toast.makeText(this, "分类加载失败：${it.message}", Toast.LENGTH_LONG).show() }
+                                }
+                            }
+                        }.setNegativeButton("返回", null).show().also { styleDialog(it) }
+                }.onFailure { error ->
+                    Toast.makeText(this, "影视分类读取失败：${error.message}", Toast.LENGTH_LONG).show()
+                }
+            }
+        }
+    }
+
     private fun showCmsBrowser(source: VelaSource) {
         val baseUrl = source.config.optString("url")
         AlertDialog.Builder(this).setTitle("${source.name} · CMS JSON")
