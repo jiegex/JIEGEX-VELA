@@ -448,6 +448,7 @@ function openEpisodePicker(root,item) {
     const token=String(item.vodId)
     root.insertAdjacentHTML('beforeend','<div class="vod-detail-overlay"><section class="vod-detail-panel"><div class="vod-detail-copy"><h2>'+esc(item.title)+'</h2><p>正在读取影片详情与选集…</p></div></section></div>')
     const overlay=root.querySelector('.vod-detail-overlay')
+    bindClose(overlay)
     fetchJson(cmsApiUrl(item.sourceApi,{ac:'detail',ids:token})).then(payload=>{
       const detail=rowsOf(payload)[0]||payload?.data?.vod||payload?.data||payload?.vod||payload
       const next={...item,description:String(detail?.vod_content??detail?.vod_blurb??detail?.description??item.description??''),director:String(detail?.vod_director??detail?.director??item.director??''),actors:String(detail?.vod_actor??detail?.actors??item.actors??''),episodes:extractCmsEpisodes(payload)}
