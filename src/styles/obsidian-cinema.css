@@ -562,3 +562,52 @@ html.vela-low-effects #app #home-view .hero-backdrop{
   background:linear-gradient(105deg,#080b11,#101722 58%,#090e16)!important;
 }
 html.vela-low-effects #app .floating-dock button svg{stroke:#f0d29a!important}
+
+
+/* Last-mile contrast: darken the centered search control and live playback strip. */
+#app .topbar .search.global-search{
+  background:rgba(18,24,34,.96)!important;
+  border:1px solid rgba(216,183,122,.34)!important;
+  color:#f0d29a!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.34)!important;
+}
+#app .topbar .search.global-search input{
+  background:transparent!important;color:#f4f1e9!important;
+  -webkit-text-fill-color:#f4f1e9!important;
+}
+#app .topbar .search.global-search input::placeholder{color:#c3c5c8!important;opacity:1!important}
+#app .topbar .search.global-search kbd{color:#e1c58f!important;border-color:rgba(216,183,122,.35)!important}
+#app .topbar .search.global-search:focus-within{
+  background:rgba(12,18,27,.99)!important;border-color:#e2c38d!important;
+}
+#app .global-search-results p,
+#app .global-search-results .global-search-locked,
+#app .global-search-results .global-search-foot,
+#app .global-search-results .global-search-result small{
+  color:#d9dce0!important;
+}
+#app .global-search-results .global-search-external,
+#app .global-search-results .global-search-external p,
+#app .global-search-results .global-search-external small{
+  color:#d9dce0!important;
+}
+#live-playback-dock,.live-playback-dock{
+  background:rgba(10,15,23,.97)!important;
+  color:#f3f0e9!important;
+  border:1px solid rgba(216,183,122,.42)!important;
+  border-radius:16px!important;
+  box-shadow:0 12px 36px rgba(0,0,0,.5)!important;
+  backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+}
+#live-playback-dock button,#live-playback-dock span,#live-playback-dock small,
+.live-playback-dock button,.live-playback-dock span,.live-playback-dock small{
+  color:#f0eee8!important;
+}
+#live-playback-dock button,.live-playback-dock button{
+  background:rgba(216,183,122,.11)!important;
+  border:1px solid rgba(216,183,122,.32)!important;
+}
+#live-playback-dock button:focus-visible,.live-playback-dock button:focus-visible{
+  color:#ffe0a8!important;border-color:#e5c58e!important;
+  outline:2px solid #f0d29a!important;outline-offset:2px!important;
+}
