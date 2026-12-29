@@ -1,7 +1,7 @@
 name: UI visual and DOM gates
 on:
   pull_request:
-    branches: [main, feat/phase-b-runtime-controls-dock-20261229]
+    branches: [main]
   push:
     branches: [main]
   workflow_dispatch:
