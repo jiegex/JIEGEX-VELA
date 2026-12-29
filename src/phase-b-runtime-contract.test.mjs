@@ -4,10 +4,9 @@ import { readFile } from 'node:fs/promises'
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8')
 
-test('web runtime exposes the five approved Dock entries and no opera placeholder', async () => {
+test('web runtime exposes the six VELA v1.3 Dock entries', async () => {
   const main = await read('./main.js')
-  assert.match(main, /const pages = \[\['电视直播'.*'影视点播'.*'戏曲'.*'YouTube'.*'KTV'/)
-  assert.match(main, /data-home-page="戏曲"/)
+  assert.match(main, /const pages = \\[\\['电视直播'.*'影视点播'.*'短剧'.*'YouTube'.*'云盘'.*'KTV'/)\n  assert.match(main, /data-home-page="戏曲"/)
   assert.match(main, /戏曲专区暂未开放：秦腔、蒲剧/)
   assert.doesNotMatch(main, /id="opera-view"/)
   assert.match(main, /data-home-page="云盘"/)
