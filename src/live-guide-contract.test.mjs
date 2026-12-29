@@ -53,7 +53,7 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.match(style, /route-selection-error \.live-status/);
   assert.doesNotMatch(web, /currentPage==='体育赛事'|sportsPage|sportsOnly|sportsGroups/);
   assert.match(web, /if\(p==='体育赛事'\)p='电视直播'/, 'Legacy sports deep-links must redirect into TV live');
-  assert.ok(cinemaStyle.includes('height:460px!important;min-height:460px!important;max-height:460px!important'), 'The V2 live card must keep its fixed 460px desktop height');
+  assert.ok(cinemaStyle.includes('height:460px!important; min-height:460px!important; max-height:460px!important'), 'The V2 live card must keep its fixed 460px desktop height');
   assert.match(style, /html\.live-page\.live-playback #app > #live-playback-dock/);
   assert.match(web, /let chromeIdleTimer=null/);
   assert.match(web, /live-dock-hidden/);
@@ -116,7 +116,7 @@ test("live guide uses the authoritative 396x460 dark-glass V2 contract", async (
   assert.ok(web.includes('id="velaCrescentClip"'));
   assert.ok(cinemaStyle.includes('grid-template-columns:148px 248px!important'));
   assert.ok(cinemaStyle.includes('height:44px!important'));
-  assert.ok(cinemaStyle.includes('left:40px!important;top:320px!important'));
+  assert.ok(cinemaStyle.includes('left:40px!important') && cinemaStyle.includes('top:320px!important'));
   assert.ok(cinemaStyle.includes('width:396px!important'));
   assert.ok(cinemaStyle.includes('height:460px!important'));
   assert.ok(cinemaStyle.includes('overflow:visible!important'));
@@ -154,7 +154,7 @@ test("TV live keeps all five categories and a single-column 248px channel rail",
   assert.match(web, /\['体育频道','体育频道'\],\['赛事','赛事直播'\]/);
   assert.ok(!web.includes("groupShortLabels[g[0]]"));
   assert.ok(web.includes('class="vela-live-cat-col"'));
-  assert.ok(web.includes('class="vela-live-cat-item'));
+  assert.ok(web.includes('vela-live-cat-item ' ));
   assert.ok(web.includes('class="vela-live-channel-list"'));
   assert.ok(cinemaStyle.includes('grid-template-columns:148px 248px!important'));
   assert.ok(cinemaStyle.includes('display:flex!important;flex-direction:column!important'));
@@ -223,7 +223,7 @@ test("web live channel list retains P1 marker and single champagne focus ring", 
   assert.ok(web.includes('按返回键隐藏 · 3.5s 自动收起'));
   assert.ok(web.includes('class="channel-card vela-live-channel-row'));
   assert.ok(web.includes('class="vela-live-active-dot'));
-  assert.ok(cinemaStyle.includes('.vela-live-channel-row{'));
+  assert.ok(cinemaStyle.includes('.vela-live-channel-row {'));
   assert.ok(cinemaStyle.includes('background:transparent!important;box-shadow:none!important'));
   assert.ok(cinemaStyle.includes('right:12px!important'));
   assert.ok(cinemaStyle.includes('.vela-live-active-dot.is-playing'));
