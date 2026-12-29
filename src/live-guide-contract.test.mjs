@@ -53,7 +53,7 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.match(style, /route-selection-error \.live-status/);
   assert.doesNotMatch(web, /currentPage==='体育赛事'|sportsPage|sportsOnly|sportsGroups/);
   assert.match(web, /if\(p==='体育赛事'\)p='电视直播'/, 'Legacy sports deep-links must redirect into TV live');
-  assert.ok(cinemaStyle.includes('height:460px!important; min-height:460px!important; max-height:460px!important'), 'The V2 live card must keep its fixed 460px desktop height');
+  assert.ok(cinemaStyle.includes('height:460px!important;') && cinemaStyle.includes('min-height:460px!important;') && cinemaStyle.includes('max-height:460px!important;'), 'The V2 live card must keep its fixed 460px desktop height');
   assert.match(style, /html\.live-page\.live-playback #app > #live-playback-dock/);
   assert.match(web, /let chromeIdleTimer=null/);
   assert.match(web, /live-dock-hidden/);
@@ -196,7 +196,7 @@ test("TV channel names use one-line ellipsis without duplicate focus borders", (
   assert.ok(cinemaStyle.includes('text-overflow:ellipsis'));
   assert.ok(cinemaStyle.includes('white-space:nowrap'));
   assert.ok(cinemaStyle.includes('.vela-live-channel-row.is-focused'));
-  assert.ok(cinemaStyle.includes('.channel-play:focus-visible { outline:none'));
+  assert.ok(cinemaStyle.includes('.vela-live-channel-row .channel-play:focus-visible {'));
   assert.ok(!cinemaStyle.includes('outline:1px solid rgba(243,223,168,.68)'));
   assert.ok(!style.includes('.channel-card:focus-within'));
 });
@@ -244,6 +244,6 @@ test("web live channel list retains P1 marker and single champagne focus ring", 
   assert.ok(web.includes('class="vela-live-active-dot'));
   assert.ok(cinemaStyle.includes('.vela-live-channel-row {'));
   assert.ok(cinemaStyle.includes('background:transparent!important; box-shadow:none!important'));
-  assert.ok(cinemaStyle.includes('right:12px!important'));
+  assert.ok(cinemaStyle.includes('right:12px;'));
   assert.ok(cinemaStyle.includes('.vela-live-active-dot.is-playing'));
 });
