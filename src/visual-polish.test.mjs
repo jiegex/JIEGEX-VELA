@@ -102,7 +102,7 @@ test('source import keeps one file picker and only two footer actions', async ()
 
 test('poster cards open the detail page before playback', async () => {
   const catalog = await read('./vod-catalog.js')
-  assert.match(catalog, /if\(card\)\{const item=activeItems\[Number\(card\.dataset\.vodItem\)\];if\(item\)openEpisodePicker\(root,item\)/)
+  assert.match(catalog, /if\(card\)\{const item=activeItems\[Number\(card\.dataset\.vodItem\)\];if\(item\)\{window\.velaVodDetailOriginPage=window\.velaCurrentPage\|\|'精选';window\.velaVodDetailReturnFocus=card;openEpisodePicker\(root,item\)\}/)
   assert.match(catalog, /vod-detail-description/)
   assert.match(catalog, /vod-detail-route-track/)
 })
