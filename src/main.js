@@ -12,6 +12,7 @@ import { hydrateChannelLogos } from './channel-logo-cache.js'
 import { resolveChannelLogo } from './channel-logo-map.js'
 import { describeBrowserPlaybackFailure } from './browser-media-errors.js'
 import { createEmptyLanLiveSourceConfig, LAN_LIVE_SOURCE_CONFIG_KEY } from './lan-live-source-config.js'
+import { searchVodCatalog } from './vod-catalog.js'
 
 const LIVE_URL = 'https://velatv.jiegex.workers.dev/live.m3u'
 const SPORTS_URL = 'https://velatv.jiegex.workers.dev/sports.m3u'
@@ -50,7 +51,7 @@ app.innerHTML = `
 <header class="topbar">
 <a class="brand" href="#" aria-label="VELA"><img class="brand-logo" src="./brand/vela-wordmark.webp" alt="VELA"><img class="brand-logo-ink" src="./brand/vela-wordmark.webp" alt="" aria-hidden="true"></a>
 <nav class="nav">${pages.map(([p,icon],i)=>'<button class="nav-item '+(i===0?'active':'')+'" data-page="'+p+'"><span class="nav-icon" aria-hidden="true">'+icon+'</span><span>'+p+'</span></button>').join('')}</nav>
-<label class="search">⌕ <input id="search" placeholder="搜索频道 / 片名" aria-label="搜索频道或片名"><kbd>/</kbd></label>
+<label class="search global-search">⌕ <input id="search" placeholder="全局搜索频道、影视、戏曲…" aria-label="全局搜索频道、影视和已验证戏曲内容" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="global-search-results"><kbd>/</kbd></label><section id="global-search-results" class="global-search-results" hidden aria-label="全局搜索结果" role="region"></section>
 </header>
 <main>
 <section class="hero" id="home-view"><div class="hero-backdrop"></div><div class="hero-art" aria-hidden="true"><div class="orb"></div><span>VELA</span></div><div class="hero-copy"><h1>让好内容，<br><em>自然呈现。</em></h1><p class="hero-note">电影、直播与家庭影音，一个入口。</p><button class="discover" id="go-live">▶ 立即观看</button></div><div class="home-tools"><button class="glass-tool" id="home-search" aria-label="搜索">⌕</button><button class="glass-tool" id="home-settings" aria-label="设置">⚙</button></div></section>
@@ -238,7 +239,34 @@ document.querySelectorAll('[data-extension-page]').forEach(b=>b.addEventListener
 attachActivityListeners(document,showBrand)
 setTimeout(()=>document.documentElement.classList.add('brand-idle'),3500)
 $('#home-search').addEventListener('click',()=>{const search=$('.topbar .search');search.style.display='flex';$('#search').focus()})
-$('#search').addEventListener('keydown',event=>{if(event.key!=='Enter')return;const query=$('#search').value.trim();if(!query)return;if(!$('#live-view').hidden){render();return}page('精选');const apply=()=>{const input=$('#catalog-content [data-vod-search]');if(input){input.value=query;input.dispatchEvent(new Event('input',{bubbles:true}))}};setTimeout(apply,80);setTimeout(apply,350)})
+let globalSearchTimer=0,globalSearchItems=[],globalSearchOperaItems=[]
+function closeGlobalSearch(){const panel=$('#global-search-results');panel.hidden=true;$('#search').setAttribute('aria-expanded','false')}
+function renderGlobalSearchResults(query,liveMatches,vodResult){
+ globalSearchItems=vodResult.items||[];globalSearchOperaItems=vodResult.operaItems||[]
+ const panel=$('#global-search-results')
+ const channelHtml=liveMatches.length?liveMatches.slice(0,8).map((channel,index)=>'<button type="button" class="global-search-result" data-global-channel="'+index+'"><span class="global-search-kind">直播</span><b>'+escapeHtml(channel.name)+'</b><small>'+escapeHtml(channel.group)+'</small></button>').join(''):'<p class="global-search-empty">没有匹配的直播频道</p>'
+ const vodHtml=globalSearchItems.length?globalSearchItems.slice(0,12).map((item,index)=>'<button type="button" class="global-search-result" data-global-vod="'+index+'"><span class="global-search-kind">影视</span><b>'+escapeHtml(item.title)+'</b><small>'+escapeHtml(item.group||'影视点播')+(item.year?' · '+escapeHtml(item.year):'')+'</small></button>').join(''):'<p class="global-search-empty">影视点播暂无匹配的真实片目</p>'
+ const operaHtml=globalSearchOperaItems.length?globalSearchOperaItems.slice(0,6).map((item,index)=>'<button type="button" class="global-search-result" data-global-opera="'+index+'"><span class="global-search-kind">戏曲</span><b>'+escapeHtml(item.title)+'</b><small>'+escapeHtml(item.group||'已验证戏曲')+'</small></button>').join(''):'<p class="global-search-empty">暂无通过播放验证的戏曲内容</p>'
+ panel.innerHTML='<div class="global-search-heading"><b>搜索结果</b><small>关键词：'+escapeHtml(query)+'</small><button type="button" data-global-search-close aria-label="关闭搜索结果">关闭</button></div><section><h3>电视直播</h3>'+channelHtml+'</section><section><h3>影视点播 · 含短剧</h3>'+vodHtml+'</section><section><h3>已验证戏曲</h3>'+operaHtml+'</section><section class="global-search-external"><h3>YouTube</h3><p>使用 YouTube 官方搜索查看公开视频。</p><button type="button" data-global-youtube>在 YouTube 搜索“'+escapeHtml(query)+'”</button></section><section class="global-search-locked"><b>KTV 暂未开放</b><small>曲库尚未接入，不生成搜索结果。</small></section><p class="global-search-foot">影视来源失败 '+Number(vodResult.failures||0)+' 项；只展示真实接口返回的数据。</p>'
+ panel.hidden=false;$('#search').setAttribute('aria-expanded','true')
+}
+async function runGlobalSearch(){
+ const query=$('#search').value.trim();if(!query){closeGlobalSearch();return}
+ const panel=$('#global-search-results');panel.hidden=false;$('#search').setAttribute('aria-expanded','true')
+ panel.innerHTML='<p class="global-search-loading">正在检索直播频道与真实影视来源…</p>'
+ const liveMatches=channels.filter(channel=>(channel.name+' '+channel.group).toLocaleLowerCase().includes(query.toLocaleLowerCase()))
+ try{const vodResult=await searchVodCatalog(query);renderGlobalSearchResults(query,liveMatches,vodResult)}
+ catch(error){renderGlobalSearchResults(query,liveMatches,{items:[],operaItems:[],failures:1,groups:0});panel.insertAdjacentHTML('beforeend','<p class="global-search-error">影视搜索暂时失败：'+escapeHtml(error.message)+'</p>')}
+}
+$('#search').addEventListener('input',()=>{clearTimeout(globalSearchTimer);const query=$('#search').value.trim();if(!query){closeGlobalSearch();if(!$('#live-view').hidden)render();return}globalSearchTimer=setTimeout(runGlobalSearch,260)})
+$('#search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();clearTimeout(globalSearchTimer);void runGlobalSearch()}if(event.key==='Escape')closeGlobalSearch()})
+$('#global-search-results').addEventListener('click',event=>{
+ if(event.target.closest('[data-global-search-close]')){closeGlobalSearch();return}
+ if(event.target.closest('[data-global-youtube]')){const query=$('#search').value.trim();window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(query),'_blank','noopener,noreferrer');return}
+ const channelButton=event.target.closest('[data-global-channel]');if(channelButton){const query=$('#search').value.trim();const channel=channels.filter(c=>(c.name+' '+c.group).toLocaleLowerCase().includes(query.toLocaleLowerCase()))[Number(channelButton.dataset.globalChannel)];if(channel){closeGlobalSearch();page('电视直播');selectedGroup=channel.group;render();setTimeout(()=>document.querySelector('.channel-play[data-name="'+CSS.escape(channel.name)+'"]')?.focus(),80)}return}
+ const vodButton=event.target.closest('[data-global-vod]');if(vodButton){const item=globalSearchItems[Number(vodButton.dataset.globalVod)];if(item){closeGlobalSearch();page('精选');setTimeout(()=>window.velaOpenVodDetail?.(item),450)}return}
+ const operaButton=event.target.closest('[data-global-opera]');if(operaButton){const item=globalSearchOperaItems[Number(operaButton.dataset.globalOpera)];if(item){closeGlobalSearch();page('戏曲');setTimeout(()=>window.velaOpenVodDetail?.(item),450)}}
+})
 $('#home-settings').addEventListener('click',()=>{page('设置');setTimeout(()=>$('#source-settings')?.focus(),0)})
 $('#cloud-view').addEventListener('click',event=>{if(!event.target.closest('#cloud-webdav-toggle'))return;const expanded=$('#cloud-view').classList.toggle('webdav-expanded');$('#cloud-webdav-toggle').setAttribute('aria-expanded',String(expanded));$('#cloud-webdav-toggle').textContent=expanded?'收起 WebDAV 连接':'高级连接方式：WebDAV'})
 $('#live-hotzone').addEventListener('click',openLiveGuide)
