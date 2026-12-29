@@ -453,3 +453,30 @@ test("VELA VOD candidate proxy rejects arbitrary URLs, unsupported actions and u
     assert.equal(called,false,"Rejected proxy requests must never reach fetch");
   }finally{globalThis.fetch=originalFetch}
 });
+
+test("public YouTube catalogue uses a Worker-held key and returns official metadata only", async (t) => {
+  const originalFetch=globalThis.fetch,originalCaches=globalThis.caches;
+  const cache=new Map();
+  globalThis.caches={default:{match:async request=>cache.get(request.url)?.clone(),put:async(request,response)=>cache.set(request.url,response.clone())}};
+  const calls=[];
+  globalThis.fetch=async input=>{
+    const url=new URL(String(input));calls.push(url);
+    assert.equal(url.searchParams.has("key"),true);
+    assert.equal(url.searchParams.get("key"),"worker-secret");
+    if(url.pathname.endsWith("/search"))return Response.json({items:[{id:{videoId:"abc123"}}]});
+    return Response.json({items:[{id:"abc123",snippet:{title:"Concert",channelTitle:"Official Channel",thumbnails:{high:{url:"https://img.youtube.com/vi/abc123/hqdefault.jpg"}}},contentDetails:{duration:"PT1H2M3S"},status:{privacyStatus:"public",embeddable:true}}]});
+  };
+  t.after(()=>{globalThis.fetch=originalFetch;if(originalCaches===undefined)delete globalThis.caches;else globalThis.caches=originalCaches});
+  const response=await worker.fetch(new Request("https://vela.jiegex.workers.dev/youtube/public/search?q=live%20concert"),{ASSETS:{fetch:async()=>new Response()},YOUTUBE_DATA_API_KEY:"worker-secret"});
+  assert.equal(response.status,200);
+  const payload=await response.json();
+  assert.deepEqual(payload.items,[{videoId:"abc123",title:"Concert",channelName:"Official Channel",duration:"1:02:03",thumbnail:"https://img.youtube.com/vi/abc123/hqdefault.jpg",officialUrl:"https://www.youtube.com/watch?v=abc123"}]);
+  assert.equal(calls.length,2);
+  assert.ok(calls.every(url=>url.origin==="https://www.googleapis.com"));
+  assert.equal(JSON.stringify(payload).includes("worker-secret"),false);
+});
+test("public YouTube catalogue fails closed when the Worker secret is missing", async () => {
+  const response=await worker.fetch(new Request("https://vela.jiegex.workers.dev/youtube/public/search?q=film"),{ASSETS:{fetch:async()=>new Response()}});
+  assert.equal(response.status,503);
+  assert.deepEqual(await response.json(),{error:{code:"notConfigured",message:"YouTube 公共目录尚未配置服务密钥。"}});
+});
