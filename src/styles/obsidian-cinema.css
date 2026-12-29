@@ -1315,7 +1315,7 @@ html.vela-low-effects.live-page #app #live-view #live-guide .live-guide-hint{tex
 #app #home-view .hero-copy{position:absolute;z-index:4;left:8vw;top:10vh;bottom:auto;max-width:650px;padding:0}
 #app #home-view .hero-copy h1{font-size:clamp(38px,4.2vw,64px)!important;line-height:1.12!important}
 #app #home-view .hero-copy .hero-note{max-width:560px}
-#app #home-view .home-featured{position:absolute;z-index:4;left:8vw;right:clamp(280px,22vw,390px);bottom:13vh;height:clamp(190px,23vh,250px);display:grid;grid-template-columns:minmax(260px,1.35fr) repeat(4,minmax(112px,.72fr));gap:13px;align-items:stretch}
+#app #home-view .home-featured{position:absolute;z-index:4;left:8vw;right:clamp(280px,22vw,390px);bottom:3vh;height:clamp(170px,19vh,205px);display:grid;grid-template-columns:minmax(260px,1.35fr) repeat(4,minmax(112px,.72fr));gap:13px;align-items:stretch}
 #app #home-view .home-feature-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;min-height:0;padding:0;overflow:hidden;text-align:left;border:1px solid rgba(231,220,196,.16);border-radius:13px;background:linear-gradient(145deg,#24262a,#101318);color:#f5f2eb;box-shadow:0 12px 34px rgba(0,0,0,.28);isolation:isolate}
 #app #home-view .home-feature-card:hover,#app #home-view .home-feature-card:focus-visible{border-color:rgba(225,194,137,.8);transform:translateY(-3px)}
 #app #home-view .home-feature-art{position:relative;display:block;flex:1 1 auto;min-height:0;width:100%;overflow:hidden;background:linear-gradient(145deg,#25282d,#101318)}
@@ -1328,7 +1328,7 @@ html.vela-low-effects.live-page #app #live-view #live-guide .live-guide-hint{tex
 #app #home-view .home-feature-copy small{color:rgba(230,211,174,.82);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app #home-view .home-feature-copy b{font-size:13px;line-height:1.25;font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #app #home-view .home-feature-copy em{align-self:flex-start;margin-top:3px;padding:5px 11px;border:1px solid rgba(241,213,162,.72);border-radius:999px;background:linear-gradient(135deg,#e6ca98,#c5a36c);color:#211b11;font-size:10px;font-style:normal;font-weight:700;white-space:nowrap}
-#app #home-view .home-feature-card.is-featured .home-feature-art{position:absolute;inset:0;z-index:-1;aspect-ratio:auto}
+#app #home-view .home-feature-card.is-featured .home-feature-art{position:absolute;inset:0;z-index:0;aspect-ratio:auto}
 #app #home-view .home-feature-card.is-featured .home-feature-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,8,12,.94) 0%,rgba(6,8,12,.70) 38%,rgba(6,8,12,.06) 100%),linear-gradient(0deg,rgba(6,8,12,.82),transparent 70%)}
 #app #home-view .home-feature-card.is-featured .home-feature-copy{background:linear-gradient(90deg,rgba(7,9,13,.76),rgba(7,9,13,.12));max-width:78%;padding:16px}
 #app #home-view .home-feature-card.is-featured .home-feature-copy b{font-size:clamp(17px,1.4vw,24px)}
