@@ -659,3 +659,152 @@ html.live-page.live-playback #app > #live-playback-dock button:focus-visible{
     width:267px!important;min-width:267px!important;max-width:267px!important;
   }
 }
+
+
+/* Final live-guide approval pass: compact VELA header, smooth S edge, distinct states. */
+html.live-page #app #live-view #live-guide{
+  width:461px!important;min-width:461px!important;max-width:461px!important;
+  padding:0!important;
+  border:0!important;border-radius:0!important;
+  background:linear-gradient(100deg,rgba(7,11,18,.985),rgba(13,19,28,.965) 78%,rgba(12,18,27,.94))!important;
+  box-shadow:12px 0 34px rgba(0,0,0,.32)!important;
+  backdrop-filter:blur(18px)!important;-webkit-backdrop-filter:blur(18px)!important;
+}
+html.live-page #app #live-view #live-guide:after{
+  content:"";position:absolute;z-index:8;top:0;right:0;width:18px;height:100%;
+  pointer-events:none;opacity:.95;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 1000' preserveAspectRatio='none'%3E%3Cpath d='M16 0 C3 155 2 315 12 485 C20 650 19 820 7 1000' fill='none' stroke='%23e3c58f' stroke-width='1.35'/%3E%3Cpath d='M17 0 C4 155 3 315 13 485 C21 650 20 820 8 1000' fill='none' stroke='%23f4dfb5' stroke-opacity='.24' stroke-width='3'/%3E%3C/svg%3E")!important;
+  background-size:100% 100%!important;background-repeat:no-repeat!important;
+  clip-path:none!important;
+}
+html.live-page #app #live-view #live-guide .live-guide-head{
+  flex:0 0 60px!important;min-height:60px!important;height:60px!important;
+  box-sizing:border-box!important;
+  display:flex!important;align-items:center!important;
+  margin:0!important;padding:0 30px 0 24px!important;
+  border:0!important;border-bottom:0!important;
+  background:transparent!important;
+}
+html.live-page #app #live-view .live-guide-brand{
+  display:flex!important;flex-direction:row!important;align-items:center!important;
+  gap:14px!important;margin:0!important;padding:0!important;
+}
+html.live-page #app #live-view .live-guide-brand:before{
+  content:"VELA";display:inline-flex;align-items:center;justify-content:center;
+  color:#e5c58f!important;font-size:17px!important;font-weight:800!important;
+  letter-spacing:.16em!important;line-height:1!important;
+  padding-right:13px!important;border-right:1px solid rgba(216,183,122,.38)!important;
+}
+html.live-page #app #live-view .live-guide-brand b{
+  color:#f7f2e8!important;font-size:16px!important;font-weight:700!important;
+  letter-spacing:.08em!important;line-height:1!important;
+}
+html.live-page #app #live-view .live-guide-brand span,
+html.live-page #app #live-view #refresh-live{display:none!important}
+html.live-page #app #live-view .live-layout{
+  grid-template-columns:194px 267px!important;
+  width:461px!important;max-width:461px!important;min-width:461px!important;
+  height:calc(100% - 60px)!important;
+  margin:0!important;padding:0!important;
+}
+html.live-page #app #live-view #live-sidebar{
+  box-sizing:border-box!important;width:194px!important;min-width:194px!important;max-width:194px!important;
+  padding:12px 12px 14px 14px!important;
+  border-right:1px solid rgba(216,183,122,.13)!important;
+}
+html.live-page #app #live-view #group-list{padding:0!important;gap:9px!important}
+html.live-page #app #live-view .group-button{
+  min-height:46px!important;padding:10px 14px!important;
+  background:rgba(255,255,255,.035)!important;
+  border:1px solid transparent!important;
+  color:#f0eee9!important;
+  box-shadow:none!important;
+  transition:background .16s ease,border-color .16s ease,color .16s ease!important;
+}
+html.live-page #app #live-view .group-button:hover:not(.selected){
+  background:rgba(216,183,122,.12)!important;
+  border-color:rgba(216,183,122,.24)!important;color:#f8e6c3!important;
+}
+html.live-page #app #live-view .group-button.selected{
+  background:linear-gradient(105deg,#e8cb98,#d7b579)!important;
+  border-color:#f1d9ad!important;color:#171a20!important;
+  font-weight:750!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.35)!important;
+}
+html.live-page #app #live-view .group-button.selected:hover{
+  background:linear-gradient(105deg,#efd7ad,#dfc18a)!important;color:#171a20!important;
+}
+html.live-page #app #live-view .group-button:focus-visible{
+  outline:2px solid #fff0cc!important;outline-offset:3px!important;
+  box-shadow:0 0 0 5px rgba(216,183,122,.16)!important;
+}
+html.live-page #app #live-view .live-channels{
+  box-sizing:border-box!important;width:267px!important;min-width:267px!important;max-width:267px!important;
+  padding:12px 18px 12px 14px!important;
+}
+html.live-page #app #live-view .channel-heading{min-height:42px!important;margin-bottom:9px!important}
+html.live-page #app #live-view .channel-logo{
+  flex-basis:46px!important;width:46px!important;min-width:46px!important;height:40px!important;
+}
+html.live-page #app #live-view .channel-logo .logo-fallback{
+  white-space:nowrap!important;font-size:11px!important;letter-spacing:-.65px!important;
+  line-height:1!important;overflow:visible!important;
+}
+html.live-page #app #live-view .channel-logo.has-logo .logo-fallback{display:none!important}
+html.live-page #app #live-view .channel-logo:not(.has-logo) .logo-fallback{display:grid!important}
+html.live-page #app #live-view .channel-play b{font-size:14px!important}
+html.live-page #app .player-top{
+  background:linear-gradient(180deg,rgba(5,8,13,.22),rgba(5,8,13,0))!important;
+  border:0!important;box-shadow:none!important;
+}
+html.live-page #app .player-top:before,
+html.live-page #app .player-top:after{border:0!important;box-shadow:none!important}
+html.live-page #app .home-live-quick button:hover,
+html.live-page #app .home-live-quick button:focus-visible{
+  color:#fff0d0!important;
+  background:rgba(216,183,122,.2)!important;
+  border-color:rgba(236,207,157,.78)!important;
+}
+html.live-page #app #live-playback-dock > button,
+html.live-page #app #live-playback-dock .live-volume-control > button,
+html.live-page #app #live-playback-dock .route-bar button{
+  background:linear-gradient(145deg,#1b2430,#0c121b)!important;
+  border:1px solid rgba(216,183,122,.38)!important;
+  color:#f6f0e5!important;
+}
+html.live-page #app #live-playback-dock > button:hover,
+html.live-page #app #live-playback-dock .live-volume-control > button:hover,
+html.live-page #app #live-playback-dock .route-bar button:hover{
+  background:#27313e!important;color:#ffe2ae!important;
+  border-color:rgba(236,207,157,.8)!important;
+}
+html.live-page #app #live-playback-dock > button:focus-visible,
+html.live-page #app #live-playback-dock .live-volume-control > button:focus-visible,
+html.live-page #app #live-playback-dock .route-bar button:focus-visible{
+  outline:2px solid #f2d8a7!important;outline-offset:2px!important;
+}
+html.vela-low-effects.live-page #app #live-view #live-guide,
+html.vela-low-effects.live-page #app #live-view #live-guide *{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  text-shadow:none!important;
+}
+html.vela-low-effects.live-page #app #live-view #live-guide{
+  background:rgba(9,14,22,.99)!important;
+  box-shadow:none!important;border-right:1px solid rgba(216,183,122,.5)!important;
+}
+html.vela-low-effects.live-page #app #live-view #live-guide:after{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 18 1000' preserveAspectRatio='none'%3E%3Cpath d='M16 0 C3 155 2 315 12 485 C20 650 19 820 7 1000' fill='none' stroke='%23e3c58f' stroke-width='1.5'/%3E%3C/svg%3E")!important;
+}
+html.vela-low-effects.live-page #app #live-view .group-button.selected{
+  background:#dfc18a!important;color:#171a20!important;
+  box-shadow:none!important;
+}
+html.vela-low-effects.live-page #app #live-view .group-button:focus-visible{
+  outline:2px solid #fff0cc!important;outline-offset:3px!important;box-shadow:none!important;
+}
+html.vela-low-effects.live-page #app #live-playback-dock,
+html.vela-low-effects.live-page #app #live-playback-dock > button,
+html.vela-low-effects.live-page #app #live-playback-dock .route-bar button{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:none!important;
+}
