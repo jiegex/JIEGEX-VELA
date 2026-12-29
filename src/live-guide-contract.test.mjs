@@ -124,6 +124,9 @@ test("live guide uses the authoritative 396x460 dark-glass V2 contract", async (
   assert.ok(cinemaStyle.includes('text-overflow:ellipsis'));
   assert.ok(cinemaStyle.includes('vela-live-active-dot.is-playing'));
   assert.ok(cinemaStyle.includes('.vela-live-channel-row.is-focused'));
+  assert.ok(cinemaStyle.includes('backdrop-filter:blur(18px)'));
+  assert.ok(cinemaStyle.includes('rgba(245,241,230,.08)'));
+  assert.ok(cinemaStyle.includes('rgba(255,244,218,.14)')===false); // SVG inline geometry is asserted in main.js below
   assert.ok(!style.includes('.live-guide{width:22vw'));
   assert.ok(!style.includes('M16 0 H370 C385 0 395 10 392 25'));
 });
@@ -205,6 +208,15 @@ test("web live card uses the exact V2 CLEAN DOM and crescent geometry", () => {
   assert.ok(web.includes('id="velaCrescentGold"'));
   assert.ok(web.includes('id="velaCrescentBloom"'));
   assert.ok(web.includes('class="vela-live-card-edge-glow"'));
+  assert.ok(web.includes('stroke="rgba(255, 244, 218, 0.14)" stroke-width="1"'));
+  assert.ok(web.includes('stroke-width="10" stroke-opacity="0.52"'));
+  assert.ok(web.includes('stroke-width="1.6" stroke-linecap="round"'));
+  assert.ok(web.includes('id="velaCrescentBloom" cx="88%" cy="20%" r="56%"'));
+  assert.ok(web.includes('stop-opacity="0.30"'));
+  assert.ok(web.includes('stop-opacity="0.11"'));
+  assert.ok(web.includes('rgba(18, 16, 14, 0.74)'));
+  assert.ok(web.includes('class="channel-program vela-live-channel-epg"'));
+  assert.doesNotMatch(web, /live-guide-hint|收藏频道|favorite-toggle/);
   assert.ok(web.includes('class="vela-live-card-glow-fill"'));
   assert.ok(web.includes('<header class="vela-live-card-header live-guide-head">'));
   assert.ok(web.includes('<ul class="vela-live-channel-list" id="channel-grid">'));
@@ -220,7 +232,13 @@ test("web live card uses the exact V2 CLEAN DOM and crescent geometry", () => {
 test("web live channel list retains P1 marker and single champagne focus ring", () => {
   assert.ok(cinemaStyle.includes('mask-image:linear-gradient(to bottom,#000 84%,transparent 100%)'));
   assert.ok(web.includes('<span class="vela-live-brand">VELA</span><span class="vela-live-sep"> | </span><span class="vela-live-title">电视直播</span>'));
-  assert.ok(web.includes('按返回键隐藏 · 3.5s 自动收起'));
+  assert.ok(!web.includes('按返回键隐藏 · 3.5s 自动收起'));
+  assert.ok(!web.includes('favorite-toggle'));
+  assert.ok(cinemaStyle.includes('padding:4px!important'));
+  assert.ok(cinemaStyle.includes('border-radius:14px!important'));
+  assert.ok(cinemaStyle.includes('linear-gradient(180deg,rgba(245,224,173,.34),rgba(208,173,104,.18))'));
+  assert.ok(cinemaStyle.includes('inset 0 1px 0 rgba(255,245,218,.42)'));
+  assert.ok(cinemaStyle.includes('0 0 16px rgba(243,223,168,.30)'));
   assert.ok(web.includes('class="channel-card vela-live-channel-row'));
   assert.ok(web.includes('class="vela-live-active-dot'));
   assert.ok(cinemaStyle.includes('.vela-live-channel-row {'));
