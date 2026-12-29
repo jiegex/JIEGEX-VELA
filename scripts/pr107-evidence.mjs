@@ -82,6 +82,7 @@ try{
  console.log('HOME_POSTER_DIRECT_DETAIL PASS '+firstPosterTitle)
  await page.locator('.vod-detail-topline [data-episode-close]').click()
  await page.locator('#home-view').waitFor({state:'visible',timeout:10000})
+ await page.waitForFunction(()=>document.activeElement?.dataset.homeVod==='0',{timeout:5000})
  assert.equal(await page.evaluate(()=>document.activeElement?.dataset.homeVod||''),'0','Closing the film detail must restore focus to its original home poster')
  console.log('HOME_MODAL_RETURN_FOCUS PASS home poster 0')
  await page.reload({waitUntil:'domcontentloaded'})
