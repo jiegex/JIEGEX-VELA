@@ -166,3 +166,12 @@ html.vela-low-effects *,html.vela-low-effects *::before,html.vela-low-effects *:
 }
 @media(max-width:440px){.topbar .search.global-search{width:48vw}.topbar .search.global-search kbd{display:none}}
 html.vela-low-effects .topbar .search.global-search,html.vela-low-effects .global-search-results{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(13,18,26,.98)!important}
+
+.home-live-quick{position:absolute;z-index:4;right:clamp(34px,5vw,92px);top:50%;transform:translateY(-38%);width:210px;display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:14px;border:1px solid rgba(226,233,241,.16);border-radius:18px;background:rgba(17,23,33,.78);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);box-shadow:0 16px 44px rgba(0,0,0,.28)}
+.home-live-quick>b{grid-column:1/-1;margin:0 0 4px;color:#d8b77a;font-size:13px;letter-spacing:.08em}
+.home-live-quick button{padding:9px 8px;border:1px solid rgba(255,255,255,.09);border-radius:9px;background:rgba(255,255,255,.045);color:#e5e8ec;font-size:12px;text-align:center}
+.home-live-quick button:hover,.home-live-quick button:focus-visible{border-color:rgba(216,183,122,.75);background:rgba(216,183,122,.13);color:#f2d7a4}
+.floating-dock [data-home-page="戏曲"] svg{stroke:#d8c49d;stroke-width:1.8}
+@media(max-width:900px){.home-live-quick{right:24px;top:auto;bottom:17vh;transform:none;width:190px}}
+@media(max-width:620px){.home-live-quick{display:none}}
+html.vela-low-effects .home-live-quick{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(16,22,31,.97)!important}
