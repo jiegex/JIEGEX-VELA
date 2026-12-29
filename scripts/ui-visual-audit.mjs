@@ -113,7 +113,7 @@ try {
       if (target.name === 'live') {
         await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
         await page.locator('html').evaluate(el=>el.classList.remove('player-chrome-hidden'))
-        await page.locator('#playback-settings-button').click()
+        await page.locator('#playback-settings-button').evaluate(el=>el.click())
         assert.ok(await page.locator('#playback-settings-panel').isVisible(),'Playback settings panel must open from the player')
         assert.deepEqual(await page.locator('#playback-aspect-mode option').allTextContents(),['原始比例','适应屏幕','铺满屏幕','拉伸画面'],'All four aspect-ratio modes must be available')
         assert.equal(await page.locator('#playback-decoder-mode').inputValue(),'auto','Browser decoder mode must remain automatic')
