@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main, validation/pr107-ci-screenshots-20261229]
+    branches: [main, validation/pr107-ci-screenshots-20261229, visual/pr107-obsidian-glass-fix-20261229]
   workflow_dispatch:
 permissions:
   contents: read
