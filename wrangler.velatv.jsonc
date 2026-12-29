@@ -16,7 +16,11 @@
       "/sports.m3u",
       "/VELA-SPORTS.m3u",
       "/vod-source/*",
-      "/oauth/google/*"
+      "/oauth/google/*",
+      "/vod.json",
+      "/sources/vod.json",
+      "/ktv.json",
+      "/sources/ktv.json"
     ]
   },
   "observability": {
