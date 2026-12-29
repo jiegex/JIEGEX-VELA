@@ -691,6 +691,7 @@ export function mountVodCatalog(category,root) {
     loaded.forEach((result,index)=>{if(result.status==='fulfilled')groups.push(...result.value);else setStatus(sources[index].name+' 分类读取失败：'+result.reason.message)})
     const pageBoard=category==='影视直播'?'影视直播':category==='短剧'?'短剧':'影视点播'
     groups=groups.filter(group=>group.board===pageBoard)
+    if(category==='精选')groups=groups.filter(group=>!isEdgeVodCategory(group.name))
     const compatibilityNotices=sources.map(source=>source.compatibilityNotice).filter(Boolean)
     const notice=root.querySelector('[data-vod-compat-notice]')
     if(notice&&compatibilityNotices.length){notice.textContent=[...new Set(compatibilityNotices)].join('；');notice.hidden=false}
