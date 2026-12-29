@@ -200,7 +200,8 @@ export function isEdgeVodCategory(name=''){
 export function categorySort(name) {
   const value = String(name||'')
   if(isEdgeVodCategory(value))return 10000
-  const order = ['电影','电视剧','综艺','动漫','短剧','电影解说','纪录片','少儿','体育','音乐','其他','未分类']
+  if(value.includes('电影解说'))return 5
+  const order = ['电影','电视剧','综艺','动漫','短剧','纪录片','少儿','体育','音乐','其他','未分类']
   const index = order.findIndex(key=>value.includes(key))
   return index < 0 ? 100 : index
 }
