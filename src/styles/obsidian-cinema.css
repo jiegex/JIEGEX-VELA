@@ -1354,15 +1354,6 @@ html.vela-low-effects.live-page #app #live-view #live-guide .live-guide-hint{tex
  #app #home-view .home-feature-card:hover .home-feature-art img{transform:none}
 }
 
-/* P1 live marker: one red dot, loading is dim and first-frame playback is bright.
-   Keep an 18px inset from the approved gold S-curve safe edge. */
-html.live-page #app #live-view #live-guide .channel-card.is-playing::after{right:18px!important;top:5px!important;width:7px!important;height:7px!important;background:#d94a46!important;opacity:.62!important;box-shadow:0 0 4px rgba(217,74,70,.18)!important}
-html.live-page #app #live-view #live-guide .channel-card.is-playing-playing::after{opacity:1!important;background:#f0443e!important;box-shadow:0 0 7px rgba(240,68,62,.42)!important}
-html.live-page #app #live-view #live-guide .channel-card.is-playing-loading::after{opacity:.58!important;box-shadow:none!important}
-html.vela-low-effects.live-page #app #live-view #live-guide .channel-card.is-playing::after{box-shadow:none!important;animation:none!important;transition:none!important}
-
-
-
 /* VELA-LIVE-CARD-396x460-V2-CLEAN — authoritative live card styles. */
 .vela-live-card {
   position: fixed; left: 40px; top: 320px; width: 396px; height: 460px;
