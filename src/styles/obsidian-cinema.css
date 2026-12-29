@@ -1312,7 +1312,7 @@ html.vela-low-effects.live-page #app #live-view #live-guide .live-guide-hint{tex
 
 /* P1 home discovery: real CMS posters, independent live quick-switch rail. */
 #app #home-view{position:relative;isolation:isolate}
-#app #home-view .hero-copy{position:absolute;z-index:4;left:8vw;top:15vh;bottom:auto;max-width:650px;padding:0}
+#app #home-view .hero-copy{position:absolute;z-index:4;left:8vw;top:9vh;bottom:auto;max-width:650px;padding:0}
 #app #home-view .hero-copy .hero-note{max-width:560px}
 #app #home-view .home-featured{position:absolute;z-index:4;left:8vw;right:clamp(280px,22vw,390px);bottom:13vh;height:clamp(190px,23vh,250px);display:grid;grid-template-columns:minmax(260px,1.35fr) repeat(4,minmax(112px,.72fr));gap:13px;align-items:stretch}
 #app #home-view .home-feature-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;min-height:0;padding:0;overflow:hidden;text-align:left;border:1px solid rgba(231,220,196,.16);border-radius:13px;background:linear-gradient(145deg,#24262a,#101318);color:#f5f2eb;box-shadow:0 12px 34px rgba(0,0,0,.28);isolation:isolate}
