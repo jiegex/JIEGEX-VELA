@@ -265,7 +265,7 @@ $('#global-search-results').addEventListener('click',event=>{
  if(event.target.closest('[data-global-youtube]')){const query=$('#search').value.trim();window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(query),'_blank','noopener,noreferrer');return}
  const channelButton=event.target.closest('[data-global-channel]');if(channelButton){const query=$('#search').value.trim();const channel=channels.filter(c=>(c.name+' '+c.group).toLocaleLowerCase().includes(query.toLocaleLowerCase()))[Number(channelButton.dataset.globalChannel)];if(channel){closeGlobalSearch();page('电视直播');selectedGroup=channel.group;render();setTimeout(()=>document.querySelector('.channel-play[data-name="'+CSS.escape(channel.name)+'"]')?.focus(),80)}return}
  const vodButton=event.target.closest('[data-global-vod]');if(vodButton){const item=globalSearchItems[Number(vodButton.dataset.globalVod)];if(item){closeGlobalSearch();page('精选');setTimeout(()=>window.velaOpenVodDetail?.(item),450)}return}
- const operaButton=event.target.closest('[data-global-opera]');if(operaButton){const item=globalSearchOperaItems[Number(operaButton.dataset.globalOpera)];if(item){closeGlobalSearch();page('戏曲');setTimeout(()=>window.velaOpenVodDetail?.(item),450)}}
+ const operaButton=event.target.closest('[data-global-opera]');if(operaButton){const item=globalSearchOperaItems[Number(operaButton.dataset.globalOpera)];if(item){closeGlobalSearch();page('精选');setTimeout(()=>window.velaOpenVodDetail?.(item),450)}}
 })
 $('#home-settings').addEventListener('click',()=>{page('设置');setTimeout(()=>$('#source-settings')?.focus(),0)})
 $('#cloud-view').addEventListener('click',event=>{if(!event.target.closest('#cloud-webdav-toggle'))return;const expanded=$('#cloud-view').classList.toggle('webdav-expanded');$('#cloud-webdav-toggle').setAttribute('aria-expanded',String(expanded));$('#cloud-webdav-toggle').textContent=expanded?'收起 WebDAV 连接':'高级连接方式：WebDAV'})
@@ -601,7 +601,7 @@ async function loadLive(force=false){
  if(cachedFeeds.length){
   channels=mirrorCctvFiveIntoCctvGroup(mergeLiveFeeds(cachedFeeds.map(feed=>parseM3U(feed.text))))
   $('#live-updated').textContent=formatLiveUpdateLabel(cachedFeeds)
-  loadedFeedMode=mode;selectedGroup=groups[0][0]
+  loadedFeedMode=mode;if(!groups.some(group=>group[0]===selectedGroup))selectedGroup=groups[0][0]
   render();maybeStartDefaultLive()
  }else if(!channels.length)$('#channel-grid').innerHTML='<p>正在读取直播列表…</p>'
  let results=await Promise.all(urls.map(async url=>{
