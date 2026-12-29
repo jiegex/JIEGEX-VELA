@@ -769,7 +769,7 @@ async function loadLive(force=false){
   channels=mirrorCctvFiveIntoCctvGroup(mergeLiveFeeds(feeds.map(feed=>parseM3U(feed.text))))
   $('#live-updated').textContent=formatLiveUpdateLabel(feeds)
   if(!channels.length)throw new Error('直播源没有解析到可用频道')
-  loadedFeedMode=mode;selectedGroup=groups[0][0]
+  loadedFeedMode=mode;if(!groups.some(group=>group[0]===selectedGroup))selectedGroup=groups[0][0]
   render();maybeStartDefaultLive()
  }else if(!channels.length){
   liveAutoStartPending=false
