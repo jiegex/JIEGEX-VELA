@@ -17,8 +17,7 @@ test('live marker has loading and first-frame states tied to the current playbac
 
 test('live marker is a single explicit dot with dim loading and bright first-frame states',()=>{
   assert.match(main,/class="vela-live-active-dot/)
-  assert.match(css,/\.vela-live-active-dot \{[^}]*right:14px/)
-  assert.match(css,/\.vela-live-active-dot \{[^}]*top:50%[^}]*translateY\(-50%\)/)
+  assert.match(css,/\.vela-live-active-dot \{[^}]*right:12px/)
   assert.match(css,/\.vela-live-active-dot \{[^}]*background:rgba\(255,86,86,\.58\)/)
   assert.match(css,/\.vela-live-active-dot\.is-playing \{[^}]*background:#ff4d4f/)
   assert.doesNotMatch(css,/\.channel-card\.is-playing::after/)

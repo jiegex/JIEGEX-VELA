@@ -163,7 +163,7 @@ test("TV live keeps all five categories and a single-column 248px channel rail",
   assert.ok(cinemaStyle.includes('grid-template-columns:148px 248px!important'));
   assert.ok(cinemaStyle.includes('display:flex!important; flex-direction:column!important'));
   assert.ok(cinemaStyle.includes('height:62px!important; min-height:62px!important'));
-  assert.ok(cinemaStyle.includes('mask-image:linear-gradient(to bottom,#000 84%,transparent 100%)'));
+  assert.ok(cinemaStyle.includes('mask-image:linear-gradient(to bottom,#000 74%,transparent 94%)'));
   assert.ok(cinemaStyle.includes('overflow-y:auto!important'));
 });
 
@@ -210,12 +210,12 @@ test("web live card uses the exact V2 CLEAN DOM and crescent geometry", () => {
   assert.ok(web.includes('id="velaCrescentBloom"'));
   assert.ok(web.includes('class="vela-live-card-edge-glow"'));
   assert.ok(web.includes('stroke="rgba(255, 244, 218, 0.14)" stroke-width="1"'));
-  assert.ok(web.includes('stroke-width="10" stroke-opacity="0.52"'));
+  assert.ok(web.includes('stroke-width="8" stroke-opacity="0.65"'));
   assert.ok(web.includes('stroke-width="1.6" stroke-linecap="round"'));
   assert.ok(web.includes('id="velaCrescentBloom" cx="88%" cy="20%" r="56%"'));
   assert.ok(web.includes('stop-opacity="0.30"'));
   assert.ok(web.includes('stop-opacity="0.11"'));
-  assert.ok(web.includes('rgba(18, 16, 14, 0.74)'));
+  assert.ok(web.includes('rgba(18, 16, 14, 0.42)'));
   assert.ok(web.includes('class="channel-program vela-live-channel-epg"'));
   assert.doesNotMatch(web, /live-guide-hint|收藏频道|favorite-toggle/);
   assert.ok(web.includes('class="vela-live-card-glow-fill"'));
@@ -244,6 +244,6 @@ test("web live channel list retains P1 marker and single champagne focus ring", 
   assert.ok(web.includes('class="vela-live-active-dot'));
   assert.ok(cinemaStyle.includes('.vela-live-channel-row {'));
   assert.ok(cinemaStyle.includes('background:transparent!important; box-shadow:none!important'));
-  assert.ok(cinemaStyle.includes('right:12px;'));
+  assert.ok(cinemaStyle.includes('right:14px;'));
   assert.ok(cinemaStyle.includes('.vela-live-active-dot.is-playing'));
 });
