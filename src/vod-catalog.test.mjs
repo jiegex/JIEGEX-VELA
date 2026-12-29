@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { BUILTIN_BROWSE_SOURCES, resolveVodPoster, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, gradeVodSource, mergeDuplicateVodItems, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
+import { BUILTIN_BROWSE_SOURCES, resolveVodPoster, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, gradeVodSource, mergeDuplicateVodItems, categorySort, isEdgeVodCategory, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
 import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 import excludedCatalog from '../sources/vod-excluded.json' with { type: 'json' }
 
@@ -229,3 +229,12 @@ test('runtime VOD catalog keeps five media-readable public CMS sources and audit
   }
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>!source.id.includes('hongniu')),'Red Bull must not enter the VOD browse wall')
 })
+
+test('edge VOD categories remain available but sort after all regular catalog categories',()=>{
+  assert.equal(isEdgeVodCategory('伦理专区'),true);
+  assert.equal(isEdgeVodCategory('福利频道'),true);
+  assert.equal(isEdgeVodCategory('限制级影片'),true);
+  assert.equal(isEdgeVodCategory('经典电影'),false);
+  const ordered=['电影','电视剧','综艺','动漫','短剧','电影解说','福利专区','伦理专区'].sort((a,b)=>categorySort(a)-categorySort(b));
+  assert.deepEqual(ordered,['电影','电视剧','综艺','动漫','短剧','电影解说','福利专区','伦理专区']);
+});
