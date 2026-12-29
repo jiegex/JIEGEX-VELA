@@ -24,17 +24,22 @@ test('global VOD search uses actual source loaders and verified opera only', asy
   assert.doesNotMatch(vod, /mock|假海报|虚构片目/i)
 })
 
-test('YouTube uses only an optional in-memory API key and official playback URLs', async () => {
+test('YouTube public catalogue uses a Worker-held key and official IFrame playback', async () => {
   const main = await read('./main.js')
-  const start = main.indexOf('let youtubeApiKey=')
-  const end = main.indexOf("$('#youtube-search-button')", start)
+  const worker = await read('../worker/index.js')
+  const start = main.indexOf('const YOUTUBE_CATEGORY_QUERIES=')
+  const end = main.indexOf("let openListClient=null", start)
   const youtube = main.slice(start, end)
   assert.ok(start >= 0 && end > start)
-  assert.match(youtube, /credentials:'omit'/)
-  assert.match(youtube, /https:\/\/www\.googleapis\.com\/youtube\/v3\/search/)
-  assert.match(youtube, /https:\/\/www\.youtube\.com\/watch\?v=/)
-  assert.match(youtube, /window\.open\('https:\/\/www\.youtube\.com\/results/)
-  assert.doesNotMatch(youtube, /localStorage|sessionStorage|document\.cookie|credentials:'include'/)
+  assert.match(main, /热门精选[\\s\\S]*经典长片[\\s\\S]*纪录片[\\s\\S]*音乐现场/)
+  assert.doesNotMatch(main, /戏曲全本/)
+  assert.match(youtube, /fetch\\('\\/youtube\\/public\\/search\\?q=/)
+  assert.match(youtube, /youtube\\.com\\/embed\\//)
+  assert.match(youtube, /youtube\\.com\\/watch\\?v=/)
+  assert.match(youtube, /YouTube 请求超时或已取消/)
+  assert.match(worker, /env\\.YOUTUBE_DATA_API_KEY/)
+  assert.match(worker, /videos\\.list|youtube\\/v3\\/videos/)
+  assert.doesNotMatch(youtube, /googleapis\\.com\\/youtube\\/v3\\/search|youtube-api-key|localStorage|sessionStorage/)
 })
 
 test('legacy Android 5/6/7 and low-hardware devices activate reduced visual effects', async () => {
