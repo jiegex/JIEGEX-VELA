@@ -590,20 +590,6 @@ html:not(.live-page) #app > #floating-dock button b{font-size:15px!important;lin
  html:not(.live-page) #app > #floating-dock button svg{width:22px!important;height:22px!important}
  html:not(.live-page) #app > #floating-dock button b{font-size:11px!important}
 }
-html.live-page #app #live-view .vela-live-cat-active{
-  background:rgba(227,193,125,.28)!important;
-  border:1px solid #f3dfa8!important;
-  color:#f7f4ec!important;
-  box-shadow:0 0 14px rgba(243,223,168,.28)!important;
-}
-html.live-page #app #live-view .vela-live-cat-active small{
-  color:#f7f4ec!important;
-}
-html.vela-low-effects.live-page #app #live-view .vela-live-cat-active{
-  box-shadow:none!important;
-}
-
-
 /* YouTube public catalogue: VELA Obsidian glass with restrained champagne accents. */
 .youtube-category-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 14px}
 .youtube-category-tabs button{border:1px solid rgba(216,193,143,.22);border-radius:999px;padding:9px 17px;background:rgba(20,25,34,.78);color:#c9c5bb;cursor:pointer}
