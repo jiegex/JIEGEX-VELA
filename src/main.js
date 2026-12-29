@@ -632,7 +632,7 @@ async function loadHomeFeaturedShelf(){
  }catch(error){root.innerHTML='<div class="home-featured-empty"><b>热门影视暂不可用</b><span>可继续使用直播与影视点播</span></div>';console.warn('[VELA] Home featured posters unavailable',error)}finally{homeFeaturedLoadPromise=null}})();return homeFeaturedLoadPromise
 }
 $('#home-featured').addEventListener('click',event=>{const card=event.target.closest('[data-home-vod]');if(!card)return;const item=homeFeaturedItems[Number(card.dataset.homeVod)];if(!item)return;window.velaPendingVodDetail=item;page('精选')})
-$('#home-featured').addEventListener('keydown',event=>{if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;const cards=[...$('#home-featured').querySelectorAll('.home-feature-card')];const current=cards.indexOf(document.activeElement);if(current<0)return;event.preventDefault();const next=Math.max(0,Math.min(cards.length-1,current+(event.key==='ArrowRight'?1:-1)));cards[next]?.focus()})
+$('#home-featured').addEventListener('keydown',event=>{if(event.key!=='ArrowLeft'&&event.key!=='ArrowRight')return;const cards=[...$('#home-featured').querySelectorAll('.home-feature-card')];const current=cards.indexOf(document.activeElement);if(current<0)return;event.preventDefault();event.stopImmediatePropagation();const next=Math.max(0,Math.min(cards.length-1,current+(event.key==='ArrowRight'?1:-1)));cards[next]?.focus()})
 void loadHomeFeaturedShelf()
 function render(){
  const all=groups
