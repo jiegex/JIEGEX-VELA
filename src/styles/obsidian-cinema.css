@@ -1,0 +1,133 @@
+/* VELA Obsidian Cinema visual layer — Phase 1: home and persistent Dock.
+   Dark surfaces are the default; glass is reserved for navigation and overlays.
+   Android 5/7 fallback is handled by the capability and reduced-motion rules below. */
+:root{
+  color-scheme:dark;
+  --vela-bg:#090c12;
+  --vela-bg-elevated:#111722;
+  --vela-surface:rgba(25,32,43,.88);
+  --vela-surface-solid:#171e29;
+  --vela-text:#f1f2f4;
+  --vela-text-muted:#9aa4b2;
+  --vela-accent:#d8b77a;
+  --vela-gold:#d8b77a;
+  --vela-focus:#f0d29a;
+  --vela-focus-ring:rgba(216,183,122,.42);
+  --vela-border:rgba(224,231,239,.14);
+  --vela-ink:#f1f2f4;
+  --vela-ink-strong:#fff;
+  --vela-muted:#9aa4b2;
+  --vela-mist:#111722;
+  --vela-glass:rgba(18,24,33,.84);
+  --vela-champagne:#d8b77a;
+  --vela-line:rgba(224,231,239,.14);
+}
+html,body{min-height:100%;background:#090c12!important;color:#f1f2f4!important}
+body{background:radial-gradient(ellipse at 76% 4%,rgba(87,72,51,.18),transparent 32%),linear-gradient(180deg,#090c12 0%,#0c1119 60%,#090c12 100%)!important}
+button,input,select,textarea{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid #e6c78f!important;outline-offset:3px!important;
+  box-shadow:0 0 0 5px rgba(216,183,122,.22),0 8px 28px rgba(0,0,0,.24)!important;
+  transform:translateY(-1px);
+}
+button:hover:not(:disabled){border-color:rgba(216,183,122,.56)}
+.shell{max-width:none;background:transparent}
+.topbar{min-height:88px;padding:0 clamp(28px,4vw,76px);background:linear-gradient(180deg,rgba(5,8,13,.82),rgba(5,8,13,.08));}
+.brand-logo{width:54px;height:48px;object-fit:contain}
+.home-tools{top:24px;right:clamp(28px,4vw,76px);gap:10px}
+.glass-tool{width:42px;height:42px;border:1px solid rgba(230,235,242,.18);border-radius:50%;background:rgba(24,30,40,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#e8ebef;transition:background .16s ease,border-color .16s ease}
+.glass-tool:hover,.glass-tool:focus-visible{background:rgba(216,183,122,.14);border-color:rgba(216,183,122,.72);color:#f5dba9}
+.hero{height:58vh;min-height:500px;max-height:720px;padding:0 clamp(36px,5vw,96px) 7vh;align-items:flex-end;background:linear-gradient(112deg,#080c13 0%,#121a25 52%,#151820 100%);border:0}
+.hero-backdrop{background:radial-gradient(ellipse at 74% 34%,rgba(188,151,93,.20),transparent 31%),linear-gradient(90deg,rgba(5,8,13,.96) 0%,rgba(5,8,13,.60) 48%,rgba(5,8,13,.18) 100%)}
+.hero:after{background:linear-gradient(180deg,transparent 38%,rgba(9,12,18,.96) 100%)}
+.hero-art{right:5%;top:5%;width:54%;height:88%;opacity:.78}
+.orb{width:min(34vw,440px);background:radial-gradient(circle at 34% 28%,#8b7556 0,#4c4438 22%,#202733 56%,#0a1019 76%);box-shadow:inset -28px -20px 60px #05080d,0 24px 80px rgba(0,0,0,.55)}
+.hero-art span{color:rgba(255,255,255,.13);letter-spacing:.08em}
+.hero-copy{max-width:650px;padding:0 0 2vh}
+.hero-copy .eyebrow{color:#d8b77a}
+.hero h1{font-size:clamp(46px,5.2vw,78px);line-height:1.16;color:#f4f2ed;font-weight:560;letter-spacing:.01em}
+.hero h1 em{color:#d8b77a}
+.hero-note{font-size:clamp(15px,1.15vw,19px);color:#c0c5cd;line-height:1.8;margin:18px 0 24px}
+.discover{border:1px solid rgba(238,207,151,.7);border-radius:999px;background:linear-gradient(135deg,#e6c88f,#bd9658);color:#17130d;padding:13px 26px;font-size:15px;font-weight:650;box-shadow:0 8px 26px rgba(0,0,0,.28)}
+.discover:hover,.discover:focus-visible{background:linear-gradient(135deg,#f0d9aa,#d0a96a);color:#17130d}
+.home-resume-shelf{position:relative;z-index:3;margin:-4px clamp(28px,4vw,76px) 100px;padding:22px 24px;border:1px solid rgba(216,183,122,.18);border-radius:18px;background:linear-gradient(145deg,rgba(24,30,40,.92),rgba(14,19,27,.92));box-shadow:0 16px 44px rgba(0,0,0,.24)}
+.home-resume-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:16px}
+.home-resume-head small{color:#d8b77a;letter-spacing:.12em}
+.home-resume-head h2{margin:6px 0 0;color:#f3f3f4;font-size:22px}
+.home-resume-head>span{color:#8e99a8;font-size:12px}
+.home-resume-cards{display:flex;gap:12px;overflow-x:auto}
+.home-resume-card{display:flex;align-items:center;gap:12px;flex:0 0 min(320px,42vw);min-width:0;padding:9px;border:1px solid rgba(255,255,255,.10);border-radius:13px;background:rgba(255,255,255,.045);color:#f1f2f4;text-align:left}
+.home-resume-card:hover,.home-resume-card:focus-visible{border-color:rgba(216,183,122,.7);background:rgba(216,183,122,.08)}
+.resume-art{width:74px;height:74px;flex:0 0 74px;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:linear-gradient(145deg,#293341,#111722);color:#d8b77a}
+.resume-art img{width:100%;height:100%;object-fit:cover}
+.resume-copy{display:grid;gap:6px;min-width:0}.resume-copy b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.resume-copy small{color:#a2acb9}.resume-copy em{color:#d8b77a;font-size:11px;font-style:normal}
+.home-spacer{display:none!important}
+.floating-dock{position:fixed;z-index:80;left:50%;bottom:22px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(5,minmax(112px,1fr));align-items:center;gap:2px;width:min(760px,calc(100vw - 48px));padding:8px 10px;border:1px solid rgba(222,230,239,.18);border-radius:22px;background:rgba(17,22,30,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 12px 38px rgba(0,0,0,.42);transition:background .16s ease,border-color .16s ease}
+.floating-dock button{position:relative;min-width:0;min-height:58px;padding:7px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid transparent;border-radius:15px;background:transparent;color:#c6ccd4;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.floating-dock button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.floating-dock button b{font-size:13px;font-weight:540;white-space:nowrap}
+.floating-dock button:hover{transform:translateY(-2px);background:rgba(255,255,255,.055);color:#fff}
+.floating-dock button:focus-visible{transform:translateY(-2px);border-color:rgba(216,183,122,.9);background:rgba(216,183,122,.13);color:#f2d7a4;box-shadow:0 0 0 2px rgba(216,183,122,.16)!important}
+.floating-dock button[aria-current="page"],.floating-dock button.active{color:#f0d29a;background:rgba(216,183,122,.10);border-color:rgba(216,183,122,.36)}
+.floating-dock button[aria-current="page"] b,.floating-dock button.active b{color:#f0d29a}
+.floating-dock button:disabled{opacity:.42;cursor:not-allowed}
+#catalog-view,#youtube-view,#cloud-view,#ktv-view,#more-view{color:#edf0f4;background:linear-gradient(180deg,#0d131c,#090c12);min-height:calc(100vh - 30px);padding:clamp(24px,3vw,48px) clamp(24px,4vw,76px) 120px}
+#catalog-view .catalog-page-heading h2,.subpage-title,.settings-hub-title{color:#f2f3f5}
+.catalog-subnav button{background:#171e29;border:1px solid rgba(255,255,255,.13);color:#c5ccd5;border-radius:999px}
+.catalog-subnav button[aria-pressed=true],.catalog-subnav button:hover,.catalog-subnav button:focus-visible{background:rgba(216,183,122,.12);border-color:rgba(216,183,122,.6);color:#f0d29a}
+#catalog-content .vod-source-toolbar{color:#e9edf2}
+#catalog-content .vod-search-box,#catalog-content .vod-source-switch-wrap{background:#151c27;border:1px solid rgba(255,255,255,.15);color:#e9edf2}
+#catalog-content .vod-search-box input,#catalog-content .vod-source-switch-wrap select{color:#f2f3f5}
+#catalog-content .vod-source-actions button{background:#1b2430;border-color:rgba(255,255,255,.16);color:#e9edf2}
+#catalog-content .vod-source-actions button:first-child{background:#b99560;border-color:#b99560;color:#17130d}
+#catalog-content .vod-grid .vod-card{color:#f1f2f4!important}
+#catalog-content .vod-card-title{color:#f1f2f4!important}
+#catalog-content .vod-poster{background:#171e29;box-shadow:0 12px 30px rgba(0,0,0,.32)}
+#catalog-content .vod-empty-guide{background:linear-gradient(145deg,#1b2430,#111722);border-color:rgba(255,255,255,.12)}
+#catalog-content .vod-empty-guide h3,#catalog-content .vod-empty-guide p,#catalog-content .vod-empty-guide small{color:#d5dbe3}
+#catalog-content .vod-status,#catalog-content .vod-source-health,.catalog-status{color:#9da8b6}
+#youtube-view input,#cloud-view input,#more-view input,#more-view select{background:#151c27;border:1px solid rgba(255,255,255,.18);color:#f2f3f5}
+#youtube-view button,#cloud-view button,#more-view button{background:#1a2430;border:1px solid rgba(255,255,255,.16);color:#e9edf2}
+#youtube-view button:hover,#cloud-view button:hover,#more-view button:hover{border-color:rgba(216,183,122,.65);color:#f0d29a}
+.cloud-entry,.settings-panel,.extension-grid>button,.lan-live-source-slot{background:linear-gradient(145deg,#1a2430,#111722);border:1px solid rgba(255,255,255,.12);color:#e9edf2}
+#cloud-view a{color:#d8b77a}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .floating-dock,.glass-tool,.home-resume-shelf{background:rgba(15,20,28,.97)}
+}
+@media(max-width:1000px){
+  .floating-dock{grid-template-columns:repeat(5,minmax(0,1fr));width:min(700px,calc(100vw - 32px))}
+  .floating-dock button b{font-size:12px}
+  .hero{min-height:460px}
+}
+@media(max-width:760px){
+  .hero{height:62vh;min-height:430px;padding:0 7vw 11vh}
+  .hero-art{right:-22%;width:78%;opacity:.55}
+  .hero-copy{max-width:88%}
+  .home-resume-shelf{margin:0 12px 86px;padding:15px}
+  .home-resume-head{align-items:flex-start;flex-direction:column}
+  .floating-dock{width:calc(100vw - 18px);bottom:9px;padding:6px 4px;border-radius:17px;gap:0}
+  .floating-dock button{min-height:52px;padding:5px 2px;gap:4px;border-radius:12px}
+  .floating-dock button svg{width:20px;height:20px}
+  .floating-dock button b{font-size:10px}
+  #catalog-view,#youtube-view,#cloud-view,#ktv-view,#more-view{padding:20px 14px 90px}
+}
+@media(prefers-reduced-motion:reduce){
+  .floating-dock,.floating-dock button,.glass-tool,.home-resume-card{transition:none!important}
+  .floating-dock button:hover,.floating-dock button:focus-visible{transform:none}
+}
+@media(max-height:620px) and (min-width:761px){
+  .hero{height:68vh;min-height:360px}
+  .floating-dock{bottom:12px}
+}
+@media(max-width:540px){
+  .floating-dock button b{font-size:9px}
+  .home-resume-card{flex-basis:82vw}
+}
+/* API 21 / Android 5 and older Android 7 WebView: no expensive backdrop filters. */
+html.vela-low-effects .floating-dock,html.vela-low-effects .glass-tool,html.vela-low-effects .home-resume-shelf{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  background:rgba(16,22,31,.97)!important;box-shadow:0 5px 18px rgba(0,0,0,.3)!important;
+}
+html.vela-low-effects *,html.vela-low-effects *::before,html.vela-low-effects *::after{
+  animation:none!important;transition:none!important;scroll-behavior:auto!important;
+}
