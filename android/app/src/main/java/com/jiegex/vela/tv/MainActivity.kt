@@ -3705,8 +3705,12 @@ class MainActivity : Activity() {
         controls.visibility = View.VISIBLE
         controls.alpha = 1f
         if (!controls.hasFocus()) {
-            val first = controls.getChildAt(0)
-            if (first != null) first.requestFocus() else controls.requestFocus()
+            val row = controls.getChildAt(0) as? LinearLayout
+            val firstFocusable = row?.let { actionRow ->
+                (0 until actionRow.childCount).map { actionRow.getChildAt(it) }
+                    .firstOrNull { it.isFocusable && it.isEnabled && it.visibility == View.VISIBLE }
+            }
+            if (firstFocusable != null) firstFocusable.requestFocus() else controls.requestFocus()
         }
         resetPlaybackControlsTimer()
     }
