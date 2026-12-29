@@ -163,7 +163,7 @@ function youtubeJson(payload,status=200,cache="public, max-age=300"){
  return new Response(JSON.stringify(payload),{status,headers:{...CORS,"Content-Type":"application/json; charset=utf-8","Cache-Control":cache,"X-Content-Type-Options":"nosniff"}})
 }
 function isoDurationToLabel(value){
- const m=String(value||"").match(/^PT(?:(\\d+)H)?(?:(\\d+)M)?(?:(\\d+)S)?$/)
+ const m=String(value||"").match(/^PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?$/)
  if(!m)return ""
  const h=Number(m[1]||0),min=Number(m[2]||0),sec=Number(m[3]||0)
  return h? h+":"+String(min).padStart(2,"0")+":"+String(sec).padStart(2,"0"):min+":"+String(sec).padStart(2,"0")
