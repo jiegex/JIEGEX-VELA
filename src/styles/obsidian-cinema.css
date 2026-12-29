@@ -1529,10 +1529,11 @@ html.vela-low-effects #app #home-view .home-feature-art.poster-failed{backdrop-f
   display:block!important;width:112px!important;min-width:112px!important;height:auto!important;
   margin:0!important;padding:0!important;line-height:0!important;
 }
-.shell>.topbar .brand .brand-logo,.shell>.topbar .brand .brand-logo-ink{
+.shell>.topbar .brand .brand-logo{
   display:block!important;width:112px!important;max-width:112px!important;height:auto!important;
   max-height:28px!important;object-fit:contain!important;
 }
+.shell>.topbar .brand .brand-logo-ink{display:none!important}
 .shell>.topbar .home-brand-signature{
   position:absolute!important;left:184px!important;top:31px!important;z-index:2!important;
   display:block!important;margin:0!important;padding:0!important;
