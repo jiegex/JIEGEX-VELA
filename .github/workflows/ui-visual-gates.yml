@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [main]
+    branches: [main, validation/pr107-ci-screenshots-20261229]
   workflow_dispatch:
 permissions:
   contents: read
