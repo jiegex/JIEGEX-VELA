@@ -75,9 +75,9 @@ try {
     assert.equal(await page.locator('#more-view h2').innerText(),'设置','Top-right settings entry must be named 设置')
     assert.equal(await page.locator('#more-view .settings-hub-title').filter({hasText:'我的资源'}).count(),1,'Settings must contain a 我的资源 section')
     assert.equal(await page.locator('#more-view [data-home-page="云盘"]').count(),0,'Cloud must not be duplicated in Settings when present in the primary Dock')
-    await page.locator('.floating-dock [data-home-page="戏曲"]').click()
-    assert.equal(await page.locator('#opera-view').count(),0,'No placeholder opera page may be created before verified sources exist')
-    assert.ok((await page.locator('.app-status-toast').innerText()).includes('秦腔、蒲剧'),'Opera Dock must explain the verified-resource gate without fake content')
+    await page.locator('.floating-dock [data-home-page="短剧"]').click()
+    assert.ok(await page.locator('#catalog-view').isVisible(),'Short drama Dock entry must open the VOD catalog')
+    assert.equal(await page.locator('#catalog-title').innerText(),'短剧','Short drama Dock entry must open its own category')
     const lanSourceSlot=page.locator('#lan-live-source-reservation')
     assert.ok(await lanSourceSlot.isVisible(), 'Settings must expose the reserved LAN NAS live-source slot')
     assert.equal(await lanSourceSlot.getAttribute('data-enabled'),'false','LAN NAS live-source config must remain disabled by default')
@@ -96,12 +96,10 @@ try {
     await page.waitForTimeout(300)
     for (const target of pages.slice(1)) {
       if(target.name==='cloud'){
-        await page.locator('#home-settings').evaluate(el=>el.click())
-        await page.locator('#more-view [data-home-page="云盘"]').evaluate(el=>el.click())
+        await page.locator('.floating-dock [data-home-page="云盘"]').evaluate(el=>el.click())
       }
       else if(target.name==='shortdrama'){
-        await page.locator('.floating-dock [data-home-page="影视点播"]').evaluate(el=>el.click())
-        await page.locator('[data-catalog-subcategory="短剧"]').click()
+        await page.locator('.floating-dock [data-home-page="短剧"]').evaluate(el=>el.click())
       }
       else await page.locator(`.floating-dock [data-home-page="${target.nav}"]`).evaluate(el=>el.click())
       await page.waitForTimeout(350)
