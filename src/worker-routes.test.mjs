@@ -470,7 +470,7 @@ test("YouTube classic and music categories use official category IDs and long-fo
  const originalFetch=globalThis.fetch,calls=[];globalThis.fetch=async input=>{const u=new URL(String(input));calls.push(u);return u.pathname.endsWith("/search")?Response.json({items:[]}):Response.json({items:[]})};
  t.after(()=>{globalThis.fetch=originalFetch});const env={ASSETS:{fetch:async()=>new Response()},YOUTUBE_DATA_API_KEY:"secret"};
  await worker.fetch(new Request("https://vela.jiegex.workers.dev/youtube/public/search?category=classic"),env);await worker.fetch(new Request("https://vela.jiegex.workers.dev/youtube/public/search?category=music"),env);
- assert.equal(calls[0].searchParams.get("videoCategoryId"),"1");assert.equal(calls[0].searchParams.get("videoDuration"),"long");assert.equal(calls[2].searchParams.get("videoCategoryId"),"10");assert.equal(calls[2].searchParams.get("videoDuration"),"long");
+ assert.equal(calls[0].searchParams.get("videoCategoryId"),"1");assert.equal(calls[0].searchParams.get("videoDuration"),"long");assert.equal(calls[0].searchParams.get("videoLicense"),"creativeCommon");assert.equal(calls[2].searchParams.get("videoCategoryId"),"10");assert.equal(calls[2].searchParams.get("videoDuration"),"long");
 });
 test("YouTube public catalogue rejects unknown categories and missing Worker secret",async()=>{
  const base="https://vela.jiegex.workers.dev/youtube/public/search",unknown=await worker.fetch(new Request(base+"?category=opera"),{ASSETS:{fetch:async()=>new Response()},YOUTUBE_DATA_API_KEY:"secret"});assert.equal(unknown.status,400);
