@@ -13,7 +13,18 @@ assert.ok(ready,'Vite preview did not start')
 const browser=await chromium.launch({headless:true})
 try{
  const page=await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:1})
- const pageErrors=[];page.on('pageerror',error=>pageErrors.push(error.message))
+ const pageErrors=[];const networkEvidence=[]
+ page.on('pageerror',error=>pageErrors.push(error.message))
+ page.on('response',async response=>{
+  const url=response.url()
+  if(/velatv\\.jiegex\\.workers\\.dev\\/(live|sports)\\.m3u|\\/vod-source\\//i.test(url)){
+   const item={url,status:response.status(),contentType:response.headers()['content-type']||''}
+   if(/\\/vod-source\\//i.test(url)){
+    try{const body=await response.json();const rows=Array.isArray(body?.list)?body.list:Array.isArray(body?.data?.list)?body.data.list:Array.isArray(body?.data)?body.data:Array.isArray(body)?body:[];item.rowKeys=Object.keys(rows[0]||{});item.posterFields=['vod_pic','pic','poster','cover','vod_pic_thumb','vod_pic_url','vod_image','image','cover_url','stream_icon','movie_image'].filter(k=>rows.some(row=>row?.[k]))}catch{}
+   }
+   networkEvidence.push(item)
+  }
+ })
  // Use the configured production-distribution M3U endpoints; no channel fixtures or test station names.
  await page.goto('http://127.0.0.1:4175',{waitUntil:'domcontentloaded'})
  await page.locator('#go-live').waitFor({state:'attached',timeout:10000}).catch(()=>{throw new Error('VELA app did not mount. pageErrors='+JSON.stringify(pageErrors)+' appHTML='+JSON.stringify((page.locator('#app').count()? 'present':'missing')))})
@@ -49,6 +60,29 @@ try{
  console.log('LIVE_CARD '+JSON.stringify(cardMetrics)+' LIVE_LIST '+JSON.stringify(listMetrics)+' GROUP_FONT '+groupFont+' EDGE '+JSON.stringify({width:edge.width,height:edge.height})+' LIVE_GROUPS '+JSON.stringify(groups.split('\n').filter(Boolean))+' LIVE_LAYOUT_COLUMNS '+layoutCols+' CHANNEL_GRID_COLUMNS '+gridCols)
  await page.screenshot({path:out+'/1920x1080-live-two-column.png',fullPage:false})
  console.log('PASS screenshot 1920x1080-live-two-column.png')
+
+ const liveNetwork=networkEvidence.filter(item=>/velatv\\.jiegex\\.workers\\.dev\\/(live|sports)\\.m3u/i.test(item.url))
+ console.log('LIVE_NETWORK_STATUS '+JSON.stringify(liveNetwork))
+ const groupOrder=groups.split('\\n').map(value=>value.trim()).filter(Boolean)
+ assert.deepEqual(groupOrder,['央视频道','卫视频道','国际频道','体育频道','赛事直播'],'Existing five live categories must remain complete and ordered')
+ const groupChannelAudit=[]
+ for(const groupName of groupOrder){
+  await page.locator('#group-list .group-button').filter({hasText:groupName}).click()
+  await page.waitForTimeout(100)
+  const names=await page.locator('#channel-grid .channel-play b').allTextContents()
+  groupChannelAudit.push({group:groupName,count:names.length,first:names.slice(0,5),last:names.slice(-3)})
+ }
+ console.log('LIVE_GROUP_CHANNEL_AUDIT '+JSON.stringify(groupChannelAudit))
+ await page.locator('.nav-item[data-page="影视点播"]').click()
+ await page.locator('#catalog-view').waitFor({state:'visible',timeout:10000})
+ await page.locator('#catalog-content .vod-status').waitFor({state:'attached',timeout:10000})
+ await page.waitForTimeout(6000)
+ const vodStatus=await page.locator('#catalog-content .vod-status').innerText().catch(()=>'(no status)')
+ const vodCards=await page.locator('#catalog-content .vod-card').count()
+ const posterImages=await page.locator('#catalog-content .vod-poster img').evaluateAll(nodes=>nodes.map(img=>({field:img.dataset.posterField||'unknown',src:img.currentSrc||img.src,complete:img.complete,naturalWidth:img.naturalWidth,naturalHeight:img.naturalHeight})))
+ const vodNetwork=networkEvidence.filter(item=>/\\/vod-source\\//i.test(item.url))
+ console.log('VOD_NETWORK_STATUS '+JSON.stringify(vodNetwork)+' VOD_STATUS '+JSON.stringify(vodStatus)+' VOD_CARDS '+vodCards+' POSTER_IMAGES '+JSON.stringify(posterImages.slice(0,20)))
+ await page.screenshot({path:out+'/1920x1080-vod-poster-network-audit.png',fullPage:false})
  await page.keyboard.press('Home')
  await page.locator('#home-view').waitFor({state:'visible',timeout:5000})
  await page.waitForTimeout(350)
