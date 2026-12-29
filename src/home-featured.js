@@ -101,54 +101,55 @@ function extractEpisodes(row) {
 }
 
 export async function loadHomeFeatured({ sources = BUILTIN_BROWSE_SOURCES, now = Date.now() } = {}) {
-  const candidates = (sources || []).filter(source => source?.api && source?.browseOnly === true)
-  const all = []
-  for (const source of candidates) {
+  const candidates = (sources || []).filter(source => source?.api && source?.browseOnly === true).slice(0, 4)
+  const sourceResults = await Promise.all(candidates.map(async source => {
     const base = source.upstreamApi || source.api
     let categories
     try {
       const payload = await fetchJsonCached(apiUrl(source.api, { ac: 'list', pg: 1 }), LIST_TTL, now)
       categories = categoriesOf(payload).map(category => ({ ...category, kind: classifyHomeCategory(category.name) })).filter(category => category.kind)
-    } catch { continue }
-    for (const kind of ALLOWED_KINDS) {
-      const selected = categories.filter(category => category.kind === kind).slice(0, 2)
-      for (const category of selected) {
-        try {
-          const payload = await fetchJsonCached(apiUrl(source.api, { ac: 'list', pg: 1, t: category.id }), LIST_TTL, now)
-          const rows = rowsOf(payload).filter(row => row?.vod_id !== undefined && row?.vod_id !== null).slice(0, 24)
-          const ids = rows.map(row => String(row.vod_id))
-          const details = new Map()
-          for (let offset = 0; offset < ids.length; offset += 20) {
-            const batch = ids.slice(offset, offset + 20)
-            const detailUrl = apiUrl(source.api, { ac: 'detail', ids: batch.join(',') })
-            try {
-              const detailPayload = await fetchJsonCached(detailUrl, DETAIL_TTL, now)
-              for (const detail of rowsOf(detailPayload)) {
-                const id = String(detail?.vod_id ?? detail?.id ?? '')
-                if (id) details.set(id, detail)
-              }
-            } catch {}
-          }
-          for (const row of rows) {
-            const vodId = String(row.vod_id)
-            const detail = details.get(vodId) || row
-            const title = String(detail.vod_name ?? row.vod_name ?? detail.title ?? '').trim()
-            const year = String(detail.vod_year ?? row.vod_year ?? '').match(/(?:19|20)\d{2}/)?.[0] || ''
-            const poster = safeHttpUrl(detail.vod_pic_slide ?? detail.backdrop, base)
-            const portrait = safeHttpUrl(detail.vod_pic ?? detail.pic ?? detail.poster, base)
-            if (!title || (!poster && !portrait)) continue
-            all.push({
-              id: source.id + ':' + vodId, vodId, title, year, kind, group: category.name,
-              poster: poster || portrait, posterField: poster ? 'vod_pic_slide' : 'vod_pic',
-              portrait, backdrop: poster || portrait, popularity: Number(detail.vod_hits ?? row.vod_hits ?? 0) || 0,
-              source: source.name, sourceApi: source.api, episodes: extractEpisodes(detail),
-              description: String(detail.vod_content ?? detail.vod_blurb ?? ''),
-              rating: String(detail.vod_score ?? '')
-            })
-          }
-        } catch {}
-      }
-    }
-  }
-  return dedupeHomeFeatured(all).slice(0, 12)
+    } catch { return [] }
+    const kindResults = await Promise.all(ALLOWED_KINDS.map(async kind => {
+      const category = categories.find(item => item.kind === kind)
+      if (!category) return []
+      try {
+        const payload = await fetchJsonCached(apiUrl(source.api, { ac: 'list', pg: 1, t: category.id }), LIST_TTL, now)
+        const rows = rowsOf(payload).filter(row => row?.vod_id !== undefined && row?.vod_id !== null).slice(0, 20)
+        const ids = rows.map(row => String(row.vod_id))
+        if (!ids.length) return []
+        const details = new Map()
+        const detailBatches = []
+        for (let offset = 0; offset < ids.length; offset += 20) detailBatches.push(ids.slice(offset, offset + 20))
+        await Promise.all(detailBatches.map(async batch => {
+          const detailUrl = apiUrl(source.api, { ac: 'detail', ids: batch.join(',') })
+          try {
+            const detailPayload = await fetchJsonCached(detailUrl, DETAIL_TTL, now)
+            for (const detail of rowsOf(detailPayload)) {
+              const id = String(detail?.vod_id ?? detail?.id ?? '')
+              if (id) details.set(id, detail)
+            }
+          } catch {}
+        }))
+        return rows.flatMap(row => {
+          const vodId = String(row.vod_id)
+          const detail = details.get(vodId) || row
+          const title = String(detail.vod_name ?? row.vod_name ?? detail.title ?? '').trim()
+          const year = String(detail.vod_year ?? row.vod_year ?? '').match(/(?:19|20)\\d{2}/)?.[0] || ''
+          const poster = safeHttpUrl(detail.vod_pic_slide ?? detail.backdrop, base)
+          const portrait = safeHttpUrl(detail.vod_pic ?? detail.pic ?? detail.poster, base)
+          if (!title || (!poster && !portrait)) return []
+          return [{
+            id: source.id + ':' + vodId, vodId, title, year, kind, group: category.name,
+            poster: poster || portrait, posterField: poster ? 'vod_pic_slide' : 'vod_pic',
+            portrait, backdrop: poster || portrait, popularity: Number(detail.vod_hits ?? row.vod_hits ?? 0) || 0,
+            source: source.name, sourceApi: source.api, episodes: extractEpisodes(detail),
+            description: String(detail.vod_content ?? detail.vod_blurb ?? ''),
+            rating: String(detail.vod_score ?? '')
+          }]
+        })
+      } catch { return [] }
+    }))
+    return kindResults.flat()
+  }))
+  return dedupeHomeFeatured(sourceResults.flat()).slice(0, 12)
 }
