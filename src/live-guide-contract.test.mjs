@@ -53,7 +53,7 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.match(style, /route-selection-error \.live-status/);
   assert.doesNotMatch(web, /currentPage==='体育赛事'|sportsPage|sportsOnly|sportsGroups/);
   assert.match(web, /if\(p==='体育赛事'\)p='电视直播'/, 'Legacy sports deep-links must redirect into TV live');
-  assert.ok(style.includes('height:auto!important;min-height:0!important;max-height:calc(100vh - 12px)!important;'), 'The TV guide must size to its content rather than a half-screen height');
+  assert.ok(cinemaStyle.includes('height:460px!important;min-height:460px!important;max-height:460px!important'), 'The V2 live card must keep its fixed 460px desktop height');
   assert.match(style, /html\.live-page\.live-playback #app > #live-playback-dock/);
   assert.match(web, /let chromeIdleTimer=null/);
   assert.match(web, /live-dock-hidden/);
