@@ -41,6 +41,8 @@ jobs:
           fc-cache -f
       - run: npm run build:web
       - run: node scripts/ui-visual-audit.mjs
+      - name: Capture PR #107 exact viewport and interaction evidence
+        run: node scripts/pr107-evidence.mjs
       - name: Capture Version 83 and candidate pages side by side
         env:
           VELA_BASELINE_URL: https://vela.jiegex.workers.dev
