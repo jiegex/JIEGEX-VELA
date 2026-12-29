@@ -219,6 +219,7 @@ function liveEpgProgram(channel){const candidates=[channel?.epg?.currentProgram,
 function compareChannelNames(a,b){const parse=name=>{const m=String(name).match(/CCTV[-_ ]?(\d{1,2})(\+)?/i);return m?{n:Number(m[1]),plus:!!m[2]}:null};const x=parse(a),y=parse(b);if(x&&y)return x.n-y.n||Number(x.plus)-Number(y.plus);if(x)return -1;if(y)return 1;if(/^CGTN/i.test(a)&&!/^CGTN/i.test(b))return -1;if(/^CGTN/i.test(b)&&!/^CGTN/i.test(a))return 1;return String(a).localeCompare(String(b),'zh-CN',{numeric:true,sensitivity:'base'})}
 function showProductNotice(message){let toast=document.querySelector('.app-status-toast');if(!toast){toast=document.createElement('div');toast.className='app-status-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.appendChild(toast)}toast.textContent=message;toast.classList.add('visible');clearTimeout(toast._hideTimer);toast._hideTimer=setTimeout(()=>toast.classList.remove('visible'),4200)}
 window.velaRestoreVodDetailOrigin=()=>{const origin=window.velaVodDetailOriginPage,target=window.velaVodDetailReturnFocus;const selector=target?.dataset?.homeVod!==undefined?'#home-featured [data-home-vod="'+target.dataset.homeVod+'"]':target?.dataset?.homeResume?('#home-resume-shelf [data-home-resume="'+target.dataset.homeResume+'"]'+(target.dataset.homeHistoryIndex!==undefined?'[data-home-history-index="'+target.dataset.homeHistoryIndex+'"]':'')):null;window.velaVodDetailOriginPage=null;window.velaVodDetailReturnFocus=null;const restore=()=>requestAnimationFrame(()=>{const candidate=target?.isConnected?target:(selector?document.querySelector(selector):null);if(candidate&&!candidate.closest('[hidden]'))candidate.focus({preventScroll:true})});if(origin&&origin!==currentPage)void page(origin).then(()=>Promise.resolve(homeFeaturedLoadPromise).then(restore));else restore()}
+let homeSettingsReturnFocus=null
 function syncHomeSearchPlaceholder(){const input=$('#search');if(!input)return;input.setAttribute('aria-label','全局搜索频道、影视、戏曲');input.placeholder=document.activeElement===input?'':(currentPage==='首页'?'让好内容，自然呈现。':'全局搜索频道、影视、戏曲…')}
 $('#search').addEventListener('focus',()=>{$('#search').placeholder=''})
 $('#search').addEventListener('blur',syncHomeSearchPlaceholder)
@@ -261,7 +262,10 @@ async function page(p){
  
  if(p==='电视直播'){liveAutoStartPending=true;loadLive(false);openLiveGuide()}
  if(p==='YouTube'&&!$('#youtube-results [data-youtube-video]')){youtubeCurrentCategory='热门精选';youtubeCurrentQuery='';const first=document.querySelector('[data-youtube-category="热门精选"]');first?.classList.add('active');$('#youtube-keyword').value='';void searchYouTubePublic('')}
- if(p==='首页')renderHomeResumeShelf()
+ if(p==='首页'){
+  renderHomeResumeShelf()
+  if(homeSettingsReturnFocus){const restore=homeSettingsReturnFocus;homeSettingsReturnFocus=null;requestAnimationFrame(()=>{if(restore?.isConnected&&!restore.closest('[hidden]'))restore.focus({preventScroll:true})})}
+ }
  
 
 }
@@ -275,8 +279,17 @@ document.addEventListener('keydown',event=>{
  if(currentPage!=='首页'||!['ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(event.key)||!$('#player-overlay').hidden||!$('#global-search-results').hidden)return
  const active=document.activeElement
  if(active?.tagName==='INPUT'&&active.id!=='search')return
- if(active?.id==='search'&&event.key!=='ArrowDown')return
- const selector='#search,#home-featured .home-feature-card,#home-live-quick button,.home-discovery-grid button,#home-resume-shelf:not([hidden]) button,#floating-dock button'
+ if(active?.id==='search'){
+  if(event.key==='ArrowDown'){}
+  else if(event.key==='ArrowRight'&&active.selectionStart===active.selectionEnd&&active.selectionEnd===active.value.length){}
+  else return
+ }
+ if(active?.id==='home-settings'){
+  if(event.key==='ArrowLeft'){event.preventDefault();event.stopImmediatePropagation();$('#search').focus({preventScroll:true});return}
+  if(event.key==='ArrowDown'){event.preventDefault();event.stopImmediatePropagation();const quick=[...document.querySelectorAll('#home-live-quick button:not(:disabled)')].find(el=>el.getClientRects().length);const fallback=[...document.querySelectorAll('#floating-dock button:not(:disabled)')].find(el=>el.getClientRects().length);(quick||fallback)?.focus({preventScroll:true});return}
+  if(event.key==='ArrowRight'||event.key==='ArrowUp'){event.preventDefault();event.stopImmediatePropagation();return}
+ }
+ const selector='#search,#home-settings,#home-featured .home-feature-card,#home-live-quick button,.home-discovery-grid button,#home-resume-shelf:not([hidden]) button,#floating-dock button'
  const nodes=[...document.querySelectorAll(selector)].filter(el=>!el.disabled&&!el.closest('[hidden]')&&getComputedStyle(el).display!=='none'&&el.getClientRects().length)
  if(!nodes.includes(active))return
  const a=active.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2
@@ -317,7 +330,12 @@ $('#global-search-results').addEventListener('click',event=>{
  const vodButton=event.target.closest('[data-global-vod]');if(vodButton){const item=globalSearchItems[Number(vodButton.dataset.globalVod)];if(item){closeGlobalSearch();page('精选');setTimeout(()=>window.velaOpenVodDetail?.(item),450)}return}
  const operaButton=event.target.closest('[data-global-opera]');if(operaButton){const item=globalSearchOperaItems[Number(operaButton.dataset.globalOpera)];if(item){closeGlobalSearch();page('精选');setTimeout(()=>window.velaOpenVodDetail?.(item),450)}}
 })
-$('#home-settings').addEventListener('click',()=>{page('设置');setTimeout(()=>$('#source-settings')?.focus(),0)})
+$('#home-settings').addEventListener('click',()=>{homeSettingsReturnFocus=$('#home-settings');void page('设置').then(()=>requestAnimationFrame(()=>$('#source-settings')?.focus({preventScroll:true})))})
+document.addEventListener('keydown',event=>{
+ if(currentPage!=='设置'||!['Escape','Backspace','BrowserBack','GoBack'].includes(event.key)||!$('#player-overlay').hidden)return
+ if(event.target?.matches('input,textarea,select,[contenteditable="true"]'))return
+ event.preventDefault();event.stopImmediatePropagation();void page('首页')
+},true)
 $('#cloud-view').addEventListener('click',event=>{if(!event.target.closest('#cloud-webdav-toggle'))return;const expanded=$('#cloud-view').classList.toggle('webdav-expanded');$('#cloud-webdav-toggle').setAttribute('aria-expanded',String(expanded));$('#cloud-webdav-toggle').textContent=expanded?'收起 WebDAV 连接':'高级连接方式：WebDAV'})
 $('#live-hotzone').addEventListener('click',openLiveGuide)
 document.querySelectorAll('[data-live-quick]').forEach(button=>button.addEventListener('click',()=>{selectedGroup=button.dataset.liveQuick;page('电视直播');openLiveGuide()}))
