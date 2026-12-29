@@ -184,3 +184,286 @@ label:has(>input[type="checkbox"]){display:inline-flex;align-items:center;gap:10
 /* Focus fallback for older WebViews without :focus-visible support. */
 .floating-dock button:focus,.home-live-quick button:focus,.global-search-result:focus,.topbar .search.global-search:focus-within{outline:2px solid #d8b77a;outline-offset:2px}
 input[type="checkbox"]:focus{outline:2px solid #d8b77a;outline-offset:3px}
+
+
+/* PR #107 visual acceptance repair — Obsidian Cinema / champagne glass.
+   Visual-only overrides: preserve navigation, search, source and playback logic. */
+:root,html,body,#app{
+  color-scheme:dark!important;
+  background:#080b11!important;
+  color:#f4f1e9!important;
+}
+html,body{min-height:100%;background:#080b11!important}
+body{
+  background:
+    radial-gradient(ellipse at 78% 8%,rgba(154,119,67,.13),transparent 34%),
+    linear-gradient(180deg,#080b11 0%,#0b1018 54%,#080b11 100%)!important;
+}
+#app,.shell,#home-view,#more-view,#cloud-view,#youtube-view,#ktv-view{
+  background-color:transparent!important;
+  color:#f2f0eb!important;
+}
+#app .hero,#home-view .hero{
+  background:
+    radial-gradient(ellipse at 76% 30%,rgba(174,139,83,.13),transparent 31%),
+    linear-gradient(112deg,#080b11 0%,#111823 54%,#0b1018 100%)!important;
+  color:#f4f1e9!important;
+}
+#app .hero:before,#app .hero:after{
+  background-image:linear-gradient(180deg,transparent 30%,rgba(8,11,17,.92) 100%)!important;
+}
+#app .hero h1,#app .hero-copy,#app .hero-copy p,#app .hero-note{
+  color:#f0eee8!important;
+}
+#app .hero h1 em,#app .hero-copy .eyebrow{color:#e2c38d!important}
+#app .orb{
+  background:radial-gradient(circle at 34% 28%,#7c694d 0,#474033 23%,#202733 57%,#090e16 78%)!important;
+  box-shadow:inset -28px -20px 60px #05080d,0 24px 80px rgba(0,0,0,.58)!important;
+}
+#app .glass-tool,#app .home-tools .glass-tool{
+  background:rgba(20,26,36,.88)!important;
+  color:#f0d29a!important;
+  border-color:rgba(216,183,122,.3)!important;
+}
+#app>.floating-dock,#app .floating-dock{
+  background:rgba(13,18,27,.94)!important;
+  border:1px solid rgba(216,183,122,.42)!important;
+  color:#f4f1e9!important;
+  box-shadow:0 14px 42px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.06)!important;
+  backdrop-filter:blur(18px)!important;
+  -webkit-backdrop-filter:blur(18px)!important;
+}
+#app .floating-dock button,
+#app .floating-dock button b,
+#app .floating-dock button svg{
+  color:#f0eee8!important;
+  opacity:1!important;
+}
+#app .floating-dock button:hover,
+#app .floating-dock button:focus-visible,
+#app .floating-dock button.active,
+#app .floating-dock button[aria-current=page]{
+  color:#f5d99f!important;
+  background:rgba(216,183,122,.13)!important;
+  border-color:rgba(216,183,122,.48)!important;
+}
+#app .floating-dock button:hover b,
+#app .floating-dock button:focus-visible b,
+#app .floating-dock button.active b,
+#app .floating-dock button[aria-current=page] b{color:#f5d99f!important}
+
+/* Settings, NAS and WebDAV cards: remove inherited pearl/light surfaces. */
+#app #more-view,#app #cloud-view{
+  background:linear-gradient(180deg,#0b1018 0%,#080b11 100%)!important;
+  color:#f2f0eb!important;
+}
+#app #more-view h1,#app #more-view h2,#app #more-view h3,
+#app #more-view .settings-hub-title,#app #cloud-view h1,
+#app #cloud-view h2,#app #cloud-view h3,#app #cloud-view .subpage-title,
+#app #cloud-view .cloud-layout,#app #cloud-view .cloud-entry b{
+  color:#f1eee7!important;
+}
+#app #more-view .extension-grid>button,
+#app #more-view .settings-panel,
+#app #more-view .settings-panel select,
+#app #more-view .settings-entry,
+#app #cloud-view .cloud-entry,
+#app #cloud-view .settings-panel,
+#app #cloud-view .lan-live-source-slot,
+#app #cloud-view [class*=webdav],
+#app #cloud-view [class*=nas]{
+  background:linear-gradient(145deg,rgba(27,34,45,.97),rgba(14,19,28,.98))!important;
+  color:#eeeae2!important;
+  border:1px solid rgba(216,183,122,.22)!important;
+  box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.035)!important;
+}
+#app #more-view .extension-grid>button b,
+#app #more-view .settings-panel label,
+#app #more-view .settings-panel p,
+#app #cloud-view .cloud-entry small,
+#app #cloud-view label,#app #cloud-view p,
+#app #cloud-view small,#app #cloud-view a{
+  color:#c7cbd0!important;
+}
+#app #more-view input,#app #more-view select,
+#app #cloud-view input,#app #cloud-view select{
+  background:#0b111a!important;color:#f4f1e9!important;
+  border:1px solid rgba(216,183,122,.3)!important;
+}
+#app #cloud-view .cloud-entry a,#app #cloud-view a{color:#e2c38d!important}
+
+/* Live guide: 24vw total width; 194px category rail + 267px channel column. */
+html.live-page #app #live-view #live-guide{
+  position:fixed!important;left:0!important;right:auto!important;
+  top:0!important;bottom:0!important;transform:none!important;
+  width:clamp(420px,24vw,500px)!important;
+  min-width:0!important;max-width:26vw!important;
+  height:100vh!important;min-height:0!important;max-height:100vh!important;
+  box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;
+  padding:28px 0 24px 24px!important;
+  overflow:hidden!important;
+  border:0!important;border-right:1px solid rgba(216,183,122,.35)!important;
+  border-radius:0 28px 28px 0!important;
+  background:linear-gradient(105deg,rgba(8,12,19,.97),rgba(15,21,31,.91) 76%,rgba(18,24,34,.88))!important;
+  box-shadow:18px 0 62px rgba(0,0,0,.55),inset -1px 0 rgba(255,255,255,.04)!important;
+  color:#f3f0e9!important;
+  backdrop-filter:blur(22px)!important;-webkit-backdrop-filter:blur(22px)!important;
+  isolation:isolate!important;
+}
+html.live-page #app #live-view #live-guide:after{
+  content:"";position:absolute;z-index:3;top:0;right:-1px;width:15px;height:100%;
+  pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(216,183,122,.42) 72%,rgba(246,222,177,.82));
+  clip-path:polygon(0 0,100% 0,100% 43%,22% 46%,0 49%,22% 52%,100% 55%,100% 100%,0 100%);
+  opacity:.9;
+}
+html.live-page #app #live-view #live-guide .live-guide-head{
+  flex:0 0 54px!important;min-height:54px!important;
+  margin:0 18px 16px 0!important;padding:0 12px 12px 0!important;
+  border-bottom:1px solid rgba(216,183,122,.2)!important;
+}
+html.live-page #app #live-view .live-guide-head b,
+html.live-page #app #live-view .live-guide-brand b{color:#f5f1e9!important}
+html.live-page #app #live-view .live-guide-head span{color:#b8b5ad!important}
+html.live-page #app #live-view .live-layout{
+  display:grid!important;grid-template-columns:194px minmax(0,267px)!important;
+  gap:0!important;width:100%!important;max-width:100%!important;
+  height:calc(100% - 70px)!important;min-height:0!important;
+  flex:1 1 auto!important;overflow:hidden!important;
+}
+html.live-page #app #live-view #live-sidebar{
+  width:194px!important;min-width:194px!important;max-width:194px!important;
+  padding:6px 14px 10px 0!important;margin:0!important;
+  border:0!important;border-right:1px solid rgba(216,183,122,.16)!important;
+  background:transparent!important;overflow-y:auto!important;
+}
+html.live-page #app #live-view #group-list{
+  display:flex!important;flex-direction:column!important;gap:9px!important;
+  width:100%!important;padding:0 12px 0 0!important;
+}
+html.live-page #app #live-view .group-button{
+  width:100%!important;min-height:48px!important;height:auto!important;
+  display:flex!important;align-items:center!important;justify-content:flex-start!important;
+  padding:11px 14px!important;border:1px solid transparent!important;
+  border-radius:999px!important;background:rgba(255,255,255,.035)!important;
+  color:#eeeae2!important;font-size:16px!important;font-weight:600!important;
+  text-align:left!important;
+}
+html.live-page #app #live-view .group-button small{color:#c6b99f!important}
+html.live-page #app #live-view .group-button:hover,
+html.live-page #app #live-view .group-button.selected,
+html.live-page #app #live-view .group-button:focus-visible{
+  background:linear-gradient(105deg,rgba(216,183,122,.24),rgba(216,183,122,.10))!important;
+  border-color:rgba(216,183,122,.55)!important;color:#ffe2ae!important;
+  box-shadow:inset 3px 0 #e3c38e,0 5px 18px rgba(0,0,0,.18)!important;
+}
+html.live-page #app #live-view .live-channels{
+  display:flex!important;flex-direction:column!important;
+  width:267px!important;min-width:267px!important;max-width:267px!important;
+  min-height:0!important;overflow:hidden!important;padding:0 16px 0 14px!important;
+}
+html.live-page #app #live-view .channel-heading{
+  flex:0 0 auto!important;min-height:42px!important;margin:0 0 10px!important;
+}
+html.live-page #app #live-view .channel-heading h3{color:#f3f0e9!important;font-size:17px!important}
+html.live-page #app #live-view .channel-heading span{color:#c7c0b4!important}
+html.live-page #app #live-view #channel-grid{
+  display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+  grid-auto-rows:minmax(58px,auto)!important;align-content:start!important;
+  justify-content:stretch!important;gap:8px!important;
+  width:100%!important;max-width:100%!important;height:auto!important;
+  max-height:none!important;min-height:0!important;flex:1 1 auto!important;
+  overflow-y:auto!important;overflow-x:hidden!important;padding:2px 2px 12px 0!important;
+}
+html.live-page #app #live-view .channel-card{
+  display:flex!important;align-items:center!important;width:100%!important;
+  min-width:0!important;max-width:100%!important;min-height:58px!important;height:58px!important;
+  padding:4px 8px!important;border:1px solid rgba(216,183,122,.18)!important;
+  border-radius:12px!important;
+  background:linear-gradient(110deg,rgba(29,37,49,.94),rgba(17,23,33,.96))!important;
+  box-shadow:inset 0 1px rgba(255,255,255,.04)!important;
+}
+html.live-page #app #live-view .channel-play{
+  display:flex!important;flex:1 1 auto!important;width:100%!important;max-width:100%!important;
+  min-width:0!important;min-height:48px!important;height:48px!important;
+  align-items:center!important;gap:10px!important;padding:4px!important;
+  color:#f4f1e9!important;background:transparent!important;
+}
+html.live-page #app #live-view .channel-logo{
+  display:grid!important;place-items:center!important;position:relative!important;
+  flex:0 0 40px!important;width:40px!important;height:40px!important;
+  min-width:40px!important;min-height:40px!important;overflow:hidden!important;
+  border-radius:9px!important;border:1px solid rgba(216,183,122,.24)!important;
+  background:linear-gradient(145deg,#29313c,#171e28)!important;color:#f0d29a!important;
+}
+html.live-page #app #live-view .channel-logo img{
+  display:block!important;width:100%!important;height:100%!important;object-fit:contain!important;
+}
+html.live-page #app #live-view .channel-logo img[hidden]{display:none!important}
+html.live-page #app #live-view .channel-logo .logo-fallback{
+  display:grid!important;place-items:center!important;position:absolute!important;inset:0!important;
+  color:#f0d29a!important;font-size:17px!important;font-weight:700!important;
+}
+html.live-page #app #live-view .channel-logo.has-logo .logo-fallback{display:none!important}
+html.live-page #app #live-view .channel-logo:not(.has-logo) .logo-fallback{display:grid!important}
+html.live-page #app #live-view .channel-play b{
+  display:block!important;flex:1 1 auto!important;width:auto!important;min-width:0!important;
+  max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;
+  white-space:nowrap!important;color:#f2eee6!important;font-size:15px!important;font-weight:650!important;
+}
+html.live-page #app #live-view .channel-card .favorite-toggle{display:none!important}
+html.live-page #app #live-view .live-guide[hidden]{display:none!important}
+
+/* Search hierarchy and readable low-effects Dock. */
+#app .global-search-results h3{color:#f0d29a!important;font-size:15px!important}
+#app .global-search-results .global-search-kind{color:#f0d29a!important}
+#app .global-search-results .global-search-result small,
+#app .global-search-results .global-search-empty,
+#app .global-search-results .global-search-loading,
+#app .global-search-results .global-search-error,
+#app .global-search-results .global-search-foot,
+#app .global-search-results .global-search-locked small{color:#d0d2d5!important}
+html.vela-low-effects #app .floating-dock{
+  background:rgba(10,15,23,.985)!important;
+  border:1px solid rgba(216,183,122,.58)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.5)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html.vela-low-effects #app .floating-dock button,
+html.vela-low-effects #app .floating-dock button b,
+html.vela-low-effects #app .floating-dock button svg{
+  color:#f5f1e8!important;opacity:1!important;
+}
+html.vela-low-effects #app .floating-dock button:hover,
+html.vela-low-effects #app .floating-dock button:focus-visible,
+html.vela-low-effects #app .floating-dock button.active{
+  color:#ffe0a8!important;background:rgba(216,183,122,.17)!important;
+  border-color:rgba(240,210,154,.82)!important;
+}
+html.vela-low-effects #app .floating-dock button:focus-visible{
+  outline:2px solid #f0d29a!important;outline-offset:3px!important;
+  box-shadow:0 0 0 4px rgba(216,183,122,.25)!important;
+}
+@media(max-width:760px){
+  html.live-page #app #live-view #live-guide{
+    left:0!important;top:4vh!important;bottom:4vh!important;width:94vw!important;
+    max-width:94vw!important;height:92vh!important;max-height:92vh!important;
+    padding:16px 0 16px 12px!important;border-radius:0 22px 22px 0!important;
+  }
+  html.live-page #app #live-view .live-layout{
+    grid-template-columns:minmax(112px,34%) minmax(0,1fr)!important;
+    height:calc(100% - 70px)!important;
+  }
+  html.live-page #app #live-view #live-sidebar{
+    width:auto!important;min-width:0!important;max-width:none!important;padding-right:8px!important;
+  }
+  html.live-page #app #live-view .live-channels{
+    width:auto!important;min-width:0!important;max-width:none!important;padding:0 10px!important;
+  }
+  html.live-page #app #live-view .group-button{font-size:12px!important;min-height:38px!important}
+  html.live-page #app #live-view .channel-play b{font-size:12px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  #app .floating-dock,#app .live-guide,#app .channel-card{transition:none!important}
+}
