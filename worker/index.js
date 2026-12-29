@@ -372,6 +372,9 @@ export default {
           headers: request.headers,
         }));
         if (!response.ok) return textError(isKtv ? "KTV catalog not found in deployed assets" : "VOD catalogue not found in deployed assets", response.status);
+        if (!/application\/json/i.test(response.headers.get("Content-Type") || "")) {
+          return textError(isKtv ? "KTV catalog asset is missing or is not JSON" : "VOD catalogue asset is missing or is not JSON", 502);
+        }
         const versioned = withHeaders(response, "application/json; charset=utf-8", env);
         const headers = new Headers(versioned.headers);
         const assetEtag = response.headers.get("ETag");
