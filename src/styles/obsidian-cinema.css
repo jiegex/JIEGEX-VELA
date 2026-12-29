@@ -1288,8 +1288,8 @@ html.vela-low-effects.live-page #app #live-view #live-guide #group-list>.group-b
 @media(prefers-reduced-motion:reduce){.youtube-result-card{transition:none}.youtube-result-card:hover{transform:none}}
 
 /* Approved live-card finish: inner-bright gold, quiet outer edge, video-safe glass. */
-html.live-page #app #live-view #live-guide .vela-live-card-content{background:linear-gradient(112deg,rgba(6,9,14,.12),rgba(6,9,14,.22))!important;border-radius:18px!important}
+html.live-page #app #live-view #live-guide .vela-live-card-content{background:transparent!important;border-radius:18px!important}
 html.live-page #app #live-view #live-guide .vela-live-card-edge-glow{opacity:.82!important}
 html.vela-low-effects.live-page #app #live-view #live-guide .vela-live-card-edge-glow,
 html.vela-low-effects.live-page #app #live-view #live-guide .vela-live-card-glow-fill{display:none!important;filter:none!important;animation:none!important;transition:none!important}
-html.vela-low-effects.live-page #app #live-view #live-guide .vela-live-card-content{background:rgba(6,9,14,.18)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.vela-low-effects.live-page #app #live-view #live-guide .vela-live-card-content{background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
