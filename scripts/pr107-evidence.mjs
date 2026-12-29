@@ -56,7 +56,7 @@ try{
  assert.equal(edge.outerBackground,'rgba(0, 0, 0, 0)','Card shell must stay transparent outside the S-curve')
  assert.equal(edge.outerBorder,'0px','Card shell must not draw a straight rectangular border')
  assert.equal(edge.outerShadow,'none','Card shell must not draw a rectangular shadow')
- assert.ok(edge.mask.includes('84%')&&edge.mask.includes('transparent'),'Channel scroll region must fade at the bottom: '+edge.mask)
+ assert.ok(edge.mask.includes('84%')&&(edge.mask.includes('transparent')||edge.mask.includes('rgba(0, 0, 0, 0)')),'Channel scroll region must fade at the bottom: '+edge.mask)
  assert.equal(edge.brandBefore,'"VELA"')
  assert.equal(edge.titleSeparator,'" | "')
  assert.equal(edge.brandAfter,'none','No trailing separator may remain after 电视直播')
