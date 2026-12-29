@@ -616,11 +616,13 @@ async function loadHomeFeaturedShelf(){
    if(arts.length===5&&arts.every(node=>['loaded','fallback'].includes(node.dataset.posterState))){
     const loaded=arts.filter(node=>node.dataset.posterState==='loaded').length
     root.classList.toggle('has-posters',loaded>=3);root.classList.toggle('no-posters',loaded<3);root.classList.remove('is-settling')
+    const homeView=root.closest('#home-view');homeView?.classList.toggle('has-posters',loaded>=3);homeView?.classList.toggle('no-posters',loaded<3)
     syncAtmosphere()
    }
   }
-  const effectsObserver=new MutationObserver(syncAtmosphere)
-  effectsObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class']})
+  window.__velaHomeAtmosphereObserver?.disconnect?.()
+  window.__velaHomeAtmosphereObserver=new MutationObserver(syncAtmosphere)
+  window.__velaHomeAtmosphereObserver.observe(document.documentElement,{attributes:true,attributeFilter:['class']})
   root.querySelectorAll('.home-feature-art img').forEach(img=>{
    img.addEventListener('load',()=>settlePoster(img),{once:true})
    img.addEventListener('error',()=>settlePoster(img,true),{once:true})
