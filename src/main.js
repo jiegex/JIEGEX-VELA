@@ -76,7 +76,7 @@ app.innerHTML = `
 <path d="M370 0 C385 0 395 10 392 25 C379 144 358 304 334 444 C331 455 323 460 312 460" fill="none" stroke="url(#velaCrescentGold)" stroke-width="2" vector-effect="non-scaling-stroke"/>
 </svg>
 <div class="vela-live-card-body">
-<header class="vela-live-card-header"><span>VELA | 电视直播</span><span id="live-updated" hidden></span><button id="refresh-live" class="glass-tool" aria-label="刷新频道">↻</button></header>
+<header class="vela-live-card-header"><span>VELA | 电视直播</span><span id="live-updated" hidden></span><span id="group-title" hidden></span><span id="channel-count" hidden></span><button id="refresh-live" class="glass-tool" aria-label="刷新频道">↻</button></header>
 <div class="vela-live-card-cols">
 <nav class="vela-live-cat-col" id="live-sidebar"><div id="group-list"></div><p class="live-guide-hint">按返回键隐藏 · 3.5s 自动收起</p></nav>
 <div class="vela-live-channel-list" id="channel-grid"><p>正在读取直播列表…</p></div>
