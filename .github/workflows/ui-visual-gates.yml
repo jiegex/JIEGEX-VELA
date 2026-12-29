@@ -60,3 +60,5 @@ jobs:
 # final contrast rerun marker
 
 # live dock contrast verification rerun
+
+# enforce exact live guide column widths verification
