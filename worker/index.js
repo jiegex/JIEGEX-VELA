@@ -187,7 +187,7 @@ async function handleYouTubePublicSearch(request,url,env){
  try{const cached=await caches.default.match(cacheKey);if(cached){const headers=new Headers(cached.headers);for(const [k,v] of Object.entries(CORS))headers.set(k,v);return new Response(cached.body,{status:cached.status,headers})}}catch{}
  try{
   const searchUrl=new URL("https://www.googleapis.com/youtube/v3/search")
-  const params={part:"snippet",type:"video",maxResults:"12",q:config.q,order:config.order||"viewCount",videoEmbeddable:"true",safeSearch:"moderate",key:env.YOUTUBE_DATA_API_KEY,...(config.videoCategoryId?{videoCategoryId:config.videoCategoryId}:{}),...(config.videoDuration?{videoDuration:config.videoDuration}:{}),...(pageToken?{pageToken}:{})}
+  const params={part:"snippet",type:"video",maxResults:"12",q:config.q,order:config.order||"viewCount",videoEmbeddable:"true",safeSearch:"moderate",key:env.YOUTUBE_DATA_API_KEY,...(config.videoCategoryId?{videoCategoryId:config.videoCategoryId}:{}),...(config.videoDuration?{videoDuration:config.videoDuration}:{}),...(config.videoLicense?{videoLicense:config.videoLicense}:{}),...(pageToken?{pageToken}:{})}
   for(const [k,v] of Object.entries(params))searchUrl.searchParams.set(k,v)
   const searchResponse=await fetch(searchUrl,{signal:AbortSignal.timeout(12000),redirect:"error"})
   const searchPayload=await searchResponse.json().catch(()=>null)
