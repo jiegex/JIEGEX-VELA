@@ -771,7 +771,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
  activePlaybackAutoFailover=playbackAutoFailover
  currentRoutes=routePreferenceStore.orderRoutes(name,routes.length?routes:[url],{bucket:currentNetworkBucket,manualRouteId:forcePrimaryRoute?primaryRouteId:(playbackAutoFailover?null:url)})
  if(playbackAutoFailover&&!meta.forceRoute)currentRoutes.sort((a,b)=>routeSafetyPenalty(safetyFor(name,a))-routeSafetyPenalty(safetyFor(name,b))||(routeLatencies.get(a)??Number.MAX_SAFE_INTEGER)-(routeLatencies.get(b)??Number.MAX_SAFE_INTEGER))
- if(!currentRoutes.length){$('#player-message').textContent='该频道的线路均已被本机精准屏蔽；可在线路菜单撤销屏蔽。';return}
+ if(!currentRoutes.length){if(mode==='live'&&currentPage==='电视直播'){playbackMarkerState=null;render()}$('#player-message').textContent='该频道的线路均已被本机精准屏蔽；可在线路菜单撤销屏蔽。';return}
  const rememberedRoute=routePreferenceStore.preferredRoute(name,{bucket:currentNetworkBucket})
  if(playbackAutoFailover&&!forcePrimaryRoute&&!meta.forceRoute&&rememberedRoute&&currentRoutes.includes(rememberedRoute))url=rememberedRoute
  if(forcePrimaryRoute)url=primaryRouteId
@@ -809,7 +809,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
  const nativeHls=v.canPlayType('application/vnd.apple.mpegurl')
  if(nativeHls){v.src=url;v.play().catch(error=>{if(!playbackSession.isCurrent(sessionToken))return;if(error?.name==='NotAllowedError')waitForManualPlayback(v,sessionToken,mode);else failCurrentRoute(describeBrowserPlaybackFailure({error,url,origin:location.origin}),sessionToken)});return}
  let Hls
- try{Hls=await loadHlsEngine()}catch(error){if(playbackSession.isCurrent(sessionToken)){$('#player-message').textContent='浏览器播放器组件加载失败：'+(error?.message||'请稍后重试。');$('#player-message').classList.add('is-error');if(mode==='vod'){$('#retry-playback').hidden=false;$('#back-to-vod-detail').hidden=false}}return}
+ try{Hls=await loadHlsEngine()}catch(error){if(playbackSession.isCurrent(sessionToken)){if(mode==='live'&&currentPage==='电视直播'){playbackMarkerState=null;render()}$('#player-message').textContent='浏览器播放器组件加载失败：'+(error?.message||'请稍后重试。');$('#player-message').classList.add('is-error');if(mode==='vod'){$('#retry-playback').hidden=false;$('#back-to-vod-detail').hidden=false}}return}
  if(!playbackSession.isCurrent(sessionToken))return
  if(Hls.isSupported()){
   const profile=webPlaybackProfile(mode)
@@ -818,7 +818,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
   hls.on(Hls.Events.MANIFEST_PARSED,()=>v.play().catch(error=>{if(error?.name==='NotAllowedError')waitForManualPlayback(v,sessionToken,mode);else if(playbackSession.isCurrent(sessionToken))failCurrentRoute(describeBrowserPlaybackFailure({error,url,origin:location.origin}),sessionToken)}))
   hls.on(Hls.Events.ERROR,(_,d)=>{if(d.fatal&&playbackSession.isCurrent(sessionToken)){const reason=describeBrowserPlaybackFailure({error:d.error,url,origin:location.origin,status:d.response?.code||d.networkDetails?.status,details:d.details});failCurrentRoute(reason,sessionToken,d.type==='networkError'?'http-error':'decoder-error')}})
   $('#player-message').textContent='智能直播缓冲 · '+profile.tier+' 设备档位'
- }else $('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'
+ }else{if(mode==='live'&&currentPage==='电视直播'){playbackMarkerState=null;render()}$('#player-message').textContent='当前设备不支持 HLS，请使用支持 HLS 的浏览器或原生播放器。'}
 }
 window.addEventListener('vela:play-vod',event=>{const detail=event.detail||{};if(detail.url){const routes=[...new Set((Array.isArray(detail.routes)?detail.routes:[]).concat(detail.url).filter(url=>/^https?:\/\//i.test(String(url||''))))];play(detail.url,detail.title||'影视播放',routes,'vod',{title:detail.itemTitle||detail.title,poster:detail.poster,year:detail.year,episode:detail.episode,episodes:detail.episodes,source:detail.source,adSegments:detail.adSegments,resumePosition:detail.resumePosition})}})
 $('#retry-playback').addEventListener('click',()=>{if(!currentPlaybackMeta)return;const meta={...currentPlaybackMeta};play(meta.url||currentRoutes[currentRouteIndex],meta.title||'影视播放',currentRoutes,'vod',meta)})
