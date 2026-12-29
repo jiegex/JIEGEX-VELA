@@ -157,7 +157,7 @@ test("TV live keeps all five categories and a single-column 248px channel rail",
   assert.ok(web.includes('vela-live-cat-item ' ));
   assert.ok(web.includes('class="vela-live-channel-list"'));
   assert.ok(cinemaStyle.includes('grid-template-columns:148px 248px!important'));
-  assert.ok(cinemaStyle.includes('display:flex!important;flex-direction:column!important'));
+  assert.ok(cinemaStyle.includes('display:flex!important; flex-direction:column!important'));
   assert.ok(cinemaStyle.includes('height:62px!important; min-height:62px!important'));
   assert.ok(cinemaStyle.includes('mask-image:linear-gradient(to bottom,#000 84%,transparent 100%)'));
   assert.ok(cinemaStyle.includes('overflow-y:auto!important'));
