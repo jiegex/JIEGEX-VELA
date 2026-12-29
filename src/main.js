@@ -65,14 +65,14 @@ app.innerHTML = `
 <section class="section live-cinema" id="live-view" hidden><button class="live-hotzone" id="live-hotzone" aria-label="打开频道节目单"></button><div class="live-empty" id="live-empty"><span>选择一个频道，开始观看</span><button class="choose-channel" id="choose-channel" type="button">选择频道</button></div><aside class="vela-live-card live-guide" id="live-guide" aria-label="电视直播频道列表" hidden>
 <svg class="vela-live-card-bg" viewBox="0 0 396 460" width="396" height="460" aria-hidden="true">
 <defs>
-<linearGradient id="velaCrescentGold" x1="0.96" y1="0" x2="0.80" y2="1"><stop offset="0%" stop-color="#f7e7be" stop-opacity="0"/><stop offset="8%" stop-color="#f7e7be" stop-opacity="0.92"/><stop offset="44%" stop-color="#e3c17d" stop-opacity="0.72"/><stop offset="82%" stop-color="#d8c18f" stop-opacity="0.42"/><stop offset="100%" stop-color="#d8c18f" stop-opacity="0"/></linearGradient>
-<radialGradient id="velaCrescentBloom" cx="92%" cy="22%" r="58%"><stop offset="0%" stop-color="#f5e2b3" stop-opacity="0.16"/><stop offset="45%" stop-color="#d8c18f" stop-opacity="0.05"/><stop offset="100%" stop-color="#0c0e14" stop-opacity="0"/></radialGradient>
+<linearGradient id="velaCrescentGold" x1="0.96" y1="0" x2="0.80" y2="1"><stop offset="0%" stop-color="#fff1d1" stop-opacity="0"/><stop offset="8%" stop-color="#fff1d1" stop-opacity="1"/><stop offset="44%" stop-color="#f0d69b" stop-opacity="0.9"/><stop offset="82%" stop-color="#e4c990" stop-opacity="0.56"/><stop offset="100%" stop-color="#d8c18f" stop-opacity="0"/></linearGradient>
+<radialGradient id="velaCrescentBloom" cx="92%" cy="22%" r="58%"><stop offset="0%" stop-color="#f5e2b3" stop-opacity="0.24"/><stop offset="45%" stop-color="#d8c18f" stop-opacity="0.08"/><stop offset="100%" stop-color="#0c0e14" stop-opacity="0"/></radialGradient>
 <filter id="velaCrescentGlow" x="-45%" y="-5%" width="190%" height="110%"><feGaussianBlur stdDeviation="3"/></filter>
 <clipPath id="velaCrescentClip"><path d="M16 0 H370 C385 0 395 10 392 25 C379 144 358 304 334 444 C331 455 323 460 312 460 H16 A16 16 0 0 1 0 444 V16 A16 16 0 0 1 16 0 Z"/></clipPath>
 </defs>
 <path d="M16 0 H370 C385 0 395 10 392 25 C379 144 358 304 334 444 C331 455 323 460 312 460 H16 A16 16 0 0 1 0 444 V16 A16 16 0 0 1 16 0 Z" fill="rgba(12, 14, 20, 0.84)"/>
 <path class="vela-live-card-glow-fill" d="M16 0 H370 C385 0 395 10 392 25 C379 144 358 304 334 444 C331 455 323 460 312 460 H16 A16 16 0 0 1 0 444 V16 A16 16 0 0 1 16 0 Z" fill="url(#velaCrescentBloom)"/>
-<path class="vela-live-card-edge-glow" d="M370 0 C385 0 395 10 392 25 C379 144 358 304 334 444 C331 455 323 460 312 460" fill="none" stroke="url(#velaCrescentGold)" stroke-width="5.5" stroke-opacity="0.45" filter="url(#velaCrescentGlow)" vector-effect="non-scaling-stroke"/>
+<path class="vela-live-card-edge-glow" d="M370 0 C385 0 395 10 392 25 C379 144 358 304 334 444 C331 455 323 460 312 460" fill="none" stroke="url(#velaCrescentGold)" stroke-width="5.5" stroke-opacity="0.58" filter="url(#velaCrescentGlow)" vector-effect="non-scaling-stroke"/>
 <path d="M370 0 C385 0 395 10 392 25 C379 144 358 304 334 444 C331 455 323 460 312 460" fill="none" stroke="url(#velaCrescentGold)" stroke-width="2" vector-effect="non-scaling-stroke"/>
 </svg>
 <div class="vela-live-card-body">
