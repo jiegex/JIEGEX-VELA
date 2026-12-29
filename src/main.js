@@ -230,6 +230,7 @@ async function page(p){
  }
  
  if(p==='电视直播'){liveAutoStartPending=true;loadLive(false);openLiveGuide()}
+ if(p==='YouTube'&&!$('#youtube-results [data-youtube-video]')){const first=document.querySelector('[data-youtube-category="热门精选"]');first?.classList.add('active');$('#youtube-keyword').value='popular full movie official';void searchYouTubePublic($('#youtube-keyword').value)}
  if(p==='首页')renderHomeResumeShelf()
  
 
