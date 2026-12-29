@@ -67,9 +67,9 @@ app.innerHTML = `
 <defs>
 <linearGradient id="velaCrescentGold" x1="0.96" y1="0" x2="0.80" y2="1">
 <stop offset="0%" stop-color="#f7e7be" stop-opacity="0" />
-<stop offset="12%" stop-color="#fff0c8" stop-opacity="0.95" />
-<stop offset="38%" stop-color="#e3c17d" stop-opacity="0.62" />
-<stop offset="74%" stop-color="#d8c18f" stop-opacity="0.22" />
+<stop offset="12%" stop-color="#fff0c8" stop-opacity="1.0" />
+<stop offset="38%" stop-color="#e3c17d" stop-opacity="0.78" />
+<stop offset="74%" stop-color="#d8c18f" stop-opacity="0.34" />
 <stop offset="100%" stop-color="#d8c18f" stop-opacity="0" />
 </linearGradient>
 <radialGradient id="velaCrescentBloom" cx="88%" cy="20%" r="56%">
@@ -80,9 +80,9 @@ app.innerHTML = `
 <filter id="velaCrescentGlow" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="6" /></filter>
 <clipPath id="velaCrescentClip"><path d="M16 0 H364 C384 0 396 12 393 32 C384 148 364 304 334 440 C330 454 321 460 308 460 H16 A16 16 0 0 1 0 444 V16 A16 16 0 0 1 16 0 Z" /></clipPath>
 </defs>
-<path d="M16 0 H364 C384 0 396 12 393 32 C384 148 364 304 334 440 C330 454 321 460 308 460 H16 A16 16 0 0 1 0 444 V16 A16 16 0 0 1 16 0 Z" fill="rgba(18, 16, 14, 0.74)" stroke="rgba(255, 244, 218, 0.14)" stroke-width="1" />
+<path d="M16 0 H364 C384 0 396 12 393 32 C384 148 364 304 334 440 C330 454 321 460 308 460 H16 A16 16 0 0 1 0 444 V16 A16 16 0 0 1 16 0 Z" class="vela-live-card-base" fill="rgba(18, 16, 14, 0.42)" stroke="rgba(255, 244, 218, 0.14)" stroke-width="1" />
 <path class="vela-live-card-glow-fill" d="M16 0 H364 C384 0 396 12 393 32 C384 148 364 304 334 440 C330 454 321 460 308 460 H16 A16 16 0 0 1 0 444 V16 A16 16 0 0 1 16 0 Z" fill="url(#velaCrescentBloom)" />
-<path class="vela-live-card-edge-glow" d="M364 0 C384 0 396 12 393 32 C384 148 364 304 334 440 C330 454 321 460 308 460" fill="none" stroke="url(#velaCrescentGold)" stroke-width="10" stroke-opacity="0.52" stroke-linecap="round" filter="url(#velaCrescentGlow)" vector-effect="non-scaling-stroke" />
+<path class="vela-live-card-edge-glow" d="M364 0 C384 0 396 12 393 32 C384 148 364 304 334 440 C330 454 321 460 308 460" fill="none" stroke="url(#velaCrescentGold)" stroke-width="8" stroke-opacity="0.65" stroke-linecap="round" filter="url(#velaCrescentGlow)" vector-effect="non-scaling-stroke" />
 <path d="M364 0 C384 0 396 12 393 32 C384 148 364 304 334 440 C330 454 321 460 308 460" fill="none" stroke="url(#velaCrescentGold)" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke" />
 </svg>
 <div class="vela-live-card-body">
@@ -305,8 +305,8 @@ $('#cloud-view').addEventListener('click',event=>{if(!event.target.closest('#clo
 $('#live-hotzone').addEventListener('click',openLiveGuide)
 document.querySelectorAll('[data-live-quick]').forEach(button=>button.addEventListener('click',()=>{selectedGroup=button.dataset.liveQuick;page('电视直播');openLiveGuide()}))
 let liveGuideReturnFocus=null
-function openLiveGuide(){const panel=$('#live-guide');if(!panel)return;if(panel.hidden&&currentPage==='电视直播'){const active=document.activeElement;liveGuideReturnFocus=active&&active!==document.body&&!panel.contains(active)?active:null}panel.hidden=false;panel.classList.add('guide-visible');document.documentElement.classList.toggle('live-guide-over-player',!$('#player-overlay').hidden);$('#choose-other-channel').textContent='收起选台';$('#choose-other-channel').setAttribute('aria-expanded','true');if(currentPage==='电视直播')requestAnimationFrame(()=>{const current=currentPlaybackMeta?.title;const target=current?panel.querySelector('.channel-play[data-name="'+CSS.escape(current)+'"]'):null;(target||panel.querySelector('.channel-play'))?.focus({preventScroll:true})})}
-function closeLiveGuide(restoreFocus=true){const panel=$('#live-guide');if(!panel)return;const wasOpen=!panel.hidden;panel.classList.remove('guide-visible');panel.hidden=true;document.documentElement.classList.remove('live-guide-over-player');$('#choose-other-channel').textContent='返回选台';$('#choose-other-channel').setAttribute('aria-expanded','false');if(wasOpen&&restoreFocus&&currentPage==='电视直播')requestAnimationFrame(()=>{const playbackOpen=!$('#player-overlay').hidden;const remembered=liveGuideReturnFocus?.isConnected&&!panel.contains(liveGuideReturnFocus)&&liveGuideReturnFocus.getClientRects().length?liveGuideReturnFocus:null;const target=playbackOpen?$('#choose-other-channel'):(remembered||$('#live-hotzone'));target?.focus?.({preventScroll:true});liveGuideReturnFocus=null})}
+function openLiveGuide(){const panel=$('#live-guide');if(!panel)return;$('#live-hotzone').tabIndex=-1;if(panel.hidden&&currentPage==='电视直播'){const active=document.activeElement;liveGuideReturnFocus=active&&active!==document.body&&!panel.contains(active)?active:null}panel.hidden=false;panel.classList.add('guide-visible');document.documentElement.classList.toggle('live-guide-over-player',!$('#player-overlay').hidden);$('#choose-other-channel').textContent='收起选台';$('#choose-other-channel').setAttribute('aria-expanded','true');if(currentPage==='电视直播')requestAnimationFrame(()=>{const current=currentPlaybackMeta?.title;const target=current?panel.querySelector('.channel-play[data-name="'+CSS.escape(current)+'"]'):null;(target||panel.querySelector('.channel-play'))?.focus({preventScroll:true})})}
+function closeLiveGuide(restoreFocus=true){const panel=$('#live-guide');if(!panel)return;$('#live-hotzone').tabIndex=0;const wasOpen=!panel.hidden;panel.classList.remove('guide-visible');panel.hidden=true;document.documentElement.classList.remove('live-guide-over-player');$('#choose-other-channel').textContent='返回选台';$('#choose-other-channel').setAttribute('aria-expanded','false');if(wasOpen&&restoreFocus&&currentPage==='电视直播')requestAnimationFrame(()=>{const playbackOpen=!$('#player-overlay').hidden;const remembered=liveGuideReturnFocus?.isConnected&&!panel.contains(liveGuideReturnFocus)&&liveGuideReturnFocus.getClientRects().length?liveGuideReturnFocus:null;const target=playbackOpen?$('#choose-other-channel'):(remembered||$('#live-hotzone'));target?.focus?.({preventScroll:true});liveGuideReturnFocus=null})}
 let lastDockPointer=null
 
 let lastChromePointer=null
