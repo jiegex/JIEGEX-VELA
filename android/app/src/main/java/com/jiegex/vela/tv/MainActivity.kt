@@ -3089,7 +3089,7 @@ class MainActivity : Activity() {
 
     private fun showCmsCategoryByProductLabel(source: VelaSource, productLabel: String) {
         val pattern = when (productLabel) {
-            "电影" -> Regex("电影")
+            "电影" -> Regex("电影(?!解说)")
             "电视剧" -> Regex("电视剧|剧集|连续剧")
             "综艺" -> Regex("综艺")
             "动漫" -> Regex("动漫|动画")
