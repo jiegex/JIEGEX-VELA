@@ -1147,3 +1147,47 @@ html:not(.live-page) #app > #floating-dock button b{font-size:15px!important;lin
  html:not(.live-page) #app > #floating-dock button svg{width:22px!important;height:22px!important}
  html:not(.live-page) #app > #floating-dock button b{font-size:11px!important}
 }
+
+
+/* PR #107 closeout: S-curve silhouette, soft channel fade, exact title. */
+html.live-page #app #live-view #live-guide.vela-live-card{
+  position:fixed!important;left:48px!important;right:auto!important;top:50%!important;bottom:auto!important;
+  transform:translateY(-50%)!important;width:461px!important;min-width:461px!important;max-width:461px!important;
+  height:480px!important;min-height:480px!important;max-height:480px!important;box-sizing:border-box!important;
+  display:block!important;padding:0!important;margin:0!important;overflow:visible!important;
+  background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;isolation:isolate!important;
+}
+html.live-page #app #live-view #live-guide.vela-live-card::before,
+html.live-page #app #live-view #live-guide.vela-live-card::after{content:none!important;display:none!important}
+html.live-page #app #live-view .vela-live-card-bg{
+  position:absolute!important;inset:0!important;width:461px!important;height:480px!important;
+  display:block!important;pointer-events:none!important;z-index:0!important;overflow:visible!important;
+}
+html.live-page #app #live-view .vela-live-card-content{
+  position:relative!important;z-index:1!important;width:100%!important;height:100%!important;
+  min-width:0!important;min-height:0!important;box-sizing:border-box!important;
+  display:flex!important;flex-direction:column!important;padding:16px 0!important;
+  overflow:visible!important;background:transparent!important;border:0!important;box-shadow:none!important;
+}
+html.live-page #app #live-view .vela-live-card-content>.live-guide-head{
+  flex:0 0 44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;
+  box-sizing:border-box!important;margin:0 24px 8px!important;padding:0 18px 0 0!important;
+}
+html.live-page #app #live-view .vela-live-card-content>.live-layout{
+  flex:1 1 auto!important;min-height:0!important;height:auto!important;max-height:none!important;
+  width:461px!important;max-width:461px!important;overflow:hidden!important;
+}
+html.live-page #app #live-view .live-guide-brand:after{content:none!important;display:none!important}
+html.live-page #app #live-view .live-guide-brand b:before{
+  content:" | "!important;white-space:pre!important;color:rgba(216,183,122,.72)!important;
+  font-size:15px!important;font-weight:500!important;
+}
+html.live-page #app #live-view #channel-grid{
+  -webkit-mask-image:linear-gradient(to bottom,#000 84%,transparent 100%)!important;
+  mask-image:linear-gradient(to bottom,#000 84%,transparent 100%)!important;
+}
+@media(max-width:760px){
+ html.live-page #app #live-view #live-guide.vela-live-card{left:12px!important;top:50%!important;width:min(461px,calc(100vw - 24px))!important;min-width:0!important;max-width:calc(100vw - 24px)!important;height:min(480px,calc(100vh - 48px))!important;min-height:0!important;max-height:calc(100vh - 48px)!important}
+ html.live-page #app #live-view .vela-live-card-bg{width:100%!important;height:100%!important}
+}
