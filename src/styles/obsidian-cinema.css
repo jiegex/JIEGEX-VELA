@@ -1191,3 +1191,9 @@ html.live-page #app #live-view #channel-grid{
  html.live-page #app #live-view #live-guide.vela-live-card{left:12px!important;top:50%!important;width:min(461px,calc(100vw - 24px))!important;min-width:0!important;max-width:calc(100vw - 24px)!important;height:min(480px,calc(100vh - 48px))!important;min-height:0!important;max-height:calc(100vh - 48px)!important}
  html.live-page #app #live-view .vela-live-card-bg{width:100%!important;height:100%!important}
 }
+
+/* Ensure the nested title row wins over legacy high-specificity 60px rules. */
+html.live-page #app #live-view #live-guide.vela-live-card .vela-live-card-content>.live-guide-head{
+  flex:0 0 44px!important;height:44px!important;min-height:44px!important;max-height:44px!important;
+  box-sizing:border-box!important;margin:0 24px 8px!important;padding:0 18px 0 0!important;
+}
