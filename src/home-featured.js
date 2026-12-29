@@ -134,7 +134,7 @@ export async function loadHomeFeatured({ sources = BUILTIN_BROWSE_SOURCES, now =
           const vodId = String(row.vod_id)
           const detail = details.get(vodId) || row
           const title = String(detail.vod_name ?? row.vod_name ?? detail.title ?? '').trim()
-          const year = String(detail.vod_year ?? row.vod_year ?? '').match(/(?:19|20)\\d{2}/)?.[0] || ''
+          const year = String(detail.vod_year ?? row.vod_year ?? '').match(/(?:19|20)\d{2}/)?.[0] || ''
           const poster = safeHttpUrl(detail.vod_pic_slide ?? detail.backdrop, base)
           const portrait = safeHttpUrl(detail.vod_pic ?? detail.pic ?? detail.poster, base)
           if (!title || (!poster && !portrait)) return []
