@@ -1,9 +1,9 @@
 name: UI visual and DOM gates
 on:
   pull_request:
-    branches: [main, ui/obsidian-cinema-home-dock-20261229, feat/home-featured-live-marker-p1-20261229, feat/live-card-crescent-clean-20261229]
-  push:
     branches: [main, ui/obsidian-cinema-home-dock-20261229, feat/home-featured-live-marker-p1-20261229]
+  push:
+    branches: [main, ui/obsidian-cinema-home-dock-20261229, feat/home-featured-live-marker-p1-20261229, feat/live-card-crescent-clean-20261229]
   workflow_dispatch:
 permissions:
   contents: read
