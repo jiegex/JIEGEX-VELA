@@ -1263,3 +1263,26 @@ html.vela-low-effects.live-page #app #live-view #live-guide #group-list>.group-b
 html.vela-low-effects.live-page #app #live-view #live-guide #group-list>.group-button.vela-live-cat-active{
   box-shadow:none!important;
 }
+
+
+/* YouTube public catalogue: VELA Obsidian glass with restrained champagne accents. */
+.youtube-category-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 14px}
+.youtube-category-tabs button{border:1px solid rgba(216,193,143,.22);border-radius:999px;padding:9px 17px;background:rgba(20,25,34,.78);color:#c9c5bb;cursor:pointer}
+.youtube-category-tabs button:hover,.youtube-category-tabs button.active{border-color:#f3dfa8;background:rgba(227,193,125,.22);color:#f7f4ec;box-shadow:0 0 12px rgba(243,223,168,.18)}
+.youtube-results{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.youtube-result-card{position:relative;text-align:left;cursor:pointer;border-color:rgba(216,193,143,.17);background:linear-gradient(145deg,rgba(35,39,47,.94),rgba(14,17,24,.96));box-shadow:inset 0 1px rgba(255,255,255,.035);transition:border-color .18s ease,transform .18s ease}
+.youtube-result-card:hover,.youtube-result-card:focus-visible{border-color:rgba(243,223,168,.7);transform:translateY(-2px);outline:none}
+.youtube-result-card img{aspect-ratio:16/9;object-fit:cover}
+.youtube-result-card b{font-size:14px;line-height:1.45;color:#f2eee5}
+.youtube-result-card small{font-size:12px;color:#c2b99f}
+.youtube-result-card .youtube-duration{align-self:flex-start;padding:3px 7px;border-radius:5px;background:rgba(5,7,11,.78);color:#f5e2b3;font-size:11px}
+.youtube-player-panel{margin:24px 0;padding:16px;border:1px solid rgba(216,193,143,.28);border-radius:18px;background:linear-gradient(145deg,rgba(34,39,48,.94),rgba(11,14,20,.97));box-shadow:0 16px 44px rgba(0,0,0,.25)}
+.youtube-player-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;color:#f5e2b3}
+.youtube-player-heading button{border:1px solid rgba(243,223,168,.3);border-radius:999px;background:transparent;color:#e9dfc8;padding:7px 13px}
+.youtube-iframe-wrap{position:relative;width:100%;aspect-ratio:16/9;max-height:68vh;background:#050608;border-radius:12px;overflow:hidden}
+.youtube-iframe-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.youtube-player-note{color:#aaa394;font-size:12px}
+#youtube-open-official{color:#f5e2b3;text-decoration:none}
+.youtube-loading,.youtube-error{padding:18px;border:1px solid rgba(216,193,143,.18);border-radius:12px;background:rgba(18,22,29,.8);color:#d8d1c4}
+.youtube-error{border-color:rgba(206,153,118,.35);color:#e7c1a7}
+@media(prefers-reduced-motion:reduce){.youtube-result-card{transition:none}.youtube-result-card:hover{transform:none}}
