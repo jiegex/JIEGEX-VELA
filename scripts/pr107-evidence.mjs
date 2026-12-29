@@ -174,7 +174,7 @@ try{
  console.log('PASS hover and keyboard focus screenshots')
  await page.reload({waitUntil:'domcontentloaded'})
  await page.waitForTimeout(300)
- await page.locator('#home-settings').click()
+ await page.locator('#home-settings').evaluate(el=>el.click())
  await page.locator('#more-view').waitFor({state:'visible'})
  await page.locator('[data-home-page="云盘"]').click()
  await page.locator('#cloud-view').waitFor({state:'visible'})
