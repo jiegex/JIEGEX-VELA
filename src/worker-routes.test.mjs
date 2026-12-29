@@ -454,27 +454,29 @@ test("VELA VOD candidate proxy rejects arbitrary URLs, unsupported actions and u
   }finally{globalThis.fetch=originalFetch}
 });
 
-test("public YouTube catalogue uses a Worker-held key and returns official metadata only", async (t) => {
-  const originalFetch=globalThis.fetch,originalCaches=globalThis.caches;
-  const cache=new Map();
-  globalThis.caches={default:{match:async request=>cache.get(request.url)?.clone(),put:async(request,response)=>cache.set(request.url,response.clone())}};
-  const calls=[];
-  globalThis.fetch=async input=>{
-    const url=new URL(String(input));calls.push(url);
-    assert.equal(url.searchParams.has("key"),true);
-    assert.equal(url.searchParams.get("key"),"worker-secret");
-    if(url.pathname.endsWith("/search"))return Response.json({items:[{id:{videoId:"abc123"}}]});
-    return Response.json({items:[{id:"abc123",snippet:{title:"Concert",channelTitle:"Official Channel",thumbnails:{high:{url:"https://img.youtube.com/vi/abc123/hqdefault.jpg"}}},contentDetails:{duration:"PT1H2M3S"},status:{privacyStatus:"public",embeddable:true}}]});
-  };
-  t.after(()=>{globalThis.fetch=originalFetch;if(originalCaches===undefined)delete globalThis.caches;else globalThis.caches=originalCaches});
-  const response=await worker.fetch(new Request("https://vela.jiegex.workers.dev/youtube/public/search?q=live%20concert"),{ASSETS:{fetch:async()=>new Response()},YOUTUBE_DATA_API_KEY:"worker-secret"});
-  assert.equal(response.status,200);
-  const payload=await response.json();
-  assert.deepEqual(payload.items,[{videoId:"abc123",title:"Concert",channelName:"Official Channel",duration:"1:02:03",thumbnail:"https://img.youtube.com/vi/abc123/hqdefault.jpg",officialUrl:"https://www.youtube.com/watch?v=abc123"}]);
-  assert.equal(calls.length,2);
-  assert.ok(calls.every(url=>url.origin==="https://www.googleapis.com"));
-  assert.equal(JSON.stringify(payload).includes("worker-secret"),false);
+test("public YouTube category catalogue applies official filters, pagination and eight-hour cache",async t=>{
+ const originalFetch=globalThis.fetch,originalCaches=globalThis.caches,cache=new Map(),calls=[];
+ globalThis.caches={default:{match:async r=>cache.get(r.url)?.clone(),put:async(r,v)=>cache.set(r.url,v.clone())}};
+ globalThis.fetch=async input=>{const url=new URL(String(input));calls.push(url);assert.equal(url.searchParams.get("key"),"worker-secret");if(url.pathname.endsWith("/search"))return Response.json({items:[{id:{videoId:"abc123"}}],nextPageToken:"page-two"});return Response.json({items:[{id:"abc123",snippet:{title:"Restored documentary",channelTitle:"Official Archive",thumbnails:{high:{url:"https://img.youtube.com/vi/abc123/hqdefault.jpg"}}},contentDetails:{duration:"PT1H2M3S"},status:{privacyStatus:"public",embeddable:true}}]})};
+ t.after(()=>{globalThis.fetch=originalFetch;if(originalCaches===undefined)delete globalThis.caches;else globalThis.caches=originalCaches});
+ const env={ASSETS:{fetch:async()=>new Response()},YOUTUBE_DATA_API_KEY:"worker-secret"},request=new Request("https://vela.jiegex.workers.dev/youtube/public/search?category=documentary");
+ const response=await worker.fetch(request,env);assert.equal(response.status,200);assert.match(response.headers.get("cache-control"),/s-maxage=28800/);
+ const payload=await response.json();assert.equal(payload.items[0].duration,"1:02:03");assert.equal(payload.nextPageToken,"page-two");
+ const search=calls.find(url=>url.pathname.endsWith("/search"));assert.equal(search.searchParams.get("videoCategoryId"),"27");assert.equal(search.searchParams.get("videoDuration"),"long");assert.equal(search.searchParams.get("videoEmbeddable"),"true");assert.equal(search.searchParams.get("pageToken"),null);assert.equal(calls.length,2);
+ await worker.fetch(request,env);assert.equal(calls.length,2,"Cache must avoid repeated search.list calls");
+ await worker.fetch(new Request(request.url+"&pageToken=page-two"),env);assert.equal(calls.length,4,"Pagination fetches only when requested");assert.equal(calls[2].searchParams.get("pageToken"),"page-two");assert.equal(JSON.stringify(payload).includes("worker-secret"),false);
 });
+test("YouTube classic and music categories use official category IDs and long-form filters",async t=>{
+ const originalFetch=globalThis.fetch,calls=[];globalThis.fetch=async input=>{const u=new URL(String(input));calls.push(u);return u.pathname.endsWith("/search")?Response.json({items:[]}):Response.json({items:[]})};
+ t.after(()=>{globalThis.fetch=originalFetch});const env={ASSETS:{fetch:async()=>new Response()},YOUTUBE_DATA_API_KEY:"secret"};
+ await worker.fetch(new Request("https://vela.jiegex.workers.dev/youtube/public/search?category=classic"),env);await worker.fetch(new Request("https://vela.jiegex.workers.dev/youtube/public/search?category=music"),env);
+ assert.equal(calls[0].searchParams.get("videoCategoryId"),"1");assert.equal(calls[0].searchParams.get("videoDuration"),"long");assert.equal(calls[2].searchParams.get("videoCategoryId"),"10");assert.equal(calls[2].searchParams.get("videoDuration"),"long");
+});
+test("YouTube public catalogue rejects unknown categories and missing Worker secret",async()=>{
+ const base="https://vela.jiegex.workers.dev/youtube/public/search",unknown=await worker.fetch(new Request(base+"?category=opera"),{ASSETS:{fetch:async()=>new Response()},YOUTUBE_DATA_API_KEY:"secret"});assert.equal(unknown.status,400);
+ const missing=await worker.fetch(new Request(base+"?category=popular"),{ASSETS:{fetch:async()=>new Response()}});assert.equal(missing.status,503);assert.deepEqual(await missing.json(),{error:{code:"notConfigured",message:"YouTube 公共目录尚未配置服务密钥。"}});
+});
+
 test("public YouTube catalogue fails closed when the Worker secret is missing", async () => {
   const response=await worker.fetch(new Request("https://vela.jiegex.workers.dev/youtube/public/search?q=film"),{ASSETS:{fetch:async()=>new Response()}});
   assert.equal(response.status,503);
