@@ -6,7 +6,7 @@ const read = path => readFile(new URL(path, import.meta.url), 'utf8')
 
 test('web runtime exposes the six VELA v1.3 Dock entries', async () => {
   const main = await read('./main.js')
-  assert.match(main, /const pages = \\[\\['电视直播'.*'影视点播'.*'短剧'.*'YouTube'.*'云盘'.*'KTV'/)
+    assert.ok(main.includes("const pages = [['电视直播','◫'],['影视点播','▱'],['短剧','▤'],['YouTube','▶'],['云盘','☁'],['KTV','♫']]"))
   const start = main.indexOf('<nav class="floating-dock"')
   const end = main.indexOf('</nav>', start)
   const dock = main.slice(start, end)
