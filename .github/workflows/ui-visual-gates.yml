@@ -62,3 +62,5 @@ jobs:
 # live dock contrast verification rerun
 
 # enforce exact live guide column widths verification
+
+# enforce PR107 compact floating live card and full CCTV badge screenshot acceptance
