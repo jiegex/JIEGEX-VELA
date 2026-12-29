@@ -199,16 +199,17 @@ test("TV channel cards wrap readable names inside the responsive grid", async ()
 
 
 test("web live card uses the S-curve SVG silhouette without a rectangular shell",()=>{
-  assert.match(web,/<div class="vela-live-card live-guide" id="live-guide"[\\s\\S]*?<svg class="vela-live-card-bg" viewBox="0 0 461 480"/);
-  assert.match(web,/M18 0 H459 C447 72 447 132 453 192 C459 252 459 324 453 384 C447 420 447 456 459 480/);
-  assert.match(web,/stroke-width="2" vector-effect="non-scaling-stroke"/);
-  assert.match(web,/<div class="vela-live-card-content">[\\s\\S]*?class="live-guide-head"/);
-  assert.match(cinemaStyle,/\.vela-live-card[\\s\\S]*?background:transparent/);
-  assert.match(cinemaStyle,/\.vela-live-card::after\{content:none/);
+  assert.ok(web.includes('<div class="vela-live-card live-guide" id="live-guide" hidden><svg class="vela-live-card-bg" viewBox="0 0 461 480"'));
+  assert.ok(web.includes('M18 0 H459 C447 72 447 132 453 192 C459 252 459 324 453 384 C447 420 447 456 459 480'));
+  assert.ok(web.includes('stroke-width="2" vector-effect="non-scaling-stroke"'));
+  assert.ok(web.includes('<div class="vela-live-card-content"><div class="live-guide-head"'));
+  assert.ok(cinemaStyle.includes('background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important'));
+  assert.ok(cinemaStyle.includes('#live-guide.vela-live-card::after{content:none!important'));
 });
 
 test("web live channel list fades at the bottom and title contains one separator",()=>{
-  assert.match(cinemaStyle,/mask-image:linear-gradient\\(to bottom,#000 84%,transparent 100%\\)/);
-  assert.match(cinemaStyle,/live-guide-brand:after\{content:none/);
-  assert.match(cinemaStyle,/live-guide-brand b:before[\\s\\S]*?content:" \\| "/);
+  assert.ok(cinemaStyle.includes('mask-image:linear-gradient(to bottom,#000 84%,transparent 100%)'));
+  assert.ok(cinemaStyle.includes('.live-guide-brand:after{content:none!important'));
+  assert.ok(cinemaStyle.includes('.live-guide-brand b:before{'));
+  assert.ok(cinemaStyle.includes('content:" | "!important'));
 });
