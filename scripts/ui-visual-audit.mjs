@@ -222,7 +222,8 @@ try {
         await page.locator('#floating-dock').waitFor({state:'visible',timeout:2000})
         await page.locator('.floating-dock [data-home-page="影视点播"]').evaluate(el=>el.click())
         await assertPlayerExited('Switching to VOD')
-        await page.locator('.floating-dock [data-home-page="家庭云港"]').evaluate(el=>el.click())
+        await page.locator('#home-settings').evaluate(el=>el.click())
+        await page.locator('#more-view [data-home-page="云盘"]').evaluate(el=>el.click())
         await assertPlayerExited('Switching to cloud')
         await page.locator('.floating-dock [data-home-page="电视直播"]').evaluate(el=>el.click())
         await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
@@ -242,14 +243,14 @@ try {
         const browseDockState=await page.locator('#floating-dock').evaluate(el=>({hidden:el.hidden,display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility,opacity:getComputedStyle(el).opacity,htmlClasses:[...document.documentElement.classList],parentId:el.parentElement?.id,parentDisplay:getComputedStyle(el.parentElement).display}))
         assert.ok(browseDock&&await page.locator('#floating-dock').isVisible()&&browseDock.width<=Math.min(600,viewport.width-16),`The compact primary Dock must stay visible while browsing live channels: ${JSON.stringify({browseDock,visible:await page.locator('#floating-dock').isVisible(),browseDockState,viewport})}`)
         const browseGuide=await page.locator('#live-guide').boundingBox()
-        if(viewport.width>=900)assert.ok(browseGuide&&Math.abs(browseDock.x-browseGuide.x)<=3&&Math.abs(browseDock.width-browseGuide.width)<=8,'Six-item primary Dock must align to the same left edge and width as the live guide: '+JSON.stringify({guide:browseGuide,dock:browseDock}))
+        if(viewport.width>=900)assert.ok(browseGuide&&Math.abs(browseDock.x-browseGuide.x)<=3&&Math.abs(browseDock.width-browseGuide.width)<=8,'Five-item primary Dock must align to the same left edge and width as the live guide: '+JSON.stringify({guide:browseGuide,dock:browseDock}))
         const browseDockOverflow=await page.locator('#floating-dock').evaluate(el=>el.scrollWidth>el.clientWidth)
         assert.equal(browseDockOverflow,false,'The live browsing Dock must not scroll horizontally')
         await page.screenshot({path:`${output}/${viewport.name}-live-browse.png`,fullPage:true})
       }
       if (target.name === 'shortdrama') {
         await page.locator('#catalog-view').waitFor({state:'visible',timeout:5000})
-        assert.equal(await page.locator('#catalog-title').innerText(),'短剧','Short-drama Dock entry must open the short-drama catalog')
+        assert.equal(await page.locator('#catalog-title').innerText(),'短剧','Short drama VOD subcategory must open the short-drama catalog')
         await page.screenshot({path:`${output}/${viewport.name}-shortdrama.png`,fullPage:true})
       }
       if (target.name === 'youtube') {
