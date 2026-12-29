@@ -1099,3 +1099,5 @@ html.live-page #app #live-view .channel-card .favorite-toggle{display:none!impor
  html.live-page #app #live-view .live-channels{width:auto!important;min-width:0!important;max-width:none!important;padding:0 14px 0 10px!important}
  html.live-page #app #live-view .group-button,html.live-page #app #live-view .channel-play b{font-size:clamp(16px,2.2vw,22px)!important}
 }
+
+html.live-page #app #live-view #live-guide[hidden]{display:none!important}
