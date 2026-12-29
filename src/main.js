@@ -1,5 +1,6 @@
 import './style.css'
 import './styles/design-system.css'
+import './styles/obsidian-cinema.css'
 import { ASPECT_RATIO_MODES, ASPECT_RATIO_ORDER, normalizeAspectRatioMode, applyBrowserAspectRatio } from './playback-presentation.js'
 import { attachActivityListeners } from './input-events.js'
 import { RoutePreferenceStore, networkBucket, classifyAdEvidence, classifySourceHealth, routeSafetyPenalty, createRouteRecovery } from './playback-policy.js'
