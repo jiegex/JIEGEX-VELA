@@ -1501,3 +1501,18 @@ html.live-page #app #live-view #live-guide .vela-live-channel-row .channel-logo 
  flex:0 0 42px!important;width:42px!important;min-width:42px!important;max-width:42px!important;
  height:42px!important;min-height:42px!important;max-height:42px!important;
 }
+
+
+/* Home hero poster reliability: keep every card legible when remote artwork fails. */
+#app #home-view .home-brand-signature{position:absolute;z-index:5;left:8vw;top:8vh;display:flex;align-items:baseline;gap:9px;pointer-events:none;white-space:nowrap}
+#app #home-view .home-brand-signature span{font-size:13px;letter-spacing:.16em;font-weight:650;color:rgba(245,242,235,.92)}
+#app #home-view .home-brand-signature small{font-size:10.5px;font-weight:400;letter-spacing:.02em;color:rgba(227,193,125,.85)}
+#app #home-view .hero-copy{transform:translateY(18px)}
+#app #home-view .home-feature-art{background:linear-gradient(145deg,rgba(28,35,46,.96),rgba(8,12,19,.98))}
+#app #home-view .home-feature-art img{object-fit:cover;object-position:center}
+#app #home-view .home-feature-art.is-portrait{background:linear-gradient(145deg,rgba(29,36,47,.98),rgba(7,11,18,.98))}
+#app #home-view .home-feature-art.is-portrait img{object-fit:contain!important;object-position:center!important}
+#app #home-view .home-feature-art.poster-failed{display:grid;place-items:center;isolation:isolate;background:radial-gradient(ellipse at 50% 28%,rgba(216,183,122,.16),transparent 56%),linear-gradient(145deg,#202a38,#090e16);border:1px solid rgba(216,183,122,.12)}
+#app #home-view .home-feature-art.poster-failed:before{content:"VELA";font-size:clamp(16px,1.6vw,24px);font-weight:650;letter-spacing:.24em;color:rgba(227,193,125,.58);text-shadow:0 2px 18px rgba(216,183,122,.12)}
+html.vela-low-effects #app #home-view .home-feature-art.poster-failed{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important;background:linear-gradient(145deg,#202a38,#090e16)!important}
+@media(max-width:760px){#app #home-view .home-brand-signature{left:7vw;top:7vh}#app #home-view .hero-copy{transform:translateY(10px)}}
