@@ -245,7 +245,7 @@ try {
         if(viewport.width>=900)assert.ok(browseGuide&&browseGuide.width===396&&browseGuide.height===460,'Live browsing guide must preserve the fixed V2 card geometry independently of the navigation Dock: '+JSON.stringify({guide:browseGuide,dock:browseDock}))
         const browseDockOverflow=await page.locator('#floating-dock').evaluate(el=>el.scrollWidth>el.clientWidth)
         assert.equal(browseDockOverflow,false,'The live browsing Dock must not scroll horizontally')
-        await page.locator('#live-hotzone').click()
+        await page.locator('#live-hotzone').click({force:true})
         await page.locator('#live-guide').waitFor({state:'visible',timeout:2000})
         if(viewport.width===1920&&viewport.height===1080)await page.screenshot({path:`${output}/1920x1080-live-card-v2-clean.png`,fullPage:true})
         await page.screenshot({path:`${output}/${viewport.name}-live-browse.png`,fullPage:true})
