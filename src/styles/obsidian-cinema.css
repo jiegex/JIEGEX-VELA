@@ -611,3 +611,33 @@ html.vela-low-effects #app .floating-dock button svg{stroke:#f0d29a!important}
   color:#ffe0a8!important;border-color:#e5c58e!important;
   outline:2px solid #f0d29a!important;outline-offset:2px!important;
 }
+
+
+/* Specificity-matched override for the live playback dock's legacy light-theme rule. */
+html.live-page.live-playback #app > #live-playback-dock{
+  background:rgba(10,15,23,.97)!important;
+  border:1px solid rgba(216,183,122,.48)!important;
+  color:#f3f0e9!important;
+  box-shadow:0 12px 36px rgba(0,0,0,.52)!important;
+  backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+}
+html.live-page.live-playback #app > #live-playback-dock #live-dock-channel,
+html.live-page.live-playback #app > #live-playback-dock .live-status,
+html.live-page.live-playback #app > #live-playback-dock #live-home-button,
+html.live-page.live-playback #app > #live-playback-dock #choose-other-channel,
+html.live-page.live-playback #app > #live-playback-dock #live-volume-toggle{
+  color:#f2eee6!important;
+}
+html.live-page.live-playback #app > #live-playback-dock .route-summary,
+html.live-page.live-playback #app > #live-playback-dock .route-mode,
+html.live-page.live-playback #app > #live-playback-dock #live-home-button,
+html.live-page.live-playback #app > #live-playback-dock #choose-other-channel,
+html.live-page.live-playback #app > #live-playback-dock #live-volume-toggle{
+  background:rgba(216,183,122,.13)!important;
+  border:1px solid rgba(216,183,122,.32)!important;
+  color:#f3d9a8!important;
+}
+html.live-page.live-playback #app > #live-playback-dock button:focus-visible{
+  outline:2px solid #f0d29a!important;outline-offset:2px!important;
+  box-shadow:0 0 0 4px rgba(216,183,122,.22)!important;
+}
