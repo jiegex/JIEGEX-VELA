@@ -134,9 +134,9 @@ function extractEpisodes(row) {
 }
 
 export async function loadHomeFeatured({ sources = BUILTIN_BROWSE_SOURCES, now = Date.now(), onUpdate } = {}) {
-  const candidates = (sources || []).filter(source => source?.api && source?.browseOnly === true).slice(0, 6)
+  const candidates = (sources || []).filter(source => source?.api && source?.browseOnly === true)
   const progressive = []
-  const sourceResults = await Promise.all(candidates.map(async source => {
+  const loadSource = async source => {
     const base = source.upstreamApi || source.api
     let categories
     try {
@@ -183,10 +183,22 @@ export async function loadHomeFeatured({ sources = BUILTIN_BROWSE_SOURCES, now =
         })
       } catch { return [] }
     }))
-    const sourceItems = kindResults.flat()
-    progressive.push(...sourceItems)
-    if (typeof onUpdate === 'function' && sourceItems.length) onUpdate(dedupeHomeFeatured(progressive).slice(0, 12))
-    return sourceItems
+    return kindResults.flat()
+  }
+  const publish = items => {
+    if (!items.length) return
+    progressive.push(...items)
+    if (typeof onUpdate === 'function') onUpdate(dedupeHomeFeatured(progressive).slice(0, 12))
+  }
+  if (!candidates.length) return []
+  const primaryPromise = loadSource(candidates[0])
+  const secondaryPromises = candidates.slice(1).map(source => loadSource(source))
+  const primaryItems = await primaryPromise
+  publish(primaryItems)
+  const secondaryResults = await Promise.all(secondaryPromises.map(async promise => {
+    const items = await promise
+    publish(items)
+    return items
   }))
-  return dedupeHomeFeatured(sourceResults.flat()).slice(0, 12)
+  return dedupeHomeFeatured([primaryItems, ...secondaryResults].flat()).slice(0, 12)
 }
