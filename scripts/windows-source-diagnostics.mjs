@@ -64,6 +64,8 @@ await wait(10000)
 const homeLoadTriggered=await safeEvaluate("(()=>{const imgs=[...document.querySelectorAll('#home-view img, #quick-view img')];imgs.forEach(image=>image.loading='eager');return imgs.length})()",'trigger Home image loading',null)
 await wait(2500)
 const home=await snapshot('#home-view img, #quick-view img','home image snapshot')
+const liveClicked=await safeEvaluate("(()=>{const button=document.querySelector('#floating-dock button[data-home-page=\\\"电视直播\\\"]');if(!button)return false;button.click();return true})()",'navigate to live for M3U diagnostics',false)
+if(liveClicked)await wait(9000)
 const clicked=await safeEvaluate("(()=>{const button=document.querySelector('#floating-dock button[data-home-page=\"影视点播\"]');if(!button)return false;button.click();return true})()",'navigate to VOD',false)
 if(!clicked)diagnosticErrors.push({step:'navigate to VOD',error:'The VOD Dock button was not found'})
 await wait(1500)
@@ -173,7 +175,7 @@ const liveRetryCount=await safeEvaluate('Number(window.__velaRouteRetryCount||0)
 const liveFailoverDiagnostics=await safeEvaluate('Array.isArray(window.__velaLiveFailoverDiagnostics)?window.__velaLiveFailoverDiagnostics:[]','read live sequential failover events',[])
 const liveFailover10054=liveFailoverDiagnostics.filter(item=>String(item.reasonCode)==='-10054')
 const proxyJson={...identity,generatedAt:new Date().toISOString(),proxyAvailable:!!initial.proxyOrigin,proxy,localProxyResourceStatuses:perf,liveM3UDropped,liveM3UDroppedBySource,liveRetryCount,liveFailoverDiagnostics,liveFailover10054,diagnosticErrors}
-const domJson={...identity,generatedAt:new Date().toISOString(),homeLoadTriggered,vodLoadTriggered,home,vod,categoryCount:categoryNames.length,categoryNames:categoryNames.map(item=>item.name),categoryReadiness,categoryAttempts,selectedCategory,diagnosticErrors}
+const domJson={...identity,generatedAt:new Date().toISOString(),homeLoadTriggered,liveClicked,vodLoadTriggered,home,vod,categoryCount:categoryNames.length,categoryNames:categoryNames.map(item=>item.name),categoryReadiness,categoryAttempts,selectedCategory,diagnosticErrors}
 await fs.mkdir('release/windows-runtime-diagnostics',{recursive:true})
 for(const [name,data] of [['01-source-read.json',sourceRead],['02-poster-field-match.json',fieldMatch],['03-proxy-http.json',proxyJson],['04-dom-images.json',domJson]])await fs.writeFile('release/windows-runtime-diagnostics/'+name,JSON.stringify(data,null,2)+'\n','utf8')
 console.log('WINDOWS_RUNTIME_DIAGNOSTICS',JSON.stringify({identity,sourceRead,fieldMatch,proxy:proxyJson,dom:domJson}))
