@@ -10,7 +10,7 @@ export function cleanLiveDisplayName(rawName, category) {
   let name=original.replace(/[（(][^）)]*[）)]/g,'')
     .replace(/\s+/g,'')
     .replace(/(?:高清|超清|FHD|HD|4K|备用)+$/i,'')
-    .replace(/卫视台$/,'卫视')
+    .replace(/卫视台$/,(match,offset,value)=>value.startsWith('凤凰卫视台')?match:'卫视')
     .trim()
   const phoenixAliases={'凤凰卫视资讯台':'凤凰资讯','凤凰卫视中文台':'凤凰中文'}
   if(phoenixAliases[name]) return phoenixAliases[name]
