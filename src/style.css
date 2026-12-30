@@ -1903,3 +1903,7 @@ html.live-page #app #floating-dock button{
 .app-status-toast{position:fixed;z-index:200;left:50%;bottom:112px;max-width:min(720px,calc(100vw - 32px));padding:13px 20px;border:1px solid rgba(205,165,109,.55);border-radius:14px;background:rgba(17,35,48,.94);color:#fff;box-shadow:0 12px 36px #0006;opacity:0;transform:translate(-50%,12px);pointer-events:none;transition:opacity .18s ease,transform .18s ease;font-size:14px;text-align:center}
 .app-status-toast.visible{opacity:1;transform:translate(-50%,0)}
 @media(max-width:620px){.playback-settings-panel{top:54px;right:10px}.floating-dock button{min-width:60px}.floating-dock button b{font-size:10px}}
+
+
+/* Single VELA wordmark with its creator signature on the same baseline. */
+.brand-signature{align-self:center;display:inline-block;margin-left:-5px;transform:translateY(1px);font-size:11px;line-height:1;font-weight:500;letter-spacing:.01em;color:rgba(245,241,230,.78);white-space:nowrap}
