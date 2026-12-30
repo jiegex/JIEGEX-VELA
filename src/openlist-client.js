@@ -1,3 +1,5 @@
+import { normalizeCacheRelativePath } from "./cache-manifest.js";
+
 const PROVIDERS = [
   ["baidu", /(^|\.)pan\.baidu\.com$/i],
   ["quark", /(^|\.)pan\.quark\.cn$/i],
@@ -27,21 +29,24 @@ export function detectCloudProvider(value) {
   catch { return null; }
 }
 export function cacheRootForMount(mountPath) {
-  const raw = String(mountPath || "").trim().replace(/\\/g, "/");
+  const raw = String(mountPath || "").trim();
   const mount = raw.length > 1 ? raw.replace(/\/+$/, "") : raw;
   if (mount === "/") throw new Error("A storage mount path is required; root-wide cache operations are forbidden");
-  if (!mount.startsWith("/") || mount.startsWith("//") || mount.split("/").some(part => part === "." || part === "..")) throw new Error("OpenList mount path must be an absolute, normalized path");
+  if (!mount.startsWith("/") || mount.startsWith("//") || mount.includes("\\") || /%2f|%5c|%2e/i.test(mount) || mount.split("/").some(part => part === "." || part === "..")) throw new Error("OpenList mount path must be an absolute, normalized path");
   return mount + "/VELA_Cache";
 }
 export function isInsideCache(cacheRoot, candidate) {
-  const root = String(cacheRoot || "").replace(/\/+$/, "");
-  const path = String(candidate || "").replace(/\\/g, "/");
-  if (!root.startsWith("/") || root.split("/").some(part => part === "..")) return false;
-  if (!path.startsWith(root + "/") || path.split("/").some(part => part === ".." || part === ".")) return false;
-  return path.length > root.length + 1;
+  try {
+    const root = String(cacheRoot || "").replace(/\/+$/, "");
+    const path = String(candidate || "");
+    if (!root.startsWith("/") || root.includes("\\") || /%2f|%5c|%2e/i.test(root) || root.split("/").some(part => part === ".." || part === ".")) return false;
+    if (!path.startsWith(root + "/") || path.includes("\\") || /%2f|%5c|%2e/i.test(path)) return false;
+    return normalizeCacheRelativePath(path.slice(root.length + 1)).length > 0;
+  } catch { return false; }
 }
+
 export class OpenListClient {
-  constructor({ baseUrl, token, fetchImpl = fetch }) {
+  constructor({ baseUrl, token, fetchImpl = fetch, cacheManifest = null }) {
     const base = new URL(baseUrl);
     if (!["http:", "https:"].includes(base.protocol) || base.username || base.password || base.search || base.hash) throw new Error("OpenList base URL must be a clean HTTP(S) URL without embedded credentials");
     if (!isCustomerLanHost(base.hostname)) throw new Error("OpenList 仅允许连接客户自己的局域网地址（RFC1918 / IPv6 ULA / .local）");
@@ -49,6 +54,7 @@ export class OpenListClient {
     this.baseUrl = base.toString().replace(/\/+$/, "");
     this.token = String(token).trim();
     this.fetchImpl = fetchImpl;
+    this.cacheManifest = cacheManifest;
   }
   async request(endpoint, body) {
     const response = await this.fetchImpl(this.baseUrl + "/api/fs/" + endpoint, {
@@ -97,29 +103,18 @@ export class OpenListClient {
     await visit(root, 0);
     return files;
   }
-  async removeCacheFile(mountPath, filePath) {
-    const root = cacheRootForMount(mountPath);
-    if (!isInsideCache(root, filePath)) throw new Error("Refusing deletion outside the exact /VELA_Cache/ subtree");
-    const name = filePath.slice(filePath.lastIndexOf("/") + 1), parent = filePath.slice(0, filePath.lastIndexOf("/"));
-    if (!name || name === "." || name === "..") throw new Error("Invalid cache filename");
-    return this.request("remove", { dir: parent, names: [name] });
+  async removeCacheFile() {
+    throw new Error("Direct cache deletion is disabled; use manifest preview and explicit two-phase confirmation");
   }
-  async cleanupCache(mountPath, quota, watchedAt = {}) {
-    if (!quota || !Number.isFinite(quota.availableBytes) || !Number.isFinite(quota.totalBytes) || quota.totalBytes <= 0) return { status: "skipped", reason: "Storage quota is unavailable; automatic deletion is disabled." };
-    const available = quota.availableBytes, usedRatio = 1 - available / quota.totalBytes;
-    if (!(available < 30 * GB || usedRatio > 0.90)) return { status: "not-needed", deleted: [] };
-    const targetFree = Math.max(30 * GB, quota.totalBytes * 0.10) + GB, required = Math.max(0, targetFree - available);
-    const files = await this.listCacheFiles(mountPath);
-    const ordered = files.filter(file => !file.is_dir && Number(file.size) >= 0).map(file => {
-      const watched = Number(watchedAt[file.path]), created = Date.parse(file.created || ""), modified = Date.parse(file.modified || "");
-      return { ...file, lastUse: Number.isFinite(watched) && watched > 0 ? watched : (Number.isFinite(created) ? created : (Number.isFinite(modified) ? modified : 0)) };
-    }).sort((a, b) => a.lastUse - b.lastUse);
-    let freed = 0; const deleted = [];
-    for (const file of ordered) {
-      if (freed >= required) break;
-      await this.removeCacheFile(mountPath, file.path);
-      freed += Number(file.size) || 0; deleted.push(file.path);
-    }
-    return { status: freed >= required ? "cleaned" : "insufficient-cache", freedBytes: freed, requiredBytes: required, deleted };
+  async previewCacheCleanup(options = {}) {
+    if (!this.cacheManifest) return { status: "cleanup-blocked", reason: "manifest-store-not-configured", items: [] };
+    return this.cacheManifest.preview(options);
+  }
+  async confirmCacheCleanup(options = {}) {
+    if (!this.cacheManifest) return { status: "cleanup-blocked", reason: "manifest-store-not-configured", deleted: [] };
+    return this.cacheManifest.confirmDelete(options);
+  }
+  async cleanupCache() {
+    return { status: "cleanup-blocked", reason: "automatic-cleanup-disabled-by-default", deleted: [] };
   }
 }

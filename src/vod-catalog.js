@@ -301,6 +301,42 @@ async function groupsForSource(source) {
   if (source.type==='uz'||source.type==='cms-file') return uzGroups(source)
   return []
 }
+async function searchCmsSource(source,needle) {
+  const payload=await fetchJson(cmsApiUrl(source.api,{ac:'list',wd:needle,pg:1}))
+  const rows=rowsOf(payload).slice(0,30)
+  if(!rows.length)return []
+  const ids=rows.map(row=>String(row.vod_id??row.id??'').trim()).filter(Boolean)
+  let detailRows=[]
+  if(ids.length){
+    const detailPayload=await fetchJson(cmsApiUrl(source.api,{ac:'detail',ids:ids.join(',')}))
+    detailRows=rowsOf(detailPayload)
+    if(!detailRows.length){const detail=detailPayload?.data?.vod||detailPayload?.data||detailPayload?.vod;if(Array.isArray(detail))detailRows=detail;else if(detail&&typeof detail==='object')detailRows=[detail]}
+  }
+  const byId=new Map(detailRows.map(row=>[String(row.vod_id??row.id??''),row]))
+  return rows.map(row=>{
+    const id=String(row.vod_id??row.id??''),full={...row,...(byId.get(id)||{})}
+    const title=String(full.vod_name??full.title??'').trim(),poster=httpUrl(full.vod_pic??full.pic),episodes=extractCmsEpisodes(full)
+    if(!title||!poster||!episodes.length)return null
+    return {id:id||title,title,year:String(full.vod_year??'').match(/\d{4}/)?.[0]||'',popularity:Number(full.vod_hits??full.hits??0)||0,publishedAt:String(full.vod_time??full.vod_time_add??full.update_time??''),poster,description:String(full.vod_content??full.vod_blurb??full.description??''),rating:String(full.vod_score??full.score??'').trim(),director:String(full.vod_director??full.director??''),actors:String(full.vod_actor??full.actors??''),cast:String(full.vod_actor??full.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(full.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(full.vod_pic_slide??full.backdrop??full.vod_pic??full.pic),source:source.name,sourceApi:source.api,vodId:id,episodes,group:String(full.type_name??'影视点播'),browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
+  }).filter(Boolean)
+}
+async function searchOtherSource(source,needle) {
+  const groups=await groupsForSource(source),matches=[]
+  for(let offset=0;offset<groups.length;offset+=4){
+    const batch=groups.slice(offset,offset+4),results=await Promise.allSettled(batch.map(group=>group.loader()))
+    results.forEach((result,index)=>{if(result.status!=='fulfilled')return;const group=batch[index];for(const item of result.value){const title=String(item.title||'').trim();if(!title||!httpUrl(item.poster)||!Array.isArray(item.episodes)||!item.episodes.some(episode=>httpUrl(episode.url)))continue;if([title,item.year,item.group,item.source,group.name,group.sourceName].join(' ').toLocaleLowerCase().includes(needle))matches.push({...item,group:item.group||group.name,source:item.source||group.sourceName})}})
+  }
+  return matches
+}
+export async function searchVodCatalog(query) {
+  const needle=String(query||'').trim().toLocaleLowerCase()
+  if(!needle)return {items:[],operaItems:[],failures:0,groups:0}
+  const rows=combineSourceOptions([...BUILTIN_DEFAULT_SOURCES,...BUILTIN_BROWSE_SOURCES],readSources())
+  const sources=[...new Map(rows.filter(source=>sourceForPage(source,'影视点播')||sourceForPage(source,'短剧')).map(source=>[source.id||source.api||source.url||JSON.stringify(source),source])).values()]
+  const results=await Promise.allSettled(sources.map(source=>source.type==='cms'?searchCmsSource(source,needle):searchOtherSource(source,needle)))
+  return {items:mergeDuplicateVodItems(results.flatMap(result=>result.status==='fulfilled'?result.value:[])),operaItems:[],failures:results.filter(result=>result.status==='rejected').length,groups:sources.length}
+}
+
 async function mapLimit(items,limit,mapper) {
   const output=new Array(items.length);let next=0
   const workers=Array.from({length:Math.min(limit,items.length)},async()=>{
