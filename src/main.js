@@ -1,6 +1,5 @@
 import './style.css'
 import { compareLiveChannels, cleanLiveDisplayName, classifyLiveM3uDiscard } from './live-channel-order.mjs'
-import { compareLiveChannels } from './live-channel-order.mjs'
 import './styles/design-system.css'
 import './styles/obsidian-cinema.css'
 import { validateOperaCatalog, isOperaPlayable, getOperaStageStatus } from './opera-catalog-contract.mjs'
@@ -225,8 +224,9 @@ function parseM3U(raw){
   const originalGroup=(line.match(/group-title="([^"]*)"/i)||[])[1]||''
   const reason=classifyLiveM3uDiscard({groupTitle:originalGroup,url})
   if(reason){dropped[reason]++;continue}
-  const rawName=normalizeChannelName(line.split(',').slice(1).join(',').trim()||'未命名频道')
-  const group=normalizeGroup(originalGroup,rawName)
+  const name=normalizeChannelName(line.split(',').slice(1).join(',').trim()||'未命名频道')
+  const group=normalizeGroup(originalGroup,name)
+  const rawName=name
   const category=group==='国际频道'?'international':group==='卫视频道'?'satellite':group==='央视频道'?'cctv':group
   const name=cleanLiveDisplayName(rawName,category)
   const key=name.toLocaleLowerCase().replace(/[\s_-]+/g,'').replace(/[（）()]/g,'')
@@ -605,7 +605,7 @@ async function searchYouTubePublic(query,pageToken=''){
   more.hidden=!youtubeNextPageToken
   status.textContent='已载入 '+$('#youtube-results').querySelectorAll('.youtube-result-card').length+' 条公开视频。播放由 YouTube 官方播放器处理。'
  }catch(error){
-  if(!pageToken)results.innerHTML='<p class="youtube-error">'+(error.name==='AbortError'?'YouTube 请求超时或已取消。':escapeHtml((error.message==='Failed to fetch'?'当前设备暂时无法连接公开视频目录，可直接打开 YouTube 官方搜索。':error.message)||'网络连接失败。'))+' 请重试，或打开 YouTube 官方页面。</p>'
+  if(!pageToken)results.innerHTML='<p class="youtube-error">'+(error.name==='AbortError'?'YouTube 请求超时或已取消。':escapeHtml((error.message==='Failed to fetch'?'当前设备暂时无法连接公开视频目录，可直接打开 YouTube 官方搜索。':error.message)||'暂时无法连接公开视频目录。'))+' 请重试，或打开 YouTube 官方页面。</p>'
   status.textContent=(error.name==='AbortError'?'YouTube 请求超时或已取消。':escapeHtml((error.message==='Failed to fetch'?'当前设备暂时无法连接公开视频目录，可直接打开 YouTube 官方搜索。':error.message)||'网络连接失败。'))+' 已停止加载；可重试或打开官方页面。'
  }finally{clearTimeout(timeout);if(youtubeRequestController===controller)youtubeRequestController=null}
 }
