@@ -47,6 +47,17 @@ const DB_NAME = 'vela-vod-local-index'
 const DB_STORE = 'indexes'
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const httpUrl = value => { try { const u = new URL(String(value || '').trim()); return ['http:','https:'].includes(u.protocol) && !u.username && !u.password ? u.href : '' } catch { return '' } }
+export function getConfiguredExternalSourceUrls() {
+  const sources=combineSourceOptions([...BUILTIN_DEFAULT_SOURCES,...BUILTIN_BROWSE_SOURCES],readSources())
+  return [...new Set(sources.flatMap(source=>[source.upstreamApi,source.api,source.url,source.baseUrl]).map(httpUrl).filter(Boolean))]
+}
+function syncExternalProxyAllowlist() {
+  if(typeof window==='undefined')return
+  const setter=window.velaWindow?.setExternalProxyAllowlist
+  if(typeof setter!=='function')return
+  Promise.resolve(setter(getConfiguredExternalSourceUrls())).catch(error=>console.warn('[VELA] external source allowlist update failed',error))
+}
+
 const safeJson = value => { try { return JSON.parse(value) } catch { return null } }
 const readSources = () => {
   try {
@@ -90,9 +101,11 @@ function saveSource(source) {
   const rows = readSources().filter(x => x.id !== source.id)
   rows.unshift({...source,createdAt:Date.now()})
   localStorage.setItem(STORE_KEY,JSON.stringify(rows))
+  syncExternalProxyAllowlist()
 }
 function removeSource(id) {
   localStorage.setItem(STORE_KEY,JSON.stringify(readSources().filter(x => x.id !== id)))
+  syncExternalProxyAllowlist()
 }
 export function classifyBoard(name='',group='',hint='') {
   const primary = String(group||'').toLowerCase()
@@ -562,6 +575,7 @@ export function renderSourceHealthPanel(catalog=sourceCatalog) {
 }
 
 export function mountVodCatalog(category,root) {
+  syncExternalProxyAllowlist()
   if(root.dataset.vodMounted===category){root._velaRefreshVodCatalog?.();if(window.velaPendingVodDetail&&typeof window.velaOpenVodDetail==='function'){const pending=window.velaPendingVodDetail;window.velaPendingVodDetail=null;window.velaOpenVodDetail(pending)}return}
   root._velaAbortController?.abort();root._velaQrUnsubscribe?.();root.dataset.qrListener='';window.velaWindow?.stopLanSourceTransfer?.();root.dataset.vodMounted=category
   const abortController=new AbortController();root._velaAbortController=abortController
