@@ -97,7 +97,7 @@ function isBlockedAddress(address) {
     const n=ipv6Number(address);if(n===null)return true
     if((n>>32n)===65535n)return isBlockedAddress([Number((n>>24n)&255n),Number((n>>16n)&255n),Number((n>>8n)&255n),Number(n&255n)].join('.'))
     const blocked=[['::',128],['::1',128],['fc00::',7],['fe80::',10],['ff00::',8],
-      ['64:ff9b::',96],['64:ff9b:1::',48],['100::',64],['2001::',32],['2001:2::',48],
+      ['64:ff9b::',96],['64:ff9b:1::',48],['100::',64],['2001::',23],['2001::',32],['2001:2::',48],
       ['2001:10::',28],['2001:20::',28],['2001:db8::',32],['2002::',16],['3fff::',20]]
     return !inV6(n,ipv6Number('2000::'),3)||blocked.some(([base,prefix])=>inV6(n,ipv6Number(base),prefix))
   }
