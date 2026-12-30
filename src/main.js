@@ -18,12 +18,26 @@ import { describeBrowserPlaybackFailure } from './browser-media-errors.js'
 import { createEmptyLanLiveSourceConfig, LAN_LIVE_SOURCE_CONFIG_KEY } from './lan-live-source-config.js'
 
 const externalProxyOrigin=window.velaWindow?.externalProxyOrigin||''
+function shouldProxyExternal(raw){
+ try{
+  const host=new URL(String(raw)).hostname.toLowerCase().replace(/^\\[|\\]$/g,'')
+  if(host==='localhost'||host.endsWith('.localhost')||host.endsWith('.local'))return false
+  const mapped=host.startsWith('::ffff:')?host.slice(7):host
+  const octets=mapped.split('.').map(Number)
+  if(octets.length===4&&octets.every((n,index)=>Number.isInteger(n)&&n>=0&&n<=255)){
+   const [a,b]=octets
+   if(a===0||a===10||a===127||(a===169&&b===254)||(a===172&&b>=16&&b<=31)||(a===192&&b===168)||(a===100&&b>=64&&b<=127))return false
+  }
+  if(host==='::'||host==='::1'||host.startsWith('fc')||host.startsWith('fd')||host.startsWith('fe80')||host.startsWith('ff'))return false
+  return true
+ }catch{return false}
+}
 if(externalProxyOrigin){
  const nativeFetch=window.fetch.bind(window)
  window.fetch=(input,init={})=>{
   const raw=typeof input==='string'?input:input?.url||String(input)
   const method=String(init.method||input?.method||'GET').toUpperCase()
-  if((raw.startsWith('http://')||raw.startsWith('https://'))&&!raw.startsWith(externalProxyOrigin+'/')&&['GET','HEAD'].includes(method)){
+  if((raw.startsWith('http://')||raw.startsWith('https://'))&&shouldProxyExternal(raw)&&!raw.startsWith(externalProxyOrigin+'/')&&['GET','HEAD'].includes(method)){
    const proxyUrl=externalProxyOrigin+'/proxy?kind=json&url='+encodeURIComponent(raw)
    return nativeFetch(proxyUrl,{method,signal:init.signal,cache:init.cache||'no-store',credentials:'omit',redirect:'error',headers:{Accept:'application/json, text/plain, */*'}})
   }
@@ -32,14 +46,14 @@ if(externalProxyOrigin){
  const nativeSetAttribute=Element.prototype.setAttribute
  const proxyImage=img=>{
   const raw=img.getAttribute('src')
-  if(!raw||!(raw.startsWith('http://')||raw.startsWith('https://'))||raw.startsWith(externalProxyOrigin+'/'))return
+  if(!raw||!(raw.startsWith('http://')||raw.startsWith('https://'))||!shouldProxyExternal(raw)||raw.startsWith(externalProxyOrigin+'/'))return
   if(!img.dataset.velaOriginalSrc)img.dataset.velaOriginalSrc=raw
   nativeSetAttribute.call(img,'src',externalProxyOrigin+'/proxy?kind=image&url='+encodeURIComponent(raw))
  }
  const nativeImageSrc=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src')
- if(nativeImageSrc?.set)Object.defineProperty(HTMLImageElement.prototype,'src',{...nativeImageSrc,set(value){const raw=String(value||'');if(raw.startsWith('http://')||raw.startsWith('https://')){this.dataset.velaOriginalSrc=raw;nativeImageSrc.set.call(this,externalProxyOrigin+'/proxy?kind=image&url='+encodeURIComponent(raw))}else nativeImageSrc.set.call(this,value)}})
+ if(nativeImageSrc?.set)Object.defineProperty(HTMLImageElement.prototype,'src',{...nativeImageSrc,set(value){const raw=String(value||'');if((raw.startsWith('http://')||raw.startsWith('https://'))&&shouldProxyExternal(raw)){this.dataset.velaOriginalSrc=raw;nativeImageSrc.set.call(this,externalProxyOrigin+'/proxy?kind=image&url='+encodeURIComponent(raw))}else nativeImageSrc.set.call(this,value)}})
  const nativeElementSet=Element.prototype.setAttribute
- Element.prototype.setAttribute=function(name,value){if(this instanceof HTMLImageElement&&String(name).toLowerCase()==='src'&&(String(value||'').startsWith('http://')||String(value||'').startsWith('https://'))){this.dataset.velaOriginalSrc=String(value);return nativeElementSet.call(this,name,externalProxyOrigin+'/proxy?kind=image&url='+encodeURIComponent(String(value)))}return nativeElementSet.call(this,name,value)}
+ Element.prototype.setAttribute=function(name,value){if(this instanceof HTMLImageElement&&String(name).toLowerCase()==='src'&&(String(value||'').startsWith('http://')||String(value||'').startsWith('https://'))&&shouldProxyExternal(String(value||''))){this.dataset.velaOriginalSrc=String(value);return nativeElementSet.call(this,name,externalProxyOrigin+'/proxy?kind=image&url='+encodeURIComponent(String(value)))}return nativeElementSet.call(this,name,value)}
  const rewriteImages=root=>{if(root instanceof HTMLImageElement)proxyImage(root);root?.querySelectorAll?.('img[src]').forEach(proxyImage)}
  new MutationObserver(records=>records.forEach(record=>{if(record.type==='childList')record.addedNodes.forEach(rewriteImages);else if(record.target instanceof HTMLImageElement)proxyImage(record.target)})).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['src']})
  document.addEventListener('error',event=>{const img=event.target;if(!(img instanceof HTMLImageElement))return;const entry=performance.getEntriesByName(img.src).at(-1);img.dataset.velaOriginalErrorCode=String(entry?.responseStatus||0);img.dataset.velaOriginalError='image_load_error'},true)

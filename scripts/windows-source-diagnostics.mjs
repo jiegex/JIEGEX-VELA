@@ -30,6 +30,7 @@ await wait(15000)
 const vod=await snapshot('.vod-grid img, .vod-card img, #catalog-content img')
 const mapped=await evaluate(`[...document.querySelectorAll('.vod-grid img,.vod-card img,#catalog-content img')].map(x=>x.dataset.velaOriginalSrc||x.getAttribute('src')||'').filter(Boolean)`)
 const matched=mapped.filter(url=>rawPosterUrls.includes(url)).length
+const pageRenderDiagnostics=await evaluate('window.__velaVodRenderDiagnostics||{}')
 const proxy=initial.proxyOrigin?await fetch(initial.proxyOrigin+'/diagnostics').then(r=>r.json()).catch(error=>({error:String(error)})):{error:'proxy unavailable'}
 const liveM3UDropped=await evaluate('window.__velaLiveM3UDropped||{}')
 const perf=await evaluate(`performance.getEntriesByType('resource').filter(x=>/127\\.0\\.0\\.1/.test(x.name)).map(x=>({name:x.name.split('?')[0],duration:Math.round(x.duration),responseStatus:x.responseStatus||0}))`)

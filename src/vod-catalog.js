@@ -214,8 +214,9 @@ async function cmsGroups(source) {
       const episodes=extractCmsEpisodes(row)
       const title=String(row.vod_name??row.title??'').trim()
       const poster=httpUrl(row.vod_pic??row.pic)
+      const posterField=row.vod_pic?'vod_pic':row.pic?'pic':''
       if(!title||!poster)return null
-      return {id:vodId||title,title,year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',popularity:Number(row.vod_hits??row.hits??0)||0,publishedAt:String(row.vod_time??row.vod_time_add??row.update_time??''),poster,description:String(row.vod_content??row.vod_blurb??row.description??''),rating:String(row.vod_score??row.score??'').trim(),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),cast:String(row.vod_actor??row.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(row.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(row.vod_pic_slide??row.backdrop??row.vod_pic??row.pic),source:source.name,sourceApi:source.api,vodId,episodes,group:category.name,browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
+      return {id:vodId||title,title,posterField,year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',popularity:Number(row.vod_hits??row.hits??0)||0,publishedAt:String(row.vod_time??row.vod_time_add??row.update_time??''),poster,description:String(row.vod_content??row.vod_blurb??row.description??''),rating:String(row.vod_score??row.score??'').trim(),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),cast:String(row.vod_actor??row.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(row.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(row.vod_pic_slide??row.backdrop??row.vod_pic??row.pic),source:source.name,sourceApi:source.api,vodId,episodes,group:category.name,browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
     })
     return resolved.filter(Boolean)
   }))
@@ -234,7 +235,7 @@ async function xtreamGroups(source) {
     if (!Array.isArray(rows)) throw new Error('Xtream 片单格式无效')
     return rows.filter(row=>row.stream_id&&row.name).map(row=>({
       id:String(row.stream_id),title:String(row.name),year:String(row.year||row.releaseDate||'').match(/\d{4}/)?.[0]||'',popularity:Number(row.views??row.play_count??0)||0,publishedAt:String(row.added??row.last_modified??row.releaseDate??''),
-      poster:httpUrl(row.stream_icon),source:source.name,group:category.category_name,
+      poster:httpUrl(row.stream_icon),posterField:'stream_icon',source:source.name,group:category.category_name,
       episodes:[{name:String(row.name),url:new URL('movie/'+encodeURIComponent(source.username)+'/'+encodeURIComponent(source.password)+'/'+row.stream_id+'.'+(row.container_extension||'mp4'),base).href}]
     }))
   }))
@@ -251,7 +252,7 @@ async function staticJsonGroups(source,payload) {
     return rows.map(row=>{
       const episodes=extractCmsEpisodes(row)
       if(!episodes.length)return null
-      return {id:String(row.vod_id??row.id??episodes[0].url),title:String(row.vod_name??row.name??row.title??'未命名影片'),year:String(row.vod_year??row.year??'').match(/\d{4}/)?.[0]||'',poster:httpUrl(row.vod_pic??row.pic??row.poster),source:source.name,group:category.name,episodes}
+      return {id:String(row.vod_id??row.id??episodes[0].url),title:String(row.vod_name??row.name??row.title??'未命名影片'),year:String(row.vod_year??row.year??'').match(/\d{4}/)?.[0]||'',poster:httpUrl(row.vod_pic??row.pic??row.poster),posterField:row.vod_pic?'vod_pic':row.pic?'pic':row.poster?'poster':'',source:source.name,group:category.name,episodes}
     }).filter(Boolean)
   }))
 }
@@ -353,6 +354,7 @@ function renderGuide(message,detail='') {
 }
 function renderSourceCards(items) {
   const posterItems=items.map((item,index)=>({item,index})).filter(({item})=>httpUrl(item.poster)&&String(item.title||'').trim())
+  window.__velaVodRenderDiagnostics={inputCount:items.length,nonEmptyPosterCount:items.filter(item=>httpUrl(item.poster)).length,renderedCount:posterItems.length,filteredCount:items.length-posterItems.length,rawPosterFields:[...new Set(items.map(item=>item.posterField).filter(Boolean))],pagePosterField:'item.poster'}
   if(!posterItems.length)return '<p class="vod-empty-inline">暂时没有读取到真实海报片单。</p>'
   return '<div class="vod-grid">'+posterItems.map(({item,index})=>'<button type="button" class="vod-card" data-vod-item="'+index+'" aria-label="查看 '+esc(item.title)+' 详情"><span class="vod-poster"><img loading="lazy" src="'+esc(item.poster)+'" alt=""></span><b class="vod-card-title" title="'+esc(item.title)+'">'+esc(item.title)+'</b></button>').join('')+'</div>'
 }
