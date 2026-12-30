@@ -1907,3 +1907,16 @@ html.live-page #app #floating-dock button{
 
 /* Single VELA wordmark with its creator signature on the same baseline. */
 .brand-signature{align-self:center;display:inline-block;margin-left:-5px;transform:translateY(1px);font-size:11px;line-height:1;font-weight:500;letter-spacing:.01em;color:rgba(245,241,230,.78);white-space:nowrap}
+
+/* JIEGE creator signature: the supplied SVG is a canonical, unmodified brand asset. */
+.brand-signature-lockup{display:flex;align-items:center;justify-content:center;gap:9px;margin-inline:clamp(10px,1.5vw,24px);color:#EAE6DF;text-align:center;white-space:nowrap;flex:0 0 auto}
+.jiege-symbol{display:block;width:28px;height:28px;flex:0 0 28px;color:inherit}
+.brand-signature-copy{display:inline-flex;align-items:center;justify-content:center;gap:4px;color:inherit;font-size:10px;line-height:1.35;font-weight:500;letter-spacing:.025em}
+.brand-signature-copy a{color:inherit;text-decoration:none}
+.brand-signature-copy a:hover{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:380px) and (orientation:portrait){
+ .brand-signature-lockup{gap:5px;margin-inline:4px;white-space:normal;flex-direction:column}
+ .jiege-symbol{width:25px;height:25px;flex-basis:25px}
+ .brand-signature-copy{display:flex;flex-direction:column;gap:1px;max-width:110px}
+ .brand-signature-dot{display:none}
+}
