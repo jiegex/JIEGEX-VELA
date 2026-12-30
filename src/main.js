@@ -18,6 +18,11 @@ import { describeBrowserPlaybackFailure } from './browser-media-errors.js'
 import { createEmptyLanLiveSourceConfig, LAN_LIVE_SOURCE_CONFIG_KEY } from './lan-live-source-config.js'
 
 const externalProxyOrigin=window.velaWindow?.externalProxyOrigin||''
+async function syncExternalProxyAllowlist(module) {
+ const setter=window.velaWindow?.setExternalProxyAllowlist
+ if(typeof setter!=='function'||typeof module?.getConfiguredExternalSourceUrls!=='function')return
+ try{await setter(module.getConfiguredExternalSourceUrls())}catch(error){console.warn('[VELA] external proxy allowlist sync failed',error)}
+}
 function shouldProxyExternal(raw){
  try{
   const host=new URL(String(raw)).hostname.toLowerCase().replace(/^\\[|\\]$/g,'')
@@ -320,8 +325,9 @@ async function page(p){
  if(!$('#catalog-view').hidden){
   $('#catalog-title').textContent=p==='精选'?'影视点播':p
   if(!vodCatalogModulePromise)vodCatalogModulePromise=import('./vod-catalog.js')
-  vodCatalogModulePromise.then(({mountVodCatalog})=>{
-   if(currentPage===p&&!$('#catalog-view').hidden)mountVodCatalog(p,$('#catalog-content'))
+  vodCatalogModulePromise.then(async module=>{
+   await syncExternalProxyAllowlist(module)
+   if(currentPage===p&&!$('#catalog-view').hidden)module.mountVodCatalog(p,$('#catalog-content'))
   }).catch(error=>{
    vodCatalogModulePromise=null
    const root=$('#catalog-content')
@@ -476,7 +482,7 @@ async function runGlobalSearch(){
  const panel=$('#global-search-results');panel.hidden=false;$('#search').setAttribute('aria-expanded','true')
  panel.innerHTML='<p class="global-search-loading">正在检索直播频道与真实影视来源…</p>'
  const liveMatches=channels.filter(channel=>(channel.name+' '+channel.group).toLocaleLowerCase().includes(query.toLocaleLowerCase()))
- try{if(!vodCatalogModulePromise)vodCatalogModulePromise=import('./vod-catalog.js');const {searchVodCatalog}=await vodCatalogModulePromise;if(typeof searchVodCatalog!=='function')throw new TypeError('影视搜索模块缺少 searchVodCatalog 导出');const vodResult=await searchVodCatalog(query);renderGlobalSearchResults(query,liveMatches,vodResult)}
+ try{if(!vodCatalogModulePromise)vodCatalogModulePromise=import('./vod-catalog.js');const vodModule=await vodCatalogModulePromise;await syncExternalProxyAllowlist(vodModule);const {searchVodCatalog}=vodModule;if(typeof searchVodCatalog!=='function')throw new TypeError('影视搜索模块缺少 searchVodCatalog 导出');const vodResult=await searchVodCatalog(query);renderGlobalSearchResults(query,liveMatches,vodResult)}
  catch(error){renderGlobalSearchResults(query,liveMatches,{items:[],operaItems:[],failures:1,groups:0});panel.insertAdjacentHTML('beforeend','<p class="global-search-error">影视搜索暂时失败：'+escapeHtml(error?.message||String(error))+'</p>');console.error('[VELA] Global VOD search failed',error)}
 }
 $('#search').addEventListener('input',()=>{clearTimeout(globalSearchTimer);const query=$('#search').value.trim();if(!query){closeGlobalSearch();if(!$('#live-view').hidden)render();return}globalSearchTimer=setTimeout(runGlobalSearch,260)})
