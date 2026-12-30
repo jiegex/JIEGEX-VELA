@@ -36,7 +36,7 @@ test('M3U unsafe rows have deterministic discard buckets',()=>{
 
 test('CCTV and satellite labels pass through unchanged while ordering uses a comparison key',()=>{
  const satellites=rows(['江苏卫视','湖南卫视 HD','北京卫视（高清）','东方卫视 4K','河南卫视'])
- assert.deepEqual(sortLiveChannels(satellites,'卫视频道').map(row=>row.name),['北京卫视 高清','东方卫视 4K','湖南卫视 HD','河南卫视','江苏卫视'])
+ assert.deepEqual(sortLiveChannels(satellites,'卫视频道').map(row=>row.name),['北京卫视（高清）','东方卫视 4K','湖南卫视 HD','河南卫视','江苏卫视'])
  assert.equal(cleanLiveDisplayName('湖南卫视 HD','satellite'),'湖南卫视 HD')
  const cctv=rows(['CCTV-2 HD','CCTV-1 高清','CCTV-5+ 4K'])
  assert.deepEqual(sortLiveChannels(cctv,'央视频道').map(row=>row.name),['CCTV-1 高清','CCTV-2 HD','CCTV-5+ 4K'])
