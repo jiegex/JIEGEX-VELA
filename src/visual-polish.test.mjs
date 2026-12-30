@@ -205,7 +205,10 @@ test('live guide V2 preserves the compact crescent card and independent playback
 
 test('home brand signature is rendered exactly once beside the single VELA wordmark',async()=>{
  const shell=await read('./main.js')
- assert.equal((shell.match(/class="brand-signature"/g)||[]).length,1)
+ assert.equal((shell.match(/class="brand-signature-lockup"/g)||[]).length,1)
  assert.equal((shell.match(/class="home-brand-signature"/g)||[]).length,0)
  assert.equal((shell.match(/class="brand-logo"/g)||[]).length,1)
+ assert.ok(shell.includes('A product by JIEGE'))
+ assert.ok(shell.includes('./brand/jiege-symbol.svg'))
+ assert.ok(shell.includes('https://jiege.net'))
 })
