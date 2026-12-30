@@ -55,7 +55,8 @@ function syncExternalProxyAllowlist() {
   if(typeof window==='undefined')return
   const setter=window.velaWindow?.setExternalProxyAllowlist
   if(typeof setter!=='function')return
-  Promise.resolve(setter(getConfiguredExternalSourceUrls())).catch(error=>console.warn('[VELA] external source allowlist update failed',error))
+  const live=Array.isArray(window.__velaLiveSourceUrls)?window.__velaLiveSourceUrls:[]
+  Promise.resolve(setter([...new Set([...getConfiguredExternalSourceUrls(),...live])])).catch(error=>console.warn('[VELA] external source allowlist update failed',error))
 }
 
 const safeJson = value => { try { return JSON.parse(value) } catch { return null } }
