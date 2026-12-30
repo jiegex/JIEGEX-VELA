@@ -20,8 +20,10 @@ import { createEmptyLanLiveSourceConfig, LAN_LIVE_SOURCE_CONFIG_KEY } from './la
 const externalProxyOrigin=window.velaWindow?.externalProxyOrigin||''
 async function syncExternalProxyAllowlist(module) {
  const setter=window.velaWindow?.setExternalProxyAllowlist
- if(typeof setter!=='function'||typeof module?.getConfiguredExternalSourceUrls!=='function')return
- try{await setter(module.getConfiguredExternalSourceUrls())}catch(error){console.warn('[VELA] external proxy allowlist sync failed',error)}
+ if(typeof setter!=='function')return
+ const configured=typeof module?.getConfiguredExternalSourceUrls==='function'?module.getConfiguredExternalSourceUrls():[]
+ const live=typeof getLiveSourceUrls==='function'?getLiveSourceUrls():[]
+ try{await setter([...new Set([...configured,...live])])}catch(error){console.warn('[VELA] external proxy allowlist sync failed',error)}
 }
 function shouldProxyExternal(raw){
  try{
@@ -950,6 +952,7 @@ async function loadLive(force=false){
  const mode='all'
  if(loadedFeedMode===mode&&channels.length&&!force){render();maybeStartDefaultLive();return}
  const urls=getLiveSourceUrls()
+ try{if(!vodCatalogModulePromise)vodCatalogModulePromise=import('./vod-catalog.js');await syncExternalProxyAllowlist(await vodCatalogModulePromise)}catch(error){console.warn('[VELA] live proxy allowlist sync deferred',error)}
  const localVersion=await getLocalDistributionRevision()
  const cached=await Promise.all(urls.map(url=>readSourceCacheEntry(url,{maxAgeMs:LIVE_SOURCE_CACHE_MAX_AGE_MS})))
  const cachedFeeds=await filterConsistentCloudflareFeeds(cached.map((entry,index)=>entry&&isValidM3u(entry.text)?{url:urls[index],text:entry.text,fromCache:true,cacheAgeMs:entry.ageMs,responseMetadata:entry.metadata}:null).filter(Boolean),localVersion)
@@ -1039,7 +1042,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
  manualRouteSelectionPending=mode==='live'&&currentPage==='电视直播'&&meta.manualRouteSelection===true;manualRouteSelectionFailed=false
  const forcePrimaryRoute=meta.forcePrimaryRoute===true
  const primaryRouteId=Array.isArray(routes)&&routes.includes(meta.primaryRouteId)?meta.primaryRouteId:(routes?.[0]||url)
- currentPlaybackMeta={kind:mode==='live'?'live':'vod',title:mode==='live'?String(name||''):String(meta.title||name||''),url:String(url),primaryRouteId,poster:meta.poster||'',year:meta.year||'',episode:meta.episode||'',episodes:Array.isArray(meta.episodes)?meta.episodes.slice(0,80):[],adSegments:Array.isArray(meta.adSegments)?meta.adSegments.filter(item=>item&&Number.isFinite(item.start)&&Number.isFinite(item.end)&&item.end>item.start).slice(0,100):[],source:meta.source||'',manualRouteSelection:meta.manualRouteSelection===true,attemptedRoutes:Array.isArray(meta.attemptedRoutes)?[...new Set(meta.attemptedRoutes.filter(route=>typeof route==='string'))]:[],resumePosition:Number(meta.resumePosition)||0,duration:0,position:0,updatedAt:Date.now()}
+ currentPlaybackMeta={kind:mode==='live'?'live':'vod',title:mode==='live'?String(name||''):String(meta.title||name||''),url:String(url),primaryRouteId,poster:meta.poster||'',year:meta.year||'',episode:meta.episode||'',episodes:Array.isArray(meta.episodes)?meta.episodes.slice(0,80):[],adSegments:Array.isArray(meta.adSegments)?meta.adSegments.filter(item=>item&&Number.isFinite(item.start)&&Number.isFinite(item.end)&&item.end>item.start).slice(0,100):[],source:meta.source||'',manualRouteSelection:meta.manualRouteSelection===true,attemptedRoutes:Array.isArray(meta.attemptedRoutes)?[...new Set(meta.attemptedRoutes.filter(route=>typeof route==='string'))]:[],retryCount:Math.max(0,Number(meta.retryCount)||0),resumePosition:Number(meta.resumePosition)||0,duration:0,position:0,updatedAt:Date.now()}
  clearPlaybackWatchdogs()
  activePlaybackMode=mode
  const sessionToken=playbackSession.begin()
