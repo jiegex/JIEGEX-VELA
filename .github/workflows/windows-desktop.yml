@@ -191,6 +191,7 @@ jobs:
             Write-Host "VELA renderer loaded: $($page.title)"
 
             node scripts/windows-brand-smoke.mjs
+            node scripts/windows-source-diagnostics.mjs
           } finally {
             if (!$process.HasExited) {
               Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
@@ -245,4 +246,5 @@ jobs:
           path: |
             release/*-windows-x64.zip
             release/SHA256SUMS.txt
+            release/windows-runtime-diagnostics/*.json
           if-no-files-found: error
