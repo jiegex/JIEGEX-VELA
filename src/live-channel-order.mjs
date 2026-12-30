@@ -47,7 +47,7 @@ export function compareLiveChannels(a,b,group=''){
   if(x!==y)return(x<0?999:x)-(y<0?999:y)
   if(x===y)return 0
  }
- const cctv=name=>{const m=name.match(/^CCTV[-_ ]?(\d{1,2})(\+)?$/i);return m?{n:Number(m[1]),plus:!!m[2]}:null}
+ const cctv=name=>{const m=comparisonName(name).match(/^CCTV[-_ ]?(\d{1,2})(\+)?$/i);return m?{n:Number(m[1]),plus:!!m[2]}:null}
  const x=cctv(left),y=cctv(right)
  if(x&&y)return x.n-y.n||Number(x.plus)-Number(y.plus)
  if(x)return-1
