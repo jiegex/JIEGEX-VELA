@@ -19,6 +19,14 @@ let nextId=0
 const pending=new Map()
 ws.addEventListener('message',event=>{
   const message=JSON.parse(event.data)
+  if(message.method==='Runtime.exceptionThrown'&&diagnosticErrors.length<40){
+    const details=message.params?.exceptionDetails
+    diagnosticErrors.push({step:'renderer exception',error:safeErrorText(details?.exception?.description||details?.text||'Runtime exception')})
+  }
+  if(message.method==='Runtime.consoleAPICalled'&&message.params?.type==='error'&&diagnosticErrors.length<40){
+    const args=(message.params.args||[]).map(item=>item.value||item.description||'').filter(Boolean).join(' ')
+    diagnosticErrors.push({step:'renderer console.error',error:safeErrorText(args||'Console error')})
+  }
   if(!message.id||!pending.has(message.id))return
   const entry=pending.get(message.id)
   pending.delete(message.id)
@@ -30,6 +38,7 @@ ws.addEventListener('message',event=>{
     entry.reject(new Error(entry.label+': '+description))
   }else entry.resolve(message.result?.result?.value)
 })
+ws.send(JSON.stringify({id:++nextId,method:'Runtime.enable',params:{}}))
 function evaluate(expression,label,timeoutMs=8000){
   const id=++nextId
   return new Promise((resolve,reject)=>{
@@ -160,7 +169,7 @@ const liveM3UDropped=await safeEvaluate('window.__velaLiveM3UDroppedTotals||wind
 const perf=await safeEvaluate("performance.getEntriesByType('resource').filter(entry=>entry.name.includes('/proxy?')).map(entry=>{const url=new URL(entry.name);return {kind:url.searchParams.get('kind')||'unknown',duration:Math.round(entry.duration),responseStatus:entry.responseStatus||0}})",'read local proxy resource statuses',[])
 const liveRetryCount=await safeEvaluate('Number(window.__velaRouteRetryCount||0)','read live route retry count',null)
 const proxyJson={...identity,generatedAt:new Date().toISOString(),proxyAvailable:!!initial.proxyOrigin,proxy,localProxyResourceStatuses:perf,liveM3UDropped,liveRetryCount,diagnosticErrors}
-const domJson={...identity,generatedAt:new Date().toISOString(),homeLoadTriggered,vodLoadTriggered,home,vod,categoryCount:categoryNames.length,categoryNames:categoryNames.map(item=>item.name),categoryAttempts,selectedCategory,diagnosticErrors}
+const domJson={...identity,generatedAt:new Date().toISOString(),homeLoadTriggered,vodLoadTriggered,home,vod,categoryCount:categoryNames.length,categoryNames:categoryNames.map(item=>item.name),categoryReadiness,categoryAttempts,selectedCategory,diagnosticErrors}
 await fs.mkdir('release/windows-runtime-diagnostics',{recursive:true})
 for(const [name,data] of [['01-source-read.json',sourceRead],['02-poster-field-match.json',fieldMatch],['03-proxy-http.json',proxyJson],['04-dom-images.json',domJson]])await fs.writeFile('release/windows-runtime-diagnostics/'+name,JSON.stringify(data,null,2)+'\n','utf8')
 console.log('WINDOWS_RUNTIME_DIAGNOSTICS',JSON.stringify({identity,sourceRead,fieldMatch,proxy:proxyJson,dom:domJson}))
