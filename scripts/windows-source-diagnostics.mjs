@@ -69,13 +69,14 @@ const categoryNames=await safeEvaluate("([...document.querySelectorAll('#catalog
 const categoryAttempts=[]
 let selectedCategory=''
 if(groupCount>0){
- for(const category of categoryNames.slice(0,8)){
+ for(const category of categoryNames.slice(0,6)){
   const clickedCategory=await safeEvaluate("(()=>{window.__velaVodRenderDiagnostics=null;const button=document.querySelectorAll('#catalog-content .vod-category-menu [data-vod-group]')["+category.index+"];if(!button)return false;button.click();return true})()",'select VOD category '+category.name,false,3000)
   if(!clickedCategory)continue
   let renderState=null
-  for(let attempt=0;attempt<16;attempt++){
+  for(let attempt=0;attempt<12;attempt++){
+   const errorsBefore=diagnosticErrors.length
    renderState=await safeEvaluate("({diagnostics:window.__velaVodRenderDiagnostics||null,cardCount:document.querySelectorAll('#catalog-content .vod-card').length})",'read render result for '+category.name,{diagnostics:null,cardCount:0},3000)
-   if(renderState?.diagnostics)break
+   if(renderState?.diagnostics||diagnosticErrors.length>errorsBefore)break
    await wait(500)
   }
   const metrics=renderState?.diagnostics||{}
