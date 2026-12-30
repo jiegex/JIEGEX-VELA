@@ -7,19 +7,19 @@ const comparisonName=value=>String(value||'').replace(/\s*(?:高清|超清|FHD|H
 
 export function cleanLiveDisplayName(rawName, category) {
   const original=String(rawName??'')
-  if(category!=='international') return original
-  const compact=original.replace(/\s+/g,'')
-  if(/^翡翠台(?:北美版|[（(]北美版[）)])(?:高清|超清|FHD|HD|4K|备用)*$/i.test(compact))return '翡翠台北美版'
-  let name=original.replace(/[（(][^）)]*[）)]/g,'')
-    .replace(/\s+/g,'')
-    .replace(/(?:高清|超清|FHD|HD|4K|备用)+$/i,'')
-    .replace(/卫视台$/,'卫视')
-    .trim()
-  const phoenixAliases={'凤凰卫视资讯台':'凤凰资讯','凤凰卫视中文台':'凤凰中文'}
-  if(phoenixAliases[name]) return phoenixAliases[name]
-  const official=new Set(['翡翠台','翡翠台北美版','明珠台','TVB星河台','香港31台','香港32台','TVB娱乐新闻台','无线新闻台','TVBS新闻台'])
-  if(official.has(name)) return name
-  return name
+  if(category==='international'){
+    const compact=original.replace(/\s+/g,'')
+    if(/^翡翠台(?:北美版|[（(]北美版[）)])(?:高清|超清|FHD|HD|4K|备用)*$/i.test(compact))return '翡翠台北美版'
+    const name=original.replace(/[（(][^）)]*[）)]/g,'')
+      .replace(/\s+/g,'')
+      .replace(/(?:高清|超清|FHD|HD|4K|备用)+$/i,'')
+      .replace(/卫视台$/,'卫视')
+      .trim()
+    const phoenixAliases={'凤凰卫视资讯台':'凤凰资讯','凤凰卫视中文台':'凤凰中文'}
+    if(phoenixAliases[name]) return phoenixAliases[name]
+    return name
+  }
+  return original
 }
 export function classifyLiveM3uDiscard({groupTitle='',url=''}={}) {
   if(String(groupTitle).includes('更新时间')) return 'updated_group'
