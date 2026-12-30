@@ -20,6 +20,8 @@ test('international suffixes and parenthetical notes are cleaned only for intern
  assert.equal(cleanLiveDisplayName('凤凰资讯 4K 备用','international'),'凤凰资讯')
  assert.equal(cleanLiveDisplayName('凤凰卫视资讯台 HD','international'),'凤凰资讯')
  assert.equal(cleanLiveDisplayName('凤凰卫视中文台 4K','international'),'凤凰中文')
+ assert.equal(cleanLiveDisplayName('凤凰资讯台 HD','international'),'凤凰资讯')
+ assert.equal(cleanLiveDisplayName('凤凰中文台 4K','international'),'凤凰中文')
  assert.equal(cleanLiveDisplayName('河南卫视台 HD','satellite'),'河南卫视台 HD')
 })
 test('M3U unsafe rows have deterministic discard buckets',()=>{
