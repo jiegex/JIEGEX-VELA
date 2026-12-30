@@ -8,8 +8,6 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
-val youtubeApiKey = providers.gradleProperty("YOUTUBE_API_KEY").orNull ?: System.getenv("YOUTUBE_API_KEY") ?: ""
-
 android {
     namespace = "com.jiegex.vela.tv"
     compileSdk = 35
@@ -22,7 +20,6 @@ android {
         targetSdk = 35
         versionCode = 2
         versionName = "0.1.1"
-        buildConfigField("String", "YOUTUBE_API_KEY", "\"${youtubeApiKey.replace("\\", "\\\\").replace("\"", "\\\"")}\"")
     }
 
     // Release outputs are split by ABI so 32-bit boxes never receive arm64 native libraries.

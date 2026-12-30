@@ -2,7 +2,6 @@ package com.jiegex.vela.tv
 
 import android.net.Uri
 import android.content.Context
-import com.jiegex.vela.tv.BuildConfig
 import okhttp3.HttpUrl
 import okhttp3.Request
 import org.json.JSONObject
@@ -19,73 +18,59 @@ interface IYouTubeProvider {
 }
 
 /**
- * Official YouTube Data API adapter. It never extracts or resolves media stream URLs.
- * Configure YOUTUBE_API_KEY as a Gradle property or environment variable and restrict
- * the key to this Android application and YouTube Data API v3 in Google Cloud Console.
+ * Public YouTube discovery uses the VELA Worker. Private playlists keep their own OAuth flow.
  */
 object OfficialYouTubeProvider : IYouTubeProvider {
-    private fun apiKey(): String = BuildConfig.YOUTUBE_API_KEY.takeIf { it.isNotBlank() }
-        ?: throw IllegalStateException("YouTube 官方 Data API 尚未配置 API Key；请在构建环境设置 YOUTUBE_API_KEY")
+    private val publicClient = okhttp3.OkHttpClient.Builder()
+        .connectTimeout(5, java.util.concurrent.TimeUnit.SECONDS)
+        .readTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
+        .callTimeout(10, java.util.concurrent.TimeUnit.SECONDS)
+        .build()
 
-    override fun search(query: String, limit: Int): List<YouTubeSearchResult> {
-        require(query.isNotBlank()) { "搜索关键词不能为空" }
-        val url = HttpUrl.Builder().scheme("https").host("www.googleapis.com")
-            .addPathSegments("youtube/v3/search")
-            .addQueryParameter("part", "snippet")
-            .addQueryParameter("type", "video")
-            .addQueryParameter("maxResults", limit.coerceIn(1, 50).toString())
-            .addQueryParameter("q", query)
-            .addQueryParameter("key", apiKey())
-            .build()
-        return fetchItems(url)
-    }
-
-    override fun browse(category: String, limit: Int): List<YouTubeSearchResult> {
-        val boundedLimit = limit.coerceIn(1, 50).toString()
-        val builder = HttpUrl.Builder().scheme("https").host("www.googleapis.com")
-        if (category == "live") {
-            builder.addPathSegments("youtube/v3/search")
-                .addQueryParameter("part", "snippet")
-                .addQueryParameter("type", "video")
-                .addQueryParameter("eventType", "live")
-                .addQueryParameter("maxResults", boundedLimit)
-        } else {
-            builder.addPathSegments("youtube/v3/videos")
-                .addQueryParameter("part", "snippet")
-                .addQueryParameter("chart", "mostPopular")
-                .addQueryParameter("regionCode", java.util.Locale.getDefault().country.ifBlank { "US" })
-                .addQueryParameter("maxResults", boundedLimit)
-            when (category) {
-                "trending_gaming" -> builder.addQueryParameter("videoCategoryId", "20")
-                "trending_music" -> builder.addQueryParameter("videoCategoryId", "10")
-            }
-        }
-        builder.addQueryParameter("key", apiKey())
-        return fetchItems(builder.build())
-    }
-
-    private fun fetchItems(url: HttpUrl): List<YouTubeSearchResult> {
-        val request = Request.Builder().url(url).get().build()
-        NetworkCompat.httpClient().newCall(request).execute().use { response ->
+    private fun publicSearch(query: String? = null, category: String? = null): List<YouTubeSearchResult> {
+        val builder = HttpUrl.Builder().scheme("https").host("vela.jiegex.workers.dev")
+            .addPathSegments("youtube/public/search")
+        if (!query.isNullOrBlank()) builder.addQueryParameter("q", query.trim().take(100))
+        else builder.addQueryParameter("category", category ?: "popular")
+        val request = Request.Builder().url(builder.build()).header("Accept", "application/json").get().build()
+        publicClient.newCall(request).execute().use { response ->
             val body = response.body?.string().orEmpty()
             if (!response.isSuccessful) {
-                val message = runCatching { JSONObject(body).optJSONObject("error")?.optString("message") }.getOrNull()
-                throw IOException("YouTube Data API 请求失败 (${response.code})：${message ?: response.message}")
+                val code = runCatching { JSONObject(body).optJSONObject("error")?.optString("code") }.getOrNull()
+                val message = when (code) {
+                    "notConfigured" -> "YouTube 公共搜索服务尚未配置"
+                    "quotaExceeded" -> "YouTube 搜索配额或访问频率已达到限制"
+                    "keyInvalid" -> "YouTube 服务密钥暂不可用"
+                    "networkUnavailable" -> "YouTube 搜索网络暂不可用"
+                    "permissionDenied" -> "YouTube 服务当前无权访问"
+                    else -> "YouTube 搜索失败（HTTP ${response.code}）"
+                }
+                throw IOException(message)
             }
             val items = JSONObject(body).optJSONArray("items") ?: return emptyList()
             return (0 until items.length()).mapNotNull { index ->
                 val item = items.optJSONObject(index) ?: return@mapNotNull null
-                val rawId = item.opt("id")
-                val id = when (rawId) {
-                    is JSONObject -> rawId.optString("videoId")
-                    is String -> rawId
-                    else -> ""
-                }.takeIf { it.isNotBlank() && it != "null" } ?: return@mapNotNull null
-                val snippet = item.optJSONObject("snippet") ?: return@mapNotNull null
-                val title = snippet.optString("title").takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                YouTubeSearchResult(title, "https://www.youtube.com/watch?v=$id", snippet.optString("channelTitle"))
+                val id = item.optString("videoId").takeIf { it.matches(Regex("[A-Za-z0-9_-]{11}")) } ?: return@mapNotNull null
+                val title = item.optString("title").takeIf { it.isNotBlank() } ?: return@mapNotNull null
+                YouTubeSearchResult(title, "https://www.youtube.com/watch?v=$id", item.optString("channelName"))
             }
         }
+    }
+
+    override fun search(query: String, limit: Int): List<YouTubeSearchResult> {
+        require(query.isNotBlank()) { "搜索关键词不能为空" }
+        return publicSearch(query = query)
+    }
+
+    override fun browse(category: String, limit: Int): List<YouTubeSearchResult> {
+        val mapped = when (category) {
+            "trending_music" -> "music"
+            "trending_gaming" -> "classic"
+            "documentary" -> "documentary"
+            "classic" -> "classic"
+            else -> "popular"
+        }
+        return publicSearch(category = mapped)
     }
 
     override fun myPlaylists(context: Context, limit: Int): List<YouTubeSearchResult> {

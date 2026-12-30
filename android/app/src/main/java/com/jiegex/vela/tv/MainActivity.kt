@@ -2439,7 +2439,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         listOf(
-            "综合热门" to "trending",
+            "分类精选" to "trending",
             "热门游戏" to "trending_gaming",
             "热门音乐" to "trending_music",
             "正在直播" to "live",
@@ -2472,7 +2472,7 @@ class MainActivity : Activity() {
         }
         styleRemoteControls(root)
         searchInput.requestFocus()
-        loadYouTubeCards(dialog, resultGrid, kioskId = "trending")
+        resultGrid.addView(label("选择分类或输入关键词，再主动点击搜索。", 15, Color.rgb(105, 132, 137)))
         searchInput.setOnEditorActionListener { _, _, _ ->
             val query = searchInput.text.toString().trim()
             if (query.isNotBlank()) loadYouTubeCards(dialog, resultGrid, query = query)
@@ -2589,6 +2589,22 @@ class MainActivity : Activity() {
                     }
                 }.onFailure { failure ->
                     resultGrid.addView(label("加载失败：${failure.message}", 14, Color.rgb(255, 170, 170)))
+                    val fallbackQuery = query?.takeIf { it.isNotBlank() } ?: "popular videos"
+                    val officialUrl = "https://www.youtube.com/results?search_query=" +
+                        java.net.URLEncoder.encode(fallbackQuery, "UTF-8")
+                    resultGrid.addView(Button(this).apply {
+                        text = "复制官方搜索地址（故障回退）"
+                        isAllCaps = false
+                        setOnClickListener {
+                            val clipboard = getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                            clipboard.setPrimaryClip(android.content.ClipData.newPlainText("YouTube 官方搜索地址", officialUrl))
+                            Toast.makeText(this@MainActivity, "官方搜索地址已复制，可粘贴到浏览器打开", Toast.LENGTH_LONG).show()
+                        }
+                    }, GridLayout.LayoutParams().apply {
+                        width = ViewGroup.LayoutParams.MATCH_PARENT
+                        height = dp(48)
+                        columnSpec = GridLayout.spec(0, resultGrid.columnCount)
+                    })
                 }
                 styleRemoteControls(resultGrid)
             }
