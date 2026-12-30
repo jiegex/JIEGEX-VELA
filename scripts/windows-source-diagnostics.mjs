@@ -65,25 +65,36 @@ for(let attempt=0;attempt<12;attempt++){
   if(groupCount>0||diagnosticErrors.length>errorsBefore)break
   await wait(500)
 }
-const categoryNames=await safeEvaluate("([...document.querySelectorAll('#catalog-content .vod-category-menu [data-vod-group]')]).map((button,index)=>({index,name:button.textContent.trim()}))",'read VOD category names',[])
+const readinessExpression="(()=>{const buttons=[...document.querySelectorAll('#catalog-content .vod-category-menu [data-vod-group]')];const statusNode=document.querySelector('.vod-status');const status=statusNode?.textContent?.trim()||'';return {count:buttons.length,enabledCount:buttons.filter(button=>!button.disabled).length,loading:statusNode?/正在(?:读取|加载)/.test(status):true,status}})()"
+let categoryReadiness=await safeEvaluate(readinessExpression,'read initial VOD category readiness',{count:0,enabledCount:0,loading:true,status:''},3000)
+for(let attempt=0;attempt<20&&(!categoryReadiness.count||!categoryReadiness.enabledCount||categoryReadiness.loading);attempt++){
+ await wait(500)
+ categoryReadiness=await safeEvaluate(readinessExpression,'wait for initial VOD category load',{count:0,enabledCount:0,loading:true,status:''},3000)
+}
+const categoryNames=await safeEvaluate("([...document.querySelectorAll('#catalog-content .vod-category-menu [data-vod-group]')]).map((button,index)=>({index,name:button.textContent.trim(),disabled:button.disabled}))",'read VOD category names',[])
 const categoryAttempts=[]
 let selectedCategory=''
-if(groupCount>0){
+if(groupCount>0&&categoryReadiness.enabledCount>0&&!categoryReadiness.loading){
  for(const category of categoryNames.slice(0,6)){
-  const clickedCategory=await safeEvaluate("(()=>{window.__velaVodRenderDiagnostics=null;const button=document.querySelectorAll('#catalog-content .vod-category-menu [data-vod-group]')["+category.index+"];if(!button)return false;button.click();return true})()",'select VOD category '+category.name,false,3000)
-  if(!clickedCategory)continue
+  let clickedCategory={clicked:false,disabled:true}
+  for(let waitAttempt=0;waitAttempt<10;waitAttempt++){
+   clickedCategory=await safeEvaluate("(()=>{const button=document.querySelectorAll('#catalog-content .vod-category-menu [data-vod-group]')["+category.index+"];if(!button||button.disabled)return {clicked:false,disabled:!!button?.disabled};window.__velaVodRenderDiagnostics=null;button.click();return {clicked:true,disabled:false}})()",'select VOD category '+category.name,{clicked:false,disabled:true},3000)
+   if(clickedCategory.clicked)break
+   await wait(500)
+  }
+  if(!clickedCategory.clicked){categoryAttempts.push({name:category.name,clicked:false,disabled:clickedCategory.disabled});continue}
   let renderState=null
   for(let attempt=0;attempt<30;attempt++){
    const errorsBefore=diagnosticErrors.length
-   renderState=await safeEvaluate("(()=>{const statusNode=document.querySelector('.vod-status');const status=statusNode?.textContent?.trim()||'';return {diagnostics:window.__velaVodRenderDiagnostics||null,cardCount:document.querySelectorAll('#catalog-content .vod-card').length,status,statusFound:!!statusNode,loading:statusNode?/正在(?:读取|加载)/.test(status):true}})()",'read render result for '+category.name,{diagnostics:null,cardCount:0,status:'',statusFound:false,loading:true},3000)
+   renderState=await safeEvaluate("(()=>{const statusNode=document.querySelector('.vod-status');const status=statusNode?.textContent?.trim()||'';return {diagnostics:window.__velaVodRenderDiagnostics||null,cardCount:document.querySelectorAll('#catalog-content .vod-card').length,status,statusFound:!!statusNode,loading:statusNode?/正在(?:读取|加载)/.test(status):true,emptyText:[...document.querySelectorAll('#catalog-content .vod-empty-inline')].map(node=>node.textContent.trim()).filter(Boolean).join(' | ')}})()",'read render result for '+category.name,{diagnostics:null,cardCount:0,status:'',statusFound:false,loading:true,emptyText:''},3000)
    if(renderState?.diagnostics||renderState?.statusFound&&!renderState?.loading||diagnosticErrors.length>errorsBefore)break
    await wait(500)
   }
   const metrics=renderState?.diagnostics||{}
-  categoryAttempts.push({name:category.name,inputCount:Number(metrics.inputCount||0),nonEmptyPosterCount:Number(metrics.nonEmptyPosterCount||0),renderedCount:Number(metrics.renderedCount||0),filteredCount:Number(metrics.filteredCount||0),cardCount:Number(renderState?.cardCount||0),status:safeErrorText(renderState?.status||''),posterFields:metrics.rawPosterFields||[]})
+  categoryAttempts.push({name:category.name,clicked:true,diagnosticsAvailable:!!renderState?.diagnostics,inputCount:Number(metrics.inputCount||0),nonEmptyPosterCount:Number(metrics.nonEmptyPosterCount||0),renderedCount:Number(metrics.renderedCount||0),filteredCount:Number(metrics.filteredCount||0),cardCount:Number(renderState?.cardCount||0),status:safeErrorText(renderState?.status||''),emptyText:safeErrorText(renderState?.emptyText||''),posterFields:metrics.rawPosterFields||[]})
   if(Number(metrics.renderedCount||0)>0||Number(renderState?.cardCount||0)>0){selectedCategory=category.name;break}
  }
-}else diagnosticErrors.push({step:'VOD category discovery',error:'No VOD category tabs appeared within 20 seconds'})
+}else diagnosticErrors.push({step:'VOD category discovery',error:groupCount===0?'No VOD category tabs appeared within 20 seconds':'VOD category controls never became enabled'})
 await wait(2500)
 const vodLoadTriggered=await safeEvaluate("(()=>{const imgs=[...document.querySelectorAll('#catalog-content img')];imgs.slice(0,24).forEach(image=>image.loading='eager');return {total:imgs.length,eagerSample:Math.min(24,imgs.length)}})()",'trigger VOD poster loading',null)
 await wait(5000)
@@ -142,7 +153,7 @@ const cacheExpression=[
 ].join('\n')
 const cacheSummary=await safeEvaluate(cacheExpression,'read source cache and match posters',{sourceReadPaths:[],cacheStoreAvailable:null,cacheRecordCount:null,movieTotal:null,uniqueMovieTotal:null,rawMovieCount:null,nonEmptyPosterCount:null,rawPosterRecordCount:null,rawPosterUrlRecordCount:null,uniquePosterUrlCount:null,mountedPosterCount:null,matchedPosterCount:null,filteredCount:null,filteredOutCount:null,pageInputCount:null,pageNonEmptyPosterCount:null,pageRenderedCount:null,pagePosterFields:[],pagePosterField:null,unmatchedPosterUrlCount:null,matchRate:null})
 const sourceRead={...identity,generatedAt:new Date().toISOString(),cacheReadAvailable:cacheSummary.cacheStoreAvailable===true,sourceReadPaths:cacheSummary.sourceReadPaths,cacheRecordCount:cacheSummary.cacheRecordCount,movieTotal:cacheSummary.movieTotal,uniqueMovieTotal:cacheSummary.uniqueMovieTotal,rawMovieCount:cacheSummary.rawMovieCount,nonEmptyPosterCount:cacheSummary.nonEmptyPosterCount,rawPosterUrlRecordCount:cacheSummary.rawPosterUrlRecordCount,uniquePosterUrlCount:cacheSummary.uniquePosterUrlCount}
-const fieldMatch={...identity,generatedAt:new Date().toISOString(),categoryCount:categoryNames.length,categoryNames:categoryNames.map(item=>item.name),categoryAttempts,selectedCategory,cacheReadAvailable:Number.isFinite(cacheSummary.cacheRecordCount),rawFields:['vod_pic','pic'],pagePosterFields:cacheSummary.pagePosterFields,pagePosterField:cacheSummary.pagePosterField||'item.poster -> img.src (proxied; original in data-vela-original-src)',pageInputCount:cacheSummary.pageInputCount,pageNonEmptyPosterCount:cacheSummary.pageNonEmptyPosterCount,pageRenderedCount:cacheSummary.pageRenderedCount,filteredOutCount:cacheSummary.filteredOutCount,rawMovieCount:cacheSummary.rawMovieCount,nonEmptyPosterCount:cacheSummary.nonEmptyPosterCount,rawPosterRecordCount:cacheSummary.rawPosterRecordCount,rawPosterUrlRecordCount:cacheSummary.rawPosterUrlRecordCount,rawPosterUrlCount:cacheSummary.uniquePosterUrlCount,mountedPosterCount:cacheSummary.mountedPosterCount,matchedPosterCount:cacheSummary.matchedPosterCount,filteredCount:cacheSummary.filteredCount,unmatchedPosterUrlCount:cacheSummary.unmatchedPosterUrlCount,matchRate:cacheSummary.matchRate}
+const fieldMatch={...identity,generatedAt:new Date().toISOString(),categoryCount:categoryNames.length,categoryNames:categoryNames.map(item=>item.name),categoryReadiness,categoryAttempts,selectedCategory,cacheReadAvailable:Number.isFinite(cacheSummary.cacheRecordCount),rawFields:['vod_pic','pic'],pagePosterFields:cacheSummary.pagePosterFields,pagePosterField:cacheSummary.pagePosterField||'item.poster -> img.src (proxied; original in data-vela-original-src)',pageInputCount:cacheSummary.pageInputCount,pageNonEmptyPosterCount:cacheSummary.pageNonEmptyPosterCount,pageRenderedCount:cacheSummary.pageRenderedCount,filteredOutCount:cacheSummary.filteredOutCount,rawMovieCount:cacheSummary.rawMovieCount,nonEmptyPosterCount:cacheSummary.nonEmptyPosterCount,rawPosterRecordCount:cacheSummary.rawPosterRecordCount,rawPosterUrlRecordCount:cacheSummary.rawPosterUrlRecordCount,rawPosterUrlCount:cacheSummary.uniquePosterUrlCount,mountedPosterCount:cacheSummary.mountedPosterCount,matchedPosterCount:cacheSummary.matchedPosterCount,filteredCount:cacheSummary.filteredCount,unmatchedPosterUrlCount:cacheSummary.unmatchedPosterUrlCount,matchRate:cacheSummary.matchRate}
 const vod=await snapshot('#catalog-content img','VOD image snapshot')
 const proxy=initial.proxyOrigin?await fetch(initial.proxyOrigin+'/diagnostics').then(response=>response.json()).catch(error=>({error:safeErrorText(error)})):{error:'proxy unavailable'}
 const liveM3UDropped=await safeEvaluate('window.__velaLiveM3UDroppedTotals||window.__velaLiveM3UDropped||{}','read live M3U discard counters',{})
