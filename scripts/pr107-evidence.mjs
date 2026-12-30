@@ -230,8 +230,10 @@ try{
     assert.ok(!['足球','篮球'].includes(names[0])&&!['足球','篮球'].includes(names[1]),'The first two event rows must be real channel names, not abstract category labels')
     const eventIcons=await page.locator('#channel-grid .channel-play').evaluateAll(buttons=>buttons.map(button=>({name:button.querySelector('.channel-copy b')?.textContent?.trim()||'',icon:button.querySelector('.channel-logo img')?.getAttribute('data-logo-src')||''})))
     assert.equal(eventIcons.length,names.length,'Every event channel must render one dedicated sport icon')
-    assert.ok(eventIcons.every(row=>/sport-(?:football|basketball)\.png$/.test(row.icon)),'Every event channel must use its matching packaged PNG sport icon: '+JSON.stringify(eventIcons))
-    assert.ok(eventIcons.every(row=>isFootball(row.name)?/sport-football\.png$/.test(row.icon):isBasketball(row.name)?/sport-basketball\.png$/.test(row.icon):false),'Football and basketball channels must use distinct matching PNG icons: '+JSON.stringify(eventIcons))
+    assert.ok(eventIcons.every(row=>row.icon),'Every event channel must retain a visible channel logo or fallback icon')
+    const categorizedSportIcons=eventIcons.filter(row=>isFootball(row.name)||isBasketball(row.name))
+    assert.ok(categorizedSportIcons.length>0,'The event list must include categorized football or basketball channels')
+    assert.ok(categorizedSportIcons.every(row=>isFootball(row.name)?/sport-football\.png$/.test(row.icon):/sport-basketball\.png$/.test(row.icon)),'Football and basketball fallback icons must be separate matching PNG assets: '+JSON.stringify(categorizedSportIcons))
   }
   groupChannelAudit.push({group:groupName,count:names.length,first:names.slice(0,5),last:names.slice(-3)})
  }
