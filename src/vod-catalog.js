@@ -235,8 +235,33 @@ async function cmsGroups(source) {
     const params = {ac:'list',pg:1}
     if (category.id !== 'all') params.t = category.id
     const result = await fetchJson(cmsApiUrl(source.api,params))
-    const rows = rowsOf(result)
-    const resolved = rows.slice(0,120).map(row=>{
+    const rows = rowsOf(result).slice(0,120)
+    const needsDetail = rows.filter(row=>{
+      const vodId=String(row.vod_id??row.id??'')
+      return vodId&&(!resolveCmsPoster(row).url||!extractCmsEpisodes(row).length)
+    })
+    const details = new Map()
+    const ids=[...new Set(needsDetail.map(row=>String(row.vod_id??row.id??'')).filter(Boolean))]
+    const batches=[]
+    for(let offset=0;offset<ids.length;offset+=20)batches.push(ids.slice(offset,offset+20))
+    await Promise.all(batches.map(async batch=>{
+      try{
+        const detailPayload=await fetchJson(cmsApiUrl(source.api,{ac:'detail',ids:batch.join(',')}))
+        for(const detail of rowsOf(detailPayload)){
+          const id=String(detail?.vod_id??detail?.id??'')
+          if(id)details.set(id,detail)
+        }
+      }catch{}
+    }))
+    const enrichedRows=rows.map(row=>{
+      const id=String(row.vod_id??row.id??'')
+      const detail=details.get(id)
+      if(!detail)return row
+      const merged={...row}
+      for(const [key,value] of Object.entries(detail))if(value!==undefined&&value!==null&&value!=='')merged[key]=value
+      return merged
+    })
+    const resolved = enrichedRows.map(row=>{
       const vodId=String(row.vod_id??row.id??'')
       const episodes=extractCmsEpisodes(row)
       const title=String(row.vod_name??row.title??'').trim()
@@ -244,7 +269,7 @@ async function cmsGroups(source) {
       const poster=posterResult.url
       const posterField=posterResult.field
       if(!title||!poster)return null
-      return {id:vodId||title,title,poster,posterField,posterOriginalSrc:posterResult.originalSrc,year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',popularity:Number(row.vod_hits??row.hits??0)||0,publishedAt:String(row.vod_time??row.vod_time_add??row.update_time??''),poster,description:String(row.vod_content??row.vod_blurb??row.description??''),rating:String(row.vod_score??row.score??'').trim(),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),cast:String(row.vod_actor??row.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(row.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(row.vod_pic_slide)||httpUrl(row.backdrop)||poster,source:source.name,sourceApi:source.api,vodId,episodes,group:category.name,browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
+      return {id:vodId||title,title,poster,posterField,posterOriginalSrc:posterResult.originalSrc,year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',popularity:Number(row.vod_hits??row.hits??0)||0,publishedAt:String(row.vod_time??row.vod_time_add??row.update_time??''),description:String(row.vod_content??row.vod_blurb??row.description??''),rating:String(row.vod_score??row.score??'').trim(),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),cast:String(row.vod_actor??row.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(row.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(row.vod_pic_slide)||httpUrl(row.backdrop)||poster,source:source.name,sourceApi:source.api,vodId,episodes,group:category.name,browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
     })
     return resolved.filter(Boolean)
   }))
