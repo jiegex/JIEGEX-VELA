@@ -47,6 +47,13 @@ const DB_NAME = 'vela-vod-local-index'
 const DB_STORE = 'indexes'
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
 const httpUrl = value => { try { const u = new URL(String(value || '').trim()); return ['http:','https:'].includes(u.protocol) && !u.username && !u.password ? u.href : '' } catch { return '' } }
+export function resolveCmsPoster(row={}) {
+  for(const field of ['vod_pic','pic','poster','vod_pic_slide']){
+    const url=httpUrl(row?.[field])
+    if(url)return {url,field}
+  }
+  return {url:'',field:''}
+}
 export function getConfiguredExternalSourceUrls() {
   const sources=combineSourceOptions([...BUILTIN_DEFAULT_SOURCES,...BUILTIN_BROWSE_SOURCES],readSources())
   return [...new Set(sources.flatMap(source=>[source.upstreamApi,source.api,source.url,source.baseUrl]).map(httpUrl).filter(Boolean).map(value=>new URL(value).origin))]
@@ -233,10 +240,11 @@ async function cmsGroups(source) {
       const vodId=String(row.vod_id??row.id??'')
       const episodes=extractCmsEpisodes(row)
       const title=String(row.vod_name??row.title??'').trim()
-      const poster=httpUrl(row.vod_pic??row.pic)
-      const posterField=row.vod_pic?'vod_pic':row.pic?'pic':''
+      const posterResult=resolveCmsPoster(row)
+      const poster=posterResult.url
+      const posterField=posterResult.field
       if(!title||!poster)return null
-      return {id:vodId||title,title,posterField,year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',popularity:Number(row.vod_hits??row.hits??0)||0,publishedAt:String(row.vod_time??row.vod_time_add??row.update_time??''),poster,description:String(row.vod_content??row.vod_blurb??row.description??''),rating:String(row.vod_score??row.score??'').trim(),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),cast:String(row.vod_actor??row.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(row.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(row.vod_pic_slide??row.backdrop??row.vod_pic??row.pic),source:source.name,sourceApi:source.api,vodId,episodes,group:category.name,browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
+      return {id:vodId||title,title,posterField,year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',popularity:Number(row.vod_hits??row.hits??0)||0,publishedAt:String(row.vod_time??row.vod_time_add??row.update_time??''),poster,description:String(row.vod_content??row.vod_blurb??row.description??''),rating:String(row.vod_score??row.score??'').trim(),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),cast:String(row.vod_actor??row.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(row.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(row.vod_pic_slide)||httpUrl(row.backdrop)||poster,source:source.name,sourceApi:source.api,vodId,episodes,group:category.name,browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
     })
     return resolved.filter(Boolean)
   }))
@@ -336,9 +344,9 @@ async function searchCmsSource(source,needle) {
   const byId=new Map(detailRows.map(row=>[String(row.vod_id??row.id??''),row]))
   return rows.map(row=>{
     const id=String(row.vod_id??row.id??''),full={...row,...(byId.get(id)||{})}
-    const title=String(full.vod_name??full.title??'').trim(),poster=httpUrl(full.vod_pic??full.pic),episodes=extractCmsEpisodes(full)
+    const title=String(full.vod_name??full.title??'').trim(),posterResult=resolveCmsPoster(full),poster=posterResult.url,episodes=extractCmsEpisodes(full)
     if(!title||!poster||!episodes.length)return null
-    return {id:id||title,title,year:String(full.vod_year??'').match(/\d{4}/)?.[0]||'',popularity:Number(full.vod_hits??full.hits??0)||0,publishedAt:String(full.vod_time??full.vod_time_add??full.update_time??''),poster,description:String(full.vod_content??full.vod_blurb??full.description??''),rating:String(full.vod_score??full.score??'').trim(),director:String(full.vod_director??full.director??''),actors:String(full.vod_actor??full.actors??''),cast:String(full.vod_actor??full.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(full.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(full.vod_pic_slide??full.backdrop??full.vod_pic??full.pic),source:source.name,sourceApi:source.api,vodId:id,episodes,group:String(full.type_name??'影视点播'),browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
+    return {id:id||title,title,posterField:posterResult.field,year:String(full.vod_year??'').match(/\d{4}/)?.[0]||'',popularity:Number(full.vod_hits??full.hits??0)||0,publishedAt:String(full.vod_time??full.vod_time_add??full.update_time??''),poster,description:String(full.vod_content??full.vod_blurb??full.description??''),rating:String(full.vod_score??full.score??'').trim(),director:String(full.vod_director??full.director??''),actors:String(full.vod_actor??full.actors??''),cast:String(full.vod_actor??full.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(full.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(full.vod_pic_slide)||httpUrl(full.backdrop)||poster,source:source.name,sourceApi:source.api,vodId:id,episodes,group:String(full.type_name??'影视点播'),browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
   }).filter(Boolean)
 }
 async function searchOtherSource(source,needle) {
