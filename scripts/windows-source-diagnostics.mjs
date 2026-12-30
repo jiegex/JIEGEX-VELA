@@ -30,10 +30,10 @@ ws.addEventListener('message',event=>{
     entry.reject(new Error(entry.label+': '+description))
   }else entry.resolve(message.result?.result?.value)
 })
-function evaluate(expression,label){
+function evaluate(expression,label,timeoutMs=8000){
   const id=++nextId
   return new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>{if(pending.has(id)){pending.delete(id);reject(new Error(label+': Runtime evaluation timeout'))}},25000)
+    const timer=setTimeout(()=>{if(pending.has(id)){pending.delete(id);reject(new Error(label+': Runtime evaluation timeout'))}},timeoutMs)
     pending.set(id,{resolve,reject,label,timer})
     ws.send(JSON.stringify({id,method:'Runtime.evaluate',params:{expression,awaitPromise:true,returnByValue:true}}))
   })
@@ -41,8 +41,8 @@ function evaluate(expression,label){
 function safeErrorText(error){
   return String(error?.message||error||'runtime error').replace(/https?:\/\/[^\s"'<>]+/g,'[url-redacted]').slice(0,240)
 }
-async function safeEvaluate(expression,label,fallback){
-  try{return await evaluate(expression,label)}
+async function safeEvaluate(expression,label,fallback,timeoutMs=8000){
+  try{return await evaluate(expression,label,timeoutMs)}
   catch(error){const message=safeErrorText(error);diagnosticErrors.push({step:label,error:message});console.warn('[VELA DIAGNOSTICS] '+label+' failed: '+message);return fallback}
 }
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
@@ -59,9 +59,10 @@ const clicked=await safeEvaluate("(()=>{const button=document.querySelector('#fl
 if(!clicked)diagnosticErrors.push({step:'navigate to VOD',error:'The VOD Dock button was not found'})
 await wait(1500)
 let groupCount=0
-for(let attempt=0;attempt<40;attempt++){
-  groupCount=Number(await safeEvaluate("document.querySelectorAll('#catalog-content .vod-category-menu [data-vod-group]').length",'read VOD category count',0)||0)
-  if(groupCount>0)break
+for(let attempt=0;attempt<12;attempt++){
+  const errorsBefore=diagnosticErrors.length
+  groupCount=Number(await safeEvaluate("document.querySelectorAll('#catalog-content .vod-category-menu [data-vod-group]').length",'read VOD category count',0,3000)||0)
+  if(groupCount>0||diagnosticErrors.length>errorsBefore)break
   await wait(500)
 }
 if(groupCount>0)await safeEvaluate("document.querySelector('#catalog-content .vod-category-menu [data-vod-group]')?.click()",'select first VOD category',false)
@@ -121,7 +122,7 @@ const cacheExpression=[
 " return {sourceReadPaths:[...sourceReadPaths],cacheRecordCount:records.length,movieTotal:ids.size,rawMovieCount,nonEmptyPosterCount:rawPosterRecordCount,rawPosterRecordCount,rawPosterUrlRecordCount,uniquePosterUrlCount:posterUrls.size,mountedPosterCount:mapped.length,matchedPosterCount,filteredCount,filteredOutCount:Number.isFinite(Number(renderDiagnostics.filteredCount))?Number(renderDiagnostics.filteredCount):null,pageInputCount:Number.isFinite(Number(renderDiagnostics.inputCount))?Number(renderDiagnostics.inputCount):null,pageNonEmptyPosterCount:Number.isFinite(Number(renderDiagnostics.nonEmptyPosterCount))?Number(renderDiagnostics.nonEmptyPosterCount):null,pageRenderedCount:Number.isFinite(Number(renderDiagnostics.renderedCount))?Number(renderDiagnostics.renderedCount):null,pagePosterFields:Array.isArray(renderDiagnostics.rawPosterFields)?renderDiagnostics.rawPosterFields:[],pagePosterField:renderDiagnostics.pagePosterField||'item.poster',unmatchedPosterUrlCount:Math.max(0,posterUrls.size-matchedPosterCount),matchRate:mapped.length?matchedPosterCount/mapped.length:0}",
 "})()"
 ].join('\n')
-const cacheSummary=await safeEvaluate(cacheExpression,'read source cache and match posters',{sourceReadPaths:[],cacheRecordCount:null,movieTotal:null,rawMovieCount:null,nonEmptyPosterCount:null,rawPosterRecordCount:null,rawPosterUrlRecordCount:null,uniquePosterUrlCount:null,mountedPosterCount:null,matchedPosterCount:null,filteredCount:null,filteredOutCount:null,pageInputCount:null,pageNonEmptyPosterCount:null,pageRenderedCount:null,pagePosterFields:[],pagePosterField:null,unmatchedPosterUrlCount:null,matchRate:null})
+const cacheSummary=await safeEvaluate(cacheExpression,'read source cache and match posters',{sourceReadPaths:[],cacheRecordCount:null,movieTotal:null,rawMovieCount:null,nonEmptyPosterCount:null,rawPosterRecordCount:null,rawPosterUrlRecordCount:null,uniquePosterUrlCount:null,mountedPosterCount:null,matchedPosterCount:null,filteredCount:null,filteredOutCount:null,pageInputCount:null,pageNonEmptyPosterCount:null,pageRenderedCount:null,pagePosterFields:[],pagePosterField:null,unmatchedPosterUrlCount:null,matchRate:null},20000)
 const sourceRead={...identity,generatedAt:new Date().toISOString(),cacheReadAvailable:Number.isFinite(cacheSummary.cacheRecordCount),sourceReadPaths:cacheSummary.sourceReadPaths,cacheRecordCount:cacheSummary.cacheRecordCount,movieTotal:cacheSummary.movieTotal,rawMovieCount:cacheSummary.rawMovieCount,nonEmptyPosterCount:cacheSummary.nonEmptyPosterCount,rawPosterUrlRecordCount:cacheSummary.rawPosterUrlRecordCount,uniquePosterUrlCount:cacheSummary.uniquePosterUrlCount}
 const fieldMatch={...identity,generatedAt:new Date().toISOString(),cacheReadAvailable:Number.isFinite(cacheSummary.cacheRecordCount),rawFields:['vod_pic','pic'],pagePosterFields:cacheSummary.pagePosterFields,pagePosterField:cacheSummary.pagePosterField||'item.poster -> img.src (proxied; original in data-vela-original-src)',pageInputCount:cacheSummary.pageInputCount,pageNonEmptyPosterCount:cacheSummary.pageNonEmptyPosterCount,pageRenderedCount:cacheSummary.pageRenderedCount,filteredOutCount:cacheSummary.filteredOutCount,rawMovieCount:cacheSummary.rawMovieCount,nonEmptyPosterCount:cacheSummary.nonEmptyPosterCount,rawPosterRecordCount:cacheSummary.rawPosterRecordCount,rawPosterUrlRecordCount:cacheSummary.rawPosterUrlRecordCount,rawPosterUrlCount:cacheSummary.uniquePosterUrlCount,mountedPosterCount:cacheSummary.mountedPosterCount,matchedPosterCount:cacheSummary.matchedPosterCount,filteredCount:cacheSummary.filteredCount,unmatchedPosterUrlCount:cacheSummary.unmatchedPosterUrlCount,matchRate:cacheSummary.matchRate}
 const vod=await snapshot('#catalog-content img','VOD image snapshot')
