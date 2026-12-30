@@ -55,7 +55,7 @@ const app = document.querySelector('#app')
 app.innerHTML = `
 <div class="shell">
 <header class="topbar">
-<a class="brand" href="#" aria-label="VELA"><img class="brand-logo" src="./brand/vela-wordmark.webp" alt="VELA"><img class="brand-logo-ink" src="./brand/vela-wordmark.webp" alt="" aria-hidden="true"></a><span class="brand-signature" aria-label="Crafted by JIEGEX">— Crafted by JIEGEX</span>
+<a class="brand" href="#" aria-label="VELA"><img class="brand-logo" src="./brand/vela-wordmark.webp" alt="VELA"><img class="brand-logo-ink" src="./brand/vela-wordmark.webp" alt="" aria-hidden="true"></a><span class="brand-signature-lockup" aria-label="A product by JIEGE, jiege.net"><img class="jiege-symbol" src="./brand/jiege-symbol.svg" alt="JIEGE"><span class="brand-signature-copy">A product by JIEGE <span class="brand-signature-dot" aria-hidden="true">·</span> <a href="https://jiege.net" target="_blank" rel="noopener noreferrer">jiege.net</a></span></span>
 <nav class="nav">${pages.map(([p,icon],i)=>'<button class="nav-item '+(i===0?'active':'')+'" data-page="'+p+'"><span class="nav-icon" aria-hidden="true">'+icon+'</span><span>'+p+'</span></button>').join('')}</nav>
 <label class="search global-search">⌕ <input id="search" placeholder="让好内容，自然呈现。" aria-label="全局搜索频道、影视、戏曲" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="global-search-results"><kbd>/</kbd></label><button class="glass-tool" id="home-settings" type="button" aria-label="设置">⚙</button><section id="global-search-results" class="global-search-results" hidden aria-label="全局搜索结果" role="region"></section>
 </header>
