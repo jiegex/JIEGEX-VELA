@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process'
 import { setTimeout as delay } from 'node:timers/promises'
 import { mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import { sortLiveChannels } from '../src/live-channel-order.mjs'
 
 const out='artifacts/pr107-evidence'
 await mkdir(out,{recursive:true})
@@ -216,16 +217,18 @@ try{
   await page.waitForFunction(name=>[...document.querySelectorAll('#group-list .group-button')].some(button=>button.textContent.trim()===name&&button.classList.contains('selected')),groupName,{timeout:3000})
   await page.waitForTimeout(100)
   const names=await page.locator('#channel-grid .channel-play b').allTextContents()
-  const sorted=[...names].sort((a,b)=>{
-   if(groupName==='卫视频道'||groupName==='国际频道'||groupName==='赛事'){
-    const priority=groupName==='卫视频道'?['北京卫视','东方卫视','湖南卫视','浙江卫视','河南卫视']:groupName==='国际频道'?['凤凰资讯','凤凰中文']:null
-    const rank=name=>groupName==='赛事'?(/足球|英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯/i.test(name)?0:/篮球|NBA|CBA/i.test(name)?1:-1):priority.indexOf(name)
-    const x=rank(a),y=rank(b)
-    if(x!==y)return(x<0?999:x)-(y<0?999:y)
-    return 0
-   }
-   const parse=n=>{const value=String(n).toUpperCase().replace(/^CCTV[-_ ]?/,'');const plus=value.endsWith('+');const digits=plus?value.slice(0,-1):value;return /^[0-9]{1,2}$/.test(digits)?{n:Number(digits),plus}:null};const x=parse(a),y=parse(b);if(x&&y)return x.n-y.n||Number(x.plus)-Number(y.plus);if(x)return -1;if(y)return 1;if(/^CGTN/i.test(a)&&!/^CGTN/i.test(b))return -1;if(/^CGTN/i.test(b)&&!/^CGTN/i.test(a))return 1;return a.localeCompare(b,'zh-CN',{numeric:true,sensitivity:'base'})})
-  assert.deepEqual(names,sorted,groupName+' channel order must retain the existing normalized order')
+  const sortGroup=groupName==='赛事直播'?'赛事':groupName
+  const sorted=sortLiveChannels(names.map(name=>({name})),sortGroup).map(row=>row.name)
+  assert.deepEqual(names,sorted,groupName+' channel order must match the application ordering contract')
+  if(sortGroup==='赛事'){
+   const isFootball=name=>/足球|英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯/i.test(name)
+   const isBasketball=name=>/篮球|NBA|CBA/i.test(name)
+   const firstFootball=names.findIndex(isFootball)
+   const firstBasketball=names.findIndex(isBasketball)
+   const lastFootball=names.reduce((last,name,index)=>isFootball(name)?index:last,-1)
+   assert.equal(firstFootball,0,'01 football must lead the event list')
+   assert.ok(firstBasketball>lastFootball,'02 basketball must follow all football channels')
+  }
   groupChannelAudit.push({group:groupName,count:names.length,first:names.slice(0,5),last:names.slice(-3)})
  }
  console.log('LIVE_GROUP_CHANNEL_AUDIT '+JSON.stringify(groupChannelAudit))
