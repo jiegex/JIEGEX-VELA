@@ -3,6 +3,7 @@ const SATELLITE_PRIORITY=['北京卫视','东方卫视','湖南卫视','浙江�
 const INTERNATIONAL_PRIORITY=['凤凰资讯','凤凰中文']
 const EVENT_PRIORITY=[/足球|英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯/i,/篮球|NBA|CBA/i]
 const stable=(a,b)=>String(a.name||'').localeCompare(String(b.name||''),'zh-CN',{numeric:true,sensitivity:'base'})
+const comparisonName=value=>String(value||'').replace(/\\s*(?:高清|超清|FHD|HD|4K|备用)+$/i,'').trim()
 
 export function cleanLiveDisplayName(rawName, category) {
   const original=String(rawName??'')
@@ -25,7 +26,7 @@ export function classifyLiveM3uDiscard({groupTitle='',url=''}={}) {
   try { if(/\.php$/i.test(new URL(value).pathname)) return 'dynamic_php' } catch {}
   return null
 }
-function priority(name,rows){const value=String(name||'');return rows.findIndex(item=>value===item||value.startsWith(item+'(')||value.startsWith(item+'（'))}
+function priority(name,rows){const value=comparisonName(name);return rows.findIndex(item=>value===item||value.startsWith(item+'(')||value.startsWith(item+'（'))}
 export function compareLiveChannels(a,b,group=''){
  const left=String(a?.name||''),right=String(b?.name||'')
  if(group==='卫视频道'){
