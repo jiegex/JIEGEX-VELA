@@ -30,7 +30,7 @@ const pages = [
   { name: 'vod', nav: '影视点播' },
   { name: 'shortdrama', nav: '短剧' },
   { name: 'youtube', nav: 'YouTube' },
-  { name: 'cloud', nav: '家庭云港' },
+  { name: 'cloud', nav: '云盘' },
   { name: 'ktv', nav: 'KTV' },
 ]
 const failures = []
@@ -65,11 +65,19 @@ try {
     assert.ok(await page.locator('#home-resume-shelf').isVisible(), 'Home-only recent viewing shelf should appear when local history exists')
     if(viewport.width<=620){const shelfCard=await page.locator('#home-resume-shelf .home-resume-card').first().boundingBox();const homeDock=await page.locator('#floating-dock').boundingBox();assert.ok(shelfCard&&homeDock&&shelfCard.y+shelfCard.height<=homeDock.y+1,`Mobile home Dock must not cover the recent-viewing card: ${JSON.stringify({shelfCard,homeDock})}`)}
     const dockLabels=await page.locator('.floating-dock button b').allTextContents()
-    assert.deepEqual(dockLabels,['电视直播','影视点播','家庭云港','短剧','YouTube','KTV'],'Primary Dock must expose the six approved destinations')
-    assert.equal(await page.locator('#floating-dock button').count(),6,'Home Dock must contain exactly six destinations')
+    assert.deepEqual(dockLabels,['电视直播','影视点播','戏曲','YouTube','KTV'],'Primary Dock must expose the five approved destinations')
+    assert.equal(await page.locator('#floating-dock button').count(),5,'Home Dock must contain exactly five destinations')
+    assert.equal(await page.locator('.floating-dock [data-home-page="云盘"]').count(),0,'Cloud storage must not be a Dock destination')
+    assert.equal(await page.locator('[data-catalog-subcategory="电影解说"]').count(),1,'Film explainers must be a VOD subcategory')
     await page.screenshot({ path: `${output}/${viewport.name}-home.png`, fullPage: true })
     await page.locator('#home-settings').click()
     assert.ok(await page.locator('#more-view').isVisible(), 'Settings icon must open the settings hub')
+    assert.equal(await page.locator('#more-view h2').innerText(),'设置','Top-right settings entry must be named 设置')
+    assert.equal(await page.locator('#more-view .settings-hub-title').filter({hasText:'我的资源'}).count(),1,'Settings must contain a 我的资源 section')
+    assert.equal(await page.locator('#more-view [data-home-page="云盘"]').count(),1,'Cloud must be a direct child of Settings → 我的资源')
+    await page.locator('.floating-dock [data-home-page="戏曲"]').click()
+    assert.equal(await page.locator('#opera-view').count(),0,'No placeholder opera page may be created before verified sources exist')
+    assert.ok((await page.locator('.app-status-toast').innerText()).includes('秦腔、蒲剧'),'Opera Dock must explain the verified-resource gate without fake content')
     const lanSourceSlot=page.locator('#lan-live-source-reservation')
     assert.ok(await lanSourceSlot.isVisible(), 'Settings must expose the reserved LAN NAS live-source slot')
     assert.equal(await lanSourceSlot.getAttribute('data-enabled'),'false','LAN NAS live-source config must remain disabled by default')
@@ -87,13 +95,13 @@ try {
     await page.reload({waitUntil:'domcontentloaded'})
     await page.waitForTimeout(300)
     for (const target of pages.slice(1)) {
-      if(target.name==='shortdrama'){
+      if(target.name==='cloud'){
+        await page.locator('#home-settings').evaluate(el=>el.click())
+        await page.locator('#more-view [data-home-page="云盘"]').evaluate(el=>el.click())
+      }
+      else if(target.name==='shortdrama'){
         await page.locator('.floating-dock [data-home-page="影视点播"]').evaluate(el=>el.click())
         await page.locator('[data-catalog-subcategory="短剧"]').click()
-      }
-      else if(target.name==='youtube'||target.name==='ktv'){
-        await page.locator('#home-settings').evaluate(el=>el.click())
-        await page.locator(`[data-extension-page="${target.nav}"]`).evaluate(el=>el.click())
       }
       else await page.locator(`.floating-dock [data-home-page="${target.nav}"]`).evaluate(el=>el.click())
       await page.waitForTimeout(350)
@@ -104,13 +112,24 @@ try {
       assert.deepEqual(visibleHidden,[],'Elements carrying the hidden attribute must not remain visible')
       if (target.name === 'live') {
         await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
+        await page.locator('html').evaluate(el=>el.classList.remove('player-chrome-hidden'))
+        await page.locator('#playback-settings-button').evaluate(el=>el.click())
+        assert.ok(await page.locator('#playback-settings-panel').isVisible(),'Playback settings panel must open from the player')
+        assert.deepEqual(await page.locator('#playback-aspect-mode option').allTextContents(),['原始比例','适应屏幕','铺满屏幕','拉伸画面'],'All four aspect-ratio modes must be available')
+        assert.equal(await page.locator('#playback-decoder-mode').inputValue(),'auto','Browser decoder mode must remain automatic')
+        assert.equal(await page.locator('#playback-decoder-mode option[value="hardware"]').isDisabled(),true,'Browser UI must not falsely claim hardware decoder control')
+        await page.locator('#playback-aspect-mode').selectOption('fill')
+        assert.equal(await page.locator('#video').getAttribute('data-aspect-ratio'),'fill','Aspect ratio selection must apply to the active video element')
+        await page.locator('#playback-aspect-mode').press('Escape')
+        assert.equal(await page.locator('#playback-settings-panel').isVisible(),false,'Escape / remote Back must close playback settings')
+
         assert.equal(await page.locator('#live-dock-channel').innerText(),'CCTV-1','Remembered live channel should auto-resume')
         assert.equal(await page.locator('#live-guide').isVisible(),false,'Auto-start must settle into immersive playback with the guide tucked away')
         const playerBox=await page.locator('#player-overlay .player-window').boundingBox()
         assert.ok(playerBox&&playerBox.width>=viewport.width-1&&playerBox.height>=viewport.height-1,'Live player must cover the full viewport')
         if(await page.locator('#live-guide').isVisible()){
           await page.locator('#choose-other-channel').click()
-          await page.locator('#live-guide').waitFor({state:'hidden',timeout:2000})
+          await page.locator('#live-guide').waitFor({state:'hidden',timeout:2000});assert.equal(await page.locator('#live-hotzone').evaluate(el=>el.tabIndex),0,'Collapsed card must restore the hotzone tab stop')
         }
         await page.mouse.move(0,Math.floor(viewport.height/2))
         await page.waitForTimeout(120)
@@ -119,12 +138,11 @@ try {
         await page.mouse.move(viewport.width-12,viewport.height-12)
         await page.waitForTimeout(120)
         const dockState=await page.locator('#live-playback-dock').evaluate(el=>({hidden:el.hidden,parent:el.parentElement.id,zIndex:getComputedStyle(el).zIndex,display:getComputedStyle(el).display,opacity:getComputedStyle(el).opacity,rect:(()=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height}})()}))
-        const panelStyle=await page.locator('#live-guide').evaluate(el=>({radius:getComputedStyle(el).borderTopLeftRadius,border:getComputedStyle(el).borderTopWidth,width:el.getBoundingClientRect().width}));const expectedPanelRadius=viewport.width<=760?'20px':'24px';const panelWidthFits=viewport.width>=900?panelStyle.width>=360&&panelStyle.width<=400:panelStyle.width<=viewport.width*.94;assert.ok(panelStyle.radius===expectedPanelRadius&&panelStyle.border!=='0px'&&panelWidthFits,'Rectangular live panel must have clean rounded edges and responsive width: '+JSON.stringify({panelStyle,viewport}))
+        const panelStyle=await page.locator('#live-guide').evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el),svg=el.querySelector('.vela-live-card-bg');return {x:r.x,y:r.y,width:r.width,height:r.height,overflow:s.overflow,border:s.borderTopWidth,background:s.backgroundColor,svgOverflow:svg?getComputedStyle(svg).overflow:'missing',viewBox:svg?.getAttribute('viewBox')}});assert.equal(panelStyle.width,viewport.width<=430?viewport.width*.94:396,'Live card width must follow the 396px desktop contract and compact mobile fit: '+JSON.stringify(panelStyle));assert.equal(panelStyle.height,viewport.width<=430?panelStyle.height:460,'Desktop live card height must be 460px');assert.equal(panelStyle.overflow,'visible','Outer live card must not clip the crescent bloom');assert.equal(panelStyle.svgOverflow,'visible','SVG overflow must remain visible');assert.equal(panelStyle.viewBox,'0 0 396 460','Live card SVG must use the 396x460 viewBox');assert.equal(panelStyle.border,'0px','The clean live card must not retain a rectangular outer border')
         assert.deepEqual((await page.locator('#group-list .group-button').allTextContents()).map(value=>value.replace(/\s+\d+$/,'').trim()),['央视频道','卫视频道','国际频道','体育频道','赛事直播'],'The TV live drawer must show all five approved categories')
         assert.equal(await page.locator('.live-guide-brand img').count(),0,'The live drawer must not repeat the VELA wordmark beside the channel list')
         assert.equal(await page.locator('#live-updated').evaluate(el=>getComputedStyle(el).display),'none','The TV live guide must hide update metadata')
-        const livePanel=await page.locator('#live-guide').boundingBox(),liveSide=await page.locator('#live-sidebar').boundingBox()
-        if(viewport.width>=900){console.log('TV_CONTENT_FIT_GUIDE_GEOMETRY '+JSON.stringify({viewport,panel:livePanel,sidebar:liveSide}));assert.ok(livePanel&&livePanel.width>=360&&livePanel.width<=400&&liveSide&&liveSide.width>=120,'Desktop live guide must stay compact and keep a readable category rail')}
+        const livePanel=await page.locator('#live-guide').boundingBox(),liveSide=await page.locator('#live-sidebar').boundingBox(),liveHeader=await page.locator('.vela-live-card-header').boundingBox(),liveCols=await page.locator('.vela-live-card-cols').evaluate(el=>getComputedStyle(el).gridTemplateColumns);if(viewport.width>=900){assert.ok(livePanel&&livePanel.x===40&&livePanel.y===320&&livePanel.width===396&&livePanel.height===460,'Desktop V2 live card geometry must be x40/y320/396x460: '+JSON.stringify({livePanel,viewport}));assert.ok(liveSide&&liveSide.width===148&&liveHeader&&liveHeader.height===44&&liveCols.replace(/\\s+/g,' ').trim()==='148px 248px','V2 live card must retain 148px/248px columns and a 44px title bar: '+JSON.stringify({liveSide,liveHeader,liveCols}))}
         assert.equal(await page.locator('.channel-card .route-count').count(),0,'TV channel cards must not expose engineering source-count badges')
         await page.waitForFunction(()=>{const names=[...document.querySelectorAll('#channel-grid .channel-card .channel-play b')].map(el=>el.textContent.trim());return names.length>=17&&names.includes('CCTV-5')&&names.includes('CCTV-5+')&&names.includes('CCTV-17')&&names.filter(name=>/^CCTV-1$/i.test(name)).length===1},null,{timeout:12000})
         await page.waitForFunction(()=>['CCTV-1','CCTV-2','CCTV-3','CCTV-4','CCTV-5','CCTV-5+'].every(name=>{const row=[...document.querySelectorAll('#channel-grid .channel-card')].find(card=>card.querySelector('.channel-play b')?.textContent.trim()===name);const img=row?.querySelector('.channel-logo img');return !!img&&img.complete&&img.naturalWidth>0&&row.querySelector('.channel-logo')?.classList.contains('has-logo')}),null,{timeout:15000})
@@ -134,7 +152,7 @@ try {
         const gridStyle=await page.locator('#channel-grid').evaluate(el=>{const s=getComputedStyle(el),cards=[...el.querySelectorAll('.channel-card')],names=cards.map(card=>card.querySelector('.channel-play b')?.textContent.trim()||''),bounds=el.getBoundingClientRect(),visibleRows=cards.filter(card=>{const r=card.getBoundingClientRect();return r.top>=bounds.top-1&&r.bottom<=bounds.bottom+1}).length;return {columns:s.gridTemplateColumns.split(' ').length,clientHeight:el.clientHeight,scrollHeight:el.scrollHeight,rowCount:cards.length,visibleRows,firstSix:names.slice(0,6),cctv1Count:names.filter(name=>/^CCTV-1$/i.test(name)).length,cctv17Present:names.includes('CCTV-17'),includesCctv3:names.includes('CCTV-3'),includesCctv5:names.includes('CCTV-5'),includesCctv5Plus:names.includes('CCTV-5+'),overflow:s.overflowY,scrollbar:s.scrollbarWidth}})
         assert.ok(gridStyle.columns===1&&gridStyle.rowCount>=17&&gridStyle.visibleRows>=5&&JSON.stringify(gridStyle.firstSix)===JSON.stringify(['CCTV-1','CCTV-2','CCTV-3','CCTV-4','CCTV-5','CCTV-5+']),'Real feed must preserve a single column, five or six visible rows, and the CCTV-1 through CCTV-5+ sequence: '+JSON.stringify(gridStyle))
         const rowGeometry=await page.locator('#channel-grid .channel-card').first().evaluate(el=>({card:el.getBoundingClientRect().width,button:el.querySelector('.channel-play').getBoundingClientRect().width,label:el.querySelector('.channel-play b').getBoundingClientRect().width,logo:el.querySelector('.channel-logo').getBoundingClientRect().width}))
-        assert.ok(rowGeometry.card<=220&&rowGeometry.button<=200&&rowGeometry.label>50,'Channel rows must fit closely around the station logo and channel name, without a blank trailing slab: '+JSON.stringify({rowGeometry,livePanel}))
+        assert.ok(rowGeometry.card<=224&&rowGeometry.button<=200&&rowGeometry.label>50,'V2 channel rows must fit the 248px channel rail without a blank trailing slab: '+JSON.stringify({rowGeometry,livePanel}))
         const bottomRowState=await page.locator('#channel-grid').evaluate(el=>{const r=el.getBoundingClientRect(),rows=[...el.querySelectorAll('.channel-card')].map(card=>card.getBoundingClientRect()).filter(card=>card.top<r.bottom&&card.bottom>r.top);const last=rows.at(-1);return {lastRowFullyVisible:!!last&&last.bottom<=r.bottom+1,scrollable:el.scrollHeight>el.clientHeight,hiddenScrollbar:getComputedStyle(el).scrollbarWidth==='none'}})
         assert.ok(bottomRowState.lastRowFullyVisible&&bottomRowState.scrollable&&bottomRowState.hiddenScrollbar,'Channel list must end on a complete row and continue scrolling internally without a visible scrollbar: '+JSON.stringify(bottomRowState))
         assert.equal(await page.locator('.live-guide-edge').count(),0,'The live guide must not leave a decorative edge that can protrude into fullscreen playback')
@@ -142,9 +160,9 @@ try {
         assert.equal(dockStyle.border,'1px','The floating playback Dock must use the shared light outline')
         assert.ok(dockStyle.font.includes('Noto Sans SC')&&dockStyle.font.includes('Microsoft YaHei UI'),'The playback dock must share the approved font stack')
         const channelNameStyle=await page.locator('.channel-play b').first().evaluate(el=>({writingMode:getComputedStyle(el).writingMode,whiteSpace:getComputedStyle(el).whiteSpace,overflow:getComputedStyle(el).overflow,textOverflow:getComputedStyle(el).textOverflow,scrollWidth:el.scrollWidth,clientWidth:el.clientWidth,maxWidth:el.getBoundingClientRect().width}))
-        assert.ok(channelNameStyle.writingMode==='horizontal-tb'&&channelNameStyle.whiteSpace==='nowrap'&&channelNameStyle.overflow==='visible'&&channelNameStyle.textOverflow==='clip'&&channelNameStyle.scrollWidth<=channelNameStyle.clientWidth+1&&channelNameStyle.maxWidth>50,'TV channel names must wrap naturally without clipping or ellipsis: '+JSON.stringify(channelNameStyle))
+        assert.ok(channelNameStyle.writingMode==='horizontal-tb'&&channelNameStyle.whiteSpace==='nowrap'&&channelNameStyle.overflow==='hidden'&&channelNameStyle.textOverflow==='ellipsis'&&channelNameStyle.maxWidth>50,'V2 channel names must stay on one line with ellipsis and no overflow: '+JSON.stringify(channelNameStyle))
         const logoStyle=await page.locator('.channel-logo img').first().evaluate(el=>({fit:getComputedStyle(el).objectFit,width:el.getBoundingClientRect().width,height:el.getBoundingClientRect().height}));assert.ok(logoStyle.fit==='contain'&&logoStyle.width>0&&logoStyle.height>0,'Channel logos must remain fully visible without stretching')
-        const guideSurface=await page.locator('#live-guide').evaluate(el=>({backgroundImage:getComputedStyle(el).backgroundImage,blur:getComputedStyle(el).backdropFilter,radius:getComputedStyle(el).borderTopLeftRadius}));assert.ok(guideSurface.backgroundImage.includes('250, 253, 252')&&guideSurface.blur.includes('blur')&&guideSurface.radius===expectedPanelRadius,'The live guide must use a light frosted rectangular surface')
+        const guideSurface=await page.locator('#live-guide').evaluate(el=>{const body=el.querySelector('.vela-live-card-body'),row=el.querySelector('.vela-live-channel-row'),logo=el.querySelector('.channel-logo'),active=el.querySelector('.vela-live-cat-active');return {background:getComputedStyle(el).backgroundColor,blur:getComputedStyle(body).backdropFilter,radius:getComputedStyle(el).borderTopLeftRadius,bodyClip:getComputedStyle(body).clipPath,rowRadius:row?getComputedStyle(row).borderTopLeftRadius:'missing',logoPadding:logo?getComputedStyle(logo).padding:'missing',hintCount:el.querySelectorAll('.live-guide-hint').length,favoriteCount:el.querySelectorAll('.favorite-toggle').length,activeBackground:active?getComputedStyle(active).backgroundImage:'missing',activeShadow:active?getComputedStyle(active).boxShadow:'missing'}});assert.ok(guideSurface.background==='rgba(0, 0, 0, 0)'&&guideSurface.radius==='0px'&&guideSurface.bodyClip.includes('velaCrescentClip'),'V2 must use transparent outer shell and clip only the card body to the crescent silhouette: '+JSON.stringify(guideSurface));assert.equal(guideSurface.blur,'blur(16px) saturate(1.12)');assert.equal(guideSurface.rowRadius,'14px');assert.equal(guideSurface.logoPadding,'4px');assert.equal(guideSurface.hintCount,0);assert.equal(guideSurface.favoriteCount,0);assert.ok(guideSurface.activeBackground.includes('linear-gradient')&&guideSurface.activeShadow.includes('inset 0px 1px'),'The active category must use the warm glass gradient and inset highlight: '+JSON.stringify(guideSurface))
         const routeBeforeMenu=await page.evaluate(()=>window.__velaPlaybackDebug?.url||'')
         await page.locator('#route-summary').click()
         assert.equal(await page.evaluate(()=>window.__velaPlaybackDebug?.url||''),routeBeforeMenu,'Opening the route menu must not interrupt or reload the current stream')
@@ -203,7 +221,8 @@ try {
         await page.locator('#floating-dock').waitFor({state:'visible',timeout:2000})
         await page.locator('.floating-dock [data-home-page="影视点播"]').evaluate(el=>el.click())
         await assertPlayerExited('Switching to VOD')
-        await page.locator('.floating-dock [data-home-page="家庭云港"]').evaluate(el=>el.click())
+        await page.locator('#home-settings').evaluate(el=>el.click())
+        await page.locator('#more-view [data-home-page="云盘"]').evaluate(el=>el.click())
         await assertPlayerExited('Switching to cloud')
         await page.locator('.floating-dock [data-home-page="电视直播"]').evaluate(el=>el.click())
         await page.locator('#player-overlay').waitFor({state:'visible',timeout:8000})
@@ -223,14 +242,17 @@ try {
         const browseDockState=await page.locator('#floating-dock').evaluate(el=>({hidden:el.hidden,display:getComputedStyle(el).display,visibility:getComputedStyle(el).visibility,opacity:getComputedStyle(el).opacity,htmlClasses:[...document.documentElement.classList],parentId:el.parentElement?.id,parentDisplay:getComputedStyle(el.parentElement).display}))
         assert.ok(browseDock&&await page.locator('#floating-dock').isVisible()&&browseDock.width<=Math.min(600,viewport.width-16),`The compact primary Dock must stay visible while browsing live channels: ${JSON.stringify({browseDock,visible:await page.locator('#floating-dock').isVisible(),browseDockState,viewport})}`)
         const browseGuide=await page.locator('#live-guide').boundingBox()
-        if(viewport.width>=900)assert.ok(browseGuide&&Math.abs(browseDock.x-browseGuide.x)<=3&&Math.abs(browseDock.width-browseGuide.width)<=8,'Six-item primary Dock must align to the same left edge and width as the live guide: '+JSON.stringify({guide:browseGuide,dock:browseDock}))
+        if(viewport.width>=900)assert.ok(browseGuide&&browseGuide.width===396&&browseGuide.height===460,'Live browsing guide must preserve the fixed V2 card geometry independently of the navigation Dock: '+JSON.stringify({guide:browseGuide,dock:browseDock}))
         const browseDockOverflow=await page.locator('#floating-dock').evaluate(el=>el.scrollWidth>el.clientWidth)
         assert.equal(browseDockOverflow,false,'The live browsing Dock must not scroll horizontally')
+        await page.locator('#live-hotzone').click({force:true});assert.equal(await page.locator('#live-hotzone').evaluate(el=>el.tabIndex),-1,'Expanded card must remove left hotzone from remote focus order');await page.locator('#channel-grid .channel-play').first().focus();assert.equal(await page.locator('#live-guide').isVisible(),true,'Focusing a channel must not close the expanded card');assert.equal(await page.evaluate(()=>document.activeElement?.closest('.vela-live-channel-row')?.matches(':focus-within')),true,'Remote focus must remain inside a channel row')
+        await page.locator('#live-guide').waitFor({state:'visible',timeout:2000})
+        if(viewport.width===1920&&viewport.height===1080)await page.screenshot({path:`${output}/1920x1080-live-card-v2-clean.png`,fullPage:true})
         await page.screenshot({path:`${output}/${viewport.name}-live-browse.png`,fullPage:true})
       }
       if (target.name === 'shortdrama') {
         await page.locator('#catalog-view').waitFor({state:'visible',timeout:5000})
-        assert.equal(await page.locator('#catalog-title').innerText(),'短剧','Short-drama Dock entry must open the short-drama catalog')
+        assert.equal(await page.locator('#catalog-title').innerText(),'短剧','Short drama VOD subcategory must open the short-drama catalog')
         await page.screenshot({path:`${output}/${viewport.name}-shortdrama.png`,fullPage:true})
       }
       if (target.name === 'youtube') {
