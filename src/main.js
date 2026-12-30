@@ -1,6 +1,7 @@
 import './style.css'
 import './styles/design-system.css'
 import './styles/obsidian-cinema.css'
+import { validateOperaCatalog, isOperaPlayable, getOperaStageStatus } from './opera-catalog-contract.mjs'
 import { ASPECT_RATIO_MODES, ASPECT_RATIO_ORDER, normalizeAspectRatioMode, applyBrowserAspectRatio } from './playback-presentation.js'
 import { attachActivityListeners } from './input-events.js'
 import { RoutePreferenceStore, networkBucket, classifyAdEvidence, classifySourceHealth, routeSafetyPenalty, createRouteRecovery } from './playback-policy.js'
@@ -87,7 +88,13 @@ app.innerHTML = `
 <div class="vela-live-card-body">
 <header class="vela-live-card-header live-guide-head"><span class="vela-live-brand">VELA</span><span class="vela-live-sep"> | </span><span class="vela-live-title">电视直播</span><span id="live-updated" hidden></span><span id="group-title" hidden></span><span id="channel-count" hidden></span><button id="refresh-live" class="glass-tool" aria-label="刷新频道">↻</button></header>
 <div class="vela-live-card-cols"><nav class="vela-live-cat-col" id="live-sidebar"><div id="group-list"></div></nav><ul class="vela-live-channel-list" id="channel-grid"><li class="channel-empty-state">正在读取直播列表…</li></ul></div></div></aside></section>
-<section class="section" id="catalog-view" hidden><div class="catalog-page-heading"><h2 id="catalog-title" class="subpage-title"></h2><nav class="catalog-subnav" aria-label="点播分类"><button type="button" data-catalog-subcategory="精选">精选</button><button type="button" data-catalog-subcategory="电影">电影</button><button type="button" data-catalog-subcategory="电视剧">电视剧</button><button type="button" data-catalog-subcategory="综艺">综艺</button><button type="button" data-catalog-subcategory="动漫">动漫</button><button type="button" data-catalog-subcategory="短剧">短剧</button><button type="button" data-catalog-subcategory="电影解说">电影解说</button></nav></div><div id="catalog-content"></div></section><section class="section subpage-view" id="youtube-view" hidden><h2 class="subpage-title">YouTube</h2><p class="catalog-status">仅检索公开公开视频。无需登录个人账号；不读取 Cookie、Session 或私人凭据。</p><nav class="youtube-category-tabs" aria-label="YouTube 内容分类"><button type="button" data-youtube-category="热门精选">热门精选</button><button type="button" data-youtube-category="经典影视">经典影视</button><button type="button" data-youtube-category="纪录片">纪录片</button><button type="button" data-youtube-category="音乐现场">音乐现场</button></nav><div class="youtube-search"><input id="youtube-keyword" placeholder="搜索公开频道或视频关键词" aria-label="YouTube 搜索关键词"><button id="youtube-search-button" type="button">搜索公开内容</button></div><p id="youtube-status" class="catalog-status" role="status">正在读取公开精选目录；无需登录 YouTube 账号。</p><div id="youtube-results" class="youtube-results"></div><button type="button" id="youtube-load-more" hidden>加载更多</button><section id="youtube-player-panel" class="youtube-player-panel" hidden aria-label="YouTube 官方播放器"><div class="youtube-player-heading"><b id="youtube-playing-title">正在使用 YouTube 官方播放器</b><button type="button" id="youtube-player-close">关闭播放器</button></div><div class="youtube-iframe-wrap"><iframe id="youtube-official-player" title="YouTube 官方播放器" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="youtube-player-note">画质与 CC 字幕由 YouTube 官方播放器提供；如嵌入播放受限，可直接打开官方播放页。</p><a id="youtube-open-official" target="_blank" rel="noopener noreferrer">打开 YouTube 官方播放页 ↗</a></section><button type="button" id="youtube-official-fallback">打开 YouTube 官方搜索</button></section><section class="section subpage-view" id="cloud-view" hidden><h2 class="subpage-title">云盘</h2><p class="catalog-status">连接你自己的家庭 NAS、OpenList 或 WebDAV。凭据仅用于当前连接，不会写入出厂源文件。</p><div class="cloud-layout"><aside class="cloud-categories"><a href="#cloud-api-panel">家庭 NAS / OpenList</a><a href="#cloud-webdav-panel">WebDAV</a><a href="#cloud-share-url">分享链接</a></aside><div class="cloud-content"><div class="cloud-api-panel" id="cloud-api-panel"><h3>家庭 NAS / OpenList</h3><div class="cloud-connect"><input id="cloud-api-url" type="url" placeholder="https://你的 OpenList 地址" aria-label="OpenList API 地址" autocomplete="off"><input id="cloud-api-token" type="password" placeholder="OpenList API Token（仅本次会话）" aria-label="OpenList API Token" autocomplete="off"><input id="cloud-mount-path" placeholder="填写你自己的挂载路径，例如 /Movies" aria-label="OpenList 存储挂载路径" autocomplete="off"><button id="cloud-api-connect">连接 OpenList</button></div><p id="cloud-api-status" class="catalog-status">连接后可浏览对应挂载目录；缓存清理仅在取得真实容量数据后启用。</p><button id="cloud-webdav-toggle" type="button" aria-expanded="false">高级连接方式：WebDAV</button><div class="cloud-connect"><input id="cloud-share-url" placeholder="粘贴网盘分享链接或直链" aria-label="网盘分享链接"><button id="cloud-transfer">识别网盘链接</button></div><div id="cloud-api-list" class="cloud-list"></div></div><div class="cloud-webdav-panel" id="cloud-webdav-panel"><h3>WebDAV 兼容入口</h3><div class="cloud-connect"><input id="cloud-url" type="url" placeholder="https://你的 NAS 或 WebDAV 地址/dav" aria-label="WebDAV 地址" autocomplete="off"><input id="cloud-user" placeholder="用户名（仅本次连接）" aria-label="WebDAV 用户名" autocomplete="off"><input id="cloud-password" type="password" placeholder="密码（仅本次连接）" aria-label="WebDAV 密码" autocomplete="off"><button id="cloud-connect-button">连接 WebDAV</button><label class="cloud-remember"><input id="cloud-remember-credentials" type="checkbox">记住 NAS 凭据（Windows 当前用户 DPAPI 加密）</label><button id="cloud-clear-credentials" type="button">清除授权</button></div><p id="cloud-status" class="catalog-status">可使用现有 WebDAV 目录浏览。</p><div id="cloud-list" class="cloud-list"></div></div></div></div></section><section class="section subpage-view" id="ktv-view" hidden><h2 class="subpage-title">KTV</h2><p class="catalog-status">KTV 曲库、点歌队列与同步歌词正在独立接入。当前版本不会展示虚构曲库或假装已连接麦克风。</p></section><section class="section subpage-view" id="more-view" hidden><h2 class="subpage-title">设置</h2><p class="catalog-status">尚未闭环的功能收纳于此，不占用主导航位置。</p><h3 class="settings-hub-title">播放设置</h3><div class="settings-panel"><label>默认线路策略<select id="default-route-mode"><option value="auto">自动优选与故障顺延</option><option value="manual">手动选择线路</option></select></label><label>默认画面比例<select id="default-fit-mode"><option value="original">原始比例</option><option value="fit">适应屏幕</option><option value="fill">铺满屏幕</option><option value="stretch">拉伸画面</option></select></label><label>浏览器解码方式<select id="default-decoder-mode"><option value="auto">自动（浏览器管理）</option><option value="hardware" disabled>硬件解码（不可强制指定）</option><option value="software" disabled>软件解码（不可强制指定）</option></select></label><p>设置保存在本机；浏览器解码器由设备系统管理，原生 Android TV 提供独立解码方式选择。</p></div><h3 class="settings-hub-title">来源管理</h3><div class="extension-grid"><button type="button" id="source-settings"><span>⚙</span><b>直播源与线路</b><small>自定义直播源、默认地址与恢复出厂线路</small></button><button type="button" data-home-page="影视点播"><span>▧</span><b>影视源管理</b><small>导入、扫码、启停来源与分类检索</small></button></div><article class="lan-live-source-slot" id="lan-live-source-reservation" data-enabled="${lanLiveSourceConfig.enabled}" data-source-count="${lanLiveSourceConfig.sources.length}" data-config-key="${LAN_LIVE_SOURCE_CONFIG_KEY}"><div class="lan-live-source-slot-head"><span class="lan-live-source-mark">NAS</span><span class="lan-live-source-status">预留位 · 空配置</span></div><h4>局域网 NAS 自定义直播源</h4><p>为后续从家庭局域网 NAS 读取自定义 M3U 预留独立入口。当前尚未启用，不会扫描设备、连接 NAS 或读取播放列表。</p><small>默认配置：关闭 · 0 条源。未来配置只保存在当前设备，不写入公共源文件或 VELA Worker。</small></article><h3 class="settings-hub-title">我的资源</h3><div class="extension-grid"><button type="button" data-home-page="云盘"><span>▥</span><b>云盘</b><small>浏览和播放自己的 NAS / OpenList / WebDAV 内容</small></button></div></section>
+<section class="section" id="catalog-view" hidden><div class="catalog-page-heading"><h2 id="catalog-title" class="subpage-title"></h2><nav class="catalog-subnav" aria-label="点播分类"><button type="button" data-catalog-subcategory="精选">精选</button><button type="button" data-catalog-subcategory="电影">电影</button><button type="button" data-catalog-subcategory="电视剧">电视剧</button><button type="button" data-catalog-subcategory="综艺">综艺</button><button type="button" data-catalog-subcategory="动漫">动漫</button><button type="button" data-catalog-subcategory="短剧">短剧</button><button type="button" data-catalog-subcategory="电影解说">电影解说</button></nav></div><div id="catalog-content"></div></section><section class="section subpage-view opera-view" id="opera-view" hidden>
+<header class="opera-page-heading"><p class="opera-eyebrow">VELA · CHINESE OPERA COLLECTION</p><h1>国粹戏台</h1><p>先核实内容与授权，再呈现真实可播放资源。</p></header>
+<div id="opera-cards" class="opera-cards" aria-live="polite"><p class="opera-loading">正在读取戏曲验证目录…</p></div>
+<footer class="opera-assist" aria-label="戏曲辅助入口"><button id="opera-youtube-search" type="button"><b>官方 YouTube 搜索</b><small>按当前选中的剧种打开官方搜索 · 不自动播放或下载</small></button><button id="opera-cloud-link" type="button"><b>从我的云盘播放</b><small>前往 设置 → 我的资源 → 云盘</small></button></footer>
+<div id="opera-youtube-fallback" class="opera-youtube-fallback" hidden><a id="opera-youtube-fallback-link" target="_blank" rel="noopener noreferrer">在浏览器中打开 YouTube 官方搜索</a><button id="opera-youtube-copy" type="button">复制搜索地址</button></div>
+<input id="opera-youtube-url" class="opera-copy-buffer" type="text" readonly tabindex="-1" aria-hidden="true">
+</section><section class="section subpage-view" id="youtube-view" hidden><h2 class="subpage-title">YouTube</h2><p class="catalog-status">仅检索公开公开视频。无需登录个人账号；不读取 Cookie、Session 或私人凭据。</p><nav class="youtube-category-tabs" aria-label="YouTube 内容分类"><button type="button" data-youtube-category="热门精选">热门精选</button><button type="button" data-youtube-category="经典影视">经典影视</button><button type="button" data-youtube-category="纪录片">纪录片</button><button type="button" data-youtube-category="音乐现场">音乐现场</button></nav><div class="youtube-search"><input id="youtube-keyword" placeholder="搜索公开频道或视频关键词" aria-label="YouTube 搜索关键词"><button id="youtube-search-button" type="button">搜索公开内容</button></div><p id="youtube-status" class="catalog-status" role="status">正在读取公开精选目录；无需登录 YouTube 账号。</p><div id="youtube-results" class="youtube-results"></div><button type="button" id="youtube-load-more" hidden>加载更多</button><section id="youtube-player-panel" class="youtube-player-panel" hidden aria-label="YouTube 官方播放器"><div class="youtube-player-heading"><b id="youtube-playing-title">正在使用 YouTube 官方播放器</b><button type="button" id="youtube-player-close">关闭播放器</button></div><div class="youtube-iframe-wrap"><iframe id="youtube-official-player" title="YouTube 官方播放器" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><p class="youtube-player-note">画质与 CC 字幕由 YouTube 官方播放器提供；如嵌入播放受限，可直接打开官方播放页。</p><a id="youtube-open-official" target="_blank" rel="noopener noreferrer">打开 YouTube 官方播放页 ↗</a></section><button type="button" id="youtube-official-fallback">打开 YouTube 官方搜索</button></section><section class="section subpage-view" id="cloud-view" hidden><h2 class="subpage-title">云盘</h2><p class="catalog-status">连接你自己的家庭 NAS、OpenList 或 WebDAV。凭据仅用于当前连接，不会写入出厂源文件。</p><div class="cloud-layout"><aside class="cloud-categories"><a href="#cloud-api-panel">家庭 NAS / OpenList</a><a href="#cloud-webdav-panel">WebDAV</a><a href="#cloud-share-url">分享链接</a></aside><div class="cloud-content"><div class="cloud-api-panel" id="cloud-api-panel"><h3>家庭 NAS / OpenList</h3><div class="cloud-connect"><input id="cloud-api-url" type="url" placeholder="https://你的 OpenList 地址" aria-label="OpenList API 地址" autocomplete="off"><input id="cloud-api-token" type="password" placeholder="OpenList API Token（仅本次会话）" aria-label="OpenList API Token" autocomplete="off"><input id="cloud-mount-path" placeholder="填写你自己的挂载路径，例如 /Movies" aria-label="OpenList 存储挂载路径" autocomplete="off"><button id="cloud-api-connect">连接 OpenList</button></div><p id="cloud-api-status" class="catalog-status">连接后可浏览对应挂载目录；缓存清理仅在取得真实容量数据后启用。</p><button id="cloud-webdav-toggle" type="button" aria-expanded="false">高级连接方式：WebDAV</button><div class="cloud-connect"><input id="cloud-share-url" placeholder="粘贴网盘分享链接或直链" aria-label="网盘分享链接"><button id="cloud-transfer">识别网盘链接</button></div><div id="cloud-api-list" class="cloud-list"></div></div><div class="cloud-webdav-panel" id="cloud-webdav-panel"><h3>WebDAV 兼容入口</h3><div class="cloud-connect"><input id="cloud-url" type="url" placeholder="https://你的 NAS 或 WebDAV 地址/dav" aria-label="WebDAV 地址" autocomplete="off"><input id="cloud-user" placeholder="用户名（仅本次连接）" aria-label="WebDAV 用户名" autocomplete="off"><input id="cloud-password" type="password" placeholder="密码（仅本次连接）" aria-label="WebDAV 密码" autocomplete="off"><button id="cloud-connect-button">连接 WebDAV</button><label class="cloud-remember"><input id="cloud-remember-credentials" type="checkbox">记住 NAS 凭据（Windows 当前用户 DPAPI 加密）</label><button id="cloud-clear-credentials" type="button">清除授权</button></div><p id="cloud-status" class="catalog-status">可使用现有 WebDAV 目录浏览。</p><div id="cloud-list" class="cloud-list"></div></div></div></div></section><section class="section subpage-view" id="ktv-view" hidden><h2 class="subpage-title">KTV</h2><p class="catalog-status">KTV 曲库、点歌队列与同步歌词正在独立接入。当前版本不会展示虚构曲库或假装已连接麦克风。</p></section><section class="section subpage-view" id="more-view" hidden><h2 class="subpage-title">设置</h2><p class="catalog-status">尚未闭环的功能收纳于此，不占用主导航位置。</p><h3 class="settings-hub-title">播放设置</h3><div class="settings-panel"><label>默认线路策略<select id="default-route-mode"><option value="auto">自动优选与故障顺延</option><option value="manual">手动选择线路</option></select></label><label>默认画面比例<select id="default-fit-mode"><option value="original">原始比例</option><option value="fit">适应屏幕</option><option value="fill">铺满屏幕</option><option value="stretch">拉伸画面</option></select></label><label>浏览器解码方式<select id="default-decoder-mode"><option value="auto">自动（浏览器管理）</option><option value="hardware" disabled>硬件解码（不可强制指定）</option><option value="software" disabled>软件解码（不可强制指定）</option></select></label><p>设置保存在本机；浏览器解码器由设备系统管理，原生 Android TV 提供独立解码方式选择。</p></div><h3 class="settings-hub-title">来源管理</h3><div class="extension-grid"><button type="button" id="source-settings"><span>⚙</span><b>直播源与线路</b><small>自定义直播源、默认地址与恢复出厂线路</small></button><button type="button" data-home-page="影视点播"><span>▧</span><b>影视源管理</b><small>导入、扫码、启停来源与分类检索</small></button></div><article class="lan-live-source-slot" id="lan-live-source-reservation" data-enabled="${lanLiveSourceConfig.enabled}" data-source-count="${lanLiveSourceConfig.sources.length}" data-config-key="${LAN_LIVE_SOURCE_CONFIG_KEY}"><div class="lan-live-source-slot-head"><span class="lan-live-source-mark">NAS</span><span class="lan-live-source-status">预留位 · 空配置</span></div><h4>局域网 NAS 自定义直播源</h4><p>为后续从家庭局域网 NAS 读取自定义 M3U 预留独立入口。当前尚未启用，不会扫描设备、连接 NAS 或读取播放列表。</p><small>默认配置：关闭 · 0 条源。未来配置只保存在当前设备，不写入公共源文件或 VELA Worker。</small></article><h3 class="settings-hub-title" id="settings-my-resources">我的资源</h3><div class="extension-grid"><button type="button" data-home-page="云盘"><span>▥</span><b>云盘</b><small>浏览和播放自己的 NAS / OpenList / WebDAV 内容</small></button></div></section>
 </main></div>
 <nav class="floating-dock" id="floating-dock" aria-label="VELA 主导航">
 <button data-home-page="电视直播"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="6" y="10" width="36" height="27" rx="4"/><path d="M17 42h14M24 37v5M16 4l8 6 8-6"/></svg><b>电视直播</b></button>
@@ -229,7 +236,6 @@ function syncHomeSearchPlaceholder(){const input=$('#search');if(!input)return;i
 $('#search').addEventListener('focus',()=>{$('#search').placeholder=''})
 $('#search').addEventListener('blur',syncHomeSearchPlaceholder)
 async function page(p){
- if(p==='戏曲'){showProductNotice('戏曲专区暂未开放：秦腔、蒲剧资源正在进行来源合法性、直连与连续播放验证，不展示空壳节目。');return}
  if(p==='体育赛事')p='电视直播'
  if(p==='影视点播')p='精选';if(p==='家庭云盘'||p==='本地与 NAS'||p==='家庭云港'||p==='云盘')p='我的网盘'
  if(p!==currentPage&&!$('#player-overlay').hidden)await close()
@@ -248,9 +254,10 @@ async function page(p){
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===navKey))
  $('#home-view').hidden=p!=='首页';$('#quick-view').hidden=p!=='首页'
  if(p==='首页')void loadHomeFeaturedShelf()
+ if(p==='戏曲')void loadOperaCatalog()
  const livePage=p==='电视直播'
  if(p==='电视直播')startLiveDock();else stopLiveDock()
- $('#live-view').hidden=!livePage;$('#catalog-view').hidden=!['影视直播','精选','电影','电视剧','综艺','动漫','短剧','电影解说'].includes(p);$('#youtube-view').hidden=p!=='YouTube';$('#cloud-view').hidden=p!=='我的网盘';$('#ktv-view').hidden=p!=='KTV';$('#more-view').hidden=!['设置','更多 / 扩展'].includes(p)
+ $('#live-view').hidden=!livePage;$('#catalog-view').hidden=!['影视直播','精选','电影','电视剧','综艺','动漫','短剧','电影解说'].includes(p);$('#opera-view').hidden=p!=='戏曲';$('#youtube-view').hidden=p!=='YouTube';$('#cloud-view').hidden=p!=='我的网盘';$('#ktv-view').hidden=p!=='KTV';$('#more-view').hidden=!['设置','更多 / 扩展'].includes(p)
  if(!$('#catalog-view').hidden){
   $('#catalog-title').textContent=p==='精选'?'影视点播':p
   if(!vodCatalogModulePromise)vodCatalogModulePromise=import('./vod-catalog.js')
@@ -274,6 +281,77 @@ async function page(p){
  
 
 }
+
+let operaCatalogCache=null
+let operaCatalogLoadPromise=null
+let selectedOperaGenre='秦腔'
+const operaStageNames=[['catalog','目录收录'],['detail','详情核验'],['direct','直连验证'],['playback','播放验证']]
+function operaStageText(status){return status==='passed'?'已通过':status==='in_progress'?'验证中':status==='failed'||status==='blocked'?'待重新核验':'待核验'}
+function renderOperaPendingCards(){
+ const root=$('#opera-cards')
+ root.innerHTML=['秦腔','蒲剧'].map(genre=>'<article class="opera-card"><button type="button" class="opera-card-select" data-opera-select="'+genre+'" aria-pressed="'+(selectedOperaGenre===genre)+'"><span class="opera-card-kicker">传统戏曲 · '+genre+'</span><b class="opera-card-title">'+genre+'</b><span class="opera-card-status">资源验证中</span><span class="opera-card-note">目录或验证数据暂不可用；不会展示未经核实的节目、海报或播放入口。</span></button><ol class="opera-stage-list">'+operaStageNames.map(([,label])=>'<li><span>'+label+'</span><small>待核验</small></li>').join('')+'</ol></article>').join('')
+}
+function renderOperaCatalog(catalog){
+ const root=$('#opera-cards')
+ const entries=['秦腔','蒲剧'].map(genre=>catalog.items.find(item=>item.genre===genre)).filter(Boolean)
+ if(entries.length!==2)throw new Error('戏曲目录缺少首批固定剧种记录')
+ root.innerHTML=entries.map(entry=>{
+  const playable=isOperaPlayable(entry)
+  const stages=operaStageNames.map(([key,label])=>({label,status:getOperaStageStatus(entry,key)}))
+  return '<article class="opera-card" data-opera-card="'+escapeHtml(entry.id)+'"><button type="button" class="opera-card-select" data-opera-select="'+escapeHtml(entry.genre)+'" aria-pressed="'+(selectedOperaGenre===entry.genre)+'"><span class="opera-card-kicker">传统戏曲 · '+escapeHtml(entry.genre)+'</span><b class="opera-card-title">'+escapeHtml(entry.title)+'</b><span class="opera-card-status">'+(playable?'已通过验证':'资源验证中')+'</span><span class="opera-card-note">'+(playable?'版权、内容与播放验证均在有效期内。':'仅展示真实验证状态；未达准入条件时不提供播放按钮。')+'</span></button><ol class="opera-stage-list">'+stages.map(stage=>'<li data-stage-status="'+stage.status+'"><span>'+stage.label+'</span><small>'+operaStageText(stage.status)+'</small></li>').join('')+'</ol>'+(playable?'<button type="button" class="opera-play" data-opera-play="'+escapeHtml(entry.id)+'">播放已验证资源</button>':'')+'</article>'
+ }).join('')
+ root.querySelectorAll('[data-opera-select]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.operaSelect===selectedOperaGenre)))
+}
+async function loadOperaCatalog(){
+ if(operaCatalogCache){renderOperaCatalog(operaCatalogCache);return}
+ if(operaCatalogLoadPromise){await operaCatalogLoadPromise;return}
+ operaCatalogLoadPromise=(async()=>{
+  try{
+   const response=await fetch('/sources/opera-catalog.json',{headers:{Accept:'application/json'},credentials:'omit',cache:'no-store'})
+   if(!response.ok)throw new Error('HTTP '+response.status)
+   const catalog=await response.json()
+   const issues=validateOperaCatalog(catalog)
+   if(issues.length)throw new Error(issues.join('; '))
+   operaCatalogCache=catalog
+   renderOperaCatalog(catalog)
+  }catch(error){
+   console.warn('[VELA] Opera catalog unavailable; keep the verified-resource gate closed.',error)
+   renderOperaPendingCards()
+  }finally{operaCatalogLoadPromise=null}
+ })()
+ await operaCatalogLoadPromise
+}
+function openOperaYouTubeSearch(){
+ const url='https://www.youtube.com/results?search_query='+encodeURIComponent(selectedOperaGenre)
+ const fallback=$('#opera-youtube-fallback')
+ $('#opera-youtube-url').value=url
+ $('#opera-youtube-fallback-link').href=url
+ const opened=window.open(url,'_blank','noopener,noreferrer')
+ fallback.hidden=!!opened
+ if(!opened)$('#opera-youtube-copy').focus({preventScroll:true})
+}
+$('#opera-youtube-search').addEventListener('click',openOperaYouTubeSearch)
+$('#opera-youtube-copy').addEventListener('click',async()=>{
+ const input=$('#opera-youtube-url'),status=$('#opera-youtube-fallback-link')
+ try{await navigator.clipboard.writeText(input.value);status.textContent='搜索地址已复制；可粘贴到浏览器打开。'}
+ catch{input.focus();input.select();const copied=document.execCommand('copy');status.textContent=copied?'搜索地址已复制；可粘贴到浏览器打开。':'请长按或选中下方地址复制。'}
+})
+$('#opera-cards').addEventListener('click',event=>{
+ const select=event.target.closest('[data-opera-select]')
+ if(select){selectedOperaGenre=select.dataset.operaSelect;$('#opera-cards').querySelectorAll('[data-opera-select]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.operaSelect===selectedOperaGenre)));return}
+ const play=event.target.closest('[data-opera-play]')
+ if(play&&operaCatalogCache){
+  const entry=operaCatalogCache.items.find(item=>item.id===play.dataset.operaPlay)
+  if(entry&&isOperaPlayable(entry))window.dispatchEvent(new CustomEvent('vela:play-vod',{detail:{url:entry.sourceUrl,title:entry.title,mode:'vod'}}))
+ }
+})
+$('#opera-cloud-link').addEventListener('click',async()=>{
+ await page('设置')
+ const heading=$('#settings-my-resources'),cloud=$('#more-view [data-home-page="云盘"]')
+ heading?.scrollIntoView({behavior:'smooth',block:'center'})
+ cloud?.focus({preventScroll:true})
+})
+
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.page)))
 document.querySelectorAll('[data-home-page]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.homePage)))
 document.querySelectorAll('[data-catalog-subcategory]').forEach(b=>b.addEventListener('click',()=>page(b.dataset.catalogSubcategory)))

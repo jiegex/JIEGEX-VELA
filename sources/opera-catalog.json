@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": null,
+  "items": [
+    {
+      "id": "opera-qinqiang",
+      "genre": "秦腔",
+      "title": "秦腔",
+      "provider": null,
+      "sourceUrl": null,
+      "rightsEvidence": {
+        "status": "missing",
+        "rightsHolder": null,
+        "licenseType": null,
+        "evidenceRef": null,
+        "territories": [],
+        "validFrom": null,
+        "validUntil": null,
+        "distributionScope": [],
+        "playbackScope": [],
+        "checkedAt": null
+      },
+      "validation": {
+        "catalog": {
+          "status": "not_tested",
+          "checkedAt": null,
+          "environment": {
+            "platform": null,
+            "playerEngine": null,
+            "deviceModel": null,
+            "osVersion": null,
+            "region": null,
+            "network": null,
+            "testEnvironment": null
+          },
+          "durationMs": null
+        },
+        "detail": {
+          "status": "not_tested",
+          "checkedAt": null,
+          "environment": {
+            "platform": null,
+            "playerEngine": null,
+            "deviceModel": null,
+            "osVersion": null,
+            "region": null,
+            "network": null,
+            "testEnvironment": null
+          },
+          "durationMs": null
+        },
+        "direct": {
+          "status": "not_tested",
+          "checkedAt": null,
+          "environment": {
+            "platform": null,
+            "playerEngine": null,
+            "deviceModel": null,
+            "osVersion": null,
+            "region": null,
+            "network": null,
+            "testEnvironment": null
+          },
+          "durationMs": null
+        },
+        "firstFrame": {
+          "status": "not_tested",
+          "checkedAt": null,
+          "environment": {
+            "platform": null,
+            "playerEngine": null,
+            "deviceModel": null,
+            "osVersion": null,
+            "region": null,
+            "network": null,
+            "testEnvironment": null
+          },
+          "durationMs": null
+        },
+        "sustainedPlayback": {
+          "status": "not_tested",
+          "checkedAt": null,
+          "environment": {
+            "platform": null,
+            "playerEngine": null,
+            "deviceModel": null,
+            "osVersion": null,
+            "region": null,
+            "network": null,
+            "testEnvironment": null
+          },
+          "durationMs": null
+        }
+      },
+      "expiresAt": null
+    },
+    {
+      "id": "opera-puju",
+      "genre": "蒲剧",
+      "title": "蒲剧",
+      "provider": null,
+      "sourceUrl": null,
+      "rightsEvidence": {
+        "status": "missing",
+        "rightsHolder": null,
+        "licenseType": null,
+        "evidenceRef": null,
+        "territories": [],
+        "validFrom": null,
+        "validUntil": null,
+        "distributionScope": [],
+        "playbackScope": [],
+        "checkedAt": null
+      },
+      "validation": {
+        "catalog": {
+          "status": "not_tested",
+          "checkedAt": null,
+          "environment": {
+            "platform": null,
+            "playerEngine": null,
+            "deviceModel": null,
+            "osVersion": null,
+            "region": null,
+            "network": null,
+            "testEnvironment": null
+          },
+          "durationMs": null
+        },
+        "detail": {
+          "status": "not_tested",
+          "checkedAt": null,
+          "environment": {
+            "platform": null,
+            "playerEngine": null,
+            "deviceModel": null,
+            "osVersion": null,
+            "region": null,
+            "network": null,
+            "testEnvironment": null
+          },
+          "durationMs": null
+        },
+        "direct": {
+          "status": "not_tested",
+          "checkedAt": null,
+          "environment": {
+            "platform": null,
+            "playerEngine": null,
+            "deviceModel": null,
+            "osVersion": null,
+            "region": null,
+            "network": null,
+            "testEnvironment": null
+          },
+          "durationMs": null
+        },
+        "firstFrame": {
+          "status": "not_tested",
+          "checkedAt": null,
+          "environment": {
+            "platform": null,
+            "playerEngine": null,
+            "deviceModel": null,
+            "osVersion": null,
+            "region": null,
+            "network": null,
+            "testEnvironment": null
+          },
+          "durationMs": null
+        },
+        "sustainedPlayback": {
+          "status": "not_tested",
+          "checkedAt": null,
+          "environment": {
+            "platform": null,
+            "playerEngine": null,
+            "deviceModel": null,
+            "osVersion": null,
+            "region": null,
+            "network": null,
+            "testEnvironment": null
+          },
+          "durationMs": null
+        }
+      },
+      "expiresAt": null
+    }
+  ]
+}

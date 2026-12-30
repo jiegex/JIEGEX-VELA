@@ -1,0 +1,77 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "VELA Opera Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "updatedAt", "items"],
+  "properties": {
+    "schemaVersion": { "const": 1 },
+    "updatedAt": { "type": ["string", "null"], "pattern": "^$|^\\d{4}-\\d{2}-\\d{2}T" },
+    "items": { "type": "array", "minItems": 2, "items": { "$ref": "#/definitions/operaEntry" } }
+  },
+  "definitions": {
+    "nullableText": { "type": ["string", "null"] },
+    "environment": {
+      "type": "object", "additionalProperties": false,
+      "required": ["platform", "playerEngine", "deviceModel", "osVersion", "region", "network", "testEnvironment"],
+      "properties": {
+        "platform": { "$ref": "#/definitions/nullableText" },
+        "playerEngine": { "$ref": "#/definitions/nullableText" },
+        "deviceModel": { "$ref": "#/definitions/nullableText" },
+        "osVersion": { "$ref": "#/definitions/nullableText" },
+        "region": { "$ref": "#/definitions/nullableText" },
+        "network": { "$ref": "#/definitions/nullableText" },
+        "testEnvironment": { "$ref": "#/definitions/nullableText" }
+      }
+    },
+    "stage": {
+      "type": "object", "additionalProperties": false,
+      "required": ["status", "checkedAt", "environment", "durationMs"],
+      "properties": {
+        "status": { "enum": ["not_tested", "in_progress", "passed", "failed", "blocked"] },
+        "checkedAt": { "$ref": "#/definitions/nullableText" },
+        "environment": { "$ref": "#/definitions/environment" },
+        "durationMs": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "operaEntry": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "genre", "title", "provider", "sourceUrl", "rightsEvidence", "validation", "expiresAt"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$" },
+        "genre": { "enum": ["秦腔", "蒲剧", "京剧", "豫剧", "越剧", "黄梅戏"] },
+        "title": { "type": "string", "minLength": 1 },
+        "provider": { "$ref": "#/definitions/nullableText" },
+        "sourceUrl": { "$ref": "#/definitions/nullableText" },
+        "expiresAt": { "$ref": "#/definitions/nullableText" },
+        "rightsEvidence": {
+          "type": "object", "additionalProperties": false,
+          "required": ["status", "rightsHolder", "licenseType", "evidenceRef", "territories", "validFrom", "validUntil", "distributionScope", "playbackScope", "checkedAt"],
+          "properties": {
+            "status": { "enum": ["missing", "pending", "verified", "rejected"] },
+            "rightsHolder": { "$ref": "#/definitions/nullableText" },
+            "licenseType": { "$ref": "#/definitions/nullableText" },
+            "evidenceRef": { "$ref": "#/definitions/nullableText" },
+            "territories": { "type": "array", "items": { "type": "string" } },
+            "validFrom": { "$ref": "#/definitions/nullableText" },
+            "validUntil": { "$ref": "#/definitions/nullableText" },
+            "distributionScope": { "type": "array", "items": { "type": "string" } },
+            "playbackScope": { "type": "array", "items": { "type": "string" } },
+            "checkedAt": { "$ref": "#/definitions/nullableText" }
+          }
+        },
+        "validation": {
+          "type": "object", "additionalProperties": false,
+          "required": ["catalog", "detail", "direct", "firstFrame", "sustainedPlayback"],
+          "properties": {
+            "catalog": { "$ref": "#/definitions/stage" },
+            "detail": { "$ref": "#/definitions/stage" },
+            "direct": { "$ref": "#/definitions/stage" },
+            "firstFrame": { "$ref": "#/definitions/stage" },
+            "sustainedPlayback": { "$ref": "#/definitions/stage" }
+          }
+        }
+      }
+    }
+  }
+}
