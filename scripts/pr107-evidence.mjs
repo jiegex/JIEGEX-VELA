@@ -50,9 +50,11 @@ try{
 
  await page.waitForFunction(()=>document.querySelector('#home-view')?.classList.contains('has-posters')||document.querySelector('#home-view')?.classList.contains('no-posters'),{timeout:15000})
  const heroAudit=await page.locator('#home-view').evaluate(root=>{
-  const gallery=root.querySelector('#home-featured'),cards=[...gallery.querySelectorAll('.home-feature-card')],brand=document.querySelector('.brand-signature'),logo=document.querySelector('.topbar .brand .brand-logo'),quick=root.querySelector('.home-live-quick'),discovery=root.querySelector('.home-discovery'),categories=[...root.querySelectorAll('[data-home-category]')],search=document.querySelector('#search'),dock=document.querySelector('#floating-dock')
+  const gallery=root.querySelector('#home-featured'),cards=[...gallery.querySelectorAll('.home-feature-card')],brandSelector='.brand-signature-lockup',brand=document.querySelector(brandSelector),logo=document.querySelector('.topbar .brand .brand-logo'),quick=root.querySelector('.home-live-quick'),discovery=root.querySelector('.home-discovery'),categories=[...root.querySelectorAll('[data-home-category]')],search=document.querySelector('#search'),dock=document.querySelector('#floating-dock')
+  if(!brand||brand.nodeType!==1)throw new Error('Expected DOM Element for selector "'+brandSelector+'"; found '+(brand?('nodeType='+brand.nodeType):'null'))
+  const brandStyle=getComputedStyle(brand)
   const r=gallery.getBoundingClientRect(),q=quick.getBoundingClientRect(),l=logo.getBoundingClientRect(),d=discovery.getBoundingClientRect(),dr=dock.getBoundingClientRect()
-  return{state:root.classList.contains('has-posters')?'has-posters':'no-posters',cards:cards.length,posterStates:[...gallery.querySelectorAll('.home-feature-art')].map(a=>a.dataset.posterState),fit:cards.map(c=>{const img=c.querySelector('img');return img?getComputedStyle(img).objectFit:'fallback'}),gallery:{x:r.x,y:r.y,width:r.width,height:r.height,cardWidths:cards.map(c=>c.getBoundingClientRect().width),cardHeights:cards.map(c=>c.getBoundingClientRect().height)},quick:{x:q.x,y:q.y,width:q.width,height:q.height,labels:[...quick.querySelectorAll('button')].map(b=>b.textContent.trim())},logo:{x:l.x,y:l.y,width:l.width},signatureDisplay:getComputedStyle(brand).display,signatureText:brand.textContent.trim(),signatureCount:document.querySelectorAll('.brand-signature,.home-brand-signature').length,sloganCount:root.querySelectorAll('.home-slogan').length,searchPlaceholder:search.placeholder,searchLabel:search.getAttribute('aria-label'),categories:categories.map(b=>b.dataset.homeCategory),discovery:{x:d.x,y:d.y,width:d.width},dock:{x:dr.x,y:dr.y,width:dr.width,height:dr.height,labels:[...dock.querySelectorAll('button b')].map(b=>b.textContent.trim())}}
+  return{state:root.classList.contains('has-posters')?'has-posters':'no-posters',cards:cards.length,posterStates:[...gallery.querySelectorAll('.home-feature-art')].map(a=>a.dataset.posterState),fit:cards.map(c=>{const img=c.querySelector('img');return img?getComputedStyle(img).objectFit:'fallback'}),gallery:{x:r.x,y:r.y,width:r.width,height:r.height,cardWidths:cards.map(c=>c.getBoundingClientRect().width),cardHeights:cards.map(c=>c.getBoundingClientRect().height)},quick:{x:q.x,y:q.y,width:q.width,height:q.height,labels:[...quick.querySelectorAll('button')].map(b=>b.textContent.trim())},logo:{x:l.x,y:l.y,width:l.width},signatureDisplay:brandStyle.display,signatureText:brand.textContent.replace(/\\s+/g,' ').trim(),signatureCount:document.querySelectorAll(brandSelector).length,sloganCount:root.querySelectorAll('.home-slogan').length,searchPlaceholder:search.placeholder,searchLabel:search.getAttribute('aria-label'),categories:categories.map(b=>b.dataset.homeCategory),discovery:{x:d.x,y:d.y,width:d.width},dock:{x:dr.x,y:dr.y,width:dr.width,height:dr.height,labels:[...dock.querySelectorAll('button b')].map(b=>b.textContent.trim())}}
  })
  assert.equal(heroAudit.cards,5,'Hero V2 requires exactly five poster cards: '+JSON.stringify(heroAudit))
  assert.ok(heroAudit.posterStates.every(state=>state==='loaded'||state==='fallback'),'Every poster must settle before screenshot: '+JSON.stringify(heroAudit))
@@ -69,8 +71,9 @@ try{
  assert.deepEqual(heroAudit.dock.labels,['电视直播','影视点播','戏曲','YouTube','KTV'])
  assert.ok(Math.abs(heroAudit.dock.x-550)<=2&&Math.abs(heroAudit.dock.y-958)<=2&&Math.abs(heroAudit.dock.width-820)<=2&&Math.abs(heroAudit.dock.height-90)<=2,'Dock must be fixed at 820x90 and y958: '+JSON.stringify(heroAudit))
  assert.ok(Math.abs(heroAudit.logo.x-64)<=2&&Math.abs(heroAudit.logo.y-24)<=2&&Math.abs(heroAudit.logo.width-112)<=2,'VELA wordmark position/width must match V2: '+JSON.stringify(heroAudit))
- assert.equal(heroAudit.signatureDisplay,'block','Crafted by JIEGEX signature must be visible on home')
- assert.equal(heroAudit.signatureCount,1,'Exactly one Crafted by JIEGEX signature must render')
+ assert.equal(heroAudit.signatureDisplay,'flex','JIEGE brand lockup must be visible on home')
+ assert.equal(heroAudit.signatureCount,1,'Exactly one JIEGE brand lockup must render')
+ assert.equal(heroAudit.signatureText,'A product by JIEGE · jiege.net','Brand lockup copy must match the approved JIEGE attribution')
  assert.equal(heroAudit.sloganCount,0,'The independent slogan row must be removed; slogan belongs in search placeholder')
  console.log('HOME_HERO_V2_AUDIT '+JSON.stringify(heroAudit))
  await page.screenshot({path:out+'/1920x1080-home-screen-final-normal.png',fullPage:false})
@@ -130,8 +133,8 @@ try{
  console.log('PASS screenshot 1920x1080-home-screen-final-low-effects.png')
  await page.locator('.floating-dock button[data-home-page="YouTube"]').click()
  await page.locator('#youtube-view').waitFor({state:'visible',timeout:10000})
- const secondaryBrand=await page.locator('.brand-signature').evaluate(el=>getComputedStyle(el).display)
- assert.equal(secondaryBrand,'none','Crafted by JIEGEX signature must hide outside the home page')
+ const secondaryBrand=await page.evaluate(()=>{const selector='.brand-signature-lockup',node=document.querySelector(selector);if(!node||node.nodeType!==1)throw new Error('Expected DOM Element for selector "'+selector+'"; found '+(node?('nodeType='+node.nodeType):'null'));return getComputedStyle(node).display})
+ assert.equal(secondaryBrand,'flex','JIEGE brand lockup must remain visible in the shared topbar outside the home page')
  console.log('HOME_BRAND_SECONDARY_HIDDEN PASS')
  await page.locator('.floating-dock button[data-home-page="电视直播"]').click()
  await page.locator('#live-view').waitFor({state:'visible',timeout:10000})
