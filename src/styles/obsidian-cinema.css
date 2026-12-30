@@ -1201,3 +1201,45 @@ html:not(.live-page) #app > #floating-dock{bottom:32px!important;top:auto!import
 #app .shell>.topbar #home-settings:hover,#app .shell>.topbar #home-settings:focus-visible{outline:1px solid rgba(216,183,122,.82)!important;outline-offset:3px!important;box-shadow:0 0 12px rgba(216,183,122,.2)!important;color:#f0d49d!important}
 html.secondary-page #app .shell>.topbar #home-settings{display:none!important}
 html.vela-low-effects #app .shell>.topbar #home-settings:hover,html.vela-low-effects #app .shell>.topbar #home-settings:focus-visible{outline:2px solid #D8B77A!important;outline-offset:3px!important;box-shadow:none!important}
+
+
+/* Guocui stage — verified-resource-first cards, no decorative posters or fake progress. */
+#opera-view{
+  min-height:calc(100vh - 30px);padding:clamp(30px,4vw,62px) clamp(24px,5vw,88px) 132px;
+  color:#f2f0eb;background:radial-gradient(ellipse at 78% 8%,rgba(154,119,67,.12),transparent 34%),linear-gradient(180deg,#0b1018 0%,#080b11 100%);
+}
+.opera-page-heading{max-width:880px;margin:0 auto 28px}
+.opera-eyebrow{margin:0 0 10px;color:#d8b77a;font-size:11px;letter-spacing:.18em}
+.opera-page-heading h1{margin:0;color:#f5f1e8;font-size:clamp(34px,4vw,52px);font-weight:560;letter-spacing:.06em}
+.opera-page-heading>p:last-child{margin:12px 0 0;color:#9da8b6;font-size:14px;line-height:1.8}
+.opera-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:1120px;margin:0 auto}
+.opera-card{min-width:0;padding:20px 22px 18px;border:1px solid rgba(216,183,122,.23);border-radius:20px;background:linear-gradient(145deg,rgba(28,35,46,.92),rgba(13,18,27,.96));box-shadow:0 18px 46px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.04)}
+.opera-card-select{display:grid;gap:7px;width:100%;padding:0;border:0!important;background:transparent!important;text-align:left;cursor:pointer}
+.opera-card-select[aria-pressed=true] .opera-card-title{color:#f4d9a4}
+.opera-card-kicker{color:#c7b18a;font-size:11px;letter-spacing:.1em}
+.opera-card-title{color:#f4f1e9;font-size:28px;font-weight:570;letter-spacing:.08em}
+.opera-card-status{width:max-content;padding:5px 10px;border:1px solid rgba(216,183,122,.3);border-radius:999px;background:rgba(216,183,122,.09);color:#e7c98f;font-size:12px}
+.opera-card-note{max-width:56ch;color:#9da8b6;font-size:12px;line-height:1.7}
+.opera-stage-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:18px 0 0;padding:14px 0 0;border-top:1px solid rgba(255,255,255,.09);list-style:none}
+.opera-stage-list li{display:flex;justify-content:space-between;gap:8px;align-items:center;min-width:0;color:#c7cbd0;font-size:12px}
+.opera-stage-list li small{color:#929eac;white-space:nowrap}
+.opera-stage-list li[data-stage-status=passed] small{color:#d8c18f}
+.opera-play{margin-top:16px;padding:9px 16px;border:1px solid rgba(216,183,122,.5)!important;border-radius:999px;background:rgba(216,183,122,.13)!important;color:#f0d29a!important}
+.opera-assist{display:flex;justify-content:center;gap:12px;max-width:1120px;margin:30px auto 0}
+.opera-assist button{display:grid;gap:4px;min-width:min(300px,44%);padding:11px 16px;border:1px solid rgba(255,255,255,.10)!important;border-radius:13px;background:rgba(255,255,255,.025)!important;color:#d6d8dc!important;text-align:left}
+.opera-assist button b{font-size:12px;font-weight:560}
+.opera-assist button small{color:#8994a2;font-size:10px;line-height:1.5}
+.opera-assist button:hover,.opera-assist button:focus-visible{border-color:rgba(216,183,122,.4)!important;background:rgba(216,183,122,.06)!important}
+.opera-youtube-fallback{display:flex;justify-content:center;align-items:center;gap:12px;margin:14px auto 0;color:#d8b77a;font-size:12px}
+.opera-youtube-fallback a{color:#d8b77a}
+.opera-youtube-fallback button{padding:6px 10px;border:1px solid rgba(216,183,122,.3);border-radius:999px;background:rgba(216,183,122,.08);color:#e5cc9c}
+.opera-copy-buffer{position:fixed!important;left:-10000px!important;top:0!important;width:1px!important;height:1px!important;opacity:0!important}
+.opera-loading{grid-column:1/-1;color:#9da8b6;text-align:center;padding:40px}
+@media(max-width:760px){
+ #opera-view{padding:24px 14px 96px}
+ .opera-cards{grid-template-columns:1fr;gap:12px}
+ .opera-card{padding:17px}
+ .opera-assist{flex-direction:column;align-items:stretch;margin-top:20px}
+ .opera-assist button{min-width:0;width:100%}
+}
+html.vela-low-effects #opera-view .opera-card{box-shadow:0 8px 20px rgba(0,0,0,.24)}
