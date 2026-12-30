@@ -12,7 +12,7 @@ async function loadLogo(img,url){
  if(!remote&&!local)return false
  if(remote){const cached=await read(url);if(cached){const cachedUrl=URL.createObjectURL(cached);if(await attach(img,cachedUrl))return true;URL.revokeObjectURL(cachedUrl)}}
  if(!(await attach(img,url)))return false
- if(remote)try{const response=await fetch(url,{mode:'cors',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(TIMEOUT_MS)});if(response.ok){const blob=await response.blob();if(blob.type.startsWith('image/'))await save(url,blob)}}catch{}
+ if(remote)try{const cacheUrl=img.currentSrc||img.src||url;const response=await fetch(cacheUrl,{mode:'cors',credentials:'omit',cache:'no-store',signal:AbortSignal.timeout(TIMEOUT_MS)});if(response.ok){const blob=await response.blob();if(blob.type.startsWith('image/'))await save(url,blob)}}catch{}
  return true
 }
 export async function hydrateChannelLogos(root){if(!root)return;const imgs=[...root.querySelectorAll('img[data-logo-src]')];await Promise.all(imgs.map(async img=>{const primary=img.dataset.logoSrc,fallback=img.dataset.logoFallback;if(await loadLogo(img,primary))return;if(fallback&&fallback!==primary){img.hidden=false;await loadLogo(img,fallback)}}))}
