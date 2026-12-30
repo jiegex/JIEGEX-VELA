@@ -51,6 +51,8 @@ async function snapshot(selector,label){
 }
 const initial=await safeEvaluate("({title:document.title,proxyOrigin:window.__velaExternalProxyOrigin||'',page:document.querySelector('.nav-item.active')?.dataset.page||'首页'})",'initial renderer snapshot',{title:'',proxyOrigin:'',page:'unknown'})
 await wait(10000)
+const homeLoadTriggered=await safeEvaluate("(()=>{const imgs=[...document.querySelectorAll('#home-view img, #quick-view img')];imgs.forEach(image=>image.loading='eager');return imgs.length})()",'trigger Home image loading',null)
+await wait(2500)
 const home=await snapshot('#home-view img, #quick-view img','home image snapshot')
 const clicked=await safeEvaluate("(()=>{const button=document.querySelector('#floating-dock button[data-home-page=\"影视点播\"]');if(!button)return false;button.click();return true})()",'navigate to VOD',false)
 if(!clicked)diagnosticErrors.push({step:'navigate to VOD',error:'The VOD Dock button was not found'})
@@ -64,6 +66,8 @@ for(let attempt=0;attempt<40;attempt++){
 if(groupCount>0)await safeEvaluate("document.querySelector('#catalog-content .vod-category-menu [data-vod-group]')?.click()",'select first VOD category',false)
 else diagnosticErrors.push({step:'VOD category discovery',error:'No VOD category tabs appeared within 20 seconds'})
 await wait(12000)
+const vodLoadTriggered=await safeEvaluate("(()=>{const imgs=[...document.querySelectorAll('#catalog-content img')];imgs.slice(0,24).forEach(image=>image.loading='eager');return {total:imgs.length,eagerSample:Math.min(24,imgs.length)}})()",'trigger VOD poster loading',null)
+await wait(5000)
 const cacheExpression=[
 "(async()=>{",
 " const db=await new Promise((resolve,reject)=>{",
@@ -125,7 +129,7 @@ const liveM3UDropped=await safeEvaluate('window.__velaLiveM3UDroppedTotals||wind
 const perf=await safeEvaluate("performance.getEntriesByType('resource').filter(entry=>entry.name.includes('/proxy?')).map(entry=>{const url=new URL(entry.name);return {kind:url.searchParams.get('kind')||'unknown',duration:Math.round(entry.duration),responseStatus:entry.responseStatus||0}})",'read local proxy resource statuses',[])
 const liveRetryCount=await safeEvaluate('Number(window.__velaRouteRetryCount||0)','read live route retry count',null)
 const proxyJson={...identity,generatedAt:new Date().toISOString(),proxyAvailable:!!initial.proxyOrigin,proxy,localProxyResourceStatuses:perf,liveM3UDropped,liveRetryCount,diagnosticErrors}
-const domJson={...identity,generatedAt:new Date().toISOString(),home,vod,diagnosticErrors}
+const domJson={...identity,generatedAt:new Date().toISOString(),homeLoadTriggered,vodLoadTriggered,home,vod,diagnosticErrors}
 await fs.mkdir('release/windows-runtime-diagnostics',{recursive:true})
 for(const [name,data] of [['01-source-read.json',sourceRead],['02-poster-field-match.json',fieldMatch],['03-proxy-http.json',proxyJson],['04-dom-images.json',domJson]])await fs.writeFile('release/windows-runtime-diagnostics/'+name,JSON.stringify(data,null,2)+'\n','utf8')
 console.log('WINDOWS_RUNTIME_DIAGNOSTICS',JSON.stringify({identity,sourceRead,fieldMatch,proxy:proxyJson,dom:domJson}))
