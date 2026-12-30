@@ -50,7 +50,7 @@ function collectPosterImageHosts(payload,responseUrl) {
   }
   if(typeof payload==='string'){
     try { walk(JSON.parse(payload)); return found } catch {}
-    for(const match of payload.matchAll(/tvg-logo\\s*=\\s*["']([^"']+)["']/gi))add(match[1])
+    for(const match of payload.matchAll(/tvg-logo\s*=\s*["']([^"']+)["']/gi))add(match[1])
     return found
   }
   walk(payload)
@@ -193,7 +193,7 @@ function createExternalProxyServer({allowedSourceUrls=[],trustedImageHosts=[]}={
     if(!['GET','HEAD'].includes(req.method)){res.writeHead(405);res.end();return}
     if(!loopback(req.socket.remoteAddress)){res.writeHead(403);res.end();return}
     const local=new URL(req.url,'http://127.0.0.1')
-    if(local.pathname==='/diagnostics'){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({statuses,failures}));return}
+    if(local.pathname==='/diagnostics'){res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({statuses,statusesByKind,failures,allowedSourceHostCount:sourceHosts.size,allowedImageHostCount:imageHosts.size}));return}
     if(local.pathname!=='/proxy'){res.writeHead(404);res.end();return}
     try{
       const kind=local.searchParams.get('kind'),target=local.searchParams.get('url')
