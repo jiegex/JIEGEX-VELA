@@ -22,6 +22,8 @@ test('M3U unsafe rows have deterministic discard buckets',()=>{
  assert.equal(classifyLiveM3uDiscard({groupTitle:'影视',url:'https://x.example/live?mac=aa'}),'private_path')
  assert.equal(classifyLiveM3uDiscard({groupTitle:'影视',url:'https://x.example/vip/abc.m3u8'}),'private_path')
  assert.equal(classifyLiveM3uDiscard({groupTitle:'影视',url:'https://x.example/go.php'}),'dynamic_php')
+ assert.equal(classifyLiveM3uDiscard({groupTitle:'影视',url:'https://x.example/go.php/redirect/42'}),'dynamic_php')
+ assert.equal(classifyLiveM3uDiscard({groupTitle:'影视',url:'https://x.example/live/mac=aa/stream.m3u8'}),'private_path')
  assert.equal(classifyLiveM3uDiscard({groupTitle:'影视',url:'https://x.example/live.m3u8'}),null)
 })
 
