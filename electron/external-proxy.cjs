@@ -131,7 +131,7 @@ function createExternalProxyServer() {
       if(req.method==='HEAD')res.end();else res.end(result.body)
     }catch(error){
       const reason=error.reason||'decode_error'
-      res.writeHead(reason==='http_4xx'?400:reason==='http_5xx'?502:reason==='too_large'?413:reason==='bad_mime'?415:reason==='timeout'?504:403,{'Content-Type':'application/json'})
+      res.writeHead(Number.isInteger(error.status)?error.status:reason==='too_large'?413:reason==='bad_mime'?415:reason==='timeout'?504:reason==='decode_error'?502:403,{'Content-Type':'application/json'})
       res.end(JSON.stringify({error:reason}))
     }
   })
