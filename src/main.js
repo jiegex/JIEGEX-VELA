@@ -17,6 +17,34 @@ import { resolveChannelLogo } from './channel-logo-map.js'
 import { describeBrowserPlaybackFailure } from './browser-media-errors.js'
 import { createEmptyLanLiveSourceConfig, LAN_LIVE_SOURCE_CONFIG_KEY } from './lan-live-source-config.js'
 
+const externalProxyOrigin=window.velaWindow?.externalProxyOrigin||''
+if(externalProxyOrigin){
+ const nativeFetch=window.fetch.bind(window)
+ window.fetch=(input,init={})=>{
+  const raw=typeof input==='string'?input:input?.url||String(input)
+  const method=String(init.method||input?.method||'GET').toUpperCase()
+  if(/^https?:\/\//i.test(raw)&&!raw.startsWith(externalProxyOrigin+'/')&&['GET','HEAD'].includes(method)){
+   const proxyUrl=externalProxyOrigin+'/proxy?kind=json&url='+encodeURIComponent(raw)
+   return nativeFetch(proxyUrl,{method,signal:init.signal,cache:init.cache||'no-store',credentials:'omit',redirect:'error',headers:{Accept:'application/json, text/plain, */*'}})
+  }
+  return nativeFetch(input,init)
+ }
+ const nativeSetAttribute=Element.prototype.setAttribute
+ const proxyImage=img=>{
+  const raw=img.getAttribute('src')
+  if(!raw||!/^https?:\/\//i.test(raw)||raw.startsWith(externalProxyOrigin+'/'))return
+  if(!img.dataset.velaOriginalSrc)img.dataset.velaOriginalSrc=raw
+  nativeSetAttribute.call(img,'src',externalProxyOrigin+'/proxy?kind=image&url='+encodeURIComponent(raw))
+ }
+ const nativeImageSrc=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src')
+ if(nativeImageSrc?.set)Object.defineProperty(HTMLImageElement.prototype,'src',{...nativeImageSrc,set(value){const raw=String(value||'');if(/^https?:\/\//i.test(raw)){this.dataset.velaOriginalSrc=raw;nativeImageSrc.set.call(this,externalProxyOrigin+'/proxy?kind=image&url='+encodeURIComponent(raw))}else nativeImageSrc.set.call(this,value)}})
+ const nativeElementSet=Element.prototype.setAttribute
+ Element.prototype.setAttribute=function(name,value){if(this instanceof HTMLImageElement&&String(name).toLowerCase()==='src'&&/^https?:\/\//i.test(String(value||''))){this.dataset.velaOriginalSrc=String(value);return nativeElementSet.call(this,name,externalProxyOrigin+'/proxy?kind=image&url='+encodeURIComponent(String(value)))}return nativeElementSet.call(this,name,value)}
+ const rewriteImages=root=>{if(root instanceof HTMLImageElement)proxyImage(root);root?.querySelectorAll?.('img[src]').forEach(proxyImage)}
+ new MutationObserver(records=>records.forEach(record=>{if(record.type==='childList')record.addedNodes.forEach(rewriteImages);else if(record.target instanceof HTMLImageElement)proxyImage(record.target)})).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['src']})
+ document.addEventListener('error',event=>{const img=event.target;if(!(img instanceof HTMLImageElement))return;const entry=performance.getEntriesByName(img.src).at(-1);img.dataset.velaOriginalErrorCode=String(entry?.responseStatus||0);img.dataset.velaOriginalError='image_load_error'},true)
+ window.__velaExternalProxyOrigin=externalProxyOrigin
+}
 const LIVE_URL = 'https://velatv.jiegex.workers.dev/live.m3u'
 const SPORTS_URL = 'https://velatv.jiegex.workers.dev/sports.m3u'
 const ua=navigator.userAgent||''

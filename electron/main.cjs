@@ -1,4 +1,7 @@
 const { app, BrowserWindow, shell, ipcMain, safeStorage } = require('electron')
+const { createExternalProxyServer } = require('./external-proxy.cjs')
+let externalProxy = null
+let externalProxyOrigin = ''
 const path = require('node:path')
 const fs = require('node:fs/promises')
 const http = require('node:http')
@@ -416,6 +419,7 @@ ipcMain.handle('vela:restore-window', (event, state) => {
   if ([bounds.x,bounds.y,bounds.width,bounds.height].every(Number.isFinite)) window.setBounds({ x:bounds.x, y:bounds.y, width:Math.max(960,bounds.width), height:Math.max(600,bounds.height) })
   return true
 })
+ipcMain.on('vela:external-proxy-origin', event => { event.returnValue = externalProxyOrigin })
 function openWindow() {
   const window = new BrowserWindow({
     width:1440,height:900,minWidth:960,minHeight:600,show:false,autoHideMenuBar:true,backgroundColor:'#080d16',title:'VELA',icon:path.join(__dirname,'..','build','icon.ico'),
@@ -434,7 +438,9 @@ function openWindow() {
   window.on('closed',()=>{stopLanSession(window.id);stopWebDavSessionsForWindow(window.id)})
   window.loadFile(path.join(__dirname,'..','dist','index.html'))
 }
-app.whenReady().then(()=>{
+app.whenReady().then(async()=>{
+  externalProxy = createExternalProxyServer()
+  externalProxyOrigin = await externalProxy.listen()
   openWindow()
   app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)openWindow()})
 })
@@ -442,5 +448,6 @@ app.on('window-all-closed',()=>{
   for(const id of lanSessions.keys()) stopLanSession(id)
   webDavSessions.clear();webDavStreams.clear()
   if(webDavProxyServer){webDavProxyServer.close();webDavProxyServer=null;webDavProxyPort=null}
+  if(externalProxy){void externalProxy.close();externalProxy=null;externalProxyOrigin=''}
   if(process.platform!=='darwin') app.quit()
 })

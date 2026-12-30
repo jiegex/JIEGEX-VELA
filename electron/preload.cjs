@@ -1,5 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron')
+const externalProxyOrigin = ipcRenderer.sendSync('vela:external-proxy-origin')
 contextBridge.exposeInMainWorld('velaWindow', {
+  externalProxyOrigin,
   enterPlayback: () => ipcRenderer.invoke('vela:enter-playback'),
   youtubePublicSearch: params => ipcRenderer.invoke('vela:youtube-public-search', params),
   restoreWindow: state => ipcRenderer.invoke('vela:restore-window', state),
