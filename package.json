@@ -6,12 +6,13 @@
   "main": "electron/main.cjs",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
-    "build:web": "node scripts/sync_opera_catalog.mjs && vite build",
+    "build:web": "node scripts/sync_opera_catalog.mjs && node scripts/sync_ktv_catalog.mjs && vite build",
     "build": "npm run build:web",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node --test shared-contracts/test/*.test.mjs src/*.test.mjs",
+    "test": "node scripts/sync_ktv_catalog.mjs --check && node --test shared-contracts/test/*.test.mjs src/*.test.mjs",
     "build:windows": "python scripts/generate_windows_icon.py && vite build --base=./ && electron-builder --win --x64 --dir --publish never",
-    "sync:opera-catalog": "node scripts/sync_opera_catalog.mjs"
+    "sync:opera-catalog": "node scripts/sync_opera_catalog.mjs",
+    "sync:ktv-catalog": "node scripts/sync_ktv_catalog.mjs"
   },
   "dependencies": {
     "hls.js": "^1.6.15",
