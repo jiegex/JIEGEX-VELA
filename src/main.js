@@ -798,6 +798,8 @@ $('#go-live').addEventListener('click',()=>{const first=$('#home-featured [data-
 async function loadHomeFeaturedShelf(){
  const root=$('#home-featured');if(!root||homeFeaturedLoadPromise)return homeFeaturedLoadPromise
  homeFeaturedLoadPromise=(async()=>{try{
+  const vodModule=await import('./vod-catalog.js')
+  await syncExternalProxyAllowlist(vodModule)
   const {loadHomeFeatured,selectHomeFeatured}=await import('./home-featured.js')
   const items=await loadHomeFeatured({onUpdate:partial=>{
    if(currentPage!=='首页'||!partial.length)return
