@@ -65,7 +65,7 @@ try {
     assert.ok(await page.locator('#home-resume-shelf').isVisible(), 'Home-only recent viewing shelf should appear when local history exists')
     if(viewport.width<=620){const shelfCard=await page.locator('#home-resume-shelf .home-resume-card').first().boundingBox();const homeDock=await page.locator('#floating-dock').boundingBox();assert.ok(shelfCard&&homeDock&&shelfCard.y+shelfCard.height<=homeDock.y+1,`Mobile home Dock must not cover the recent-viewing card: ${JSON.stringify({shelfCard,homeDock})}`)}
     const dockLabels=await page.locator('.floating-dock button b').allTextContents()
-    assert.deepEqual(dockLabels,['电视直播','影视点播','戏曲','YouTube','KTV'],'Primary Dock must expose the five approved destinations')
+    assert.deepEqual(dockLabels,['电视直播','影视点播','戏曲','YouTube','K歌'],'Primary Dock must expose the five approved destinations')
     assert.equal(await page.locator('#floating-dock button').count(),5,'Home Dock must contain exactly five destinations')
     assert.equal(await page.locator('.floating-dock [data-home-page="云盘"]').count(),0,'Cloud storage must not be a Dock destination')
     assert.equal(await page.locator('[data-catalog-subcategory="电影解说"]').count(),1,'Film explainers must be a VOD subcategory')
@@ -277,8 +277,8 @@ try {
         await page.screenshot({path:`${output}/${viewport.name}-youtube.png`,fullPage:true})
       }
       if (target.name === 'ktv') {
-        assert.ok(await page.locator('#ktv-view').isVisible(),'KTV Dock entry must open the KTV module')
-        assert.ok((await page.locator('#ktv-view').innerText()).includes('KTV 曲库'),'KTV page must show an honest module status')
+        assert.ok(await page.locator('#ktv-view').isVisible(),'K歌入口必须打开K歌页面')
+        assert.ok((await page.locator('#ktv-view').innerText()) .includes('K歌点歌台'),'K歌页面必须显示点歌台状态')
         await page.screenshot({path:`${output}/${viewport.name}-ktv.png`,fullPage:true})
       }
       if (target.name === 'cloud') {

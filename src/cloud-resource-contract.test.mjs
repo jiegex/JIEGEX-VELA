@@ -4,7 +4,10 @@ import { readFile } from "node:fs/promises";
 const read = path => readFile(new URL(path, import.meta.url), "utf8");
 test("opera and K-song cloud entry points carry source return context and restore after playback", async () => {
   const main = await read("./main.js");
-  assert.match(main, /openCloudFrom\('opera'\)/);
+  assert.match(main, /function openOperaCloudFromSettings\(\)/);
+  assert.match(main, /openOperaCloudFromSettings\)/);
+  assert.match(main, /void page\('设置'\)\.then/);
+  assert.ok(main.includes('#settings-my-resources + .extension-grid [data-home-page="云盘"]'));
   assert.match(main, /vela:ktv-open-cloud/);
   assert.match(main, /returnTo:cloudReturnTo/);
   assert.match(main, /cloudReturnTo==='ktv'\?'KTV':'戏曲'/);
