@@ -1,6 +1,10 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
 const {isBlockedAddress,isAllowedExternalTarget,collectPosterImageHosts,normalizeAllowedHost,createExternalProxyServer}=require('./external-proxy.cjs')
+test('packaged channel logo host is a trusted image origin',()=>{
+ const proxy=createExternalProxyServer({trustedImageHosts:['https://live.fanmingming.com']})
+ assert.equal(proxy.diagnostics().allowedImageHostCount,1)
+})
 test('renderer telemetry accepts only the fixed proxy failure enum',()=>{
  const proxy=createExternalProxyServer()
  const before=proxy.diagnostics().failures.decode_error
