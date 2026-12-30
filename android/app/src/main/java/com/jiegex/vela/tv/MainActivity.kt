@@ -157,6 +157,9 @@ class MainActivity : Activity() {
     private var pendingAutomaticFailoverHint = false
     private var playbackHintView: TextView? = null
     private var playbackHintHideTask: Runnable? = null
+    private data class KtvQueueItem(val title: String, val url: String)
+    private val ktvQueue = mutableListOf<KtvQueueItem>()
+
 
     private lateinit var surface: SurfaceView
     private lateinit var videoContainer: FrameLayout
@@ -327,6 +330,12 @@ class MainActivity : Activity() {
             setOnClickListener { showYouTubeSearch() }
         }
         panel.addView(youtubeButton, LinearLayout.LayoutParams.MATCH_PARENT, dp(46))
+        val ktvButton = Button(this).apply {
+            text = "KTV · 曲库 / 点歌队列"
+            isAllCaps = false
+            setOnClickListener { showKtvCatalog() }
+        }
+        panel.addView(ktvButton, LinearLayout.LayoutParams.MATCH_PARENT, dp(46))
 
         panel.addView(label("备用线路顺序", 14, Color.LTGRAY).apply {
             setPadding(0, dp(10), 0, dp(4))
@@ -526,6 +535,123 @@ class MainActivity : Activity() {
         setContentView(shell)
         shell.post { styleRemoteControls(shell) }
         dock.getChildAt(0)?.requestFocus()
+    }
+
+
+    private fun showKtvCatalog() {
+        val prefs = getSharedPreferences("vela_ktv", MODE_PRIVATE)
+        ktvQueue.clear()
+        runCatching {
+            val saved = org.json.JSONArray(prefs.getString("queue", "[]") ?: "[]")
+            for (i in 0 until saved.length()) {
+                val item = saved.optJSONObject(i) ?: continue
+                val title = item.optString("title")
+                val url = item.optString("url")
+                if (title.isNotBlank() && url.startsWith("https://")) ktvQueue.add(KtvQueueItem(title, url))
+            }
+        }
+        val loading = AlertDialog.Builder(this)
+            .setTitle("VELA KTV")
+            .setMessage("正在读取授权曲库…")
+            .setNegativeButton("关闭", null)
+            .create()
+        loading.show()
+        io.execute {
+            val songs = mutableListOf<KtvQueueItem>()
+            var error: String? = null
+            try {
+                val connection = java.net.URL("https://vela.jiegex.workers.dev/sources/ktv.json")
+                    .openConnection() as java.net.HttpURLConnection
+                connection.connectTimeout = 8000
+                connection.readTimeout = 10000
+                connection.requestMethod = "GET"
+                connection.setRequestProperty("Accept", "application/json")
+                connection.inputStream.bufferedReader(Charsets.UTF_8).use { reader ->
+                    val catalog = JSONObject(reader.readText())
+                    val policy = catalog.optJSONObject("policy")
+                    if (catalog.optInt("schemaVersion") != 1 ||
+                        policy?.optBoolean("rightsRequired") != true ||
+                        policy.optBoolean("onlyAuthorizedSources") != true) {
+                        throw IllegalStateException("曲库版权契约校验失败")
+                    }
+                    val rows = catalog.optJSONArray("songs") ?: org.json.JSONArray()
+                    for (i in 0 until rows.length()) {
+                        val song = rows.optJSONObject(i) ?: continue
+                        val rights = song.optJSONObject("rights") ?: continue
+                        val url = song.optString("accompanimentUrl")
+                        if (song.optInt("type", 0) == 3 || rights.optString("status") != "authorized" ||
+                            rights.optString("rightsHolder").isBlank() || rights.optString("licenseType").isBlank() ||
+                            rights.optString("evidenceRef").isBlank() || !url.startsWith("https://") ||
+                            url.contains(".jar", true) || url.contains(".js", true)) continue
+                        songs.add(KtvQueueItem(song.optString("title"), url))
+                    }
+                }
+                connection.disconnect()
+            } catch (e: Exception) { error = e.message ?: "网络读取失败" }
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                loading.dismiss()
+                if (error != null) {
+                    AlertDialog.Builder(this).setTitle("KTV 曲库暂不可用")
+                        .setMessage(error).setPositiveButton("查看点歌队列") { _, _ -> showKtvQueue() }
+                        .setNegativeButton("关闭", null).show()
+                } else if (songs.isEmpty()) {
+                    AlertDialog.Builder(this).setTitle("KTV 曲库")
+                        .setMessage("当前暂无已授权歌曲。不会生成虚构歌单或自动播放。点歌队列：${ktvQueue.size} 首。")
+                        .setPositiveButton("查看点歌队列") { _, _ -> showKtvQueue() }
+                        .setNegativeButton("关闭", null).show()
+                } else {
+                    AlertDialog.Builder(this).setTitle("选择歌曲 · 加入点歌队列")
+                        .setItems(songs.map { it.title }.toTypedArray()) { _, which ->
+                            ktvQueue.add(songs[which])
+                            persistKtvQueue()
+                            Toast.makeText(this, "已加入队列：${songs[which].title}", Toast.LENGTH_SHORT).show()
+                        }.setPositiveButton("查看点歌队列") { _, _ -> showKtvQueue() }
+                        .setNegativeButton("关闭", null).show()
+                }
+            }
+        }
+    }
+
+    private fun persistKtvQueue() {
+        val json = org.json.JSONArray()
+        ktvQueue.forEach { item -> json.put(JSONObject().put("title", item.title).put("url", item.url)) }
+        getSharedPreferences("vela_ktv", MODE_PRIVATE).edit().putString("queue", json.toString()).apply()
+    }
+
+    private fun showKtvQueue() {
+        if (ktvQueue.isEmpty()) {
+            AlertDialog.Builder(this).setTitle("点歌队列").setMessage("队列为空。请先从授权曲库加入歌曲。")
+                .setPositiveButton("确定", null).show()
+            return
+        }
+        val labels = ktvQueue.mapIndexed { index, item -> "${index + 1}. ${item.title}" }.toTypedArray()
+        AlertDialog.Builder(this).setTitle("点歌队列 · 选择歌曲管理")
+            .setItems(labels) { _, which ->
+                val item = ktvQueue.getOrNull(which) ?: return@setItems
+                AlertDialog.Builder(this).setTitle(item.title)
+                    .setItems(arrayOf("播放这首", "上移", "下移", "从队列删除")) { _, action ->
+                        when (action) {
+                            0 -> {
+                                ktvQueue.removeAt(which)
+                                persistKtvQueue()
+                                currentPlaybackTitle = item.title
+                                routeInput.setText(item.url)
+                                routeMetadata = emptyList()
+                                livePlaybackSession = false
+                                beginPlayback("KTV · ${item.title}")
+                            }
+                            1 -> if (which > 0) {
+                                ktvQueue.removeAt(which); ktvQueue.add(which - 1, item); persistKtvQueue(); showKtvQueue()
+                            }
+                            2 -> if (which < ktvQueue.lastIndex) {
+                                ktvQueue.removeAt(which); ktvQueue.add(which + 1, item); persistKtvQueue(); showKtvQueue()
+                            }
+                            3 -> { ktvQueue.removeAt(which); persistKtvQueue(); showKtvQueue() }
+                        }
+                    }.setNegativeButton("取消", null).show()
+            }.setNeutralButton("清空队列") { _, _ -> ktvQueue.clear(); persistKtvQueue() }
+            .setNegativeButton("关闭", null).show()
     }
 
     private fun beginPlayback(connectingTitle: String? = null) {

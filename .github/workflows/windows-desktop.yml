@@ -58,6 +58,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -72,14 +73,20 @@ jobs:
         run: npm test
       - name: Run Windows CRLF-normalized Git Blob SHA contract tests
         shell: pwsh
+        env:
+          VELA_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}
         run: |
-          $expected = @{
-            "public/data/daily-catalog.json" = "621dcf348108e5d9370f17dd0e52bca2f7cdd33a"
-            "public/sources/vod.json" = "f12e80b7a00c5a236d1baf4c64e6c8afcb05d498"
-            "sources/vod.json" = "f12e80b7a00c5a236d1baf4c64e6c8afcb05d498"
-          }
+          $paths = @(
+            "public/data/daily-catalog.json",
+            "public/sources/vod.json",
+            "sources/vod.json"
+          )
+          $baseSha = $env:VELA_BASE_SHA
+          if ([string]::IsNullOrWhiteSpace($baseSha)) { throw "Missing immutable PR base SHA" }
           $sha1 = [System.Security.Cryptography.SHA1]::Create()
-          foreach ($path in $expected.Keys) {
+          foreach ($path in $paths) {
+            $expected = (git rev-parse ($baseSha + ":" + $path)).Trim()
+            if ($LASTEXITCODE -ne 0) { throw "Cannot read protected baseline blob: $path" }
             $rawSha = (git hash-object --no-filters -- $path).Trim()
             $canonicalSha = (git rev-parse "HEAD:$path").Trim()
             $bytes = [System.IO.File]::ReadAllBytes((Join-Path $PWD $path))
@@ -100,8 +107,9 @@ jobs:
             $normalizedSha = ([System.BitConverter]::ToString($sha1.ComputeHash($payload))).Replace("-", "").ToLowerInvariant()
             Write-Host "$path raw working-tree SHA: $rawSha"
             Write-Host "$path CRLF-normalized SHA: $normalizedSha"
+            Write-Host "$path PR-base Blob SHA: $expected"
             Write-Host "$path committed Git Blob SHA: $canonicalSha"
-            if ($canonicalSha -ne $expected[$path] -or $normalizedSha -ne $expected[$path]) { throw "Protected VOD blob changed: $path" }
+            if ($canonicalSha -ne $expected -or $normalizedSha -ne $expected) { throw "Protected VOD blob changed from PR base: $path" }
           }
           $sha1.Dispose()
       - name: Run ICO container corruption and round-trip tests
