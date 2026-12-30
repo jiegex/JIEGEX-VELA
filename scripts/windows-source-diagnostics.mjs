@@ -65,9 +65,25 @@ for(let attempt=0;attempt<12;attempt++){
   if(groupCount>0||diagnosticErrors.length>errorsBefore)break
   await wait(500)
 }
-if(groupCount>0)await safeEvaluate("document.querySelector('#catalog-content .vod-category-menu [data-vod-group]')?.click()",'select first VOD category',false)
-else diagnosticErrors.push({step:'VOD category discovery',error:'No VOD category tabs appeared within 20 seconds'})
-await wait(12000)
+const categoryNames=await safeEvaluate("([...document.querySelectorAll('#catalog-content .vod-category-menu [data-vod-group]')]).map((button,index)=>({index,name:button.textContent.trim()}))",'read VOD category names',[])
+const categoryAttempts=[]
+let selectedCategory=''
+if(groupCount>0){
+ for(const category of categoryNames.slice(0,8)){
+  const clickedCategory=await safeEvaluate("(()=>{window.__velaVodRenderDiagnostics=null;const button=document.querySelectorAll('#catalog-content .vod-category-menu [data-vod-group]')["+category.index+"];if(!button)return false;button.click();return true})()",'select VOD category '+category.name,false,3000)
+  if(!clickedCategory)continue
+  let renderState=null
+  for(let attempt=0;attempt<16;attempt++){
+   renderState=await safeEvaluate("({diagnostics:window.__velaVodRenderDiagnostics||null,cardCount:document.querySelectorAll('#catalog-content .vod-card').length})",'read render result for '+category.name,{diagnostics:null,cardCount:0},3000)
+   if(renderState?.diagnostics)break
+   await wait(500)
+  }
+  const metrics=renderState?.diagnostics||{}
+  categoryAttempts.push({name:category.name,inputCount:Number(metrics.inputCount||0),nonEmptyPosterCount:Number(metrics.nonEmptyPosterCount||0),renderedCount:Number(metrics.renderedCount||0),filteredCount:Number(metrics.filteredCount||0),cardCount:Number(renderState?.cardCount||0),posterFields:metrics.rawPosterFields||[]})
+  if(Number(metrics.renderedCount||0)>0||Number(renderState?.cardCount||0)>0){selectedCategory=category.name;break}
+ }
+}else diagnosticErrors.push({step:'VOD category discovery',error:'No VOD category tabs appeared within 20 seconds'})
+await wait(2500)
 const vodLoadTriggered=await safeEvaluate("(()=>{const imgs=[...document.querySelectorAll('#catalog-content img')];imgs.slice(0,24).forEach(image=>image.loading='eager');return {total:imgs.length,eagerSample:Math.min(24,imgs.length)}})()",'trigger VOD poster loading',null)
 await wait(5000)
 const cacheExpression=[
@@ -125,14 +141,14 @@ const cacheExpression=[
 ].join('\n')
 const cacheSummary=await safeEvaluate(cacheExpression,'read source cache and match posters',{sourceReadPaths:[],cacheStoreAvailable:null,cacheRecordCount:null,movieTotal:null,uniqueMovieTotal:null,rawMovieCount:null,nonEmptyPosterCount:null,rawPosterRecordCount:null,rawPosterUrlRecordCount:null,uniquePosterUrlCount:null,mountedPosterCount:null,matchedPosterCount:null,filteredCount:null,filteredOutCount:null,pageInputCount:null,pageNonEmptyPosterCount:null,pageRenderedCount:null,pagePosterFields:[],pagePosterField:null,unmatchedPosterUrlCount:null,matchRate:null})
 const sourceRead={...identity,generatedAt:new Date().toISOString(),cacheReadAvailable:cacheSummary.cacheStoreAvailable===true,sourceReadPaths:cacheSummary.sourceReadPaths,cacheRecordCount:cacheSummary.cacheRecordCount,movieTotal:cacheSummary.movieTotal,uniqueMovieTotal:cacheSummary.uniqueMovieTotal,rawMovieCount:cacheSummary.rawMovieCount,nonEmptyPosterCount:cacheSummary.nonEmptyPosterCount,rawPosterUrlRecordCount:cacheSummary.rawPosterUrlRecordCount,uniquePosterUrlCount:cacheSummary.uniquePosterUrlCount}
-const fieldMatch={...identity,generatedAt:new Date().toISOString(),cacheReadAvailable:Number.isFinite(cacheSummary.cacheRecordCount),rawFields:['vod_pic','pic'],pagePosterFields:cacheSummary.pagePosterFields,pagePosterField:cacheSummary.pagePosterField||'item.poster -> img.src (proxied; original in data-vela-original-src)',pageInputCount:cacheSummary.pageInputCount,pageNonEmptyPosterCount:cacheSummary.pageNonEmptyPosterCount,pageRenderedCount:cacheSummary.pageRenderedCount,filteredOutCount:cacheSummary.filteredOutCount,rawMovieCount:cacheSummary.rawMovieCount,nonEmptyPosterCount:cacheSummary.nonEmptyPosterCount,rawPosterRecordCount:cacheSummary.rawPosterRecordCount,rawPosterUrlRecordCount:cacheSummary.rawPosterUrlRecordCount,rawPosterUrlCount:cacheSummary.uniquePosterUrlCount,mountedPosterCount:cacheSummary.mountedPosterCount,matchedPosterCount:cacheSummary.matchedPosterCount,filteredCount:cacheSummary.filteredCount,unmatchedPosterUrlCount:cacheSummary.unmatchedPosterUrlCount,matchRate:cacheSummary.matchRate}
+const fieldMatch={...identity,generatedAt:new Date().toISOString(),categoryCount:categoryNames.length,categoryNames:categoryNames.map(item=>item.name),categoryAttempts,selectedCategory,cacheReadAvailable:Number.isFinite(cacheSummary.cacheRecordCount),rawFields:['vod_pic','pic'],pagePosterFields:cacheSummary.pagePosterFields,pagePosterField:cacheSummary.pagePosterField||'item.poster -> img.src (proxied; original in data-vela-original-src)',pageInputCount:cacheSummary.pageInputCount,pageNonEmptyPosterCount:cacheSummary.pageNonEmptyPosterCount,pageRenderedCount:cacheSummary.pageRenderedCount,filteredOutCount:cacheSummary.filteredOutCount,rawMovieCount:cacheSummary.rawMovieCount,nonEmptyPosterCount:cacheSummary.nonEmptyPosterCount,rawPosterRecordCount:cacheSummary.rawPosterRecordCount,rawPosterUrlRecordCount:cacheSummary.rawPosterUrlRecordCount,rawPosterUrlCount:cacheSummary.uniquePosterUrlCount,mountedPosterCount:cacheSummary.mountedPosterCount,matchedPosterCount:cacheSummary.matchedPosterCount,filteredCount:cacheSummary.filteredCount,unmatchedPosterUrlCount:cacheSummary.unmatchedPosterUrlCount,matchRate:cacheSummary.matchRate}
 const vod=await snapshot('#catalog-content img','VOD image snapshot')
 const proxy=initial.proxyOrigin?await fetch(initial.proxyOrigin+'/diagnostics').then(response=>response.json()).catch(error=>({error:safeErrorText(error)})):{error:'proxy unavailable'}
 const liveM3UDropped=await safeEvaluate('window.__velaLiveM3UDroppedTotals||window.__velaLiveM3UDropped||{}','read live M3U discard counters',{})
 const perf=await safeEvaluate("performance.getEntriesByType('resource').filter(entry=>entry.name.includes('/proxy?')).map(entry=>{const url=new URL(entry.name);return {kind:url.searchParams.get('kind')||'unknown',duration:Math.round(entry.duration),responseStatus:entry.responseStatus||0}})",'read local proxy resource statuses',[])
 const liveRetryCount=await safeEvaluate('Number(window.__velaRouteRetryCount||0)','read live route retry count',null)
 const proxyJson={...identity,generatedAt:new Date().toISOString(),proxyAvailable:!!initial.proxyOrigin,proxy,localProxyResourceStatuses:perf,liveM3UDropped,liveRetryCount,diagnosticErrors}
-const domJson={...identity,generatedAt:new Date().toISOString(),homeLoadTriggered,vodLoadTriggered,home,vod,diagnosticErrors}
+const domJson={...identity,generatedAt:new Date().toISOString(),homeLoadTriggered,vodLoadTriggered,home,vod,categoryCount:categoryNames.length,categoryNames:categoryNames.map(item=>item.name),categoryAttempts,selectedCategory,diagnosticErrors}
 await fs.mkdir('release/windows-runtime-diagnostics',{recursive:true})
 for(const [name,data] of [['01-source-read.json',sourceRead],['02-poster-field-match.json',fieldMatch],['03-proxy-http.json',proxyJson],['04-dom-images.json',domJson]])await fs.writeFile('release/windows-runtime-diagnostics/'+name,JSON.stringify(data,null,2)+'\n','utf8')
 console.log('WINDOWS_RUNTIME_DIAGNOSTICS',JSON.stringify({identity,sourceRead,fieldMatch,proxy:proxyJson,dom:domJson}))
