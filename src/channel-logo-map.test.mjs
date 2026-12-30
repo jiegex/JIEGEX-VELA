@@ -6,4 +6,7 @@ test('event football and basketball names resolve to local packaged PNG icons',(
  assert.match(resolveChannelLogo('英超直播'),/icons\/sport-football\.png$/)
  assert.match(resolveChannelLogo('NBA赛事'),/icons\/sport-basketball\.png$/)
  assert.match(resolveChannelLogo('CBA篮球'),/icons\/sport-basketball\.png$/)
+ assert.match(resolveChannelLogo('香港31台'),/RTHK31\.png$/)
+ assert.match(resolveChannelLogo('香港32台'),/RTHK32\.png$/)
+ assert.match(resolveChannelLogo('TVBS新闻台'),/TVBS%E6%96%B0%E9%97%BB\.png$/)
 })
