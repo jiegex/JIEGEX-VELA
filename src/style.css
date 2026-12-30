@@ -1920,3 +1920,14 @@ html.live-page #app #floating-dock button{
  .brand-signature-copy{display:flex;flex-direction:column;gap:1px;max-width:110px}
  .brand-signature-dot{display:none}
 }
+
+
+/* Opera footer actions: plain-language helper first, clear personal-library action second. */
+#opera-view .opera-assist{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin:24px 0 12px;padding:16px 0 0;border-top:1px solid rgba(255,255,255,.09)}
+#opera-view .opera-assist button{font:inherit;cursor:pointer}
+#opera-view .opera-assist-secondary{border:0;background:transparent;color:rgba(232,237,242,.68);font-size:13px;padding:10px 4px;text-decoration:underline;text-decoration-color:rgba(232,237,242,.25);text-underline-offset:4px}
+#opera-view .opera-assist-primary{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-width:190px;min-height:64px;padding:10px 22px;border:1px solid rgba(216,193,143,.48);border-radius:16px;background:linear-gradient(135deg,rgba(216,193,143,.2),rgba(216,193,143,.08));color:#F3DFB2;box-shadow:0 8px 26px rgba(0,0,0,.16)}
+#opera-view .opera-assist-primary b{font-size:21px;line-height:1.2;font-weight:750}
+#opera-view .opera-assist-primary small{font-size:11px;color:rgba(243,223,178,.72)}
+#opera-view .opera-assist button:focus-visible{outline:2px solid #E89B2D;outline-offset:3px}
+@media(max-width:560px){#opera-view .opera-assist{align-items:stretch;flex-direction:column-reverse}#opera-view .opera-assist-primary{width:100%}#opera-view .opera-assist-secondary{align-self:center}}

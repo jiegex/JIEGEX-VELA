@@ -35,3 +35,19 @@ PR 与 main push 必须运行 `.github/workflows/ui-visual-gates.yml`：
 ## 受保护边界
 
 不修改独立直播列表仓库 `jiegex/jieiptv`；不触碰冻结 PR #24 / #25 / #28 / #32；不修改 Media3 / libmpv 双 ABI 解码内核；不访问或更改 ThinkPad X220 私人云配置；不打包 Apple 专有字体；不复制 GPLv3 外部源码。
+
+
+## 品牌层级、落款与域名
+
+- **JIEGE**：制作方 / 作者主体。
+- **JIEGEX**：博客与个人数字门户品牌；字标 X 固定为 `#E89B2D`。
+- **VELA**：独立影音播放器产品品牌。
+- 全系落款为 “A product by JIEGE · jiege.net”，使用 `public/brand/jiege-symbol.svg`；该 SVG 必须逐字节保留，不得重绘或格式化。
+- 深色父容器文字色 `#EAE6DF`；宽屏同行整组居中；≤380px 竖屏隐藏中圆点并折为两行居中。旧落款 “Crafted by JIEGEX” 不得回潮。
+- 用户界面统一显示「K歌」；内部 `KTV` / `ktv` 标识、路由、文件名和数据结构保持不变。
+
+域名正式分工：`jiege.net` 为核心域名与品牌根；`vela.jiege.net` 为 VELA 影音；`tv.jiege.net` 为 IPTV 直播；`hub.jiege.net` 为 OpenList / 云盘聚合；`dav.jiege.net` 为 WebDAV；`opx.jiege.net` 为 X220、NAS 与服务器基础设施管理中心。`one.jiege.net` 明确不建设、不采用。
+
+## VOD 保护文件变更来源门禁
+
+基线：`public/data/daily-catalog.json` = `2fe35aece48e065d27e695dc43ca9150c59b693d`；`public/sources/vod.json` 与 `sources/vod.json` 均为 `8d973e8dd3a6c9ee946d91f5d76104aeeeba1882`。目录文件只允许授权目录生成工作流刷新，并记录 workflow、run_id、事件、Head SHA 与变更前后 Blob SHA；两份静态 `vod.json` 不允许普通功能 PR 或目录刷新任务修改。其他变更必须明确授权并记录完整 SHA；自动 Bot 提交不构成无条件豁免。
