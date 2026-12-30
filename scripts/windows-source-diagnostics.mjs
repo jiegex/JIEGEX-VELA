@@ -65,7 +65,7 @@ const homeLoadTriggered=await safeEvaluate("(()=>{const imgs=[...document.queryS
 await wait(2500)
 const home=await snapshot('#home-view img, #quick-view img','home image snapshot')
 const liveClicked=await safeEvaluate("(()=>{const button=document.querySelector('#floating-dock button[data-home-page=\\\"电视直播\\\"]');if(!button)return false;button.click();return true})()",'navigate to live for M3U diagnostics',false)
-if(liveClicked)await wait(9000)
+if(liveClicked){for(let attempt=0;attempt<30;attempt++){await wait(500);const ready=await safeEvaluate('!!window.__velaLiveM3UDroppedBySource','wait for live M3U parsing',false,2000);if(ready)break}}
 const clicked=await safeEvaluate("(()=>{const button=document.querySelector('#floating-dock button[data-home-page=\"影视点播\"]');if(!button)return false;button.click();return true})()",'navigate to VOD',false)
 if(!clicked)diagnosticErrors.push({step:'navigate to VOD',error:'The VOD Dock button was not found'})
 await wait(1500)
