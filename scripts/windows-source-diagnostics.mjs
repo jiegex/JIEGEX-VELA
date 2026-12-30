@@ -22,6 +22,7 @@ ws.addEventListener('message',event=>{
   if(!message.id||!pending.has(message.id))return
   const entry=pending.get(message.id)
   pending.delete(message.id)
+  clearTimeout(entry.timer)
   if(message.error)entry.reject(new Error(JSON.stringify(message.error)))
   else if(message.result?.exceptionDetails){
     const details=message.result.exceptionDetails
@@ -32,9 +33,9 @@ ws.addEventListener('message',event=>{
 function evaluate(expression,label){
   const id=++nextId
   return new Promise((resolve,reject)=>{
-    pending.set(id,{resolve,reject,label})
+    const timer=setTimeout(()=>{if(pending.has(id)){pending.delete(id);reject(new Error(label+': Runtime evaluation timeout'))}},25000)
+    pending.set(id,{resolve,reject,label,timer})
     ws.send(JSON.stringify({id,method:'Runtime.evaluate',params:{expression,awaitPromise:true,returnByValue:true}}))
-    setTimeout(()=>{if(pending.has(id)){pending.delete(id);reject(new Error(label+': Runtime evaluation timeout'))}},25000)
   })
 }
 function safeErrorText(error){
