@@ -32,3 +32,9 @@ test('CCTV and satellite labels pass through unchanged while ordering uses a com
  assert.deepEqual(sortLiveChannels(cctv,'央视频道').map(row=>row.name),['CCTV-1 高清','CCTV-2 HD','CCTV-5+ 4K'])
  assert.equal(cleanLiveDisplayName('CCTV-1 高清','cctv'),'CCTV-1 高清')
 })
+
+test('Jade Channel North America parenthetical alias remains separate from Jade Channel',()=>{
+ assert.equal(cleanLiveDisplayName('翡翠台（北美版） HD','international'),'翡翠台北美版')
+ assert.equal(cleanLiveDisplayName('翡翠台 (北美版)','international'),'翡翠台北美版')
+ assert.equal(cleanLiveDisplayName('翡翠台 HD','international'),'翡翠台')
+})
