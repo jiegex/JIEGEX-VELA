@@ -1,0 +1,10 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+const read=path=>readFile(new URL(path,import.meta.url),'utf8')
+const [main,home,electron,preload,cinema,vod]=await Promise.all([read('./main.js'),read('./home-featured.js'),read('../electron/main.cjs'),read('../electron/preload.cjs'),read('./styles/obsidian-cinema.css'),read('./vod-catalog.js')])
+test('portable YouTube search uses the fixed first-party endpoint and never forwards credentials',()=>{const handler=electron.slice(electron.indexOf("ipcMain.handle('vela:youtube-public-search'"),electron.indexOf("ipcMain.handle('vela:enter-playback'"));assert.match(handler,/https:\/\/velatv\.jiegex\.workers\.dev\/youtube\/public\/search/);assert.match(handler,/redirect:'error'/);assert.match(handler,/3\*1024\*1024/);assert.match(handler,/12000/);assert.doesNotMatch(handler,/Authorization|Cookie|credentials/);assert.match(preload,/youtubePublicSearch/);assert.match(main,/window\.velaWindow\?\.youtubePublicSearch/);assert.match(main,/当前设备暂时无法连接公开视频目录/);assert.match(main,/youtube-official-fallback/)})
+test('home featured shelf supports IndexedDB cache-first and progressive source rendering',()=>{assert.match(home,/readSourceCacheEntry/);assert.match(home,/indexed\.ageMs/);assert.match(home,/onUpdate/);assert.match(main,/onUpdate:partial/);assert.match(home,/dedupeHomeFeatured\(progressive\)/)})
+test('the VOD source action and live logos retain the obsidian presentation contract',()=>{assert.match(cinema,/#0B0E14/);assert.match(cinema,/#EAE6DF/);assert.match(cinema,/vod-source-actions/);assert.match(cinema,/object-fit:contain/);assert.doesNotMatch(vod,/classList\.add\('vela-vod-light'\)/)})
+test('live playback explains the selected channel while connecting',()=>assert.match(main,/正在连接 '\+name\+'… 正在等待首帧/))
+test('primary dock remains the five approved destinations',()=>{const start=main.indexOf('<nav class="floating-dock"'),end=main.indexOf('</nav>',start),dock=main.slice(start,end);assert.deepEqual([...dock.matchAll(/data-home-page="([^"]+)"/g)].map(m=>m[1]),['电视直播','影视点播','戏曲','YouTube','KTV']);assert.doesNotMatch(dock,/云盘|家庭云港/)})

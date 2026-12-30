@@ -1,6 +1,7 @@
 const { contextBridge, ipcRenderer } = require('electron')
 contextBridge.exposeInMainWorld('velaWindow', {
   enterPlayback: () => ipcRenderer.invoke('vela:enter-playback'),
+  youtubePublicSearch: params => ipcRenderer.invoke('vela:youtube-public-search', params),
   restoreWindow: state => ipcRenderer.invoke('vela:restore-window', state),
   startLanSourceTransfer: () => ipcRenderer.invoke('vela:start-lan-source-transfer'),
   stopLanSourceTransfer: () => ipcRenderer.invoke('vela:stop-lan-source-transfer'),

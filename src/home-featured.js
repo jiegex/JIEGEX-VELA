@@ -1,5 +1,5 @@
 import { BUILTIN_BROWSE_SOURCES } from './vod-catalog.js'
-import { fetchTextCached } from './source-cache.js'
+import { fetchTextCached, readSourceCacheEntry } from './source-cache.js'
 
 const LIST_TTL = 6 * 60 * 60 * 1000
 const DETAIL_TTL = 24 * 60 * 60 * 1000
@@ -87,13 +87,19 @@ function cacheKey(url, ttl) { return CACHE_PREFIX + ttl + ':' + url }
 
 async function fetchJsonCached(url, ttl, now = Date.now()) {
   const key = cacheKey(url, ttl)
+  const valid = text => { try { const value = JSON.parse(text); return !!value && typeof value === 'object' } catch { return false } }
   try {
     const cached = JSON.parse(localStorage.getItem(key) || 'null')
     if (cached?.expiresAt > now && cached.payload) return cached.payload
   } catch {}
-  const result = await fetchTextCached(url, { maxStaleMs: ttl * 2, signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined, validate: text => {
-    try { const value = JSON.parse(text); return !!value && typeof value === 'object' } catch { return false }
-  } })
+  const indexed = await readSourceCacheEntry(url, { now, maxAgeMs: ttl * 2 })
+  if (indexed && valid(indexed.text)) {
+    const payload = JSON.parse(indexed.text)
+    try { localStorage.setItem(key, JSON.stringify({ expiresAt: now + Math.max(0,ttl-indexed.ageMs), payload })) } catch {}
+    if (indexed.ageMs > ttl) void fetchTextCached(url, { maxStaleMs: ttl * 2, signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined, validate: valid }).catch(()=>{})
+    return payload
+  }
+  const result = await fetchTextCached(url, { maxStaleMs: ttl * 2, signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined, validate: valid })
   const payload = JSON.parse(result.text)
   try { localStorage.setItem(key, JSON.stringify({ expiresAt: now + ttl, payload })) } catch {}
   return payload
@@ -121,8 +127,9 @@ function extractEpisodes(row) {
   return [...new Map(result.map(item => [item.url, item])).values()]
 }
 
-export async function loadHomeFeatured({ sources = BUILTIN_BROWSE_SOURCES, now = Date.now() } = {}) {
+export async function loadHomeFeatured({ sources = BUILTIN_BROWSE_SOURCES, now = Date.now(), onUpdate } = {}) {
   const candidates = (sources || []).filter(source => source?.api && source?.browseOnly === true).slice(0, 4)
+  const progressive = []
   const sourceResults = await Promise.all(candidates.map(async source => {
     const base = source.upstreamApi || source.api
     let categories
@@ -170,7 +177,10 @@ export async function loadHomeFeatured({ sources = BUILTIN_BROWSE_SOURCES, now =
         })
       } catch { return [] }
     }))
-    return kindResults.flat()
+    const sourceItems = kindResults.flat()
+    progressive.push(...sourceItems)
+    if (typeof onUpdate === 'function' && sourceItems.length) onUpdate(dedupeHomeFeatured(progressive).slice(0, 12))
+    return sourceItems
   }))
   return dedupeHomeFeatured(sourceResults.flat()).slice(0, 12)
 }
