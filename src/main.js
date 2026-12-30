@@ -1,5 +1,5 @@
 import './style.css'
-import { compareLiveChannels } from './live-channel-order.mjs'
+import { compareLiveChannels, cleanLiveDisplayName, classifyLiveM3uDiscard } from './live-channel-order.mjs'
 import { compareLiveChannels } from './live-channel-order.mjs'
 import './styles/design-system.css'
 import './styles/obsidian-cinema.css'
@@ -218,13 +218,24 @@ function showBrand(){
 const playbackSession = createPlaybackSessionGuard()
 function parseM3U(raw){
  const lines=raw.replace(/^\uFEFF/,'').split(/\r?\n/), merged=new Map()
- for(let i=0;i<lines.length;i++){const line=lines[i].trim();if(!line.startsWith('#EXTINF:'))continue
- const url=lines.slice(i+1).find(x=>x.trim()&&!x.trim().startsWith('#'))?.trim();if(!url)continue
- const name=normalizeChannelName(line.split(',').slice(1).join(',').trim()||'未命名频道'), key=name.toLocaleLowerCase().replace(/[\s_-]+/g,'').replace(/[（）()]/g,'')
- const item=merged.get(key)
- if(item){if(!item.routes.includes(url))item.routes.push(url)}
- else {const originalGroup=(line.match(/group-title="([^"]*)"/i)||[])[1]||'';merged.set(key,{name,group:normalizeGroup(originalGroup,name),originalGroup,logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})}
+ const dropped={updated_group:0,private_path:0,dynamic_php:0}
+ for(let i=0;i<lines.length;i++){
+  const line=lines[i].trim();if(!line.startsWith('#EXTINF:'))continue
+  const url=lines.slice(i+1).find(x=>x.trim()&&!x.trim().startsWith('#'))?.trim();if(!url)continue
+  const originalGroup=(line.match(/group-title="([^"]*)"/i)||[])[1]||''
+  const reason=classifyLiveM3uDiscard({groupTitle:originalGroup,url})
+  if(reason){dropped[reason]++;continue}
+  const rawName=normalizeChannelName(line.split(',').slice(1).join(',').trim()||'未命名频道')
+  const group=normalizeGroup(originalGroup,rawName)
+  const category=group==='国际频道'?'international':group==='卫视频道'?'satellite':group==='央视频道'?'cctv':group
+  const name=cleanLiveDisplayName(rawName,category)
+  const key=name.toLocaleLowerCase().replace(/[\s_-]+/g,'').replace(/[（）()]/g,'')
+  const item=merged.get(key)
+  if(item){if(!item.routes.includes(url))item.routes.push(url)}
+  else merged.set(key,{name,rawName,group,originalGroup,logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})
  }
+ window.__velaLiveM3UDropped=dropped
+ console.info('[VELA] live M3U discarded rows',dropped)
  return [...merged.values()].filter(channel=>channel.group).map(channel=>({...channel,routes:[...channel.routes]}))
 }
 function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]))}
