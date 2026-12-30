@@ -73,14 +73,14 @@ if(groupCount>0){
   const clickedCategory=await safeEvaluate("(()=>{window.__velaVodRenderDiagnostics=null;const button=document.querySelectorAll('#catalog-content .vod-category-menu [data-vod-group]')["+category.index+"];if(!button)return false;button.click();return true})()",'select VOD category '+category.name,false,3000)
   if(!clickedCategory)continue
   let renderState=null
-  for(let attempt=0;attempt<12;attempt++){
+  for(let attempt=0;attempt<30;attempt++){
    const errorsBefore=diagnosticErrors.length
-   renderState=await safeEvaluate("({diagnostics:window.__velaVodRenderDiagnostics||null,cardCount:document.querySelectorAll('#catalog-content .vod-card').length})",'read render result for '+category.name,{diagnostics:null,cardCount:0},3000)
-   if(renderState?.diagnostics||diagnosticErrors.length>errorsBefore)break
+   renderState=await safeEvaluate("(()=>{const statusNode=document.querySelector('.vod-status');const status=statusNode?.textContent?.trim()||'';return {diagnostics:window.__velaVodRenderDiagnostics||null,cardCount:document.querySelectorAll('#catalog-content .vod-card').length,status,statusFound:!!statusNode,loading:statusNode?/正在(?:读取|加载)/.test(status):true}})()",'read render result for '+category.name,{diagnostics:null,cardCount:0,status:'',statusFound:false,loading:true},3000)
+   if(renderState?.diagnostics||renderState?.statusFound&&!renderState?.loading||diagnosticErrors.length>errorsBefore)break
    await wait(500)
   }
   const metrics=renderState?.diagnostics||{}
-  categoryAttempts.push({name:category.name,inputCount:Number(metrics.inputCount||0),nonEmptyPosterCount:Number(metrics.nonEmptyPosterCount||0),renderedCount:Number(metrics.renderedCount||0),filteredCount:Number(metrics.filteredCount||0),cardCount:Number(renderState?.cardCount||0),posterFields:metrics.rawPosterFields||[]})
+  categoryAttempts.push({name:category.name,inputCount:Number(metrics.inputCount||0),nonEmptyPosterCount:Number(metrics.nonEmptyPosterCount||0),renderedCount:Number(metrics.renderedCount||0),filteredCount:Number(metrics.filteredCount||0),cardCount:Number(renderState?.cardCount||0),status:safeErrorText(renderState?.status||''),posterFields:metrics.rawPosterFields||[]})
   if(Number(metrics.renderedCount||0)>0||Number(renderState?.cardCount||0)>0){selectedCategory=category.name;break}
  }
 }else diagnosticErrors.push({step:'VOD category discovery',error:'No VOD category tabs appeared within 20 seconds'})
