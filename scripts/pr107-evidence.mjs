@@ -216,7 +216,15 @@ try{
   await page.waitForFunction(name=>[...document.querySelectorAll('#group-list .group-button')].some(button=>button.textContent.trim()===name&&button.classList.contains('selected')),groupName,{timeout:3000})
   await page.waitForTimeout(100)
   const names=await page.locator('#channel-grid .channel-play b').allTextContents()
-  const sorted=[...names].sort((a,b)=>{const parse=n=>{const m=n.match(/CCTV[-_ ]?(\d{1,2})(\+)?/i);return m?{n:Number(m[1]),plus:!!m[2]}:null};const x=parse(a),y=parse(b);if(x&&y)return x.n-y.n||Number(x.plus)-Number(y.plus);if(x)return -1;if(y)return 1;if(/^CGTN/i.test(a)&&!/^CGTN/i.test(b))return -1;if(/^CGTN/i.test(b)&&!/^CGTN/i.test(a))return 1;return a.localeCompare(b,'zh-CN',{numeric:true,sensitivity:'base'})})
+  const sorted=[...names].sort((a,b)=>{
+   if(groupName==='卫视频道'||groupName==='国际频道'||groupName==='赛事'){
+    const priority=groupName==='卫视频道'?['北京卫视','东方卫视','湖南卫视','浙江卫视','河南卫视']:groupName==='国际频道'?['凤凰资讯','凤凰中文']:null
+    const rank=name=>groupName==='赛事'?(/足球|英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯/i.test(name)?0:/篮球|NBA|CBA/i.test(name)?1:-1):priority.indexOf(name)
+    const x=rank(a),y=rank(b)
+    if(x!==y)return(x<0?999:x)-(y<0?999:y)
+    return 0
+   }
+   const parse=n=>{const m=n.match(/CCTV[-_ ]?(\\d{1,2})(\\+)?/i);return m?{n:Number(m[1]),plus:!!m[2]}:null};const x=parse(a),y=parse(b);if(x&&y)return x.n-y.n||Number(x.plus)-Number(y.plus);if(x)return -1;if(y)return 1;if(/^CGTN/i.test(a)&&!/^CGTN/i.test(b))return -1;if(/^CGTN/i.test(b)&&!/^CGTN/i.test(a))return 1;return a.localeCompare(b,'zh-CN',{numeric:true,sensitivity:'base'})})
   assert.deepEqual(names,sorted,groupName+' channel order must retain the existing normalized order')
   groupChannelAudit.push({group:groupName,count:names.length,first:names.slice(0,5),last:names.slice(-3)})
  }
