@@ -856,7 +856,7 @@ class MainActivity : Activity() {
                     }
                     if (!outroAdvanceTriggered && !livePlaybackSession) {
                         val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
-                        val durationMs = fallback.durationMs()
+                        val durationMs = mpvFallbackView?.durationMs() ?: 0L
                         val remainingMs = marker.outroRemainingFor(durationMs)
                         if (EpisodeSkipPolicy.shouldAdvance(positionMs, durationMs, remainingMs, livePlaybackSession)) {
                             activeSessionId?.let { advanceToNextEpisode(generation, it) }
