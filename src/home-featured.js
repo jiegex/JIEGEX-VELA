@@ -176,7 +176,7 @@ export async function loadHomeFeatured({ sources = BUILTIN_BROWSE_SOURCES, now =
           if (!title || !poster) return []
           return [{
             id: source.id + ':' + vodId, vodId, title, year, kind, group: category.name,
-            poster, posterField: posterField?.url ? posterField.field : portraitField?.field,
+            poster, posterField: posterField?.url ? posterField.field : portraitField?.field, posterOriginalSrc:poster,
             portrait, backdrop: poster || portrait, popularity: Number(detail.vod_hits ?? row.vod_hits ?? 0) || 0,
             source: source.name, sourceApi: source.api, episodes: extractEpisodes(detail),
             description: String(detail.vod_content ?? detail.vod_blurb ?? ''),

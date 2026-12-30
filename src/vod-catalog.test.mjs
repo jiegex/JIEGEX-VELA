@@ -228,3 +228,13 @@ test('runtime VOD catalog keeps five media-readable public CMS sources and audit
   }
   assert.ok(BUILTIN_BROWSE_SOURCES.every(source=>!source.id.includes('hongniu')),'Red Bull must not enter the VOD browse wall')
 })
+
+test('CMS poster normalization includes vod_pic_slide and protocol-relative URLs',()=>{
+  for(const field of ['vod_pic','vod_pic_slide','pic','poster']){
+    const result=resolveCmsPoster({[field]:'https://images.example/'+field+'.jpg'})
+    assert.equal(result.url,'https://images.example/'+field+'.jpg')
+    assert.equal(result.field,field)
+    assert.equal(result.originalSrc,result.url)
+  }
+  assert.equal(resolveCmsPoster({vod_pic_slide:'//images.example/slide.jpg'}).url,'https://images.example/slide.jpg')
+})

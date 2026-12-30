@@ -46,13 +46,13 @@ export function combineSourceOptions(builtins=[], imported=[]) {
 const DB_NAME = 'vela-vod-local-index'
 const DB_STORE = 'indexes'
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const httpUrl = value => { try { const u = new URL(String(value || '').trim()); return ['http:','https:'].includes(u.protocol) && !u.username && !u.password ? u.href : '' } catch { return '' } }
+const httpUrl = value => { try { const raw=String(value||'').trim(); if(!raw)return ''; const u=new URL(raw.startsWith('//')?'https:'+raw:raw); return ['http:','https:'].includes(u.protocol)&&!u.username&&!u.password&&!u.hash?u.href:'' } catch { return '' } }
 export function resolveCmsPoster(row={}) {
-  for(const field of ['vod_pic','pic','poster','vod_pic_slide']){
+  for(const field of ['vod_pic','vod_pic_slide','pic','poster']){
     const url=httpUrl(row?.[field])
-    if(url)return {url,field}
+    if(url)return {url,field,originalSrc:url}
   }
-  return {url:'',field:''}
+  return {url:'',field:'',originalSrc:''}
 }
 export function getConfiguredExternalSourceUrls() {
   const sources=combineSourceOptions([...BUILTIN_DEFAULT_SOURCES,...BUILTIN_BROWSE_SOURCES],readSources())
@@ -235,33 +235,8 @@ async function cmsGroups(source) {
     const params = {ac:'list',pg:1}
     if (category.id !== 'all') params.t = category.id
     const result = await fetchJson(cmsApiUrl(source.api,params))
-    const rows = rowsOf(result).slice(0,120)
-    const needsDetail = rows.filter(row=>{
-      const vodId=String(row.vod_id??row.id??'')
-      return vodId&&(!resolveCmsPoster(row).url||!extractCmsEpisodes(row).length)
-    })
-    const details = new Map()
-    const batches=[]
-    const ids=[...new Set(needsDetail.map(row=>String(row.vod_id??row.id??'')).filter(Boolean))]
-    for(let offset=0;offset<ids.length;offset+=20)batches.push(ids.slice(offset,offset+20))
-    await Promise.all(batches.map(async batch=>{
-      try{
-        const detailPayload=await fetchJson(cmsApiUrl(source.api,{ac:'detail',ids:batch.join(',')}))
-        for(const detail of rowsOf(detailPayload)){
-          const id=String(detail?.vod_id??detail?.id??'')
-          if(id)details.set(id,detail)
-        }
-      }catch{}
-    }))
-    const enrichedRows=rows.map(row=>{
-      const id=String(row.vod_id??row.id??'')
-      const detail=details.get(id)
-      if(!detail)return row
-      const merged={...row}
-      for(const [key,value] of Object.entries(detail))if(value!==undefined&&value!==null&&value!=='')merged[key]=value
-      return merged
-    })
-    const resolved = enrichedRows.map(row=>{
+    const rows = rowsOf(result)
+    const resolved = rows.slice(0,120).map(row=>{
       const vodId=String(row.vod_id??row.id??'')
       const episodes=extractCmsEpisodes(row)
       const title=String(row.vod_name??row.title??'').trim()
@@ -269,7 +244,7 @@ async function cmsGroups(source) {
       const poster=posterResult.url
       const posterField=posterResult.field
       if(!title||!poster)return null
-      return {id:vodId||title,title,posterField,year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',popularity:Number(row.vod_hits??row.hits??0)||0,publishedAt:String(row.vod_time??row.vod_time_add??row.update_time??''),poster,description:String(row.vod_content??row.vod_blurb??row.description??''),rating:String(row.vod_score??row.score??'').trim(),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),cast:String(row.vod_actor??row.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(row.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(row.vod_pic_slide)||httpUrl(row.backdrop)||poster,source:source.name,sourceApi:source.api,vodId,episodes,group:category.name,browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
+      return {id:vodId||title,title,poster,posterField,posterOriginalSrc:posterResult.originalSrc,year:String(row.vod_year??'').match(/\d{4}/)?.[0]||'',popularity:Number(row.vod_hits??row.hits??0)||0,publishedAt:String(row.vod_time??row.vod_time_add??row.update_time??''),poster,description:String(row.vod_content??row.vod_blurb??row.description??''),rating:String(row.vod_score??row.score??'').trim(),director:String(row.vod_director??row.director??''),actors:String(row.vod_actor??row.actors??''),cast:String(row.vod_actor??row.actors??'').split(/[,，、/]/).map((name,index)=>({name:name.trim(),avatar:httpUrl(String(row.vod_actor_pic??'').split(/[,，|]/)[index]||'')})).filter(person=>person.name),backdrop:httpUrl(row.vod_pic_slide)||httpUrl(row.backdrop)||poster,source:source.name,sourceApi:source.api,vodId,episodes,group:category.name,browseOnly:!!source.browseOnly,grade:source.grade||(source.browseOnly?'B':undefined),fallbackUrls:episodes.slice(0,1).map(ep=>ep.url)}
     })
     return resolved.filter(Boolean)
   }))
@@ -305,7 +280,8 @@ async function staticJsonGroups(source,payload) {
     return rows.map(row=>{
       const episodes=extractCmsEpisodes(row)
       if(!episodes.length)return null
-      return {id:String(row.vod_id??row.id??episodes[0].url),title:String(row.vod_name??row.name??row.title??'未命名影片'),year:String(row.vod_year??row.year??'').match(/\d{4}/)?.[0]||'',poster:httpUrl(row.vod_pic??row.pic??row.poster),posterField:row.vod_pic?'vod_pic':row.pic?'pic':row.poster?'poster':'',source:source.name,group:category.name,episodes}
+      const posterResult=resolveCmsPoster(row)
+      return {id:String(row.vod_id??row.id??episodes[0].url),title:String(row.vod_name??row.name??row.title??'未命名影片'),year:String(row.vod_year??row.year??'').match(/\d{4}/)?.[0]||'',poster:posterResult.url,posterField:posterResult.field,posterOriginalSrc:posterResult.originalSrc,source:source.name,group:category.name,episodes}
     }).filter(Boolean)
   }))
 }
@@ -406,10 +382,11 @@ function renderGuide(message,detail='') {
   return '<p class="vod-empty-inline">'+esc(message)+(detail?' · '+esc(detail):'')+'</p>'
 }
 function renderSourceCards(items) {
-  const posterItems=items.map((item,index)=>({item,index})).filter(({item})=>httpUrl(item.poster)&&String(item.title||'').trim())
-  window.__velaVodRenderDiagnostics={inputCount:items.length,nonEmptyPosterCount:items.filter(item=>httpUrl(item.poster)).length,renderedCount:posterItems.length,filteredCount:items.length-posterItems.length,rawPosterFields:[...new Set(items.map(item=>item.posterField).filter(Boolean))],pagePosterField:'item.poster'}
+  const normalizedItems=items.map(item=>{const resolved=resolveCmsPoster(item);return {...item,poster:resolved.url||httpUrl(item.poster),posterField:resolved.field||item.posterField||'',posterOriginalSrc:resolved.originalSrc||item.posterOriginalSrc||resolved.url}})
+  const posterItems=normalizedItems.map((item,index)=>({item,index})).filter(({item})=>httpUrl(item.poster)&&String(item.title||'').trim())
+  window.__velaVodRenderDiagnostics={inputCount:items.length,nonEmptyPosterCount:normalizedItems.filter(item=>httpUrl(item.poster)).length,renderedCount:posterItems.length,filteredCount:items.length-posterItems.length,rawPosterFields:[...new Set(normalizedItems.map(item=>item.posterField).filter(Boolean))],pagePosterField:'item.poster'}
   if(!posterItems.length)return '<p class="vod-empty-inline">暂时没有读取到真实海报片单。</p>'
-  return '<div class="vod-grid">'+posterItems.map(({item,index})=>'<button type="button" class="vod-card" data-vod-item="'+index+'" aria-label="查看 '+esc(item.title)+' 详情"><span class="vod-poster"><img loading="lazy" src="'+esc(item.poster)+'" alt=""></span><b class="vod-card-title" title="'+esc(item.title)+'">'+esc(item.title)+'</b></button>').join('')+'</div>'
+  return '<div class="vod-grid">'+posterItems.map(({item,index})=>'<button type="button" class="vod-card" data-vod-item="'+index+'" aria-label="查看 '+esc(item.title)+' 详情"><span class="vod-poster"><img loading="lazy" data-vela-original-src="'+esc(item.posterOriginalSrc||item.poster)+'" src="'+esc(item.poster)+'" alt=""></span><b class="vod-card-title" title="'+esc(item.title)+'">'+esc(item.title)+'</b></button>').join('')+'</div>'
 }
 
 function normalizeVodTitle(value){
@@ -708,19 +685,29 @@ export function mountVodCatalog(category,root) {
     }
     showCatalogChrome(true)
     setStatus('正在读取 '+sources.length+' 个本机来源的真实分类…')
-    const loaded=await Promise.allSettled(sources.map(groupsForSource))
+    const pageBoard=category==='影视直播'?'影视直播':category==='短剧'?'短剧':'影视点播'
+    const filterPageGroups=rows=>{
+      let visible=rows.filter(group=>group.board===pageBoard)
+      if(category==='戏曲')visible=visible.filter(group=>/戏曲|戏剧|京剧|豫剧|昆曲|越剧|黄梅戏|粤剧|评剧/.test(group.name))
+      const pattern=({电影:/电影/,电视剧:/电视剧|剧集|连续剧/,综艺:/综艺/,动漫:/动漫|动画/,短剧:/短剧|微短剧/})[category]
+      if(pattern)visible=visible.filter(group=>pattern.test(group.name))
+      return visible
+    }
+    const sourceLoads=sources.map(source=>groupsForSource(source))
+    try{
+      const first=await Promise.any(sourceLoads.map(async promise=>{const rows=filterPageGroups(await promise);if(!rows.length)throw new Error('no matching source categories');return rows}))
+      groups=first;showCatalogChrome(true);renderGroups();selected=groups[0];await selectGroup(selected)
+    }catch{}
+    const loaded=await Promise.allSettled(sourceLoads)
     const sourceFailures=loaded.map((result,index)=>result.status==='rejected'?{source:sources[index],error:result.reason}:null).filter(Boolean)
     const browserAccessNotice=[...new Set(sourceFailures.filter(item=>item.error?.cause instanceof TypeError).map(item=>describeBrowserFetchFailure(item.error.cause,item.source.api||item.source.url||'',location.origin)))].join('；')
+    groups=[]
     loaded.forEach((result,index)=>{if(result.status==='fulfilled')groups.push(...result.value);else setStatus(sources[index].name+' 分类读取失败：'+result.reason.message)})
-    const pageBoard=category==='影视直播'?'影视直播':category==='短剧'?'短剧':'影视点播'
-    groups=groups.filter(group=>group.board===pageBoard)
+    groups=filterPageGroups(groups)
     const compatibilityNotices=sources.map(source=>source.compatibilityNotice).filter(Boolean)
     const notice=root.querySelector('[data-vod-compat-notice]')
     if(notice&&compatibilityNotices.length){notice.textContent=[...new Set(compatibilityNotices)].join('；');notice.hidden=false}
     else if(notice){notice.textContent='';notice.hidden=true}
-    if(category==='戏曲')groups=groups.filter(group=>/戏曲|戏剧|京剧|豫剧|昆曲|越剧|黄梅戏|粤剧|评剧/.test(group.name))
-    const categoryPattern=({电影:/电影/,电视剧:/电视剧|剧集|连续剧/,综艺:/综艺/,动漫:/动漫|动画/,短剧:/短剧|微短剧/})[category]
-    if(categoryPattern)groups=groups.filter(group=>categoryPattern.test(group.name))
     const merged=new Map()
     groups.forEach(group=>{
       const key=String(group.name||'').toLowerCase().replace(/[\s·•_-]/g,'')
