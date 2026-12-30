@@ -272,9 +272,9 @@ function parseM3U(raw,sourceUrl='',countDiagnostics=true){
   const line=lines[i].trim();if(!line.startsWith('#EXTINF:'))continue
   const url=lines.slice(i+1).find(x=>x.trim()&&!x.trim().startsWith('#'))?.trim()||''
   const originalGroup=(line.match(/group-title="([^"]*)"/i)||[])[1]||''
-  if(!url){dropped.empty_url++;continue}
   const reason=classifyLiveM3uDiscard({groupTitle:originalGroup,url})
   if(reason){dropped[reason]++;continue}
+  if(!url){dropped.empty_url++;continue}
   const rawName=line.split(',').slice(1).join(',').trim()||'未命名频道'
   const group=normalizeGroup(originalGroup,rawName)
   const category=group==='国际频道'?'international':group==='卫视频道'?'satellite':group==='央视频道'?'cctv':group
