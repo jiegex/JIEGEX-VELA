@@ -277,6 +277,9 @@ function parseM3U(raw){
   else merged.set(key,{name:displayName,rawName,group,originalGroup,logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})
  }
  window.__velaLiveM3UDropped=dropped
+ const totals=window.__velaLiveM3UDroppedTotals||{updated_group:0,private_path:0,dynamic_php:0}
+ for(const key of Object.keys(dropped))totals[key]=(Number(totals[key])||0)+dropped[key]
+ window.__velaLiveM3UDroppedTotals=totals
  console.info('[VELA] live M3U discarded rows',dropped)
  return [...merged.values()].filter(channel=>channel.group).map(channel=>({...channel,routes:[...channel.routes]}))
 }

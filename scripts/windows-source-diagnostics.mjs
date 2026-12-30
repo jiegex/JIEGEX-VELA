@@ -32,8 +32,8 @@ const mapped=await evaluate(`[...document.querySelectorAll('.vod-grid img,.vod-c
 const matched=mapped.filter(url=>rawPosterUrls.includes(url)).length
 const pageRenderDiagnostics=await evaluate('window.__velaVodRenderDiagnostics||{}')
 const proxy=initial.proxyOrigin?await fetch(initial.proxyOrigin+'/diagnostics').then(r=>r.json()).catch(error=>({error:String(error)})):{error:'proxy unavailable'}
-const liveM3UDropped=await evaluate('window.__velaLiveM3UDropped||{}')
-const perf=await evaluate(`performance.getEntriesByType('resource').filter(x=>/127\\.0\\.0\\.1/.test(x.name)).map(x=>({name:x.name.split('?')[0],duration:Math.round(x.duration),responseStatus:x.responseStatus||0}))`)
+const liveM3UDropped=await evaluate('window.__velaLiveM3UDroppedTotals||window.__velaLiveM3UDropped||{}')
+const perf=await evaluate(`performance.getEntriesByType('resource').filter(x=>x.name.includes('/proxy?')||x.name.endsWith('/diagnostics')).map(x=>{const u=new URL(x.name);return {path:u.pathname,kind:u.searchParams.get('kind')||'diagnostics',duration:Math.round(x.duration),responseStatus:x.responseStatus||0}})`)
 const fieldMatch={generatedAt:new Date().toISOString(),rawFields:posterFields,rawPosterUrlCount:rawPosterUrls.length,pagePosterField:'item.poster -> img.src (proxied; original in data-vela-original-src)',mountedPosterCount:mapped.length,matchedPosterCount:matched,filteredCount:Math.max(0,rawPosterRows.length-mapped.length),matchRate:mapped.length?matched/mapped.length:0}
 const proxyJson={generatedAt:new Date().toISOString(),proxyAvailable:!!initial.proxyOrigin,proxy,localProxyResourceStatuses:perf.map(x=>({path:x.name.split('/').pop(),duration:x.duration,responseStatus:x.responseStatus})),liveM3UDropped}
 const domJson={generatedAt:new Date().toISOString(),home:{total:home.total,naturalWidthSuccess:home.loaded,originalErrorCount:home.failed.length,errors:home.failed},vod:{total:vod.total,naturalWidthSuccess:vod.loaded,originalErrorCount:vod.failed.length,errors:vod.failed}}
