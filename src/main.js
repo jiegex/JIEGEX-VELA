@@ -265,7 +265,7 @@ function showBrand(){
   },2500)
 }
 const playbackSession = createPlaybackSessionGuard()
-function parseM3U(raw){
+function parseM3U(raw,sourceUrl='',countDiagnostics=true){
  const lines=raw.replace(/^\uFEFF/,'').split(/\r?\n/), merged=new Map()
  const dropped={updated_group:0,private_path:0,dynamic_php:0,dynamic_redirect:0,empty_url:0}
  for(let i=0;i<lines.length;i++){
@@ -285,10 +285,16 @@ function parseM3U(raw){
   if(item){if(!item.routes.includes(url))item.routes.push(url)}
   else merged.set(key,{name:displayName,rawName,group,originalGroup,logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})
  }
- window.__velaLiveM3UDropped=dropped
- const totals=window.__velaLiveM3UDroppedTotals||{updated_group:0,private_path:0,dynamic_php:0,dynamic_redirect:0,empty_url:0}
- for(const key of Object.keys(dropped))totals[key]=(Number(totals[key])||0)+dropped[key]
- window.__velaLiveM3UDroppedTotals=totals
+ if(countDiagnostics){
+  window.__velaLiveM3UDropped=dropped
+  const totals=window.__velaLiveM3UDroppedTotals||{updated_group:0,private_path:0,dynamic_php:0,dynamic_redirect:0,empty_url:0}
+  for(const key of Object.keys(dropped))totals[key]=(Number(totals[key])||0)+dropped[key]
+  window.__velaLiveM3UDroppedTotals=totals
+  const settings=readLiveSourceSettings(),kind=settings.custom.some(item=>item.url===sourceUrl)?'custom':'default'
+  const bySource=window.__velaLiveM3UDroppedBySource||{default:{},custom:{}}
+  for(const key of Object.keys(dropped))bySource[kind][key]=(Number(bySource[kind][key])||0)+dropped[key]
+  window.__velaLiveM3UDroppedBySource=bySource
+ }
  console.info('[VELA] live M3U discarded rows',dropped)
  return [...merged.values()].filter(channel=>channel.group).map(channel=>({...channel,routes:[...channel.routes]}))
 }
@@ -903,7 +909,7 @@ function mirrorCctvFiveIntoCctvGroup(rows){
  return rows.concat(mirrors)
 }
 function isValidM3u(text){
- return typeof text==='string' && text.trimStart().startsWith('#EXTM3U') && parseM3U(text).length>0
+ return typeof text==='string' && text.trimStart().startsWith('#EXTM3U') && parseM3U(text,'',false).length>0
 }
 const LIVE_SOURCE_CACHE_MAX_AGE_MS=6*60*60*1000
 function formatCacheAge(ageMs){
@@ -960,7 +966,7 @@ async function loadLive(force=false){
  const cached=await Promise.all(urls.map(url=>readSourceCacheEntry(url,{maxAgeMs:LIVE_SOURCE_CACHE_MAX_AGE_MS})))
  const cachedFeeds=await filterConsistentCloudflareFeeds(cached.map((entry,index)=>entry&&isValidM3u(entry.text)?{url:urls[index],text:entry.text,fromCache:true,cacheAgeMs:entry.ageMs,responseMetadata:entry.metadata}:null).filter(Boolean),localVersion)
  if(cachedFeeds.length){
-  channels=mirrorCctvFiveIntoCctvGroup(mergeLiveFeeds(cachedFeeds.map(feed=>parseM3U(feed.text))))
+  channels=mirrorCctvFiveIntoCctvGroup(mergeLiveFeeds(cachedFeeds.map(feed=>parseM3U(feed.text,feed.url,false))))
   $('#live-updated').textContent=formatLiveUpdateLabel(cachedFeeds)
   loadedFeedMode=mode;if(!groups.some(group=>group[0]===selectedGroup))selectedGroup=groups[0][0]
   render();maybeStartDefaultLive()
@@ -973,7 +979,7 @@ async function loadLive(force=false){
  results=[...consistentFeeds,...failedResults]
  const feeds=results.filter(result=>typeof result.text==='string'&&result.text.trim())
  if(feeds.length){
-  channels=mirrorCctvFiveIntoCctvGroup(mergeLiveFeeds(feeds.map(feed=>parseM3U(feed.text))))
+  channels=mirrorCctvFiveIntoCctvGroup(mergeLiveFeeds(feeds.map(feed=>parseM3U(feed.text,feed.url,true))))
   $('#live-updated').textContent=formatLiveUpdateLabel(feeds)
   if(!channels.length)throw new Error('直播源没有解析到可用频道')
   loadedFeedMode=mode;if(!groups.some(group=>group[0]===selectedGroup))selectedGroup=groups[0][0]
