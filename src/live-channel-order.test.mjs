@@ -10,7 +10,8 @@ test('official international channel suffixes are retained',()=>{
  for(const name of ['翡翠台','翡翠台北美版','明珠台','TVB星河台','香港31台','香港32台','TVB娱乐新闻台','无线新闻台','TVBS新闻台']) assert.equal(cleanLiveDisplayName(name,'international'),name)
 })
 test('international suffixes and parenthetical notes are cleaned only for international category',()=>{
- assert.equal(cleanLiveDisplayName('凤凰卫视台 HD（高清）','international'),'凤凰卫视台')
+ assert.equal(cleanLiveDisplayName('凤凰卫视台 HD（高清）','international'),'凤凰卫视')
+ assert.equal(cleanLiveDisplayName('凤凰卫视台','international'),'凤凰卫视')
  assert.equal(cleanLiveDisplayName('凤凰资讯 4K 备用','international'),'凤凰资讯')
  assert.equal(cleanLiveDisplayName('凤凰卫视资讯台 HD','international'),'凤凰资讯')
  assert.equal(cleanLiveDisplayName('凤凰卫视中文台 4K','international'),'凤凰中文')
