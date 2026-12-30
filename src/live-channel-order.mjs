@@ -41,12 +41,7 @@ export function compareLiveChannels(a,b,group=''){
   if(x!==y)return(x<0?999:x)-(y<0?999:y)
   if(x<0&&y<0)return 0
  }
- if(group==='赛事'){
-  const rank=name=>EVENT_PRIORITY.findIndex(pattern=>pattern.test(name))
-  const x=rank(left),y=rank(right)
-  if(x!==y)return(x<0?999:x)-(y<0?999:y)
-  if(x===y)return 0
- }
+ if(group==='赛事')return 0
  const cctv=name=>{const m=comparisonName(name).match(/^CCTV[-_ ]?(\d{1,2})(\+)?$/i);return m?{n:Number(m[1]),plus:!!m[2]}:null}
  const x=cctv(left),y=cctv(right)
  if(x&&y)return x.n-y.n||Number(x.plus)-Number(y.plus)
@@ -55,5 +50,17 @@ export function compareLiveChannels(a,b,group=''){
  if(/^CGTN/i.test(left)!==/^CGTN/i.test(right))return /^CGTN/i.test(left)?-1:1
  return stable(a,b)
 }
-export function sortLiveChannels(channels=[],group=''){return [...channels].sort((a,b)=>compareLiveChannels(a,b,group))}
+export function sortLiveChannels(channels=[],group=''){
+ const rows=[...channels]
+ if(group!=='赛事')return rows.sort((a,b)=>compareLiveChannels(a,b,group))
+ // Pin the first real football and basketball channels; keep the remaining
+ // playlist order as the upstream popularity/frequency signal.
+ const takeFirst=pattern=>{
+  const index=rows.findIndex(row=>pattern.test(String(row?.name||'')))
+  return index<0?null:rows.splice(index,1)[0]
+ }
+ const football=takeFirst(EVENT_PRIORITY[0])
+ const basketball=takeFirst(EVENT_PRIORITY[1])
+ return [football,basketball,...rows].filter(Boolean)
+}
 export function liveGroupOrder(){return [...GROUP_ORDER]}
