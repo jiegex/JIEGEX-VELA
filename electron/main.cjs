@@ -449,7 +449,7 @@ function openWindow() {
   window.loadFile(path.join(__dirname,'..','dist','index.html'))
 }
 app.whenReady().then(async()=>{
-  externalProxy = createExternalProxyServer()
+  externalProxy = createExternalProxyServer({trustedImageHosts:['https://live.fanmingming.com']})
   externalProxyOrigin = await externalProxy.listen()
   openWindow()
   app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)openWindow()})
