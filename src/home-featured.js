@@ -134,7 +134,7 @@ function extractEpisodes(row) {
 }
 
 export async function loadHomeFeatured({ sources = BUILTIN_BROWSE_SOURCES, now = Date.now(), onUpdate } = {}) {
-  const candidates = (sources || []).filter(source => source?.api && source?.browseOnly === true).slice(0, 4)
+  const candidates = (sources || []).filter(source => source?.api && source?.browseOnly === true).slice(0, 6)
   const progressive = []
   const sourceResults = await Promise.all(candidates.map(async source => {
     const base = source.upstreamApi || source.api
