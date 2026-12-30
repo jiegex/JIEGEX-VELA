@@ -12,7 +12,7 @@ const publicIp=value=>{
  return false
 }
 async function checkedUrl(raw){
- try{const url=new URL(String(raw||''));if(!['http:','https:'].includes(url.protocol)||url.username||url.password)return null;const host=url.hostname.replace(/^\[|\]$/g,'');const addresses=isIP(host)?[{address:host}]:await lookup(host,{all:true});return addresses.length&&addresses.every(x=>publicIp(x.address))?url:null}catch{return null}
+ try{const url=new URL(String(raw||''));if(!['http:','https:'].includes(url.protocol)||url.username||url.password||[...url.searchParams.keys()].some(key=>/token|key|auth|password|passwd|username|cookie|secret/i.test(key)))return null;const host=url.hostname.replace(/^\[|\]$/g,'');const addresses=isIP(host)?[{address:host}]:await lookup(host,{all:true});return addresses.length&&addresses.every(x=>publicIp(x.address))?url:null}catch{return null}
 }
 async function probe(raw,range,maxBytes=65536){
  const started=Date.now(),controller=new AbortController(),timer=setTimeout(()=>controller.abort(),timeoutMs)
