@@ -86,7 +86,7 @@ const cacheExpression=[
 "  try{",
 "   const url=new URL(String(entry.key||''))",
 "   host=/^(?:\\d{1,3}\\.){3}\\d{1,3}$/.test(url.hostname)||url.hostname.includes(':')?'[ip-redacted]':url.hostname",
-"   sourceReadPaths.add(url.protocol+'//'+host+url.pathname.replace(/\\/[^/]{24,}/g,'/[path-segment-redacted]'))",
+"   sourceReadPaths.add(url.protocol+'//'+host+(url.pathname==='/'?'/':'/[path-redacted]'))",
 "  }catch{sourceReadPaths.add(host)}",
 "  try{",
 "   const payload=JSON.parse(entry.text)",
