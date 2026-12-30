@@ -150,7 +150,7 @@ async function requestExternal(urlValue,kind,sourceHosts,imageHosts,trustPosterH
       response.on('end',()=>{
         if(settled)return
         const body=Buffer.concat(chunks)
-        if(!image){let decoded;try{decoded=new TextDecoder('utf-8',{fatal:true}).decode(body)}catch{const e=new Error('decode_error');e.reason='decode_error';finish(e);return}trustPosterHosts(decoded,url.href)}
+        if(!image){let decoded;try{decoded=new TextDecoder('utf-8',{fatal:true}).decode(body)}catch{const e=new Error('decode_error');e.reason='decode_error';finish(e);return}const trimmed=decoded.trimStart();if(mime.includes('json')||trimmed.startsWith('{')||trimmed.startsWith('[')){try{JSON.parse(decoded)}catch{const e=new Error('decode_error');e.reason='decode_error';finish(e);return}}trustPosterHosts(decoded,url.href)}
         const safeHeaders={};for(const name of ['etag','last-modified','x-vela-worker-version','x-vela-distribution-revision','x-vela-source','x-vela-upstream-revision','x-vela-content-sha256','x-vela-stale'])if(response.headers[name])safeHeaders[name]=response.headers[name]
         finish(null,{status,mime,body,headers:safeHeaders})
       })
