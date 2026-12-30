@@ -184,7 +184,13 @@ export function extractCmsEpisodes(payload) {
   return [...new Map(episodes.map(x=>[x.url,x])).values()]
 }
 function cmsApiUrl(api,params={}) {
-  const url = new URL(api, window.location.origin)
+  let target=String(api||'')
+  if(window.velaWindow?.externalProxyOrigin){
+    const builtin=BUILTIN_BROWSE_SOURCES.find(source=>source.api===target)
+    if(builtin?.upstreamApi)target=builtin.upstreamApi
+  }
+  const base=window.location.protocol==='file:'?'https://vela.jiegex.workers.dev':window.location.origin
+  const url = new URL(target, base)
   Object.entries(params).forEach(([key,value])=>url.searchParams.set(key,String(value)))
   return url.href
 }
