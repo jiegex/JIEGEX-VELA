@@ -73,6 +73,8 @@ jobs:
         run: npx playwright install chromium
       - name: Run shared contract tests
         run: npm test
+      - name: Audit every built-in VOD source and probe five real media samples
+        run: node scripts/vod-live-source-runtime-audit.mjs
       - name: Run Windows CRLF-normalized Git Blob SHA contract tests
         shell: pwsh
         env:
