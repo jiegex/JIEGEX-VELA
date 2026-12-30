@@ -1023,7 +1023,7 @@ function failCurrentRoute(reason,sessionToken,kind='decoder-error'){
   const retryMeta=activePlaybackMode==='vod'?{...(currentPlaybackMeta||{}),resumePosition,forceRoute:true,attemptedRoutes,retryCount}:{...(currentPlaybackMeta||{}),forceRoute:true,attemptedRoutes,retryCount}
   window.__velaRouteRetryCount=retryCount
   const failoverRows=Array.isArray(window.__velaLiveFailoverDiagnostics)?window.__velaLiveFailoverDiagnostics:[]
-  failoverRows.push({mode:activePlaybackMode,failedRouteIndex:currentRouteIndex,nextRouteIndex:next,retryCount,kind,reasonCode:(String(reason).match(/-?\d{4,5}/)||[])[0]||''})
+  failoverRows.push({mode:activePlaybackMode,failedRouteIndex:currentRouteIndex,nextRouteIndex:next,retryCount,kind,reasonCode:(String(reason).match(/-10054\b/)||[])[0]||''})
   window.__velaLiveFailoverDiagnostics=failoverRows.slice(-20)
   play(nextRoute,$('#playing-name').textContent,currentRoutes,activePlaybackMode,retryMeta)
  }else{if(activePlaybackMode==='live'&&currentPage==='电视直播'){playbackMarkerState=null;render()}$('#player-message').textContent=reason+' 已尝试其他可用线路。';$('#player-message').classList.add('is-error');$('#live-playback-dock .live-status').textContent='● 暂不可播放';if(activePlaybackMode==='vod'){$('#retry-playback').hidden=false;$('#back-to-vod-detail').hidden=false}}
