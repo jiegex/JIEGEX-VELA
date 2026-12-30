@@ -64,9 +64,10 @@ const samples=[]
 for(const row of unique.values()){
  const poster=row.poster?await probe(row.poster,'bytes=0-0',4096):{ok:false,status:null,ms:0,error:'missing_poster',mime:''}
  const manifest=row.m3u8?await probe(row.m3u8,'bytes=0-16383',16384):{ok:false,status:null,ms:0,error:'missing_m3u8',mime:'',text:''}
+ const manifestValid=manifest.ok&&(/^#EXTM3U/m.test(manifest.text)||/mpegurl|vnd.apple.mpegurl/i.test(manifest.mime))
  let segment={ok:false,status:null,ms:0,error:'manifest_unavailable',mime:''}
- if(manifest.ok){const line=manifest.text.split(/\r?\n/).map(x=>x.trim()).find(x=>x&&!x.startsWith('#'));if(line)try{segment=await probe(new URL(line,row.m3u8).href,'bytes=0-1023',2048)}catch{segment.error='invalid_segment_url'}else segment.error='manifest_has_no_segment'}
- samples.push({title:row.title,source:row.source,playlistReadable:manifest.ok,posterReadable:poster.ok&&/^image\//i.test(poster.mime),startPreflightReadable:manifest.ok&&segment.ok,manifest:{status:manifest.status,ms:manifest.ms,error:manifest.error},poster:{status:poster.status,ms:poster.ms,error:poster.error},firstSegment:{status:segment.status,ms:segment.ms,error:segment.error}})
+ if(manifestValid){const line=manifest.text.split(/\r?\n/).map(x=>x.trim()).find(x=>x&&!x.startsWith('#'));if(line)try{segment=await probe(new URL(line,row.m3u8).href,'bytes=0-1023',2048)}catch{segment.error='invalid_segment_url'}else segment.error='manifest_has_no_segment'}
+ samples.push({title:row.title,source:row.source,playlistReadable:manifestValid,posterReadable:poster.ok&&/^image\//i.test(poster.mime),startPreflightReadable:manifestValid&&segment.ok,manifest:{status:manifest.status,ms:manifest.ms,error:manifest.error},poster:{status:poster.status,ms:poster.ms,error:poster.error},firstSegment:{status:segment.status,ms:segment.ms,error:segment.error}})
 }
 const live={updated_group:0,private_path:0,high_risk_dynamic_redirect:0,empty_url:0},lines=LIVE_PLAYLIST_BASELINE.split(/\r?\n/)
 for(let i=0;i<lines.length;i++){const line=lines[i].trim();if(!line.startsWith('#EXTINF:'))continue;const url=lines.slice(i+1).map(x=>x.trim()).find(x=>x&&!x.startsWith('#'))||'';if(!url){live.empty_url++;continue}const group=(line.match(/group-title="([^"]*)"/i)||[])[1]||'';const reason=classifyLiveM3uDiscard({groupTitle:group,url});if(reason==='updated_group')live.updated_group++;else if(reason==='private_path')live.private_path++;else if(reason==='dynamic_php'||reason==='dynamic_redirect')live.high_risk_dynamic_redirect++}
