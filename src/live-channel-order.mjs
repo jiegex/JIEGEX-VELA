@@ -3,12 +3,12 @@ const SATELLITE_PRIORITY=['北京卫视','东方卫视','湖南卫视','浙江�
 const INTERNATIONAL_PRIORITY=['凤凰资讯','凤凰中文']
 const EVENT_PRIORITY=[/足球|英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯/i,/篮球|NBA|CBA/i]
 const stable=(a,b)=>String(a.name||'').localeCompare(String(b.name||''),'zh-CN',{numeric:true,sensitivity:'base'})
-const comparisonName=value=>String(value||'').replace(/\\s*(?:高清|超清|FHD|HD|4K|备用)+$/i,'').trim()
+const comparisonName=value=>String(value||'').replace(/\s*(?:高清|超清|FHD|HD|4K|备用)+$/i,'').trim()
 
 export function cleanLiveDisplayName(rawName, category) {
   const original=String(rawName??'')
   if(category!=='international') return original
-  const compact=original.replace(/\\s+/g,'')
+  const compact=original.replace(/\s+/g,'')
   if(/^翡翠台(?:北美版|[（(]北美版[）)])(?:高清|超清|FHD|HD|4K|备用)*$/i.test(compact))return '翡翠台北美版'
   let name=original.replace(/[（(][^）)]*[）)]/g,'')
     .replace(/\s+/g,'')
