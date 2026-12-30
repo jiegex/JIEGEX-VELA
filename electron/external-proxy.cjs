@@ -10,6 +10,52 @@ const IMAGE_LIMIT = 4 * 1024 * 1024
 const JSON_TIMEOUT = 12000
 const IMAGE_TIMEOUT = 10000
 
+const POSTER_FIELDS = new Set(['vod_pic','vod_pic_slide','vod_pic_thumb','pic','poster','cover','thumb','image','logo','tvg-logo','vod_actor_pic','backdrop'])
+function normalizeAllowedHost(value) {
+  try {
+    const raw=String(value||'').trim()
+    const url=new URL(raw.includes('://')?raw:'https://'+raw)
+    if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.hash)return ''
+    return url.hostname.toLowerCase()
+  } catch { return '' }
+}
+function isAllowedExternalTarget(urlValue,kind,sourceHosts=new Set(),imageHosts=new Set()) {
+  try {
+    const url=new URL(String(urlValue||''))
+    if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.hash)return false
+    const host=url.hostname.toLowerCase()
+    if(kind==='json')return sourceHosts.has(host)
+    if(kind==='image')return imageHosts.has(host)
+    return false
+  } catch { return false }
+}
+function collectPosterImageHosts(payload,responseUrl) {
+  const found=new Set()
+  const add=value=>{
+    if(Array.isArray(value)){value.forEach(add);return}
+    if(typeof value!=='string'||!value.trim())return
+    try {
+      const url=new URL(value.trim(),responseUrl)
+      if(['http:','https:'].includes(url.protocol)&&!url.username&&!url.password&&!url.hash)found.add(url.hostname.toLowerCase())
+    } catch {}
+  }
+  const walk=value=>{
+    if(Array.isArray(value)){value.forEach(walk);return}
+    if(!value||typeof value!=='object')return
+    for(const [key,child] of Object.entries(value)){
+      if(POSTER_FIELDS.has(key.toLowerCase()))add(child)
+      else if(child&&typeof child==='object')walk(child)
+    }
+  }
+  if(typeof payload==='string'){
+    try { walk(JSON.parse(payload)); return found } catch {}
+    for(const match of payload.matchAll(/tvg-logo\\s*=\\s*["']([^"']+)["']/gi))add(match[1])
+    return found
+  }
+  walk(payload)
+  return found
+}
+
 function ipv4Number(value) {
   const parts=String(value).split('.')
   if(parts.length!==4||parts.some(part=>!/^\d{1,3}$/.test(part)||Number(part)>255))return null
@@ -72,13 +118,14 @@ async function resolvePublic(hostname,timeoutMs) {
   if(!rows?.length||rows.some(row=>isBlockedAddress(row.address)))fail('ssrf_blocked')
   return rows
 }
-async function requestExternal(urlValue,kind) {
+async function requestExternal(urlValue,kind,sourceHosts,imageHosts,trustPosterHosts) {
   const startedAt=Date.now()
   const image=kind==='image'
   const timeoutMs=image?IMAGE_TIMEOUT:JSON_TIMEOUT,limit=image?IMAGE_LIMIT:JSON_LIMIT
   let url
   try{url=new URL(String(urlValue||''))}catch{fail('ssrf_blocked')}
   if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.hash)fail('ssrf_blocked')
+  if(!isAllowedExternalTarget(url.href,kind,sourceHosts,imageHosts))fail('ssrf_blocked')
   const addresses=await resolvePublic(url.hostname,timeoutMs)
   const remainingMs=timeoutMs-(Date.now()-startedAt)
   if(remainingMs<=0)fail('timeout')
@@ -101,7 +148,7 @@ async function requestExternal(urlValue,kind) {
       response.on('end',()=>{
         if(settled)return
         const body=Buffer.concat(chunks)
-        if(!image){try{new TextDecoder('utf-8',{fatal:true}).decode(body)}catch{const e=new Error('decode_error');e.reason='decode_error';finish(e);return}}
+        if(!image){let decoded;try{decoded=new TextDecoder('utf-8',{fatal:true}).decode(body)}catch{const e=new Error('decode_error');e.reason='decode_error';finish(e);return}trustPosterHosts(decoded,url.href)}
         const safeHeaders={};for(const name of ['etag','last-modified','x-vela-worker-version','x-vela-distribution-revision','x-vela-source','x-vela-upstream-revision','x-vela-content-sha256','x-vela-stale'])if(response.headers[name])safeHeaders[name]=response.headers[name]
         finish(null,{status,mime,body,headers:safeHeaders})
       })
@@ -111,7 +158,31 @@ async function requestExternal(urlValue,kind) {
     request.end()
   }).catch(error=>{const reason=error.reason||'decode_error';failures[reason]=(failures[reason]||0)+1;throw error})
 }
-function createExternalProxyServer() {
+function createExternalProxyServer({allowedSourceUrls=[],trustedImageHosts=[]}={}) {
+  let sourceHosts=new Set()
+  const trustedHosts=new Set(trustedImageHosts.map(normalizeAllowedHost).filter(Boolean))
+  const discoveredImageOwners=new Map()
+  let imageHosts=new Set(trustedHosts)
+  function setAllowedSourceUrls(urls=[]) {
+    if(!Array.isArray(urls)||urls.length>512)throw new Error('外部源白名单格式无效或数量超限')
+    sourceHosts=new Set(urls.map(normalizeAllowedHost).filter(Boolean))
+    imageHosts=new Set([...trustedHosts,...sourceHosts])
+    for(const [host,owners] of discoveredImageOwners){
+      for(const owner of [...owners])if(!sourceHosts.has(owner))owners.delete(owner)
+      if(owners.size){imageHosts.add(host)}else discoveredImageOwners.delete(host)
+    }
+    return {sourceHostCount:sourceHosts.size,imageHostCount:imageHosts.size}
+  }
+  function trustPosterHosts(body,responseUrl) {
+    const owner=new URL(responseUrl).hostname.toLowerCase()
+    for(const host of collectPosterImageHosts(body,responseUrl)){
+      const owners=discoveredImageOwners.get(host)||new Set()
+      owners.add(owner)
+      discoveredImageOwners.set(host,owners)
+      imageHosts.add(host)
+    }
+  }
+  setAllowedSourceUrls(allowedSourceUrls)
   const server=http.createServer(async(req,res)=>{
     res.setHeader('Access-Control-Allow-Origin','*')
     res.setHeader('Access-Control-Allow-Methods','GET,HEAD,OPTIONS')
@@ -126,7 +197,7 @@ function createExternalProxyServer() {
     try{
       const kind=local.searchParams.get('kind'),target=local.searchParams.get('url')
       if(!['json','image'].includes(kind)||!target)fail('ssrf_blocked')
-      const result=await requestExternal(target,kind)
+      const result=await requestExternal(target,kind,sourceHosts,imageHosts,trustPosterHosts)
       res.writeHead(result.status,{'Content-Type':result.mime,'Content-Length':result.body.length,'X-VELA-Proxy':'1',...result.headers})
       if(req.method==='HEAD')res.end();else res.end(result.body)
     }catch(error){
@@ -135,6 +206,6 @@ function createExternalProxyServer() {
       res.end(JSON.stringify({error:reason}))
     }
   })
-  return {server,listen:()=>new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',()=>resolve('http://127.0.0.1:'+server.address().port))}),close:()=>new Promise(resolve=>server.close(()=>resolve())),diagnostics:()=>({statuses:{...statuses},failures:{...failures}})}
+  return {server,listen:()=>new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',()=>resolve('http://127.0.0.1:'+server.address().port))}),close:()=>new Promise(resolve=>server.close(()=>resolve())),diagnostics:()=>({statuses:{...statuses},failures:{...failures},allowedSourceHostCount:sourceHosts.size,allowedImageHostCount:imageHosts.size}),setAllowedSourceUrls}
 }
-module.exports={createExternalProxyServer,isBlockedAddress}
+module.exports={createExternalProxyServer,isBlockedAddress,normalizeAllowedHost,isAllowedExternalTarget,collectPosterImageHosts}
