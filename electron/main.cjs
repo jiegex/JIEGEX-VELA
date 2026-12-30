@@ -425,6 +425,11 @@ ipcMain.handle('vela:external-proxy-allowlist',(event,urls)=>{
   if(!owner||owner.isDestroyed()||!externalProxy)throw new Error('本机外部源代理当前不可用')
   return externalProxy.setAllowedSourceUrls(urls)
 })
+ipcMain.handle('vela:external-proxy-record-failure',(event,reason)=>{
+  const owner=BrowserWindow.fromWebContents(event.sender)
+  if(!owner||owner.isDestroyed()||!externalProxy)throw new Error('本机外部源代理当前不可用')
+  return externalProxy.recordFailure(reason)
+})
 function openWindow() {
   const window = new BrowserWindow({
     width:1440,height:900,minWidth:960,minHeight:600,show:false,autoHideMenuBar:true,backgroundColor:'#080d16',title:'VELA',icon:path.join(__dirname,'..','build','icon.ico'),
