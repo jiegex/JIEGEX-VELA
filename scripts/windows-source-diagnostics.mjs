@@ -21,7 +21,7 @@ for(const entry of records){try{const payload=JSON.parse(entry.text);const array
 const ids=new Set(rawRows.map(row=>String(row.vod_id??row.id??row.title)))
 const posterFields=['vod_pic','vod_pic_slide','pic','poster']
 const rawPosterUrls=[...new Set(rawRows.flatMap(row=>posterFields.map(k=>String(row[k]||'').trim()).filter(x=>/^https?:\/\//i.test(x))))]
-const sourceRead={generatedAt:new Date().toISOString(),sourceReadPaths:[...new Set(records.map(x=>String(x.key||'')).filter(Boolean))],cacheRecordCount:records.length,movieTotal:ids.size,nonEmptyPosterCount:rawPosterUrls.length}
+const sourceRead={generatedAt:new Date().toISOString(),sourceReadPaths:[...new Set(records.map(x=>String(x.key||'')).filter(Boolean))],cacheRecordCount:records.length,movieTotal:ids.size,nonEmptyPosterCount:rawPosterRows.length,uniquePosterUrlCount:rawPosterUrls.length}
 const home=await snapshot('#home-featured img')
 await evaluate(`document.querySelector('[data-page="影视点播"]')?.click()`)
 await wait(15000)
@@ -29,9 +29,10 @@ const vod=await snapshot('.vod-grid img, .vod-card img, #catalog-content img')
 const mapped=await evaluate(`[...document.querySelectorAll('.vod-grid img,.vod-card img,#catalog-content img')].map(x=>x.dataset.velaOriginalSrc||x.getAttribute('src')||'').filter(Boolean)`)
 const matched=mapped.filter(url=>rawPosterUrls.includes(url)).length
 const proxy=initial.proxyOrigin?await fetch(initial.proxyOrigin+'/diagnostics').then(r=>r.json()).catch(error=>({error:String(error)})):{error:'proxy unavailable'}
+const liveM3UDropped=await evaluate('window.__velaLiveM3UDropped||{}')
 const perf=await evaluate(`performance.getEntriesByType('resource').filter(x=>/127\\.0\\.0\\.1/.test(x.name)).map(x=>({name:x.name.split('?')[0],duration:Math.round(x.duration),responseStatus:x.responseStatus||0}))`)
-const fieldMatch={generatedAt:new Date().toISOString(),rawFields:posterFields,rawPosterUrlCount:rawPosterUrls.length,pagePosterField:'item.poster -> img.src (proxied; original in data-vela-original-src)',mountedPosterCount:mapped.length,matchedPosterCount:matched,filteredCount:Math.max(0,rawPosterUrls.length-mapped.length),matchRate:mapped.length?matched/mapped.length:0}
-const proxyJson={generatedAt:new Date().toISOString(),proxyOrigin:initial.proxyOrigin,proxy,localProxyResourceStatuses:perf}
+const fieldMatch={generatedAt:new Date().toISOString(),rawFields:posterFields,rawPosterUrlCount:rawPosterUrls.length,pagePosterField:'item.poster -> img.src (proxied; original in data-vela-original-src)',mountedPosterCount:mapped.length,matchedPosterCount:matched,filteredCount:Math.max(0,rawPosterRows.length-mapped.length),matchRate:mapped.length?matched/mapped.length:0}
+const proxyJson={generatedAt:new Date().toISOString(),proxyOrigin:initial.proxyOrigin,proxy,localProxyResourceStatuses:perf,liveM3UDropped}
 const domJson={generatedAt:new Date().toISOString(),home:{total:home.total,naturalWidthSuccess:home.loaded,originalErrorCount:home.failed.length,errors:home.failed},vod:{total:vod.total,naturalWidthSuccess:vod.loaded,originalErrorCount:vod.failed.length,errors:vod.failed}}
 await fs.mkdir('release/windows-runtime-diagnostics',{recursive:true})
 for(const [name,data] of [['01-source-read.json',sourceRead],['02-poster-field-match.json',fieldMatch],['03-proxy-http.json',proxyJson],['04-dom-images.json',domJson]])await fs.writeFile('release/windows-runtime-diagnostics/'+name,JSON.stringify(data,null,2)+'\n','utf8')

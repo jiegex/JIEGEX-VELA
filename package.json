@@ -9,7 +9,7 @@
     "build:web": "node scripts/sync_opera_catalog.mjs && node scripts/sync_ktv_catalog.mjs && vite build",
     "build": "npm run build:web",
     "preview": "vite preview --host 0.0.0.0",
-    "test": "node scripts/sync_ktv_catalog.mjs --check && node --test shared-contracts/test/*.test.mjs src/*.test.mjs",
+    "test": "node scripts/sync_ktv_catalog.mjs --check && node --test shared-contracts/test/*.test.mjs src/*.test.mjs electron/*.test.cjs",
     "build:qr-transfer-crypto": "node scripts/build-qr-transfer-crypto.mjs",
     "build:windows": "python scripts/generate_windows_icon.py && vite build --base=./ && electron-builder --win --x64 --dir --publish never",
     "sync:opera-catalog": "node scripts/sync_opera_catalog.mjs",
