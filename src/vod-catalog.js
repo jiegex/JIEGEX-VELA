@@ -227,7 +227,7 @@ function makeGroup(source, id, name, loader) {
   const board=source.boardExplicit?source.board:classifyBoard(source.name,name)
   return {key:source.id+'::'+id,sourceId:source.id,sourceName:source.name||'本机源',sourceUrl:source.api||source.url||source.baseUrl||'',id,name,board,loader}
 }
-async async function cmsGroups(source) {
+async function cmsGroups(source) {
   const payload = await fetchJson(cmsApiUrl(source.api,{ac:'list',pg:1}))
   let categories = extractCmsCategories(payload)
   if (!categories.length) categories = [{id:'all',name:'全部内容'}]
