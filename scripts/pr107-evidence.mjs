@@ -221,7 +221,7 @@ try{
   const sorted=sortLiveChannels(names.map(name=>({name})),sortGroup).map(row=>row.name)
   assert.deepEqual(names,sorted,groupName+' channel order must match the application ordering contract')
   if(sortGroup==='赛事'){
-   const isFootball=name=>/足球|英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯/i.test(name)
+   const isFootball=name=>/足球|英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯|FIFA\+|Serie\s+A/i.test(name)
    const isBasketball=name=>/篮球|NBA|CBA/i.test(name)
    const firstFootball=names.findIndex(isFootball)
    const firstBasketball=names.findIndex(isBasketball)
@@ -230,10 +230,8 @@ try{
     assert.ok(!['足球','篮球'].includes(names[0])&&!['足球','篮球'].includes(names[1]),'The first two event rows must be real channel names, not abstract category labels')
     const eventIcons=await page.locator('#channel-grid .channel-play').evaluateAll(buttons=>buttons.map(button=>({name:button.querySelector('.channel-copy b')?.textContent?.trim()||'',icon:button.querySelector('.channel-logo img')?.getAttribute('data-logo-src')||''})))
     assert.equal(eventIcons.length,names.length,'Every event channel must render one dedicated sport icon')
-    assert.ok(eventIcons.every(row=>row.icon),'Every event channel must retain a visible channel logo or fallback icon')
-    const categorizedSportIcons=eventIcons.filter(row=>isFootball(row.name)||isBasketball(row.name))
-    assert.ok(categorizedSportIcons.length>0,'The event list must include categorized football or basketball channels')
-    assert.ok(categorizedSportIcons.every(row=>isFootball(row.name)?/sport-football\.png$/.test(row.icon):/sport-basketball\.png$/.test(row.icon)),'Football and basketball fallback icons must be separate matching PNG assets: '+JSON.stringify(categorizedSportIcons))
+    const expectedSportIcon=name=>isFootball(name)?'sport-football.png':isBasketball(name)?'sport-basketball.png':/Strongman|powerlifting|weightlifting|举重|健美|大力士/i.test(name)?'sport-strength.png':'sport-multisport.png'
+    assert.ok(eventIcons.every(row=>row.icon.endsWith('/icons/'+expectedSportIcon(row.name))),'Every event channel must use its own project-matched packaged PNG sport icon: '+JSON.stringify(eventIcons))
   }
   groupChannelAudit.push({group:groupName,count:names.length,first:names.slice(0,5),last:names.slice(-3)})
  }
