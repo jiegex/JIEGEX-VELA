@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { BUILTIN_BROWSE_SOURCES, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, gradeVodSource, mergeDuplicateVodItems, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
+import { BUILTIN_BROWSE_SOURCES, classifyBoard, classifyUzExtensions, combineSourceOptions, extractCmsCategories, extractCmsEpisodes, resolveCmsPoster, gradeVodSource, mergeDuplicateVodItems, parseM3u, renderSourceHealthPanel } from './vod-catalog.js'
 import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 import excludedCatalog from '../sources/vod-excluded.json' with { type: 'json' }
 
@@ -11,6 +11,13 @@ test('CMS V10 categories are read from class and class_list',()=>{
   assert.deepEqual(extractCmsCategories({data:{class_list:[{id:'7',name:'纪录片'}]}}),[
     {id:'7',name:'纪录片'}
   ])
+})
+
+test('CMS poster mapping falls back to the first valid original image field',()=>{
+  assert.deepEqual(resolveCmsPoster({vod_pic:'',pic:'https://img.example/pic.jpg',poster:'https://img.example/poster.jpg'}),{url:'https://img.example/pic.jpg',field:'pic'})
+  assert.deepEqual(resolveCmsPoster({vod_pic:'not a URL',pic:'https://img.example/pic.jpg'}),{url:'https://img.example/pic.jpg',field:'pic'})
+  assert.deepEqual(resolveCmsPoster({vod_pic:'https://img.example/vod.jpg',pic:'https://img.example/pic.jpg'}),{url:'https://img.example/vod.jpg',field:'vod_pic'})
+  assert.deepEqual(resolveCmsPoster({vod_pic_slide:'https://img.example/slide.jpg'}),{url:'https://img.example/slide.jpg',field:'vod_pic_slide'})
 })
 
 test('CMS V10 detail parsing yields real episode URLs only',()=>{
