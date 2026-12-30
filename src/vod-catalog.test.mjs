@@ -15,7 +15,7 @@ test('CMS V10 categories are read from class and class_list',()=>{
 
 test('CMS poster mapping falls back to the first valid original image field',()=>{
   assert.deepEqual(resolveCmsPoster({vod_pic:'',pic:'https://img.example/pic.jpg',poster:'https://img.example/poster.jpg'}),{url:'https://img.example/pic.jpg',field:'pic',originalSrc:'https://img.example/pic.jpg'})
-  assert.deepEqual(resolveCmsPoster({vod_pic:'not a URL',pic:'https://img.example/pic.jpg'}),{url:'https://img.example/pic.jpg',field:'pic'})
+  assert.deepEqual(resolveCmsPoster({vod_pic:'not a URL',pic:'https://img.example/pic.jpg'}),{url:'https://img.example/pic.jpg',field:'pic',originalSrc:'https://img.example/pic.jpg'})
   assert.deepEqual(resolveCmsPoster({vod_pic:'https://img.example/vod.jpg',pic:'https://img.example/pic.jpg'}),{url:'https://img.example/vod.jpg',field:'vod_pic',originalSrc:'https://img.example/vod.jpg'})
   assert.deepEqual(resolveCmsPoster({vod_pic_slide:'https://img.example/slide.jpg'}),{url:'https://img.example/slide.jpg',field:'vod_pic_slide',originalSrc:'https://img.example/slide.jpg'})
 })
