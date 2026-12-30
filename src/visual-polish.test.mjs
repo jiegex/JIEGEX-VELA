@@ -106,7 +106,7 @@ test('source import keeps one file picker and only two footer actions', async ()
 
 test('poster cards open the detail page before playback', async () => {
   const catalog = await read('./vod-catalog.js')
-  assert.match(catalog, /if\(card\)\{const item=activeItems\[Number\(card\.dataset\.vodItem\)\];if\(item\)openEpisodePicker\(root,item\)/)
+  assert.match(catalog, /if\(card\)\{const item=activeItems\[Number\(card\.dataset\.vodItem\)\];if\(item\)\{window\.velaVodDetailOriginPage=window\.velaCurrentPage\|\|'精选';window\.velaVodDetailReturnFocus=card;openEpisodePicker\(root,item\)\}/)
   assert.match(catalog, /vod-detail-description/)
   assert.match(catalog, /vod-detail-route-track/)
 })
@@ -201,3 +201,11 @@ test('live guide V2 preserves the compact crescent card and independent playback
   assert.match(styles, /html\.live-page\.live-playback #app > #live-playback-dock/)
   assert.match(shell, /id="choose-other-channel" type="button" aria-expanded="false">收起选台/)
 });
+
+
+test('home brand signature is rendered exactly once beside the single VELA wordmark',async()=>{
+ const shell=await read('./main.js')
+ assert.equal((shell.match(/class="brand-signature"/g)||[]).length,1)
+ assert.equal((shell.match(/class="home-brand-signature"/g)||[]).length,0)
+ assert.equal((shell.match(/class="brand-logo"/g)||[]).length,1)
+})
