@@ -245,6 +245,7 @@ jobs:
           "$hash  $($zip.Name)" | Set-Content -Path (Join-Path $PWD "release/SHA256SUMS.txt") -Encoding ascii
           Get-Content (Join-Path $PWD "release/SHA256SUMS.txt")
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: vela-windows-x64-unpack-and-run
           path: |
