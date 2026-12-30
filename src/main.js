@@ -23,6 +23,7 @@ async function syncExternalProxyAllowlist(module) {
  if(typeof setter!=='function')return
  const configured=typeof module?.getConfiguredExternalSourceUrls==='function'?module.getConfiguredExternalSourceUrls():[]
  const live=typeof getLiveSourceUrls==='function'?getLiveSourceUrls():[]
+ window.__velaLiveSourceUrls=live
  try{await setter([...new Set([...configured,...live])])}catch(error){console.warn('[VELA] external proxy allowlist sync failed',error)}
 }
 function shouldProxyExternal(raw){
