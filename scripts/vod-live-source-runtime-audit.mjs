@@ -39,7 +39,7 @@ const posterOf=r=>String(r?.vod_pic??r?.vod_pic_slide??r?.pic??r?.poster??'').tr
 const playOf=r=>String(r?.vod_play_url??r?.play_url??r?.url??'').trim()
 const yearOf=r=>String(r?.vod_year??r?.year??'').match(/(?:19|20)\d{2}/)?.[0]||''
 const norm=s=>String(s||'').toLowerCase().replace(/(?:4k|2160p|1080p|720p|fhd|hdr|hd|高清|超清|国语|中字|完整版)/gi,'').replace(/[^\p{L}\p{N}]/gu,'')
-const missing=(rows,field)=>rows.length?rows.filter(row=>!String(row?.[field]||'').trim()).length/rows.length:1
+const missing=(rows,field)=>rows.length?rows.filter(row=>!String(row?.[field]||'').trim()).length/rows.length:Number.NaN
 function firstM3u8(value){for(const group of String(value||'').split('$$$'))for(const entry of group.split('#')){const pair=entry.split('$'),raw=(pair.length>1?pair.slice(1).join('$'):entry).trim();try{const u=new URL(raw);if(/^https?:$/.test(u.protocol)&&/\.m3u8(?:$|[?#])/i.test(u.href)&&!u.username&&!u.password)return u.href}catch{}}return ''}
 function stale(rows){const hits=Object.fromEntries(staleHosts.map(x=>[x,0]));for(const row of rows)for(const field of ['vod_pic','vod_pic_slide','pic','poster','vod_play_url','play_url','url'])for(const raw of (String(row?.[field]||'').match(/https?:\/\/[^\s$#|]+/gi)||[]))try{const host=new URL(raw).hostname.toLowerCase();for(const old of staleHosts)if(host===old||host.endsWith('.'+old))hits[old]++}catch{}return hits}
 const candidates=[...(sourceCatalog.publicCmsApis||[]).map(x=>({...x,sourceName:x.name})),...(sourceCatalog.providers||[]).flatMap(p=>(p.sites||[]).map(x=>({...x,sourceName:(x.name||'CMS')+' · '+(p.name||'Provider')})))]
@@ -71,7 +71,7 @@ for(const row of unique.values()){
 }
 const live={updated_group:0,private_path:0,high_risk_dynamic_redirect:0,empty_url:0},lines=LIVE_PLAYLIST_BASELINE.split(/\r?\n/)
 for(let i=0;i<lines.length;i++){const line=lines[i].trim();if(!line.startsWith('#EXTINF:'))continue;const url=lines.slice(i+1).map(x=>x.trim()).find(x=>x&&!x.startsWith('#'))||'';if(!url){live.empty_url++;continue}const group=(line.match(/group-title="([^"]*)"/i)||[])[1]||'';const reason=classifyLiveM3uDiscard({groupTitle:group,url});if(reason==='updated_group')live.updated_group++;else if(reason==='private_path')live.private_path++;else if(reason==='dynamic_php'||reason==='dynamic_redirect')live.high_risk_dynamic_redirect++}
-const rate=key=>samples.length?samples.filter(x=>x[key]).length/samples.length:0,pct=x=>Math.round(x*100)+'%'
+const rate=key=>samples.length?samples.filter(x=>x[key]).length/samples.length:0,pct=x=>Number.isFinite(x)?Math.round(x*100)+'%':'N/A'
 const md=['## VOD 逐源健康与真实媒体探活','','> 公开、无 Cookie/账号字段的内置 CMS；超时 8 秒，超过 3 秒标记慢源。报告不输出 URL、凭据或 IP。','','| 内置源 | ac=list 状态/耗时/条数 | ac=detail 状态/耗时/条数 | 缺海报比例 list/detail | 缺播放地址比例 list/detail | 旧域名命中 |','|---|---:|---:|---:|---:|---:|']
 for(const row of reports){const fmt=x=>String(x.status??x.error)+' / '+x.ms+'ms / '+x.rows+(x.ms>3000?' ⚠慢':'')+(x.error==='timeout'?' ⏱超时':'');md.push('| '+row.source+' | '+fmt(row.list)+' | '+fmt(row.detail)+' | '+pct(row.list.missingPoster)+' / '+pct(row.detail.missingPoster)+' | '+pct(row.list.missingPlayUrl)+' / '+pct(row.detail.missingPlayUrl)+' | '+Object.entries(row.staleDomainHits).map(([k,v])=>k+': '+v).join('<br>')+' |')}
 md.push('','### 去重影片抽样（目标 5 部，实际 '+samples.length+' 部）','','| 影片 | 来源 | 能拉 m3u8 清单 | 能出海报 | 起播前置：首段可读 |','|---|---|---:|---:|---:|')
