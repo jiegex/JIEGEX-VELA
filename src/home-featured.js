@@ -169,12 +169,14 @@ export async function loadHomeFeatured({ sources = BUILTIN_BROWSE_SOURCES, now =
           const detail = details.get(vodId) || row
           const title = String(detail.vod_name ?? row.vod_name ?? detail.title ?? '').trim()
           const year = String(detail.vod_year ?? row.vod_year ?? '').match(/(?:19|20)\d{2}/)?.[0] || ''
-          const poster = safeHttpUrl(detail.vod_pic_slide ?? detail.backdrop, base)
-          const portrait = safeHttpUrl(detail.vod_pic ?? detail.pic ?? detail.poster, base)
-          if (!title || (!poster && !portrait)) return []
+          const posterField = [['vod_pic_slide',detail.vod_pic_slide],['backdrop',detail.backdrop]].map(([field,value])=>({field,url:safeHttpUrl(value,base)})).find(item=>item.url)
+          const portraitField = [['vod_pic',detail.vod_pic],['pic',detail.pic],['poster',detail.poster]].map(([field,value])=>({field,url:safeHttpUrl(value,base)})).find(item=>item.url)
+          const poster = posterField?.url || portraitField?.url || ''
+          const portrait = portraitField?.url || posterField?.url || ''
+          if (!title || !poster) return []
           return [{
             id: source.id + ':' + vodId, vodId, title, year, kind, group: category.name,
-            poster: poster || portrait, posterField: poster ? 'vod_pic_slide' : 'vod_pic',
+            poster, posterField: posterField?.url ? posterField.field : portraitField?.field,
             portrait, backdrop: poster || portrait, popularity: Number(detail.vod_hits ?? row.vod_hits ?? 0) || 0,
             source: source.name, sourceApi: source.api, episodes: extractEpisodes(detail),
             description: String(detail.vod_content ?? detail.vod_blurb ?? ''),
