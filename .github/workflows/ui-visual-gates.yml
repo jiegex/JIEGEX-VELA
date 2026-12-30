@@ -8,20 +8,22 @@ permissions:
 jobs:
   build-and-unit:
     name: Build and unit tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install
+      - name: Install pinned Chromium for real viewport contract tests
+        run: npx playwright install --with-deps chromium
       - run: npm test
       - name: Enforce VELA-910 P0/P1 source and DOM contracts
         run: node scripts/vela-910-quality-gate.mjs
       - run: npm run build:web
   ui-dom-screenshots:
     name: Playwright screenshots and DOM audit
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -29,8 +31,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install
-      - run: npm install --no-save playwright
-      - run: npx playwright install chromium --only-shell
+      - name: Install pinned Chromium for screenshot and DOM browser tests
+        run: npx playwright install --with-deps chromium
       - name: Install CJK fonts for readable screenshots
         run: |
           sudo apt-get update

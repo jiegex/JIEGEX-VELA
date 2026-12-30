@@ -36,6 +36,11 @@ jobs:
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate local QR page bundle and bundled license notices
+        run: npm install --omit=dev --no-audit --no-fund && npm run build:qr-transfer-crypto
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -113,6 +118,26 @@ jobs:
             delay=$(( (2 ** attempt) * 5 + RANDOM % 7 ))
             echo "Transient repository/network failure; retrying in ${delay}s."
             sleep "$delay"
+          done
+      - name: Verify QR page and license assets are embedded in every Release APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          apk_dir=android/app/build/outputs/apk/release
+          mapfile -t apks < <(find "$apk_dir" -type f -name '*.apk' -print | sort)
+          test "${#apks[@]}" -gt 0
+          temp_dir="$(mktemp -d)"
+          trap 'rm -rf "$temp_dir"' EXIT
+          for apk in "${apks[@]}"; do
+            entries="$temp_dir/entries.txt"
+            unzip -Z1 "$apk" > "$entries"
+            grep -Fxq 'assets/qr-transfer-page.js' "$entries"
+            grep -Fxq 'assets/QR-CRYPTO-LICENSES.txt' "$entries"
+            unzip -p "$apk" assets/qr-transfer-page.js > "$temp_dir/qr-transfer-page.js"
+            unzip -p "$apk" assets/QR-CRYPTO-LICENSES.txt > "$temp_dir/QR-CRYPTO-LICENSES.txt"
+            test -s "$temp_dir/qr-transfer-page.js"
+            test -s "$temp_dir/QR-CRYPTO-LICENSES.txt"
+            echo "PASS embedded QR bundle and license notices: $apk"
           done
       - name: Generate SHA-256 checksums for release APKs and compliance materials
         shell: bash

@@ -39,7 +39,7 @@ jobs:
 
   contracts:
     name: Shared contract boundary tests
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -56,6 +56,8 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - name: Install Chromium for real QR viewport contract tests
+        run: npx playwright install --with-deps chromium
       - run: npm test
       - name: Build browser-only static frontend
         run: npm run build:web
@@ -69,6 +71,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install pinned pure-JavaScript QR cryptography and bundle locally
+        run: npm install --omit=dev --no-audit --no-fund && npm run build:qr-transfer-crypto
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -112,7 +119,7 @@ jobs:
               exit "$status"
             fi
             if [ "$attempt" -eq "$max_attempts" ]; then
-              echo "Transient repository/network failure persisted after $max_attempts attempts."
+              echo "Transient repository failure persisted after $max_attempts attempts."
               exit "$status"
             fi
             delay=$(( (2 ** attempt) * 5 + RANDOM % 7 ))
