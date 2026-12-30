@@ -8,7 +8,7 @@ import { classifyLiveM3uDiscard } from '../src/live-channel-order.mjs'
 const timeoutMs=8000, staleHosts=['ckzyjpg.top','jpzy01.com']
 const publicIp=value=>{
  if(isIP(value)===4){const [a,b]=value.split('.').map(Number);return !(a===0||a===10||a===127||(a===169&&b===254)||(a===172&&b>=16&&b<=31)||(a===192&&b===168)||(a===100&&b>=64&&b<=127)||a>=224)}
- if(isIP(value)===6){const v=value.toLowerCase();return !(v==='::'||v==='::1'||v.startsWith('fc')||v.startsWith('fd')||v.startsWith('fe80')||v.startsWith('ff'))}
+ if(isIP(value)===6){const v=value.toLowerCase();if(v.startsWith('::ffff:'))return publicIp(v.slice(7));return !(v==='::'||v==='::1'||v.startsWith('fc')||v.startsWith('fd')||v.startsWith('fe80')||v.startsWith('ff'))}
  return false
 }
 async function checkedUrl(raw){
@@ -41,7 +41,7 @@ const yearOf=r=>String(r?.vod_year??r?.year??'').match(/(?:19|20)\d{2}/)?.[0]||'
 const norm=s=>String(s||'').toLowerCase().replace(/(?:4k|2160p|1080p|720p|fhd|hdr|hd|高清|超清|国语|中字|完整版)/gi,'').replace(/[^\p{L}\p{N}]/gu,'')
 const missing=(rows,field)=>rows.length?rows.filter(row=>!String(row?.[field]||'').trim()).length/rows.length:1
 function firstM3u8(value){for(const group of String(value||'').split('$$$'))for(const entry of group.split('#')){const pair=entry.split('$'),raw=(pair.length>1?pair.slice(1).join('$'):entry).trim();try{const u=new URL(raw);if(/^https?:$/.test(u.protocol)&&/\.m3u8(?:$|[?#])/i.test(u.href)&&!u.username&&!u.password)return u.href}catch{}}return ''}
-function stale(rows){const hits=Object.fromEntries(staleHosts.map(x=>[x,0]));for(const row of rows)for(const value of [posterOf(row),playOf(row)])for(const raw of (String(value).match(/https?:\/\/[^\s$#|]+/gi)||[]))try{const host=new URL(raw).hostname.toLowerCase();for(const old of staleHosts)if(host===old||host.endsWith('.'+old))hits[old]++}catch{}return hits}
+function stale(rows){const hits=Object.fromEntries(staleHosts.map(x=>[x,0]));for(const row of rows)for(const field of ['vod_pic','vod_pic_slide','pic','poster','vod_play_url','play_url','url'])for(const raw of (String(row?.[field]||'').match(/https?:\/\/[^\s$#|]+/gi)||[]))try{const host=new URL(raw).hostname.toLowerCase();for(const old of staleHosts)if(host===old||host.endsWith('.'+old))hits[old]++}catch{}return hits}
 const candidates=[...(sourceCatalog.publicCmsApis||[]).map(x=>({...x,sourceName:x.name})),...(sourceCatalog.providers||[]).flatMap(p=>(p.sites||[]).map(x=>({...x,sourceName:(x.name||'CMS')+' · '+(p.name||'Provider')})))]
 const sourceMap=new Map()
 for(const row of candidates){if(!row.api||row.cookieFree!==true||row.requires_spider_jar||row.disabled_by_default&&row.type==='3')continue;const url=await checkedUrl(row.api);if(url&&!sourceMap.has(url.href))sourceMap.set(url.href,{name:String(row.sourceName||'内置源').replace(/[|\r\n]/g,' ').slice(0,70),api:url.href})}
@@ -59,7 +59,7 @@ for(const source of sources){
  reports.push({source:source.name,list:{status:list.status,ms:list.ms,rows:listRows.length,missingPoster:missing(listRows,'vod_pic'),missingPlayUrl:missing(listRows,'vod_play_url'),error:list.error},detail:{status:detail.status,ms:detail.ms,rows:detailRows.length,missingPoster:missing(detailRows,'vod_pic'),missingPlayUrl:missing(detailRows,'vod_play_url'),error:detail.error},staleDomainHits:stale(both)})
 }
 const unique=new Map()
-for(const row of movies){const key=norm(row.title)+'|'+row.year;if(!norm(row.title)||unique.has(key))continue;unique.set(key,row);if(unique.size===5)break}
+for(const row of movies){const key=norm(row.title);if(!key)continue;const duplicate=[...unique.values()].some(item=>norm(item.title)===key&&(!item.year||!row.year||item.year===row.year));if(duplicate)continue;unique.set(key+'|'+row.year,row);if(unique.size===5)break}
 const samples=[]
 for(const row of unique.values()){
  const poster=row.poster?await probe(row.poster,'bytes=0-0',4096):{ok:false,status:null,ms:0,error:'missing_poster',mime:''}
