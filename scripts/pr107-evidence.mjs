@@ -225,9 +225,13 @@ try{
    const isBasketball=name=>/篮球|NBA|CBA/i.test(name)
    const firstFootball=names.findIndex(isFootball)
    const firstBasketball=names.findIndex(isBasketball)
-   const lastFootball=names.reduce((last,name,index)=>isFootball(name)?index:last,-1)
-   assert.equal(firstFootball,0,'01 football must lead the event list')
-   assert.ok(firstBasketball>lastFootball,'02 basketball must follow all football channels')
+    assert.equal(firstFootball,0,'01 must be a real football channel')
+    assert.equal(firstBasketball,1,'02 must be a real basketball channel')
+    assert.ok(!['足球','篮球'].includes(names[0])&&!['足球','篮球'].includes(names[1]),'The first two event rows must be real channel names, not abstract category labels')
+    const eventIcons=await page.locator('#channel-grid .channel-play').evaluateAll(buttons=>buttons.map(button=>({name:button.querySelector('.channel-copy b')?.textContent?.trim()||'',icon:button.querySelector('.channel-logo img')?.getAttribute('data-logo-src')||''})))
+    assert.equal(eventIcons.length,names.length,'Every event channel must render one dedicated sport icon')
+    assert.ok(eventIcons.every(row=>/sport-(?:football|basketball)\.png$/.test(row.icon)),'Every event channel must use its matching packaged PNG sport icon: '+JSON.stringify(eventIcons))
+    assert.ok(eventIcons.every(row=>isFootball(row.name)?/sport-football\.png$/.test(row.icon):isBasketball(row.name)?/sport-basketball\.png$/.test(row.icon):false),'Football and basketball channels must use distinct matching PNG icons: '+JSON.stringify(eventIcons))
   }
   groupChannelAudit.push({group:groupName,count:names.length,first:names.slice(0,5),last:names.slice(-3)})
  }
