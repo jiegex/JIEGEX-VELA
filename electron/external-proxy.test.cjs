@@ -1,6 +1,13 @@
 const test=require('node:test')
 const assert=require('node:assert/strict')
-const {isBlockedAddress,isAllowedExternalTarget,collectPosterImageHosts,normalizeAllowedHost}=require('./external-proxy.cjs')
+const {isBlockedAddress,isAllowedExternalTarget,collectPosterImageHosts,normalizeAllowedHost,createExternalProxyServer}=require('./external-proxy.cjs')
+test('renderer telemetry accepts only the fixed proxy failure enum',()=>{
+ const proxy=createExternalProxyServer()
+ const before=proxy.diagnostics().failures.decode_error
+ assert.equal(proxy.recordFailure('decode_error'),true)
+ assert.equal(proxy.diagnostics().failures.decode_error,before+1)
+ assert.equal(proxy.recordFailure('arbitrary'),false)
+})
 test('blocks private, loopback, link-local, reserved and IPv4-mapped IPv6',()=>{
  for(const ip of ['127.0.0.1','10.0.0.1','172.16.0.1','192.168.1.1','169.254.1.1','100.64.0.1','224.0.0.1','0.0.0.0','::1','fc00::1','fe80::1','ff02::1','::ffff:192.168.1.1','::ffff:127.0.0.1','2001:db8::1','2002::1'])assert.equal(isBlockedAddress(ip),true,ip)
 })
