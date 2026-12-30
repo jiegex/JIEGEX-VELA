@@ -10,11 +10,16 @@
     "build": "npm run build:web",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node scripts/sync_ktv_catalog.mjs --check && node --test shared-contracts/test/*.test.mjs src/*.test.mjs",
+    "build:qr-transfer-crypto": "node scripts/build-qr-transfer-crypto.mjs",
     "build:windows": "python scripts/generate_windows_icon.py && vite build --base=./ && electron-builder --win --x64 --dir --publish never",
     "sync:opera-catalog": "node scripts/sync_opera_catalog.mjs",
     "sync:ktv-catalog": "node scripts/sync_ktv_catalog.mjs"
   },
   "dependencies": {
+    "@noble/ciphers": "1.2.1",
+    "@noble/curves": "1.9.7",
+    "@noble/hashes": "1.8.0",
+    "esbuild": "0.24.2",
     "hls.js": "^1.6.15",
     "qrcode": "^1.5.4"
   },

@@ -50,6 +50,10 @@ class SourceManager(context: Context) {
     @Synchronized fun add(name: String, kind: String, url: String, allowLanHttp: Boolean = false): VelaSource {
         require(kind in setOf("M3U", "CMS_JSON"))
         require(url.startsWith("https://") || url.startsWith("http://")) { "只接受 HTTP(S) 地址" }
+        require(url.length <= 4096) { "源地址过长" }
+        require(NetworkCompat.isSubscriptionUrlAllowed(url, allowLanHttp)) {
+            "源地址不符合安全准入：公网仅允许 HTTPS，客户局域网目标须显式授权"
+        }
         val now = System.currentTimeMillis()
         val source = VelaSource(
             id = UUID.randomUUID().toString(), name = name.ifBlank { url.substringAfter("://").take(48) },
@@ -67,23 +71,26 @@ class SourceManager(context: Context) {
         require(url.startsWith("https://") || url.startsWith("http://")) { "WebDAV 只接受 HTTP(S) 地址" }
         require(url.length <= 1800) { "WebDAV 地址过长" }
         val normalizedUrl = url.trim().trimEnd('/') + "/"
-        val now = System.currentTimeMillis()
+        require(NetworkCompat.isWebDavUrlAllowed(normalizedUrl, allowLanHttp)) {
+            "WebDAV 仅允许连接客户自己的私有局域网 NAS；loopback、link-local、metadata 和混合 DNS 目标已拒绝"
+        }
+
+        // Encrypt before persisting the mount: a Keystore failure must leave no partial cloud entry.
         val config = JSONObject().put("url", normalizedUrl).put("allowLanHttp", allowLanHttp)
+        if (rememberCredentials) {
+            config.put("usernameEncrypted", SecureCredentialStore.encrypt(appContext, username))
+            config.put("passwordEncrypted", SecureCredentialStore.encrypt(appContext, password))
+            config.put("credentialEncryption", "AndroidKeyStore-RSA")
+            config.put("credentialAddressHash", addressHash(normalizedUrl))
+        }
+        val now = System.currentTimeMillis()
         val source = VelaSource(
             id = UUID.randomUUID().toString(), name = name.ifBlank { "我的网盘" },
             kind = "WEBDAV", enabled = true, config = config, createdAtMs = now, updatedAtMs = now
         )
         persist(all(true) + source)
-        try {
-            require(NetworkCompat.isUrlAllowed(normalizedUrl, source.id)) {
-                "WebDAV 仅允许连接已授权的客户自家局域网 NAS；公网地址已拒绝"
-            }
-        } catch (failure: Throwable) {
-            hardDelete(source.id)
-            throw failure
-        }
-        saveWebDavCredentials(source.id, normalizedUrl, username, password, rememberCredentials)
-        return all(true).first { it.id == source.id }
+        if (!rememberCredentials) sessionCredentials[source.id] = username to password
+        return source
     }
 
     @Synchronized fun saveWebDavCredentials(

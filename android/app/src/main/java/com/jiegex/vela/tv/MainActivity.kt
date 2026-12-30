@@ -2798,10 +2798,38 @@ class MainActivity : Activity() {
         runCatching {
             qrTransferServer?.stop()
             QrSourceTransferServer(this) { payload ->
-                runOnUiThread { handleIncomingTransfer(payload) }
+                val saved = runCatching {
+                    when (payload) {
+                        is TransferPayload.Subscription -> sourceManager.add(
+                            payload.name, payload.kind, payload.url, payload.allowLanHttp
+                        )
+                        is TransferPayload.Cloud -> sourceManager.addWebDav(
+                            payload.name, payload.url, payload.username, payload.password,
+                            payload.allowLanHttp, payload.rememberCredentials
+                        )
+                    }
+                }.isSuccess
+                runOnUiThread {
+                    showNonFocusQrTransferHint(
+                        if (saved) when (payload) {
+                            is TransferPayload.Subscription -> if (payload.destination == "live") {
+                                "已归位到电视直播"
+                            } else {
+                                "已归位到影视点播"
+                            }
+                            is TransferPayload.Cloud -> "已归位到 设置 → 我的资源 → 云盘"
+                        } else {
+                            "未完成安全归位，内容未保存；请检查地址与授权"
+                        }
+                    )
+                }
+                saved
             }.also { server ->
                 qrTransferServer = server
                 val address = server.start()
+                val displayAddress = runCatching {
+                    java.net.URL(address).let { it.host + ":" + it.port }
+                }.getOrDefault("电视局域网地址")
                 val content = LinearLayout(this).apply {
                     orientation = LinearLayout.VERTICAL
                     gravity = Gravity.CENTER
@@ -2810,31 +2838,47 @@ class MainActivity : Activity() {
                         setImageBitmap(server.qrBitmap(640))
                         adjustViewBounds = true
                         scaleType = ImageView.ScaleType.FIT_CENTER
-                    }, LinearLayout.LayoutParams(dp(280), dp(280)))
+                        contentDescription = "VELA 安全归位二维码"
+                    }, LinearLayout.LayoutParams(dp(300), dp(300)))
                     addView(label("手机与电视连接同一 Wi-Fi 后扫码", 15, Color.rgb(43, 68, 74)).apply {
                         gravity = Gravity.CENTER
-                        setPadding(0, dp(8), 0, dp(8))
+                        setPadding(0, dp(8), 0, dp(6))
                     })
-                    addView(label(address, 11, Color.rgb(105, 132, 137)).apply {
+                    addView(label("局域网地址：$displayAddress", 11, Color.rgb(105, 132, 137)).apply {
                         gravity = Gravity.CENTER
                     })
-                    addView(label("有效期 5 分钟 · 每次配对仅处理一条待确认请求", 11, Color.rgb(98, 213, 199)).apply {
+                    addView(label("跨网段或访客 Wi-Fi 不可直连；仅限可信家庭 LAN，无公网中转", 10, Color.rgb(105, 132, 137)).apply {
+                        gravity = Gravity.CENTER
+                        setPadding(0, dp(5), 0, 0)
+                    })
+                    addView(label("本地纯 JS 加密 · 5 分钟有效 · 保存成功自动归位", 11, Color.rgb(98, 213, 199)).apply {
                         gravity = Gravity.CENTER
                         setPadding(0, dp(8), 0, 0)
                     })
+                    addView(label("不打断当前播放，不抢遥控器焦点", 11, Color.rgb(105, 132, 137)).apply {
+                        gravity = Gravity.CENTER
+                        setPadding(0, dp(4), 0, 0)
+                    })
                 }
                 qrTransferDialog = AlertDialog.Builder(this)
-                    .setTitle("VELA · 手机扫码传源")
+                    .setTitle("VELA · 扫码安全归位")
                     .setView(content)
                     .setNegativeButton("关闭") { _, _ -> stopQrSourceTransfer() }
                     .create()
                 qrTransferDialog?.setOnDismissListener { stopQrSourceTransfer() }
                 qrTransferDialog?.let { styleDialog(it); it.show() }
+                handler.postDelayed({
+                    if (qrTransferServer === server) {
+                        qrTransferDialog?.dismiss()
+                        stopQrSourceTransfer()
+                        showNonFocusQrTransferHint("扫码配对已过期，请重新开启")
+                    }
+                }, 5 * 60 * 1000L)
             }
         }.onFailure {
             qrTransferServer?.stop()
             qrTransferServer = null
-            Toast.makeText(this, "无法开启扫码传源：${it.message}", Toast.LENGTH_LONG).show()
+            showNonFocusQrTransferHint("无法开启扫码归位，请确认电视已连接局域网")
         }
     }
 
@@ -2844,58 +2888,46 @@ class MainActivity : Activity() {
         qrTransferDialog = null
     }
 
-    private fun handleIncomingTransfer(payload: TransferPayload) {
-        // Keep the short-lived QR session open for multiple real-time danmaku messages.
-        // Source and quick-play submissions remain single-confirmation operations.
-        if (payload !is TransferPayload.Danmaku) {
-            qrTransferDialog?.dismiss()
-            stopQrSourceTransfer()
+    private fun showNonFocusQrTransferHint(message: String) {
+        val root = (qrTransferDialog?.window?.decorView as? android.widget.FrameLayout)
+            ?: (window.decorView as? android.widget.FrameLayout)
+        if (root == null) {
+            Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
+            return
         }
-        when (payload) {
-            is TransferPayload.Subscription -> {
-                val detail = "类型：${payload.kind}\n名称：${payload.name.ifBlank { "自动命名" }}\n地址：${runCatching { java.net.URL(payload.url).host }.getOrDefault("订阅地址")}"
-                AlertDialog.Builder(this).setTitle("收到手机订阅源")
-                    .setMessage("$detail\n\n确认后保存到订阅源管理。")
-                    .setPositiveButton("确认添加并加载") { _, _ ->
-                        runCatching { sourceManager.add(payload.name, payload.kind, payload.url) }
-                            .onSuccess { source ->
-                                sourceManagerDialog?.dismiss()
-                                Toast.makeText(this, "订阅源已添加，正在自动拉取…", Toast.LENGTH_LONG).show()
-                                if (source.kind == "CMS_JSON") showCmsBrowser(source) else loadLiveSource(source)
-                            }
-                            .onFailure { Toast.makeText(this, "添加失败：${it.message}", Toast.LENGTH_LONG).show() }
-                    }
-                    .setNegativeButton("取消", null)
-                    .create().also { styleDialog(it); it.show() }
-            }
-            is TransferPayload.Danmaku -> {
-                danmakuStore.add(currentPlaybackTitle, currentPlaybackYear, payload.text)
-                showDanmaku(payload.text)
-                Toast.makeText(this, "弹幕已发送到电视", Toast.LENGTH_SHORT).show()
-            }
-            is TransferPayload.QuickPlay -> {
-                val detail = "名称：${payload.name}\n地址：${runCatching { java.net.URL(payload.url).host }.getOrDefault("播放地址")}\nUser-Agent：${if (payload.userAgent.isBlank()) "播放器默认" else "已填写"}\nReferer：${if (payload.referer.isBlank()) "未填写" else "已填写"}"
-                AlertDialog.Builder(this).setTitle("收到手机直链试播请求")
-                    .setMessage("$detail\n\n确认后直接交给播放器测试，不会保存为订阅源。")
-                    .setPositiveButton("确认试播") { _, _ ->
-                        if (OfficialYouTubeProvider.isYouTubeUrl(payload.url)) {
-                            playYouTubeUrl(payload.name, payload.url)
-                        } else {
-                            routeInput.setText(payload.url)
-                            userAgentInput.setText(payload.userAgent)
-                            refererInput.setText(payload.referer)
-                            currentPlaybackTitle = payload.name
-                            currentPlaybackYear = 0
-                            currentEpisodeIndex = 0
-                            currentEpisodeUrls = emptyList()
-                            currentSourceId = null
-                            beginPlayback(payload.name)
-                        }
-                    }
-                    .setNegativeButton("取消", null)
-                    .create().also { styleDialog(it); it.show() }
+        root.findViewWithTag<View>("vela-qr-transfer-hint")?.let { root.removeView(it) }
+        val hint = TextView(this).apply {
+            tag = "vela-qr-transfer-hint"
+            text = message
+            textSize = 13f
+            setTextColor(Color.WHITE)
+            gravity = Gravity.CENTER
+            setPadding(dp(18), dp(11), dp(18), dp(11))
+            maxWidth = dp(340)
+            isFocusable = false
+            isFocusableInTouchMode = false
+            isClickable = false
+            importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            elevation = dp(8).toFloat()
+            background = android.graphics.drawable.GradientDrawable().apply {
+                setColor(Color.rgb(26, 43, 55))
+                setStroke(dp(1), Color.rgb(98, 213, 199))
+                cornerRadius = dp(14).toFloat()
             }
         }
+        val params = android.widget.FrameLayout.LayoutParams(
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        ).apply {
+            topMargin = dp(22)
+            leftMargin = dp(16)
+            rightMargin = dp(16)
+        }
+        root.addView(hint, params)
+        hint.postDelayed({
+            if (hint.parent === root) root.removeView(hint)
+        }, 3000L)
     }
 
     private fun chooseSourceKind() {
@@ -3888,6 +3920,7 @@ class MainActivity : Activity() {
     }
 
     override fun onDestroy() {
+        stopQrSourceTransfer()
         stopPlayback("播放器已释放")
         handler.removeCallbacksAndMessages(null)
         oauthFuture?.cancel(true)
