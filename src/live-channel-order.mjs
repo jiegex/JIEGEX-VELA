@@ -24,8 +24,8 @@ export function cleanLiveDisplayName(rawName, category) {
 export function classifyLiveM3uDiscard({groupTitle='',url=''}={}) {
   if(String(groupTitle).includes('更新时间')) return 'updated_group'
   const value=String(url)
-  if(/[?&]mac=/i.test(value)||/(?:^|\/)vip(?:\/|$)/i.test(value)) return 'private_path'
-  try { if(/\.php$/i.test(new URL(value).pathname)) return 'dynamic_php' } catch {}
+  if(/[?&/]mac=/i.test(value)||/(?:^|\/)vip(?:\/|$)/i.test(value)) return 'private_path'
+  try { if(/(?:^|\/)[^/]*\.php(?:\/|$)/i.test(new URL(value).pathname)) return 'dynamic_php' } catch {}
   return null
 }
 function priority(name,rows){const value=comparisonName(name);return rows.findIndex(item=>value===item||value.startsWith(item+'(')||value.startsWith(item+'（'))}
