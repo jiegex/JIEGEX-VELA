@@ -77,11 +77,17 @@ class WatchHistory(context: Context) {
 }
 
 data class EpisodeSkipMarker(
-    val seriesMatchKey: String,
+    val title: String,
+    val year: Int,
     val introEndMs: Long = 0L,
-    val outroStartMs: Long = 0L,
-    val updatedAtMs: Long = 0L
-)
+    val outroRemainingMs: Long = 0L,
+    val updatedAtMs: Long = 0L,
+    val schemaVersion: Int = 1,
+    internal val legacyOutroStartMs: Long = 0L
+) {
+    fun outroRemainingFor(durationMs: Long): Long =
+        EpisodeSkipPolicy.outroRemainingFor(durationMs, outroRemainingMs, legacyOutroStartMs)
+}
 
 /** Small persistent marker store keyed by normalized series identity, independent of source and episode. */
 class EpisodeSkipStore(context: Context) {
@@ -97,29 +103,42 @@ class EpisodeSkipStore(context: Context) {
     @Synchronized fun get(title: String, year: Int): EpisodeSkipMarker {
         val key = seriesKey(title, year)
         val json = runCatching { JSONObject(prefs.getString(key, "{}")) }.getOrElse { JSONObject() }
-        return EpisodeSkipMarker(key, json.optLong("introEndMs").coerceAtLeast(0),
-            json.optLong("outroStartMs").coerceAtLeast(0), json.optLong("updatedAtMs"))
+        return EpisodeSkipMarker(
+            title = title.trim(), year = year.coerceIn(0, 2200),
+            introEndMs = json.optLong("introEndMs").coerceAtLeast(0),
+            outroRemainingMs = json.optLong("outroRemainingMs").coerceAtLeast(0),
+            updatedAtMs = json.optLong("updatedAtMs").coerceAtLeast(0),
+            schemaVersion = json.optInt("schemaVersion", 1).coerceAtLeast(1),
+            legacyOutroStartMs = if (json.has("outroRemainingMs")) 0L else json.optLong("outroStartMs").coerceAtLeast(0)
+        )
     }
 
     @Synchronized fun setIntroEnd(title: String, year: Int, positionMs: Long): EpisodeSkipMarker =
-        update(title, year, introEndMs = positionMs.coerceAtLeast(0))
+        persist(get(title, year).copy(introEndMs = positionMs.coerceAtLeast(0), updatedAtMs = System.currentTimeMillis()))
 
-    @Synchronized fun setOutroStart(title: String, year: Int, positionMs: Long): EpisodeSkipMarker =
-        update(title, year, outroStartMs = positionMs.coerceAtLeast(0))
+    @Synchronized fun setOutroRemaining(title: String, year: Int, remainingMs: Long): EpisodeSkipMarker? {
+        if (remainingMs <= 0L) return null
+        return persist(get(title, year).copy(outroRemainingMs = remainingMs, legacyOutroStartMs = 0L, updatedAtMs = System.currentTimeMillis()))
+    }
 
-    private fun update(title: String, year: Int, introEndMs: Long? = null, outroStartMs: Long? = null): EpisodeSkipMarker {
-        val current = get(title, year)
-        val next = current.copy(
-            introEndMs = introEndMs ?: current.introEndMs,
-            outroStartMs = outroStartMs ?: current.outroStartMs,
-            updatedAtMs = System.currentTimeMillis()
-        )
-        check(prefs.edit().putString(next.seriesMatchKey, JSONObject().apply {
-            put("introEndMs", next.introEndMs)
-            put("outroStartMs", next.outroStartMs)
-            put("updatedAtMs", next.updatedAtMs)
+    @Synchronized fun clearIntro(title: String, year: Int) =
+        persist(get(title, year).copy(introEndMs = 0L, updatedAtMs = System.currentTimeMillis()))
+
+    @Synchronized fun clearOutro(title: String, year: Int) =
+        persist(get(title, year).copy(outroRemainingMs = 0L, legacyOutroStartMs = 0L, updatedAtMs = System.currentTimeMillis()))
+
+    @Synchronized fun reset(title: String, year: Int) {
+        prefs.edit().remove(seriesKey(title, year)).commit()
+    }
+
+    private fun persist(marker: EpisodeSkipMarker): EpisodeSkipMarker {
+        val key = seriesKey(marker.title, marker.year)
+        check(prefs.edit().putString(key, JSONObject().apply {
+            put("title", marker.title); put("year", marker.year)
+            put("introEndMs", marker.introEndMs); put("outroRemainingMs", marker.outroRemainingMs)
+            put("updatedAtMs", marker.updatedAtMs); put("schemaVersion", marker.schemaVersion)
         }.toString()).commit())
-        return next
+        return marker
     }
 }
 

@@ -575,6 +575,8 @@ class MainActivity : Activity() {
 
         invalidateSession()
         releasePlayerOnly()
+        outroAdvanceTriggered = false
+        introAutoSkipSuppressed = false
         val generation = sessionGeneration
         playbackStateTransitions.reset()
         activeSessionId = UUID.randomUUID().toString()
@@ -664,6 +666,23 @@ class MainActivity : Activity() {
                 maybeSkipIntro(exo)
                 showStoredDanmakuForCurrentEpisode()
                 updateStatus("真实首帧成功 · ${activeRouteRoleLabel()} · Media3 · 线路 ${routeIndex + 1}/${routes.size}" + routeMetadata.getOrNull(routeIndex)?.latencyMs?.let { " · ${it}ms" }.orEmpty())
+            }
+
+            override fun onPositionDiscontinuity(
+                oldPosition: Player.PositionInfo,
+                newPosition: Player.PositionInfo,
+                reason: Int
+            ) {
+                if (generation != sessionGeneration || reason != Player.DISCONTINUITY_REASON_SEEK || currentEpisodeIndex <= 0) return
+                val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
+                val autoTarget = pendingAutoIntroSeekTargetMs
+                if (autoTarget != null && newPosition.positionMs == autoTarget) {
+                    pendingAutoIntroSeekTargetMs = null
+                    return
+                }
+                if (EpisodeSkipPolicy.shouldSuppressIntroAfterSeek(newPosition.positionMs, marker.introEndMs)) {
+                    introAutoSkipSuppressed = true
+                }
             }
 
             override fun onPlaybackStateChanged(playbackState: Int) {
@@ -835,9 +854,13 @@ class MainActivity : Activity() {
                         runOnUiThread { refreshHomeShelves() }
                         lastHistorySavedAtMs = System.currentTimeMillis()
                     }
-                    if (!outroAdvanceTriggered) {
+                    if (!outroAdvanceTriggered && !livePlaybackSession) {
                         val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
-                        if (marker.outroStartMs > 0 && positionMs >= marker.outroStartMs) advanceToNextEpisode()
+                        val durationMs = mpvFallbackView?.durationMs() ?: 0L
+                        val remainingMs = marker.outroRemainingFor(durationMs)
+                        if (EpisodeSkipPolicy.shouldAdvance(positionMs, durationMs, remainingMs, livePlaybackSession)) {
+                            activeSessionId?.let { advanceToNextEpisode(generation, it) }
+                        }
                     }
                 }
             }
@@ -1123,7 +1146,10 @@ class MainActivity : Activity() {
         val actions = mutableListOf<() -> Unit>({ showRoutePicker() }, { blockCurrentRoute() }, { showBlockedRouteManager() })
         if (currentEpisodeIndex > 0) {
             items += "设为片头结束点"; actions += { setCurrentIntroMarker() }
-            items += "设为片尾开始点"; actions += { setCurrentOutroMarker() }
+            items += "清除片头记忆"; actions += { episodeSkipStore.clearIntro(currentPlaybackTitle, currentPlaybackYear); Toast.makeText(this, "片头记忆已清除", Toast.LENGTH_SHORT).show() }
+            items += "设为片尾剩余时间"; actions += { setCurrentOutroMarker() }
+            items += "清除片尾记忆"; actions += { episodeSkipStore.clearOutro(currentPlaybackTitle, currentPlaybackYear); Toast.makeText(this, "片尾记忆已清除", Toast.LENGTH_SHORT).show() }
+            items += "重置本剧全部跳过记忆"; actions += { episodeSkipStore.reset(currentPlaybackTitle, currentPlaybackYear); Toast.makeText(this, "本剧跳过记忆已重置", Toast.LENGTH_SHORT).show() }
         }
         items += "字幕 / 音轨设置"; actions += { showTrackPicker() }
         items += if (danmakuEnabled) "关闭弹幕" else "开启弹幕"; actions += { toggleDanmaku() }
@@ -1453,11 +1479,13 @@ class MainActivity : Activity() {
     
         private fun startProgressRecorder() {
             stopProgressRecorder()
+            val capturedGeneration = sessionGeneration
+            val capturedSessionId = activeSessionId ?: return
             val task = object : Runnable {
                 override fun run() {
+                    if (!EpisodeSkipPolicy.sessionMatches(capturedGeneration, capturedSessionId, sessionGeneration, activeSessionId)) return
                     val exo = player
-                    val session = activeSessionId
-                    if (exo != null && session != null && exo.isPlaying) {
+                    if (exo != null && exo.isPlaying) {
                         val raw = routes.getOrNull(routeIndex).orEmpty()
                         val title = currentPlaybackTitle.ifBlank { raw.substringBefore('?').substringAfterLast('/').substringBeforeLast('.').ifBlank { "直播线路" } }
                         if (System.currentTimeMillis() - lastHistorySavedAtMs >= 10_000L) {
@@ -1468,20 +1496,23 @@ class MainActivity : Activity() {
                         }
                         if (currentEpisodeIndex > 0 && !outroAdvanceTriggered) {
                             val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
-                            if (marker.outroStartMs > 0 && exo.currentPosition >= marker.outroStartMs) {
-                                advanceToNextEpisode()
+                            val remaining = marker.outroRemainingFor(exo.duration)
+                            if (EpisodeSkipPolicy.shouldAdvance(exo.currentPosition, exo.duration, remaining, livePlaybackSession)) {
+                                advanceToNextEpisode(capturedGeneration, capturedSessionId)
                             }
                         }
-                        diagnostics.log(session, "PROGRESS_SAVED", title, exo.currentPosition)
+                        diagnostics.log(capturedSessionId, "PROGRESS_SAVED", title, exo.currentPosition)
                     }
-                    if (activeSessionId != null) handler.postDelayed(this, 1000L)
+                    if (EpisodeSkipPolicy.sessionMatches(capturedGeneration, capturedSessionId, sessionGeneration, activeSessionId)) {
+                        handler.postDelayed(this, 1000L)
+                    }
                 }
             }
             progressTask = task
             lastHistorySavedAtMs = 0L
             handler.postDelayed(task, 1000L)
         }
-    
+
         private fun showStoredDanmakuForCurrentEpisode() {
         if (currentEpisodeIndex <= 0) return
         danmakuStore.recent(currentPlaybackTitle, currentPlaybackYear, 10).forEachIndexed { index, message ->
@@ -1555,29 +1586,65 @@ class MainActivity : Activity() {
             Toast.makeText(this, if (danmakuEnabled) "弹幕已开启" else "弹幕已关闭", Toast.LENGTH_SHORT).show()
         }
     
+        private var introAutoSkipSuppressed = false
+        private var pendingAutoIntroSeekTargetMs: Long? = null
+        private var introSkipHint: Button? = null
+
+        private fun showIntroSkippedHint(exo: ExoPlayer, generation: Long, sessionId: String) {
+            introSkipHint?.let(videoContainer::removeView)
+            val hint = Button(this).apply {
+                text = "已跳过片头 · 回看"
+                isFocusable = true
+                isFocusableInTouchMode = true
+                setOnClickListener {
+                    if (EpisodeSkipPolicy.sessionMatches(generation, sessionId, sessionGeneration, activeSessionId)) {
+                        introAutoSkipSuppressed = true
+                        exo.seekTo(0L)
+                        videoContainer.removeView(this)
+                        introSkipHint = null
+                        videoContainer.requestFocus()
+                    }
+                }
+            }
+            introSkipHint = hint
+            videoContainer.addView(hint, FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, dp(44), Gravity.BOTTOM or Gravity.END
+            ).apply { rightMargin = dp(22); bottomMargin = dp(72) })
+            hint.requestFocus()
+            handler.postDelayed({
+                if (introSkipHint === hint) {
+                    videoContainer.removeView(hint)
+                    introSkipHint = null
+                    videoContainer.requestFocus()
+                }
+            }, 5_000L)
+        }
+
         private fun maybeSkipIntro(exo: ExoPlayer) {
-            if (currentEpisodeIndex <= 0 || currentPlaybackTitle.isBlank()) return
+            if (currentEpisodeIndex <= 0 || currentPlaybackTitle.isBlank() || introAutoSkipSuppressed) return
             val marker = episodeSkipStore.get(currentPlaybackTitle, currentPlaybackYear)
-            if (marker.introEndMs > 0 && exo.currentPosition < marker.introEndMs - 1500) {
+            if (EpisodeSkipPolicy.shouldSkipIntro(exo.currentPosition, marker.introEndMs, introAutoSkipSuppressed)) {
+                val sessionId = activeSessionId ?: return
+                val generation = sessionGeneration
+                pendingAutoIntroSeekTargetMs = marker.introEndMs
                 exo.seekTo(marker.introEndMs)
-                diagnostics.log(activeSessionId ?: return, "INTRO_SKIPPED", "to=${marker.introEndMs}")
+                showIntroSkippedHint(exo, generation, sessionId)
+                diagnostics.log(sessionId, "INTRO_SKIPPED", "to=${marker.introEndMs}")
             }
         }
-    
-        private fun advanceToNextEpisode() {
-            if (outroAdvanceTriggered) return
+
+        private fun advanceToNextEpisode(expectedGeneration: Long, expectedSessionId: String) {
+            if (!EpisodeSkipPolicy.sessionMatches(expectedGeneration, expectedSessionId, sessionGeneration, activeSessionId)) return
             val nextIndex = currentEpisodeIndex
-            val nextUrl = currentEpisodeUrls.getOrNull(nextIndex) ?: run {
-            outroAdvanceTriggered = true
-            return
-        }
+            val nextUrl = currentEpisodeUrls.getOrNull(nextIndex)
+            if (!EpisodeSkipPolicy.canAdvance(outroAdvanceTriggered, !nextUrl.isNullOrBlank())) return
             outroAdvanceTriggered = true
             currentEpisodeIndex = nextIndex + 1
-            routeInput.setText(nextUrl)
-            diagnostics.log(activeSessionId ?: "", "AUTO_NEXT_EPISODE", "episode=${currentEpisodeIndex}")
+            routeInput.setText(nextUrl!!)
+            diagnostics.log(expectedSessionId, "AUTO_NEXT_EPISODE", "episode=${currentEpisodeIndex}")
             beginPlayback("$currentPlaybackTitle · 第 ${currentEpisodeIndex} 集")
         }
-    
+
         private fun setCurrentIntroMarker() {
             if (currentEpisodeIndex <= 0 || currentPlaybackTitle.isBlank()) {
                 Toast.makeText(this, "请先播放电视剧或动漫剧集", Toast.LENGTH_SHORT).show()
@@ -1589,15 +1656,22 @@ class MainActivity : Activity() {
         }
     
         private fun setCurrentOutroMarker() {
-            if (currentEpisodeIndex <= 0 || currentPlaybackTitle.isBlank()) {
-                Toast.makeText(this, "请先播放电视剧或动漫剧集", Toast.LENGTH_SHORT).show()
+            if (currentEpisodeIndex <= 0 || currentPlaybackTitle.isBlank() || livePlaybackSession) {
+                Toast.makeText(this, "片尾记忆仅支持有确定时长的点播剧集", Toast.LENGTH_SHORT).show()
                 return
             }
-            val position = if (usingMpvFallback) mpvFallbackView?.currentPositionMs() ?: 0L else player?.currentPosition ?: 0L
-        val marker = episodeSkipStore.setOutroStart(currentPlaybackTitle, currentPlaybackYear, position)
-            Toast.makeText(this, "已记忆片尾开始点：${marker.outroStartMs / 1000} 秒", Toast.LENGTH_SHORT).show()
+            val exo = player
+            val duration = exo?.duration ?: 0L
+            val position = if (usingMpvFallback) mpvFallbackView?.currentPositionMs() ?: 0L else exo?.currentPosition ?: 0L
+            val remaining = EpisodeSkipPolicy.remainingAt(position, duration, livePlaybackSession)
+            if (remaining == null) {
+                Toast.makeText(this, "当前资源时长未知，无法记忆片尾", Toast.LENGTH_SHORT).show()
+                return
+            }
+            val marker = episodeSkipStore.setOutroRemaining(currentPlaybackTitle, currentPlaybackYear, remaining) ?: return
+            Toast.makeText(this, "已记忆片尾剩余：${marker.outroRemainingMs / 1000} 秒", Toast.LENGTH_SHORT).show()
         }
-    
+
         private fun stopProgressRecorder() {
             progressTask?.let(handler::removeCallbacks)
             progressTask = null
