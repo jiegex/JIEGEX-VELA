@@ -227,7 +227,7 @@ function makeGroup(source, id, name, loader) {
   const board=source.boardExplicit?source.board:classifyBoard(source.name,name)
   return {key:source.id+'::'+id,sourceId:source.id,sourceName:source.name||'本机源',sourceUrl:source.api||source.url||source.baseUrl||'',id,name,board,loader}
 }
-async function cmsGroups(source) {
+async async function cmsGroups(source) {
   const payload = await fetchJson(cmsApiUrl(source.api,{ac:'list',pg:1}))
   let categories = extractCmsCategories(payload)
   if (!categories.length) categories = [{id:'all',name:'全部内容'}]
@@ -235,8 +235,33 @@ async function cmsGroups(source) {
     const params = {ac:'list',pg:1}
     if (category.id !== 'all') params.t = category.id
     const result = await fetchJson(cmsApiUrl(source.api,params))
-    const rows = rowsOf(result)
-    const resolved = rows.slice(0,120).map(row=>{
+    const rows = rowsOf(result).slice(0,120)
+    const needsDetail = rows.filter(row=>{
+      const vodId=String(row.vod_id??row.id??'')
+      return vodId&&(!resolveCmsPoster(row).url||!extractCmsEpisodes(row).length)
+    })
+    const details = new Map()
+    const batches=[]
+    const ids=[...new Set(needsDetail.map(row=>String(row.vod_id??row.id??'')).filter(Boolean))]
+    for(let offset=0;offset<ids.length;offset+=20)batches.push(ids.slice(offset,offset+20))
+    await Promise.all(batches.map(async batch=>{
+      try{
+        const detailPayload=await fetchJson(cmsApiUrl(source.api,{ac:'detail',ids:batch.join(',')}))
+        for(const detail of rowsOf(detailPayload)){
+          const id=String(detail?.vod_id??detail?.id??'')
+          if(id)details.set(id,detail)
+        }
+      }catch{}
+    }))
+    const enrichedRows=rows.map(row=>{
+      const id=String(row.vod_id??row.id??'')
+      const detail=details.get(id)
+      if(!detail)return row
+      const merged={...row}
+      for(const [key,value] of Object.entries(detail))if(value!==undefined&&value!==null&&value!=='')merged[key]=value
+      return merged
+    })
+    const resolved = enrichedRows.map(row=>{
       const vodId=String(row.vod_id??row.id??'')
       const episodes=extractCmsEpisodes(row)
       const title=String(row.vod_name??row.title??'').trim()
