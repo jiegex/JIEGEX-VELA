@@ -48,7 +48,7 @@ function evaluate(expression,label,timeoutMs=8000){
   })
 }
 function safeErrorText(error){
-  return String(error?.message||error||'runtime error').replace(/https?:\/\/[^\s"'<>]+/g,'[url-redacted]').slice(0,240)
+  return String(error?.message||error||'runtime error').replace(/https?:\/\/[^\s"'<>]+/g,'[url-redacted]').replace(/\b(?:\d{1,3}\.){3}\d{1,3}\b/g,'[ip-redacted]').replace(/\b(?:[0-9a-f]{1,4}:){2,}[0-9a-f:]+\b/gi,'[ip-redacted]').replace(/\b(token|api[_-]?key|password|passwd|authorization|cookie)\s*[:=]\s*[^\s,;]+/gi,'$1=[redacted]').slice(0,240)
 }
 async function safeEvaluate(expression,label,fallback,timeoutMs=8000){
   try{return await evaluate(expression,label,timeoutMs)}
