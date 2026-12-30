@@ -9,7 +9,10 @@ data class ParsedRoute(
     val referer: String? = null,
     val authorization: String? = null,
     val latencyMs: Long? = null,
-    val sourceId: String? = null
+    val sourceId: String? = null,
+    val isVodRoute: Boolean = false,
+    val vodMatchLevel: VodContentMatchLevel = VodContentMatchLevel.VERIFIED_MATCH,
+    val episodeIdentityKey: String? = null
 ) {
     /** Stable identity excludes mutable probe latency but includes origin and all request headers. */
     val identityKey: String get() = listOf(

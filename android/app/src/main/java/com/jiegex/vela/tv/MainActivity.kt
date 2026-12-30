@@ -147,6 +147,16 @@ class MainActivity : Activity() {
     private var homeRecentChannelsRow: LinearLayout? = null
     private var currentVodId: String? = null
     private var pendingResumePositionMs = 0L
+    private var activeVodEpisodeIdentityKey: String? = null
+    private var sessionVodEpisodeIdentityKey: String? = null
+    private var pendingVodRouteAssessments: Map<String, VodRouteAssessment> = emptyMap()
+    private var automaticFailoverCount = 0
+    private val attemptedAutomaticRouteKeys = mutableSetOf<String>()
+    private var pendingFailoverPositionMs = 0L
+    private var pendingFailoverDurationMs = 0L
+    private var pendingAutomaticFailoverHint = false
+    private var playbackHintView: TextView? = null
+    private var playbackHintHideTask: Runnable? = null
 
     private lateinit var surface: SurfaceView
     private lateinit var videoContainer: FrameLayout
@@ -536,6 +546,23 @@ class MainActivity : Activity() {
             routeMetadata = parsedInput.map { ParsedRoute(it, ua, ref, sourceId = currentSourceId) }
         }
         routeMetadata = routeMetadata.distinctBy { it.identityKey }
+        val isVodSessionRequest = !livePlaybackSession && currentEpisodeIndex > 0 &&
+            !currentVodId.isNullOrBlank() && !activeVodEpisodeIdentityKey.isNullOrBlank()
+        routeMetadata = routeMetadata.map { route ->
+            if (isVodSessionRequest) {
+                val assessment = pendingVodRouteAssessments[route.url]
+                route.copy(
+                    isVodRoute = true,
+                    vodMatchLevel = assessment?.matchLevel ?: VodContentMatchLevel.UNVERIFIED,
+                    episodeIdentityKey = assessment?.episodeIdentityKey
+                )
+            } else route.copy(
+                isVodRoute = false,
+                vodMatchLevel = VodContentMatchLevel.VERIFIED_MATCH,
+                episodeIdentityKey = null
+            )
+        }
+        pendingVodRouteAssessments = emptyMap()
         val blockedRoute = routeMetadata.firstOrNull { route ->
             !NetworkCompat.isUrlAllowed(route.url, route.sourceId ?: currentSourceId)
         }
@@ -551,6 +578,8 @@ class MainActivity : Activity() {
 
         activeRouteChannelId = currentPlaybackTitle.ifBlank { playbackRequestLabel.orEmpty() }
             .ifBlank { "direct-" + parsedInput.first() }
+        // Route order is snapshotted for this session. Bandwidth/latency changes never
+        // restart a stable VOD session; a new ranking applies only on the next playback.
         val inputPrimaryIdentityKey = routeMetadata.firstOrNull()?.identityKey
         val orderedRoutes = routePreferenceStore.orderParsedRoutes(activeRouteChannelId, routeMetadata)
         if (orderedRoutes.isEmpty()) {
@@ -580,11 +609,20 @@ class MainActivity : Activity() {
         val generation = sessionGeneration
         playbackStateTransitions.reset()
         activeSessionId = UUID.randomUUID().toString()
+        sessionVodEpisodeIdentityKey = activeVodEpisodeIdentityKey.takeIf { isVodSessionRequest }
+        automaticFailoverCount = 0
+        attemptedAutomaticRouteKeys.clear()
+        pendingFailoverPositionMs = 0L
+        pendingFailoverDurationMs = 0L
+        pendingAutomaticFailoverHint = false
         sessionStartedAtMs = System.currentTimeMillis()
         diagnostics.log(activeSessionId!!, "SESSION_START", "routes=${parsed.size}")
         routes = parsed
         routeIndex = 0
-        routeList.adapter = remoteListAdapter(routeMetadata.mapIndexed { index, route -> "${if (route.identityKey == primaryRouteIdentityKey) "主源" else "备用源"} · 线路${index + 1}${route.latencyMs?.let { " · ${it}ms" } ?: ""}  ${route.url.take(42)}" })
+        routeList.adapter = remoteListAdapter(routeMetadata.mapIndexed { index, route ->
+            val matchLabel = if (route.isVodRoute) " · ${route.vodMatchLevel.displayLabel}" else ""
+            "${if (route.identityKey == primaryRouteIdentityKey) "主源" else "备用源"} · 线路${index + 1}${route.latencyMs?.let { " · ${it}ms" } ?: ""}$matchLabel  ${route.url.take(42)}"
+        })
         routeList.setOnItemClickListener { _, _, index, _ -> selectPlaybackRoute(index, "用户手动选择线路") }
 
         // Resolve the network client and request headers from the selected ParsedRoute.
@@ -619,6 +657,12 @@ class MainActivity : Activity() {
             totalMb >= 4096L && availableMb >= 512L && cpuCores >= 4 && has64BitAbi -> "high"
             else -> "balanced"
         }
+        // Playback probing has its own resource policy; it is deliberately independent
+        // from DeviceProfile.renderTier and all UI visual-quality settings.
+        val lowResourcePlayback = LowResourcePlaybackPolicy.isLowResource(
+            lowRamDevice, totalMb, availableMb, cpuCores
+        )
+        val sourceProbeConcurrency = LowResourcePlaybackPolicy.maxConcurrentProbes(lowResourcePlayback)
         // UI hardware tier never reduces playback buffers: 16 MiB is the shared dynamic starting target.
         val targetBufferBytes = 16 * 1024 * 1024
         val isLivePlayback = livePlaybackSession
@@ -627,7 +671,8 @@ class MainActivity : Activity() {
             "mode=" + (if (isLivePlayback) "live" else "vod") + ", tier=" + performanceTier +
                 ", targetMiB=" + (targetBufferBytes / (1024 * 1024)) + ", availableMiB=" + availableMb +
                 ", totalMiB=" + totalMb + ", lowRam=" + lowRamDevice + ", cores=" + cpuCores +
-                ", sdk=" + sdkLevel + ", abi64=" + has64BitAbi)
+                ", sdk=" + sdkLevel + ", abi64=" + has64BitAbi +
+                ", lowResourcePlayback=" + lowResourcePlayback + ", sourceProbeConcurrency=" + sourceProbeConcurrency)
         val meter = DefaultBandwidthMeter.Builder(this).build()
         bandwidthMeter = meter
         val exo = ExoPlayer.Builder(this)
@@ -658,10 +703,34 @@ class MainActivity : Activity() {
                     autoStartFallbackQueue.clear()
                 } else currentSourceId?.let { sourceId -> getSharedPreferences("vela_vod_preferences", MODE_PRIVATE).edit().putString("preferred_source_id", sourceId).apply() }
                 updatePlaybackState(PlaybackUiState.PLAYING)
-                if (pendingResumePositionMs > 0L) { exo.seekTo(pendingResumePositionMs); pendingResumePositionMs = 0L }
+                val restoredHistoryPosition = pendingResumePositionMs > 0L
+                if (restoredHistoryPosition) {
+                    exo.seekTo(pendingResumePositionMs)
+                    pendingResumePositionMs = 0L
+                }
+                val failoverPosition = pendingFailoverPositionMs
+                val previousDuration = pendingFailoverDurationMs
+                pendingFailoverPositionMs = 0L
+                pendingFailoverDurationMs = 0L
+                val recoveryHints = mutableListOf<String>()
+                if (pendingAutomaticFailoverHint) {
+                    pendingAutomaticFailoverHint = false
+                    recoveryHints += "原线路异常，已切换备用线路"
+                }
+                if (!restoredHistoryPosition && failoverPosition > 0L && previousDuration > 0L) {
+                    val replacementDuration = exo.duration
+                    if (replacementDuration > 0L) {
+                        if (VodSourceMatchPolicy.shouldRestartFromBeginning(previousDuration, replacementDuration)) {
+                            recoveryHints += "备用版本片长不同，已从片头重新播放"
+                        } else {
+                            exo.seekTo(failoverPosition.coerceAtMost((replacementDuration - 1L).coerceAtLeast(0L)))
+                        }
+                    }
+                }
+                if (recoveryHints.isNotEmpty()) showPlaybackHint(recoveryHints.joinToString("\n"))
                 cancelFirstFrameTimeout()
                 diagnostics.log(activeSessionId!!, "FIRST_FRAME", "role=${activeRouteIdentity?.role};engine=MEDIA3;route=${routeIndex + 1}", System.currentTimeMillis() - sessionStartedAtMs)
-                schedulePrimaryRecovery(generation)
+                if (sessionVodEpisodeIdentityKey == null) schedulePrimaryRecovery(generation)
                 startProgressRecorder()
                 maybeSkipIntro(exo)
                 showStoredDanmakuForCurrentEpisode()
@@ -1216,7 +1285,9 @@ class MainActivity : Activity() {
         AlertDialog.Builder(this)
             .setTitle("选择播放线路 · ${routes.size} 条")
             .setSingleChoiceItems(routes.mapIndexed { index, url ->
-                "${if (index == routeIndex) "● " else ""}${if (routeMetadata.getOrNull(index)?.identityKey == primaryRouteIdentityKey) "主源" else "备用源"} · ${index + 1}. ${url.take(76)}"
+                val route = routeMetadata.getOrNull(index)
+                val matchLabel = if (route?.isVodRoute == true) " · ${route.vodMatchLevel.displayLabel}" else ""
+                "${if (index == routeIndex) "● " else ""}${if (route?.identityKey == primaryRouteIdentityKey) "主源" else "备用源"} · ${index + 1}$matchLabel. ${url.take(76)}"
             }.toTypedArray(), routeIndex) { dialog, which ->
                 selectPlaybackRoute(which, "菜单手动切换")
                 dialog.dismiss()
@@ -1244,21 +1315,54 @@ class MainActivity : Activity() {
         if (generation != sessionGeneration || activeSessionId == null) return
         cancelFirstFrameTimeout()
         cancelPrimaryRecovery()
-        // An automatic failover must not inherit an explicit user pin.
-        routePreferenceStore.clearManualLock(activeRouteChannelId)
-        manualRouteSelectedForSession = false
-        primaryRecoveryGate.markAutomaticFailover(System.currentTimeMillis())
-        diagnostics.log(activeSessionId!!, "ROUTE_SWITCH", reason + " -> ${routeIndex + 2}")
-        routeIndex += 1
-        if (routeIndex >= routes.size) {
+        val isVodSession = sessionVodEpisodeIdentityKey != null
+        val currentRoute = routeMetadata.getOrNull(routeIndex)
+        val nextIndex = if (isVodSession) {
+            currentRoute?.identityKey?.let(attemptedAutomaticRouteKeys::add)
+            routeMetadata.indices.firstOrNull { candidateIndex ->
+                candidateIndex != routeIndex &&
+                    VodSourceMatchPolicy.canAutomaticallyFailover(
+                        matchLevel = routeMetadata[candidateIndex].vodMatchLevel,
+                        routeEpisodeIdentityKey = routeMetadata[candidateIndex].episodeIdentityKey,
+                        expectedEpisodeIdentityKey = sessionVodEpisodeIdentityKey,
+                        currentGeneration = sessionGeneration,
+                        expectedGeneration = generation,
+                        hardFailure = true,
+                        automaticAttempts = automaticFailoverCount,
+                        routeAlreadyAttempted = routeMetadata[candidateIndex].identityKey in attemptedAutomaticRouteKeys
+                    )
+            }
+        } else (routeIndex + 1).takeIf { it in routes.indices }
+
+        if (nextIndex == null) {
             updatePlaybackState(PlaybackUiState.FAILED)
-            updateStatus("$reason；备用线路已耗尽")
+            updateStatus("$reason；没有符合内容身份验证要求的备用线路，或本会话自动切线次数已达上限")
             activeRouteIdentity = null
             releasePlayerOnly()
             activeSessionId = null
             restoreLiveHome()
             return
         }
+
+        if (isVodSession) {
+            if (firstFrameRendered) {
+                pendingFailoverPositionMs = player?.currentPosition?.takeIf { it > 0L } ?: 0L
+                pendingFailoverDurationMs = player?.duration?.takeIf { it > 0L } ?: 0L
+            } else {
+                pendingFailoverPositionMs = 0L
+                pendingFailoverDurationMs = 0L
+            }
+            pendingAutomaticFailoverHint = true
+            automaticFailoverCount += 1
+            routeMetadata[nextIndex].identityKey.let(attemptedAutomaticRouteKeys::add)
+        }
+        // Keep the user's persistent manual pin. A hard-fault fallback is session-local;
+        // it must not silently rewrite the preference that the user explicitly locked.
+        manualRouteSelectedForSession = false
+        primaryRecoveryGate.markAutomaticFailover(System.currentTimeMillis())
+        routeIndex = nextIndex
+        diagnostics.log(activeSessionId!!, "ROUTE_SWITCH",
+            "$reason -> ${routeIndex + 1}; automaticAttempts=$automaticFailoverCount; verified=${routeMetadata.getOrNull(routeIndex)?.vodMatchLevel}")
         val nextRole = if (routeMetadata.getOrNull(routeIndex)?.identityKey == primaryRouteIdentityKey) "主源" else "备用源"
         updateStatus("$reason；切换到${nextRole}线路 ${routeIndex + 1}")
         startRoute(generation)
@@ -1309,6 +1413,10 @@ class MainActivity : Activity() {
         cancelPrimaryRecovery()
         primaryRecoveryGate.reset()
         activeRouteIdentity = null
+        sessionVodEpisodeIdentityKey = null
+        pendingFailoverPositionMs = 0L
+        pendingFailoverDurationMs = 0L
+        pendingAutomaticFailoverHint = false
         pendingChannelZapTask?.let(handler::removeCallbacks)
         pendingChannelZapTask = null
         pendingChannelZapEntry = null
@@ -3336,6 +3444,19 @@ class MainActivity : Activity() {
         }
         episodeList.setOnItemClickListener { _, _, episodeIndex, _ ->
             val selectedEpisode = episodeGroups[episodeIndex]
+            val episodeIdentity = VodSourceMatchPolicy.episodeIdentity(item.id, selectedEpisode.episodeName)
+            activeVodEpisodeIdentityKey = episodeIdentity
+            pendingVodRouteAssessments = selectedEpisode.routes.associate { (lineName, episodeUrl) ->
+                val routeEpisodeCount = lines.firstOrNull { it.lineName == lineName }?.episodes?.size
+                episodeUrl to VodSourceMatchPolicy.assess(
+                    seriesIdentity = item.id,
+                    routeSeriesIdentity = item.id,
+                    episodeName = selectedEpisode.episodeName,
+                    routeEpisodeName = selectedEpisode.episodeName,
+                    expectedTotalEpisodes = episodeGroups.size,
+                    routeTotalEpisodes = routeEpisodeCount
+                )
+            }
             routeMetadata = emptyList()
             routeInput.setText(selectedEpisode.routeInput)
             userAgentInput.setText("")
@@ -3394,6 +3515,7 @@ class MainActivity : Activity() {
 
     private fun schedulePrimaryRecovery(generation: Long) {
         if (generation != sessionGeneration || activeSessionId == null ||
+            sessionVodEpisodeIdentityKey != null ||
             activeRouteIdentity?.role != RouteRole.BACKUP || primaryRouteIdentityKey.isNullOrBlank() ||
             manualRouteSelectedForSession ||
             !firstFrameRendered || primaryRecoveryTask != null ||
@@ -3409,6 +3531,7 @@ class MainActivity : Activity() {
 
     private fun probePrimaryRoute(generation: Long) {
         if (generation != sessionGeneration || activeSessionId == null ||
+            sessionVodEpisodeIdentityKey != null ||
             activeRouteIdentity?.role != RouteRole.BACKUP || primaryRouteIdentityKey.isNullOrBlank() ||
             manualRouteSelectedForSession ||
             !firstFrameRendered || primaryProbeInFlightToken != null
@@ -3497,6 +3620,47 @@ class MainActivity : Activity() {
                 routeNumber = if (routeMetadata.isEmpty()) 0 else routeIndex + 1
             )
         }
+    }
+
+    private fun showPlaybackHint(message: String) {
+        if (!::videoContainer.isInitialized || message.isBlank()) return
+        playbackHintHideTask?.let(handler::removeCallbacks)
+        playbackHintView?.let(videoContainer::removeView)
+        val hint = TextView(this).apply {
+            text = message
+            textSize = 13f
+            setTextColor(Color.WHITE)
+            setPadding(dp(16), dp(9), dp(16), dp(9))
+            isFocusable = false
+            isFocusableInTouchMode = false
+            isClickable = false
+            background = GradientDrawable().apply {
+                cornerRadius = dp(18).toFloat()
+                setColor(Color.argb(205, 20, 31, 39))
+                setStroke(dp(1), Color.argb(115, 224, 197, 153))
+            }
+            alpha = 0f
+        }
+        val params = FrameLayout.LayoutParams(
+            ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+            Gravity.TOP or Gravity.CENTER_HORIZONTAL
+        ).apply { topMargin = dp(24) }
+        videoContainer.addView(hint, params)
+        playbackHintView = hint
+        hint.animate().alpha(1f).setDuration(160L).start()
+        val hide = Runnable {
+            if (playbackHintView === hint) {
+                hint.animate().alpha(0f).setDuration(180L).withEndAction {
+                    if (playbackHintView === hint) {
+                        videoContainer.removeView(hint)
+                        playbackHintView = null
+                    }
+                }.start()
+            }
+            playbackHintHideTask = null
+        }
+        playbackHintHideTask = hide
+        handler.postDelayed(hide, 3_000L)
     }
 
     private fun updateStatus(message: String) {
