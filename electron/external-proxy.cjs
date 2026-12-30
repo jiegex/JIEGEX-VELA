@@ -5,6 +5,7 @@ const net = require('node:net')
 
 const failures = Object.fromEntries(['ssrf_blocked','timeout','http_4xx','http_5xx','bad_mime','too_large','decode_error'].map(key=>[key,0]))
 const statuses = {}
+const statusesByKind = {json:{},image:{}}
 const JSON_LIMIT = 5 * 1024 * 1024
 const IMAGE_LIMIT = 4 * 1024 * 1024
 const JSON_TIMEOUT = 12000
@@ -136,7 +137,7 @@ async function requestExternal(urlValue,kind,sourceHosts,imageHosts,trustPosterH
     const finish=(error,value)=>{if(settled)return;settled=true;clearTimeout(overall);error?reject(error):resolve(value)}
     const overall=setTimeout(()=>{request.destroy(new Error('proxy timeout'));const e=new Error('timeout');e.reason='timeout';finish(e)},remainingMs)
     const request=transport.request(url,{method:'GET',agent:false,headers:{Accept:image?'image/*':'application/json, text/plain, */*','User-Agent':'VELA-External-Source-Proxy/1.0'},lookup:(_host,options,callback)=>{if(options?.all)callback(null,addresses);else callback(null,addresses[0].address,addresses[0].family)}},response=>{
-      const status=Number(response.statusCode||0);statuses[String(status)]=(statuses[String(status)]||0)+1
+      const status=Number(response.statusCode||0);statuses[String(status)]=(statuses[String(status)]||0)+1;const kindStatuses=statusesByKind[kind]||(statusesByKind[kind]={});kindStatuses[String(status)]=(kindStatuses[String(status)]||0)+1
       if(status>=300&&status<400){response.resume();const e=new Error('ssrf_blocked');e.reason='ssrf_blocked';finish(e);return}
       if(status>=500){response.resume();const e=new Error('http_5xx');e.reason='http_5xx';e.status=status;finish(e);return}
       if(status>=400){response.resume();const e=new Error('http_4xx');e.reason='http_4xx';e.status=status;finish(e);return}
@@ -206,6 +207,6 @@ function createExternalProxyServer({allowedSourceUrls=[],trustedImageHosts=[]}={
       res.end(JSON.stringify({error:reason}))
     }
   })
-  return {server,listen:()=>new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',()=>resolve('http://127.0.0.1:'+server.address().port))}),close:()=>new Promise(resolve=>server.close(()=>resolve())),diagnostics:()=>({statuses:{...statuses},failures:{...failures},allowedSourceHostCount:sourceHosts.size,allowedImageHostCount:imageHosts.size}),setAllowedSourceUrls}
+  return {server,listen:()=>new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',()=>resolve('http://127.0.0.1:'+server.address().port))}),close:()=>new Promise(resolve=>server.close(()=>resolve())),diagnostics:()=>({statuses:{...statuses},statusesByKind:{json:{...statusesByKind.json},image:{...statusesByKind.image}},failures:{...failures},allowedSourceHostCount:sourceHosts.size,allowedImageHostCount:imageHosts.size}),setAllowedSourceUrls}
 }
 module.exports={createExternalProxyServer,isBlockedAddress,normalizeAllowedHost,isAllowedExternalTarget,collectPosterImageHosts}
