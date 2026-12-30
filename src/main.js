@@ -272,9 +272,9 @@ function parseM3U(raw){
   const reason=classifyLiveM3uDiscard({groupTitle:originalGroup,url})
   if(reason){dropped[reason]++;continue}
   const rawName=line.split(',').slice(1).join(',').trim()||'未命名频道'
-  const name=normalizeChannelName(rawName)
-  const group=normalizeGroup(originalGroup,name)
+  const group=normalizeGroup(originalGroup,rawName)
   const category=group==='国际频道'?'international':group==='卫视频道'?'satellite':group==='央视频道'?'cctv':group
+  const name=category==='international'?normalizeChannelName(rawName):rawName
   const displayName=cleanLiveDisplayName(name,category)
   const key=displayName.toLocaleLowerCase().replace(/[\s_-]+/g,'').replace(/[（）()]/g,'')
   const item=merged.get(key)
