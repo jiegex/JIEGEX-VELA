@@ -1,15 +1,14 @@
-import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
-import net from 'node:net'
 
 const identity={
   commitSha:process.env.VELA_DIAGNOSTIC_COMMIT_SHA||process.env.GITHUB_SHA||'',
   run_id:Number(process.env.VELA_DIAGNOSTIC_RUN_ID||process.env.GITHUB_RUN_ID||0),
   run_attempt:Number(process.env.VELA_DIAGNOSTIC_RUN_ATTEMPT||process.env.GITHUB_RUN_ATTEMPT||1)
 }
-const devtoolsTargets=await fetch('http://127.0.0.1:9229/json').then(r=>r.json())
-const page=devtoolsTargets.find(x=>x.type==='page'&&x.title==='VELA')
-assert.ok(page?.webSocketDebuggerUrl,'VELA DevTools page missing')
+const diagnosticErrors=[]
+const devtoolsTargets=await fetch('http://127.0.0.1:9229/json').then(response=>response.json())
+const page=devtoolsTargets.find(target=>target.type==='page'&&target.title==='VELA')
+if(!page?.webSocketDebuggerUrl)throw new Error('VELA DevTools page missing')
 const ws=new WebSocket(page.webSocketDebuggerUrl)
 await new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>reject(new Error('DevTools socket timeout')),5000)
@@ -24,70 +23,98 @@ ws.addEventListener('message',event=>{
   const entry=pending.get(message.id)
   pending.delete(message.id)
   if(message.error)entry.reject(new Error(JSON.stringify(message.error)))
-  else if(message.result?.exceptionDetails)entry.reject(new Error(message.result.exceptionDetails.text||'Runtime evaluation failed'))
-  else entry.resolve(message.result?.result?.value)
+  else if(message.result?.exceptionDetails){
+    const details=message.result.exceptionDetails
+    const description=details.exception?.description||details.text||'Runtime evaluation failed'
+    entry.reject(new Error(entry.label+': '+description))
+  }else entry.resolve(message.result?.result?.value)
 })
-function evaluate(expression){
+function evaluate(expression,label){
   const id=++nextId
   return new Promise((resolve,reject)=>{
-    pending.set(id,{resolve,reject})
+    pending.set(id,{resolve,reject,label})
     ws.send(JSON.stringify({id,method:'Runtime.evaluate',params:{expression,awaitPromise:true,returnByValue:true}}))
-    setTimeout(()=>{if(pending.has(id)){pending.delete(id);reject(new Error('Runtime evaluation timeout'))}},25000)
+    setTimeout(()=>{if(pending.has(id)){pending.delete(id);reject(new Error(label+': Runtime evaluation timeout'))}},25000)
   })
 }
-const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
-async function snapshot(selector){
-  const expression="(()=>{const imgs=[...document.querySelectorAll("+JSON.stringify(selector)+")];return {total:imgs.length,naturalWidthSuccess:imgs.filter(x=>x.naturalWidth>0).length,originalErrorCount:imgs.filter(x=>x.dataset.velaOriginalError).length,errors:imgs.filter(x=>x.dataset.velaOriginalError).map(x=>({status:Number(x.dataset.velaOriginalErrorCode||0),reason:x.dataset.velaOriginalError}))}})()"
-  return evaluate(expression)
+async function safeEvaluate(expression,label,fallback){
+  try{return await evaluate(expression,label)}
+  catch(error){diagnosticErrors.push({step:label,error:String(error)});console.warn('[VELA DIAGNOSTICS] '+label+' failed: '+String(error));return fallback}
 }
-const initial=await evaluate("({title:document.title,proxyOrigin:window.__velaExternalProxyOrigin||'',page:document.querySelector('.nav-item.active')?.dataset.page||'首页'})")
-assert.equal(initial.title,'VELA','Unexpected renderer page title')
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
+async function snapshot(selector,label){
+  const expression="(()=>{const imgs=[...document.querySelectorAll("+JSON.stringify(selector)+")];return {total:imgs.length,naturalWidthSuccess:imgs.filter(image=>image.naturalWidth>0).length,originalErrorCount:imgs.filter(image=>image.dataset.velaOriginalError).length,errors:imgs.filter(image=>image.dataset.velaOriginalError).map(image=>({status:Number(image.dataset.velaOriginalErrorCode||0),reason:image.dataset.velaOriginalError}))}})()"
+  return safeEvaluate(expression,label,{total:0,naturalWidthSuccess:0,originalErrorCount:0,errors:[]})
+}
+const initial=await safeEvaluate("({title:document.title,proxyOrigin:window.__velaExternalProxyOrigin||'',page:document.querySelector('.nav-item.active')?.dataset.page||'首页'})",'initial renderer snapshot',{title:'',proxyOrigin:'',page:'unknown'})
 await wait(10000)
-const home=await snapshot('#home-view img, #quick-view img')
-const clicked=await evaluate("(()=>{const button=document.querySelector('#floating-dock button[data-home-page=\"影视点播\"]');if(!button)return false;button.click();return true})()")
-assert.equal(clicked,true,'Could not enter VOD from the actual floating Dock selector')
+const home=await snapshot('#home-view img, #quick-view img','home image snapshot')
+const clicked=await safeEvaluate("(()=>{const button=document.querySelector('#floating-dock button[data-home-page=\"影视点播\"]');if(!button)return false;button.click();return true})()",'navigate to VOD',false)
+if(!clicked)diagnosticErrors.push({step:'navigate to VOD',error:'The VOD Dock button was not found'})
 await wait(1500)
 let groupCount=0
 for(let attempt=0;attempt<40;attempt++){
-  groupCount=Number(await evaluate("document.querySelectorAll('#catalog-content .vod-category-menu [data-vod-group]').length")||0)
+  groupCount=Number(await safeEvaluate("document.querySelectorAll('#catalog-content .vod-category-menu [data-vod-group]').length",'read VOD category count',0)||0)
   if(groupCount>0)break
   await wait(500)
 }
-if(groupCount>0)await evaluate("document.querySelector('#catalog-content .vod-category-menu [data-vod-group]')?.click()")
+if(groupCount>0)await safeEvaluate("document.querySelector('#catalog-content .vod-category-menu [data-vod-group]')?.click()",'select first VOD category',false)
+else diagnosticErrors.push({step:'VOD category discovery',error:'No VOD category tabs appeared within 20 seconds'})
 await wait(12000)
-const cache=await evaluate("(async()=>{const db=await new Promise((resolve,reject)=>{const request=indexedDB.open('vela-source-cache',1);request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error)});if(!db.objectStoreNames.contains('responses'))return {records:[]};return await new Promise((resolve,reject)=>{const request=db.transaction('responses','readonly').objectStore('responses').getAll();request.onsuccess=()=>resolve({records:request.result||[]});request.onerror=()=>reject(request.error)})})()")
-const records=cache?.records||[]
-const rawRows=[]
-for(const entry of records){
-  try{
-    const payload=JSON.parse(entry.text)
-    const arrays=[payload?.list,payload?.data?.list,payload?.data,payload?.vod,payload?.items,Array.isArray(payload)?payload:null].filter(Array.isArray)
-    for(const rows of arrays)for(const row of rows)if(row&&typeof row==='object'&&(row.vod_name||row.title))rawRows.push(row)
-  }catch{}
-}
-const ids=new Set(rawRows.map(row=>String(row.vod_id??row.id??row.title)))
-const posterFields=['vod_pic','vod_pic_slide','pic','poster']
-const rawPosterRows=rawRows.filter(row=>posterFields.some(key=>/^https?:\/\//i.test(String(row[key]||'').trim())))
-const rawPosterUrls=[...new Set(rawRows.flatMap(row=>posterFields.map(key=>String(row[key]||'').trim()).filter(value=>/^https?:\/\//i.test(value))))]
-const sourceReadPaths=[...new Set(records.map(entry=>{
-  try{
-    const url=new URL(String(entry.key||''))
-    const host=net.isIP(url.hostname)?'[ip-redacted]':url.hostname
-    const safePath=url.pathname.replace(/\/[^/]{24,}/g,'/[path-segment-redacted]')
-    return url.protocol+'//'+host+safePath
-  }catch{return 'local-or-opaque-cache-key'}
-}))]
-const sourceRead={...identity,generatedAt:new Date().toISOString(),sourceReadPaths,cacheRecordCount:records.length,movieTotal:ids.size,nonEmptyPosterCount:rawPosterRows.length,uniquePosterUrlCount:rawPosterUrls.length}
-const mapped=await evaluate("[...document.querySelectorAll('#catalog-content img')].map(image=>image.dataset.velaOriginalSrc||image.getAttribute('src')||'').filter(value=>/^https?:\/\//i.test(value))")
-const matched=mapped.filter(url=>rawPosterUrls.includes(url)).length
-const pageCounts=await evaluate("(()=>({filteredCount:Number(document.querySelector('#catalog-content .vod-content-list')?.dataset.filteredCount||0),cardCount:document.querySelectorAll('#catalog-content .vod-card').length}))()")
-const fieldMatch={...identity,generatedAt:new Date().toISOString(),rawFields:posterFields,rawMovieCount:rawRows.length,rawPosterRecordCount:rawPosterRows.length,rawPosterUrlCount:rawPosterUrls.length,pagePosterField:'item.poster -> img.src (proxied; original in data-vela-original-src)',mountedPosterCount:mapped.length,matchedPosterCount:matched,filteredCount:pageCounts.filteredCount||pageCounts.cardCount,filteredPosterCount:Math.max(0,rawPosterRows.length-matched),matchRate:mapped.length?matched/mapped.length:0}
-const vod=await snapshot('#catalog-content img')
+const cacheExpression=[
+"(async()=>{",
+" const db=await new Promise((resolve,reject)=>{",
+"  const request=indexedDB.open('vela-source-cache',1)",
+"  request.onsuccess=()=>resolve(request.result)",
+"  request.onerror=()=>reject(request.error)",
+" })",
+" if(!db.objectStoreNames.contains('responses'))return {sourceReadPaths:[],cacheRecordCount:0,movieTotal:0,rawMovieCount:0,nonEmptyPosterCount:0,uniquePosterUrlCount:0,mountedPosterCount:0,matchedPosterCount:0,filteredCount:0,filteredPosterCount:0,matchRate:0}",
+" const records=await new Promise((resolve,reject)=>{",
+"  const request=db.transaction('responses','readonly').objectStore('responses').getAll()",
+"  request.onsuccess=()=>resolve(request.result||[])",
+"  request.onerror=()=>reject(request.error)",
+" })",
+" const sourceReadPaths=new Set(),ids=new Set(),posterUrls=new Set()",
+" let rawMovieCount=0,rawPosterRecordCount=0",
+" const posterFields=['vod_pic','vod_pic_slide','pic','poster']",
+" for(const entry of records){",
+"  let host='local-or-opaque-cache-key'",
+"  try{",
+"   const url=new URL(String(entry.key||''))",
+"   host=/^(?:\\d{1,3}\\.){3}\\d{1,3}$/.test(url.hostname)||url.hostname.includes(':')?'[ip-redacted]':url.hostname",
+"   sourceReadPaths.add(url.protocol+'//'+host+url.pathname.replace(/\\/[^/]{24,}/g,'/[path-segment-redacted]'))",
+"  }catch{sourceReadPaths.add(host)}",
+"  try{",
+"   const payload=JSON.parse(entry.text)",
+"   const arrays=[payload?.list,payload?.data?.list,payload?.data,payload?.vod,payload?.items,Array.isArray(payload)?payload:null].filter(Array.isArray)",
+"   for(const rows of arrays)for(const row of rows){",
+"    if(!row||typeof row!=='object'||!(row.vod_name||row.title))continue",
+"    rawMovieCount++",
+"    ids.add(host+'|'+String(row.vod_id??row.id??row.title))",
+"    let hasPoster=false",
+"    for(const key of posterFields){",
+"     const value=String(row[key]||'').trim()",
+"     if(/^https?:\\/\\//i.test(value)){hasPoster=true;posterUrls.add(value)}",
+"    }",
+"    if(hasPoster)rawPosterRecordCount++",
+"   }",
+"  }catch{}",
+" }",
+" const mapped=[...document.querySelectorAll('#catalog-content img')].map(image=>image.dataset.velaOriginalSrc||image.getAttribute('src')||'').filter(value=>/^https?:\\/\\//i.test(value))",
+" const matchedPosterCount=mapped.filter(url=>posterUrls.has(url)).length",
+" const pageCounts=(()=>({filteredCount:Number(document.querySelector('#catalog-content .vod-content-list')?.dataset.filteredCount||0),cardCount:document.querySelectorAll('#catalog-content .vod-card').length}))()",
+" return {sourceReadPaths:[...sourceReadPaths],cacheRecordCount:records.length,movieTotal:ids.size,rawMovieCount,nonEmptyPosterCount:rawPosterRecordCount,rawPosterRecordCount,uniquePosterUrlCount:posterUrls.size,mountedPosterCount:mapped.length,matchedPosterCount,filteredCount:pageCounts.filteredCount||pageCounts.cardCount,filteredPosterCount:Math.max(0,rawPosterRecordCount-matchedPosterCount),matchRate:mapped.length?matchedPosterCount/mapped.length:0}",
+"})()"
+].join('\n')
+const cacheSummary=await safeEvaluate(cacheExpression,'read source cache and match posters',{sourceReadPaths:[],cacheRecordCount:0,movieTotal:0,rawMovieCount:0,nonEmptyPosterCount:0,rawPosterRecordCount:0,uniquePosterUrlCount:0,mountedPosterCount:0,matchedPosterCount:0,filteredCount:0,filteredPosterCount:0,matchRate:0})
+const sourceRead={...identity,generatedAt:new Date().toISOString(),sourceReadPaths:cacheSummary.sourceReadPaths,cacheRecordCount:cacheSummary.cacheRecordCount,movieTotal:cacheSummary.movieTotal,rawMovieCount:cacheSummary.rawMovieCount,nonEmptyPosterCount:cacheSummary.nonEmptyPosterCount,uniquePosterUrlCount:cacheSummary.uniquePosterUrlCount}
+const fieldMatch={...identity,generatedAt:new Date().toISOString(),rawFields:['vod_pic','vod_pic_slide','pic','poster'],rawMovieCount:cacheSummary.rawMovieCount,rawPosterRecordCount:cacheSummary.rawPosterRecordCount,rawPosterUrlCount:cacheSummary.uniquePosterUrlCount,pagePosterField:'item.poster -> img.src (proxied; original in data-vela-original-src)',mountedPosterCount:cacheSummary.mountedPosterCount,matchedPosterCount:cacheSummary.matchedPosterCount,filteredCount:cacheSummary.filteredCount,filteredPosterCount:cacheSummary.filteredPosterCount,matchRate:cacheSummary.matchRate}
+const vod=await snapshot('#catalog-content img','VOD image snapshot')
 const proxy=initial.proxyOrigin?await fetch(initial.proxyOrigin+'/diagnostics').then(response=>response.json()).catch(error=>({error:String(error)})):{error:'proxy unavailable'}
-const liveM3UDropped=await evaluate('window.__velaLiveM3UDroppedTotals||window.__velaLiveM3UDropped||{}')
-const perf=await evaluate("performance.getEntriesByType('resource').filter(entry=>entry.name.includes('/proxy?')).map(entry=>{const url=new URL(entry.name);return {kind:url.searchParams.get('kind')||'unknown',duration:Math.round(entry.duration),responseStatus:entry.responseStatus||0}})")
-const proxyJson={...identity,generatedAt:new Date().toISOString(),proxyAvailable:!!initial.proxyOrigin,proxy,localProxyResourceStatuses:perf,liveM3UDropped}
-const domJson={...identity,generatedAt:new Date().toISOString(),home,vod}
+const liveM3UDropped=await safeEvaluate('window.__velaLiveM3UDroppedTotals||window.__velaLiveM3UDropped||{}','read live M3U discard counters',{})
+const perf=await safeEvaluate("performance.getEntriesByType('resource').filter(entry=>entry.name.includes('/proxy?')).map(entry=>{const url=new URL(entry.name);return {kind:url.searchParams.get('kind')||'unknown',duration:Math.round(entry.duration),responseStatus:entry.responseStatus||0}})",'read local proxy resource statuses',[])
+const proxyJson={...identity,generatedAt:new Date().toISOString(),proxyAvailable:!!initial.proxyOrigin,proxy,localProxyResourceStatuses:perf,liveM3UDropped,diagnosticErrors}
+const domJson={...identity,generatedAt:new Date().toISOString(),home,vod,diagnosticErrors}
 await fs.mkdir('release/windows-runtime-diagnostics',{recursive:true})
 for(const [name,data] of [['01-source-read.json',sourceRead],['02-poster-field-match.json',fieldMatch],['03-proxy-http.json',proxyJson],['04-dom-images.json',domJson]])await fs.writeFile('release/windows-runtime-diagnostics/'+name,JSON.stringify(data,null,2)+'\n','utf8')
 console.log('WINDOWS_RUNTIME_DIAGNOSTICS',JSON.stringify({identity,sourceRead,fieldMatch,proxy:proxyJson,dom:domJson}))
