@@ -78,7 +78,13 @@ function categoriesOf(payload) {
 }
 
 function apiUrl(api, params) {
-  const url = new URL(api, globalThis.location?.origin || 'https://vela.jiegex.workers.dev')
+  let target=String(api||'')
+  if(globalThis.window?.velaWindow?.externalProxyOrigin){
+    const builtin=BUILTIN_BROWSE_SOURCES.find(source=>source.api===target)
+    if(builtin?.upstreamApi)target=builtin.upstreamApi
+  }
+  const origin=globalThis.location?.protocol==='file:'?'https://vela.jiegex.workers.dev':(globalThis.location?.origin||'https://vela.jiegex.workers.dev')
+  const url = new URL(target, origin)
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value))
   return url.href
 }
