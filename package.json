@@ -39,7 +39,8 @@
     "files": [
       "dist/**/*",
       "electron/main.cjs",
-      "electron/preload.cjs"
+      "electron/preload.cjs",
+      "electron/external-proxy.cjs"
     ],
     "asar": true,
     "win": {

@@ -73,18 +73,21 @@ async function resolvePublic(hostname,timeoutMs) {
   return rows
 }
 async function requestExternal(urlValue,kind) {
+  const startedAt=Date.now()
   const image=kind==='image'
   const timeoutMs=image?IMAGE_TIMEOUT:JSON_TIMEOUT,limit=image?IMAGE_LIMIT:JSON_LIMIT
   let url
   try{url=new URL(String(urlValue||''))}catch{fail('ssrf_blocked')}
   if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.hash)fail('ssrf_blocked')
   const addresses=await resolvePublic(url.hostname,timeoutMs)
+  const remainingMs=timeoutMs-(Date.now()-startedAt)
+  if(remainingMs<=0)fail('timeout')
   const transport=url.protocol==='https:'?https:http
   return await new Promise((resolve,reject)=>{
     let settled=false,total=0
     const chunks=[]
     const finish=(error,value)=>{if(settled)return;settled=true;clearTimeout(overall);error?reject(error):resolve(value)}
-    const overall=setTimeout(()=>{request.destroy(new Error('proxy timeout'));const e=new Error('timeout');e.reason='timeout';finish(e)},timeoutMs)
+    const overall=setTimeout(()=>{request.destroy(new Error('proxy timeout'));const e=new Error('timeout');e.reason='timeout';finish(e)},remainingMs)
     const request=transport.request(url,{method:'GET',agent:false,headers:{Accept:image?'image/*':'application/json, text/plain, */*','User-Agent':'VELA-External-Source-Proxy/1.0'},lookup:(_host,options,callback)=>{if(options?.all)callback(null,addresses);else callback(null,addresses[0].address,addresses[0].family)}},response=>{
       const status=Number(response.statusCode||0);statuses[String(status)]=(statuses[String(status)]||0)+1
       if(status>=300&&status<400){response.resume();const e=new Error('ssrf_blocked');e.reason='ssrf_blocked';finish(e);return}
