@@ -301,6 +301,12 @@ class MainActivity : Activity() {
             setOnClickListener { showSourceManager() }
         }
         panel.addView(sourceButton, LinearLayout.LayoutParams.MATCH_PARENT, dp(46))
+        val cloudResourcesButton = Button(this).apply {
+            text = "我的资源 → 云盘"
+            isAllCaps = false
+            setOnClickListener { Toast.makeText(this@MainActivity, "云盘连接入口暂未在 Android TV 端开放；不会自动扫描设备或写入公共源配置。", Toast.LENGTH_LONG).show() }
+        }
+        panel.addView(cloudResourcesButton, LinearLayout.LayoutParams.MATCH_PARENT, dp(46))
         val diagnosticsButton = Button(this).apply {
             text = "播放诊断日志"
             setOnClickListener { showDiagnostics() }
@@ -342,7 +348,7 @@ class MainActivity : Activity() {
             addView(label("VELA  ·  为大屏而生", 20, Color.rgb(30, 52, 62)).apply {
                 typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
             })
-            addView(label("电视直播 · 影视点播 · 短剧 · YouTube · 云盘 · KTV", 15, Color.rgb(89, 112, 119)).apply {
+            addView(label("电视直播 · 影视点播 · 戏曲 · YouTube · KTV", 15, Color.rgb(89, 112, 119)).apply {
                 setPadding(0, dp(7), 0, 0)
             })
         }
@@ -501,9 +507,10 @@ class MainActivity : Activity() {
             })
         }
          dockItem("电视直播") { showLiveDrawer() }
-         dockItem("体育赛事") { showLiveDrawer("⚽ 赛事直播") }
          dockItem("影视点播") { showCmsSourcePicker("电影") }
-         dockItem("家庭云港") { showSourceManager() }
+         dockItem("戏曲") { Toast.makeText(this, "戏曲专区暂未开放：秦腔、蒲剧资源仍在进行来源合法性、直连与连续播放验证，不展示空壳内容。", Toast.LENGTH_LONG).show() }
+         dockItem("YouTube") { showYouTubeHub() }
+         dockItem("KTV") { Toast.makeText(this, "KTV 曲库与点歌能力仍在接入，当前不展示虚构曲库。", Toast.LENGTH_LONG).show() }
         shellDock = dock
         shell.addView(dock, LinearLayout.LayoutParams.MATCH_PARENT, dp(68))
         setContentView(shell)

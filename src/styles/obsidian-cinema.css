@@ -1,0 +1,923 @@
+/* VELA Obsidian Cinema visual layer — Phase 1: home and persistent Dock.
+   Dark surfaces are the default; glass is reserved for navigation and overlays.
+   Android 5/7 fallback is handled by the capability and reduced-motion rules below. */
+:root{
+  color-scheme:dark;
+  --vela-bg:#090c12;
+  --vela-bg-elevated:#111722;
+  --vela-surface:rgba(25,32,43,.88);
+  --vela-surface-solid:#171e29;
+  --vela-text:#f1f2f4;
+  --vela-text-muted:#9aa4b2;
+  --vela-accent:#d8b77a;
+  --vela-gold:#d8b77a;
+  --vela-focus:#f0d29a;
+  --vela-focus-ring:rgba(216,183,122,.42);
+  --vela-border:rgba(224,231,239,.14);
+  --vela-ink:#f1f2f4;
+  --vela-ink-strong:#fff;
+  --vela-muted:#9aa4b2;
+  --vela-mist:#111722;
+  --vela-glass:rgba(18,24,33,.84);
+  --vela-champagne:#d8b77a;
+  --vela-line:rgba(224,231,239,.14);
+}
+html,body{min-height:100%;background:#090c12!important;color:#f1f2f4!important}
+body{background:radial-gradient(ellipse at 76% 4%,rgba(87,72,51,.18),transparent 32%),linear-gradient(180deg,#090c12 0%,#0c1119 60%,#090c12 100%)!important}
+button,input,select,textarea{color:inherit}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid #e6c78f!important;outline-offset:3px!important;
+  box-shadow:0 0 0 5px rgba(216,183,122,.22),0 8px 28px rgba(0,0,0,.24)!important;
+  transform:translateY(-1px);
+}
+button:hover:not(:disabled){border-color:rgba(216,183,122,.56)}
+.shell{max-width:none;background:transparent}
+.topbar{min-height:88px;padding:0 clamp(28px,4vw,76px);background:linear-gradient(180deg,rgba(5,8,13,.82),rgba(5,8,13,.08));}
+.brand-logo{width:54px;height:48px;object-fit:contain}
+.home-tools{top:24px;right:clamp(28px,4vw,76px);gap:10px}
+.glass-tool{width:42px;height:42px;border:1px solid rgba(230,235,242,.18);border-radius:50%;background:rgba(24,30,40,.72);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#e8ebef;transition:background .16s ease,border-color .16s ease}
+.glass-tool:hover,.glass-tool:focus-visible{background:rgba(216,183,122,.14);border-color:rgba(216,183,122,.72);color:#f5dba9}
+.hero{height:58vh;min-height:500px;max-height:720px;padding:0 clamp(36px,5vw,96px) 7vh;align-items:flex-end;background:linear-gradient(112deg,#080c13 0%,#121a25 52%,#151820 100%);border:0}
+.hero-backdrop{background:radial-gradient(ellipse at 74% 34%,rgba(188,151,93,.20),transparent 31%),linear-gradient(90deg,rgba(5,8,13,.96) 0%,rgba(5,8,13,.60) 48%,rgba(5,8,13,.18) 100%)}
+.hero:after{background:linear-gradient(180deg,transparent 38%,rgba(9,12,18,.96) 100%)}
+.hero-art{right:5%;top:5%;width:54%;height:88%;opacity:.78}
+.orb{width:min(34vw,440px);background:radial-gradient(circle at 34% 28%,#8b7556 0,#4c4438 22%,#202733 56%,#0a1019 76%);box-shadow:inset -28px -20px 60px #05080d,0 24px 80px rgba(0,0,0,.55)}
+.hero-art span{color:rgba(255,255,255,.13);letter-spacing:.08em}
+.hero-copy{max-width:650px;padding:0 0 2vh}
+.hero-copy .eyebrow{color:#d8b77a}
+.hero h1{font-size:clamp(46px,5.2vw,78px);line-height:1.16;color:#f4f2ed;font-weight:560;letter-spacing:.01em}
+.hero h1 em{color:#d8b77a}
+.hero-note{font-size:clamp(15px,1.15vw,19px);color:#c0c5cd;line-height:1.8;margin:18px 0 24px}
+.discover{border:1px solid rgba(238,207,151,.7);border-radius:999px;background:linear-gradient(135deg,#e6c88f,#bd9658);color:#17130d;padding:13px 26px;font-size:15px;font-weight:650;box-shadow:0 8px 26px rgba(0,0,0,.28)}
+.discover:hover,.discover:focus-visible{background:linear-gradient(135deg,#f0d9aa,#d0a96a);color:#17130d}
+.home-resume-shelf{position:relative;z-index:3;margin:-4px clamp(28px,4vw,76px) 100px;padding:22px 24px;border:1px solid rgba(216,183,122,.18);border-radius:18px;background:linear-gradient(145deg,rgba(24,30,40,.92),rgba(14,19,27,.92));box-shadow:0 16px 44px rgba(0,0,0,.24)}
+.home-resume-head{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:16px}
+.home-resume-head small{color:#d8b77a;letter-spacing:.12em}
+.home-resume-head h2{margin:6px 0 0;color:#f3f3f4;font-size:22px}
+.home-resume-head>span{color:#8e99a8;font-size:12px}
+.home-resume-cards{display:flex;gap:12px;overflow-x:auto}
+.home-resume-card{display:flex;align-items:center;gap:12px;flex:0 0 min(320px,42vw);min-width:0;padding:9px;border:1px solid rgba(255,255,255,.10);border-radius:13px;background:rgba(255,255,255,.045);color:#f1f2f4;text-align:left}
+.home-resume-card:hover,.home-resume-card:focus-visible{border-color:rgba(216,183,122,.7);background:rgba(216,183,122,.08)}
+.resume-art{width:74px;height:74px;flex:0 0 74px;display:grid;place-items:center;overflow:hidden;border-radius:9px;background:linear-gradient(145deg,#293341,#111722);color:#d8b77a}
+.resume-art img{width:100%;height:100%;object-fit:cover}
+.resume-copy{display:grid;gap:6px;min-width:0}.resume-copy b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}.resume-copy small{color:#a2acb9}.resume-copy em{color:#d8b77a;font-size:11px;font-style:normal}
+.home-spacer{display:none!important}
+.floating-dock{position:fixed;z-index:80;left:50%;bottom:22px;transform:translateX(-50%);display:grid;grid-template-columns:repeat(5,minmax(112px,1fr));align-items:center;gap:2px;width:min(760px,calc(100vw - 48px));padding:8px 10px;border:1px solid rgba(222,230,239,.18);border-radius:22px;background:rgba(17,22,30,.78);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 12px 38px rgba(0,0,0,.42);transition:background .16s ease,border-color .16s ease}
+.floating-dock button{position:relative;min-width:0;min-height:58px;padding:7px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid transparent;border-radius:15px;background:transparent;color:#c6ccd4;transition:background .16s ease,border-color .16s ease,color .16s ease}
+.floating-dock button svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.floating-dock button b{font-size:13px;font-weight:540;white-space:nowrap}
+.floating-dock button:hover{transform:translateY(-2px);background:rgba(255,255,255,.055);color:#fff}
+.floating-dock button:focus-visible{transform:translateY(-2px);border-color:rgba(216,183,122,.9);background:rgba(216,183,122,.13);color:#f2d7a4;box-shadow:0 0 0 2px rgba(216,183,122,.16)!important}
+.floating-dock button[aria-current="page"],.floating-dock button.active{color:#f0d29a;background:rgba(216,183,122,.10);border-color:rgba(216,183,122,.36)}
+.floating-dock button[aria-current="page"] b,.floating-dock button.active b{color:#f0d29a}
+.floating-dock button:disabled{opacity:.42;cursor:not-allowed}
+#catalog-view,#youtube-view,#cloud-view,#ktv-view,#more-view{color:#edf0f4;background:linear-gradient(180deg,#0d131c,#090c12);min-height:calc(100vh - 30px);padding:clamp(24px,3vw,48px) clamp(24px,4vw,76px) 120px}
+#catalog-view .catalog-page-heading h2,.subpage-title,.settings-hub-title{color:#f2f3f5}
+.catalog-subnav button{background:#171e29;border:1px solid rgba(255,255,255,.13);color:#c5ccd5;border-radius:999px}
+.catalog-subnav button[aria-pressed=true],.catalog-subnav button:hover,.catalog-subnav button:focus-visible{background:rgba(216,183,122,.12);border-color:rgba(216,183,122,.6);color:#f0d29a}
+#catalog-content .vod-source-toolbar{color:#e9edf2}
+#catalog-content .vod-search-box,#catalog-content .vod-source-switch-wrap{background:#151c27;border:1px solid rgba(255,255,255,.15);color:#e9edf2}
+#catalog-content .vod-search-box input,#catalog-content .vod-source-switch-wrap select{color:#f2f3f5}
+#catalog-content .vod-source-actions button{background:#1b2430;border-color:rgba(255,255,255,.16);color:#e9edf2}
+#catalog-content .vod-source-actions button:first-child{background:#b99560;border-color:#b99560;color:#17130d}
+#catalog-content .vod-grid .vod-card{color:#f1f2f4!important}
+#catalog-content .vod-card-title{color:#f1f2f4!important}
+#catalog-content .vod-poster{background:#171e29;box-shadow:0 12px 30px rgba(0,0,0,.32)}
+#catalog-content .vod-empty-guide{background:linear-gradient(145deg,#1b2430,#111722);border-color:rgba(255,255,255,.12)}
+#catalog-content .vod-empty-guide h3,#catalog-content .vod-empty-guide p,#catalog-content .vod-empty-guide small{color:#d5dbe3}
+#catalog-content .vod-status,#catalog-content .vod-source-health,.catalog-status{color:#9da8b6}
+#youtube-view input,#cloud-view input,#more-view input,#more-view select{background:#151c27;border:1px solid rgba(255,255,255,.18);color:#f2f3f5}
+#youtube-view button,#cloud-view button,#more-view button{background:#1a2430;border:1px solid rgba(255,255,255,.16);color:#e9edf2}
+#youtube-view button:hover,#cloud-view button:hover,#more-view button:hover{border-color:rgba(216,183,122,.65);color:#f0d29a}
+.cloud-entry,.settings-panel,.extension-grid>button,.lan-live-source-slot{background:linear-gradient(145deg,#1a2430,#111722);border:1px solid rgba(255,255,255,.12);color:#e9edf2}
+#cloud-view a{color:#d8b77a}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .floating-dock,.glass-tool,.home-resume-shelf{background:rgba(15,20,28,.97)}
+}
+@media(max-width:1000px){
+  .floating-dock{grid-template-columns:repeat(5,minmax(0,1fr));width:min(700px,calc(100vw - 32px))}
+  .floating-dock button b{font-size:12px}
+  .hero{min-height:460px}
+}
+@media(max-width:760px){
+  .hero{height:62vh;min-height:430px;padding:0 7vw 11vh}
+  .hero-art{right:-22%;width:78%;opacity:.55}
+  .hero-copy{max-width:88%}
+  .home-resume-shelf{margin:0 12px 86px;padding:15px}
+  .home-resume-head{align-items:flex-start;flex-direction:column}
+  .floating-dock{width:calc(100vw - 18px);bottom:9px;padding:6px 4px;border-radius:17px;gap:0}
+  .floating-dock button{min-height:52px;padding:5px 2px;gap:4px;border-radius:12px}
+  .floating-dock button svg{width:20px;height:20px}
+  .floating-dock button b{font-size:10px}
+  #catalog-view,#youtube-view,#cloud-view,#ktv-view,#more-view{padding:20px 14px 90px}
+}
+@media(prefers-reduced-motion:reduce){
+  .floating-dock,.floating-dock button,.glass-tool,.home-resume-card{transition:none!important}
+  .floating-dock button:hover,.floating-dock button:focus-visible{transform:none}
+}
+@media(max-height:620px) and (min-width:761px){
+  .hero{height:68vh;min-height:360px}
+  .floating-dock{bottom:12px}
+}
+@media(max-width:540px){
+  .floating-dock button b{font-size:9px}
+  .home-resume-card{flex-basis:82vw}
+}
+/* API 21 / Android 5 and older Android 7 WebView: no expensive backdrop filters. */
+html.vela-low-effects .floating-dock,html.vela-low-effects .glass-tool,html.vela-low-effects .home-resume-shelf{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  background:rgba(16,22,31,.97)!important;box-shadow:0 5px 18px rgba(0,0,0,.3)!important;
+}
+html.vela-low-effects *,html.vela-low-effects *::before,html.vela-low-effects *::after{
+  animation:none!important;transition:none!important;scroll-behavior:auto!important;
+}
+
+/* Unified global search: centered frosted-glass field and real-data result panel. */
+.topbar{position:relative;justify-content:space-between}
+.topbar .nav{display:none!important}
+.topbar .search.global-search{display:flex!important;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(520px,48vw);height:46px;padding:0 18px;border:1px solid rgba(229,235,243,.19);border-radius:999px;background:rgba(23,30,41,.76);backdrop-filter:blur(15px);-webkit-backdrop-filter:blur(15px);color:#d8b77a;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.topbar .search.global-search:focus-within{border-color:#d8b77a;box-shadow:0 0 0 3px rgba(216,183,122,.18),0 10px 30px rgba(0,0,0,.28)}
+.topbar .search.global-search input{font-size:14px;color:#f2f3f5}
+.topbar .search.global-search input::placeholder{color:#a0a9b5}
+.topbar .search.global-search kbd{border-color:rgba(255,255,255,.16);color:#aab3bf}
+.global-search-results{position:fixed;z-index:120;top:76px;left:50%;transform:translateX(-50%);width:min(680px,calc(100vw - 36px));max-height:min(72vh,720px);overflow:auto;padding:18px;border:1px solid rgba(216,183,122,.28);border-radius:20px;background:rgba(14,19,27,.97);box-shadow:0 22px 70px rgba(0,0,0,.58);color:#f1f2f4}
+.global-search-heading{display:flex;align-items:center;gap:12px;margin-bottom:12px}.global-search-heading b{font-size:17px}.global-search-heading small{color:#9aa4b2;flex:1}.global-search-heading button{background:#242c37;border:1px solid rgba(255,255,255,.14);border-radius:999px;padding:6px 12px;color:#dce1e7}
+.global-search-results section{padding:12px 0;border-top:1px solid rgba(255,255,255,.09)}
+.global-search-results h3{margin:0 0 9px;color:#d8b77a;font-size:13px;font-weight:650;letter-spacing:.04em}
+.global-search-result{width:100%;display:grid;grid-template-columns:66px minmax(0,1fr) auto;align-items:center;gap:12px;padding:10px 12px;margin:3px 0;border:1px solid transparent;border-radius:11px;background:rgba(255,255,255,.035);color:#f1f2f4;text-align:left}
+.global-search-result:hover{background:rgba(255,255,255,.075);border-color:rgba(216,183,122,.28)}
+.global-search-result:focus-visible{outline:2px solid #d8b77a;outline-offset:1px}
+.global-search-kind{font-size:11px;color:#d8b77a}.global-search-result b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.global-search-result small{font-size:11px;color:#9aa4b2}
+.global-search-empty,.global-search-loading,.global-search-error{margin:5px 0;padding:9px 10px;color:#9aa4b2;font-size:13px}
+.global-search-external button{border:1px solid rgba(216,183,122,.35);border-radius:999px;background:rgba(216,183,122,.10);color:#f0d29a;padding:9px 15px}
+.global-search-locked{display:flex;flex-direction:column;gap:5px;color:#d8dce2}.global-search-locked b{font-size:13px}.global-search-locked small,.global-search-foot{color:#8e99a8;font-size:11px}
+.youtube-key-config{margin:12px 0;padding:12px 14px;border:1px solid rgba(255,255,255,.12);border-radius:12px;background:#151c27;color:#e9edf2}
+.youtube-key-config summary{cursor:pointer;color:#d8b77a}.youtube-key-config input{display:block;width:100%;margin:12px 0 6px;padding:10px 12px;border:1px solid rgba(255,255,255,.16);border-radius:8px;background:#090f18;color:#f1f2f4}
+.youtube-key-config small{color:#9aa4b2}.youtube-results{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:14px;margin:18px 0}
+.youtube-result-card{display:flex;flex-direction:column;gap:7px;padding:10px;border:1px solid rgba(255,255,255,.12);border-radius:13px;background:#171e29;color:#f1f2f4;text-decoration:none}
+.youtube-result-card img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:8px;background:#090c12}
+.youtube-result-card small,.youtube-result-card span{color:#9aa4b2;font-size:11px}
+#youtube-official-fallback{border:1px solid rgba(216,183,122,.38);border-radius:999px;background:rgba(216,183,122,.10);color:#f0d29a;padding:10px 16px}
+@media(max-width:760px){
+ .topbar .search.global-search{left:auto;right:14px;transform:translateY(-50%);width:min(54vw,330px);height:40px;padding:0 12px}
+ .global-search-results{top:66px;width:calc(100vw - 20px);padding:12px}
+ .global-search-result{grid-template-columns:48px minmax(0,1fr);gap:8px}
+ .global-search-result small{grid-column:2}
+}
+@media(max-width:440px){.topbar .search.global-search{width:48vw}.topbar .search.global-search kbd{display:none}}
+html.vela-low-effects .topbar .search.global-search,html.vela-low-effects .global-search-results{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(13,18,26,.98)!important}
+
+.home-live-quick{position:absolute;z-index:4;right:clamp(34px,5vw,92px);top:50%;transform:translateY(-38%);width:210px;display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:14px;border:1px solid rgba(226,233,241,.16);border-radius:18px;background:rgba(17,23,33,.78);backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px);box-shadow:0 16px 44px rgba(0,0,0,.28)}
+.home-live-quick>b{grid-column:1/-1;margin:0 0 4px;color:#d8b77a;font-size:13px;letter-spacing:.08em}
+.home-live-quick button{padding:9px 8px;border:1px solid rgba(255,255,255,.09);border-radius:9px;background:rgba(255,255,255,.045);color:#e5e8ec;font-size:12px;text-align:center}
+.home-live-quick button:hover,.home-live-quick button:focus-visible{border-color:rgba(216,183,122,.75);background:rgba(216,183,122,.13);color:#f2d7a4}
+.floating-dock [data-home-page="戏曲"] svg{stroke:#d8c49d;stroke-width:1.8}
+@media(max-width:900px){.home-live-quick{right:24px;top:auto;bottom:17vh;transform:none;width:190px}}
+@media(max-width:620px){.home-live-quick{display:none}}
+html.vela-low-effects .home-live-quick{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:rgba(16,22,31,.97)!important}
+
+input[type="checkbox"]{width:20px;height:20px;flex:0 0 20px;accent-color:#d8b77a;cursor:pointer}
+input[type="checkbox"]:focus-visible{outline:2px solid #d8b77a!important;outline-offset:3px}
+input[type="checkbox"]:checked{accent-color:#d8b77a}
+label:has(>input[type="checkbox"]){display:inline-flex;align-items:center;gap:10px}
+
+/* Focus fallback for older WebViews without :focus-visible support. */
+.floating-dock button:focus,.home-live-quick button:focus,.global-search-result:focus,.topbar .search.global-search:focus-within{outline:2px solid #d8b77a;outline-offset:2px}
+input[type="checkbox"]:focus{outline:2px solid #d8b77a;outline-offset:3px}
+
+
+/* PR #107 visual acceptance repair — Obsidian Cinema / champagne glass.
+   Visual-only overrides: preserve navigation, search, source and playback logic. */
+:root,html,body,#app{
+  color-scheme:dark!important;
+  background:#080b11!important;
+  color:#f4f1e9!important;
+}
+html,body{min-height:100%;background:#080b11!important}
+body{
+  background:
+    radial-gradient(ellipse at 78% 8%,rgba(154,119,67,.13),transparent 34%),
+    linear-gradient(180deg,#080b11 0%,#0b1018 54%,#080b11 100%)!important;
+}
+#app,.shell,#home-view,#more-view,#cloud-view,#youtube-view,#ktv-view{
+  background-color:transparent!important;
+  color:#f2f0eb!important;
+}
+#app .hero,#home-view .hero{
+  background:
+    radial-gradient(ellipse at 76% 30%,rgba(174,139,83,.13),transparent 31%),
+    linear-gradient(112deg,#080b11 0%,#111823 54%,#0b1018 100%)!important;
+  color:#f4f1e9!important;
+}
+#app .hero:before,#app .hero:after{
+  background-image:linear-gradient(180deg,transparent 30%,rgba(8,11,17,.92) 100%)!important;
+}
+#app .hero h1,#app .hero-copy,#app .hero-copy p,#app .hero-note{
+  color:#f0eee8!important;
+}
+#app .hero h1 em,#app .hero-copy .eyebrow{color:#e2c38d!important}
+#app .orb{
+  background:radial-gradient(circle at 34% 28%,#7c694d 0,#474033 23%,#202733 57%,#090e16 78%)!important;
+  box-shadow:inset -28px -20px 60px #05080d,0 24px 80px rgba(0,0,0,.58)!important;
+}
+#app .glass-tool,#app .home-tools .glass-tool{
+  background:rgba(20,26,36,.88)!important;
+  color:#f0d29a!important;
+  border-color:rgba(216,183,122,.3)!important;
+}
+#app>.floating-dock,#app .floating-dock{
+  background:rgba(13,18,27,.94)!important;
+  border:1px solid rgba(216,183,122,.42)!important;
+  color:#f4f1e9!important;
+  box-shadow:0 14px 42px rgba(0,0,0,.55),inset 0 1px rgba(255,255,255,.06)!important;
+  backdrop-filter:blur(18px)!important;
+  -webkit-backdrop-filter:blur(18px)!important;
+}
+#app .floating-dock button,
+#app .floating-dock button b,
+#app .floating-dock button svg{
+  color:#f0eee8!important;
+  opacity:1!important;
+}
+#app .floating-dock button:hover,
+#app .floating-dock button:focus-visible,
+#app .floating-dock button.active,
+#app .floating-dock button[aria-current=page]{
+  color:#f5d99f!important;
+  background:rgba(216,183,122,.13)!important;
+  border-color:rgba(216,183,122,.48)!important;
+}
+#app .floating-dock button:hover b,
+#app .floating-dock button:focus-visible b,
+#app .floating-dock button.active b,
+#app .floating-dock button[aria-current=page] b{color:#f5d99f!important}
+
+/* Settings, NAS and WebDAV cards: remove inherited pearl/light surfaces. */
+#app #more-view,#app #cloud-view{
+  background:linear-gradient(180deg,#0b1018 0%,#080b11 100%)!important;
+  color:#f2f0eb!important;
+}
+#app #more-view h1,#app #more-view h2,#app #more-view h3,
+#app #more-view .settings-hub-title,#app #cloud-view h1,
+#app #cloud-view h2,#app #cloud-view h3,#app #cloud-view .subpage-title,
+#app #cloud-view .cloud-layout,#app #cloud-view .cloud-entry b{
+  color:#f1eee7!important;
+}
+#app #more-view .extension-grid>button,
+#app #more-view .settings-panel,
+#app #more-view .settings-panel select,
+#app #more-view .settings-entry,
+#app #cloud-view .cloud-entry,
+#app #cloud-view .settings-panel,
+#app #cloud-view .lan-live-source-slot,
+#app #cloud-view [class*=webdav],
+#app #cloud-view [class*=nas]{
+  background:linear-gradient(145deg,rgba(27,34,45,.97),rgba(14,19,28,.98))!important;
+  color:#eeeae2!important;
+  border:1px solid rgba(216,183,122,.22)!important;
+  box-shadow:0 10px 30px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.035)!important;
+}
+#app #more-view .extension-grid>button b,
+#app #more-view .settings-panel label,
+#app #more-view .settings-panel p,
+#app #cloud-view .cloud-entry small,
+#app #cloud-view label,#app #cloud-view p,
+#app #cloud-view small,#app #cloud-view a{
+  color:#c7cbd0!important;
+}
+#app #more-view input,#app #more-view select,
+#app #cloud-view input,#app #cloud-view select{
+  background:#0b111a!important;color:#f4f1e9!important;
+  border:1px solid rgba(216,183,122,.3)!important;
+}
+#app #cloud-view .cloud-entry a,#app #cloud-view a{color:#e2c38d!important}
+html.live-page #app #live-view .channel-heading{
+  flex:0 0 auto!important;min-height:42px!important;margin:0 0 10px!important;
+}
+html.live-page #app #live-view .channel-heading h3{color:#f3f0e9!important;font-size:17px!important}
+html.live-page #app #live-view .channel-heading span{color:#c7c0b4!important}
+
+/* Search hierarchy and readable low-effects Dock. */
+#app .global-search-results h3{color:#f0d29a!important;font-size:15px!important}
+#app .global-search-results .global-search-kind{color:#f0d29a!important}
+#app .global-search-results .global-search-result small,
+#app .global-search-results .global-search-empty,
+#app .global-search-results .global-search-loading,
+#app .global-search-results .global-search-error,
+#app .global-search-results .global-search-foot,
+#app .global-search-results .global-search-locked small{color:#d0d2d5!important}
+html.vela-low-effects #app .floating-dock{
+  background:rgba(10,15,23,.985)!important;
+  border:1px solid rgba(216,183,122,.58)!important;
+  box-shadow:0 8px 24px rgba(0,0,0,.5)!important;
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+}
+html.vela-low-effects #app .floating-dock button,
+html.vela-low-effects #app .floating-dock button b,
+html.vela-low-effects #app .floating-dock button svg{
+  color:#f5f1e8!important;opacity:1!important;
+}
+html.vela-low-effects #app .floating-dock button:hover,
+html.vela-low-effects #app .floating-dock button:focus-visible,
+html.vela-low-effects #app .floating-dock button.active{
+  color:#ffe0a8!important;background:rgba(216,183,122,.17)!important;
+  border-color:rgba(240,210,154,.82)!important;
+}
+html.vela-low-effects #app .floating-dock button:focus-visible{
+  outline:2px solid #f0d29a!important;outline-offset:3px!important;
+  box-shadow:0 0 0 4px rgba(216,183,122,.25)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  #app .floating-dock{transition:none!important}
+}
+
+
+/* Final screenshot-driven corrections: cover legacy backdrop and cloud panel selectors. */
+#app .topbar{
+  background:linear-gradient(180deg,rgba(7,11,17,.96),rgba(7,11,17,.72))!important;
+  border-bottom:1px solid rgba(216,183,122,.12)!important;
+}
+#app #home-view .hero-backdrop{
+  position:absolute!important;inset:0!important;opacity:1!important;
+  background:
+    radial-gradient(ellipse at 76% 32%,rgba(178,142,87,.15),transparent 31%),
+    linear-gradient(105deg,rgba(7,11,17,.98) 0%,rgba(12,18,27,.92) 54%,rgba(9,14,22,.96) 100%)!important;
+}
+#app #home-view.hero{
+  background:#080b11!important;
+}
+#app #home-view .hero:before,
+#app #home-view .hero:after{
+  background:linear-gradient(180deg,transparent 38%,rgba(8,11,17,.96) 100%)!important;
+}
+#app #home-view .hero-art{opacity:.88!important}
+#app .floating-dock button svg{
+  color:#e3c58f!important;stroke:#e3c58f!important;opacity:1!important;
+}
+#app #floating-dock button b{color:#f4f0e8!important}
+#app #floating-dock button:hover svg,
+#app #floating-dock button:focus-visible svg{stroke:#ffe1aa!important;color:#ffe1aa!important}
+
+/* Cloud workspace's two actual panels were left outside the earlier card selectors. */
+#app #cloud-view .cloud-layout,
+#app #cloud-view .cloud-content{background:transparent!important;color:#f1eee7!important}
+#app #cloud-view .cloud-api-panel,
+#app #cloud-view .cloud-webdav-panel,
+#app #cloud-view .cloud-share-panel,
+#app #cloud-view .cloud-categories,
+#app #cloud-view .cloud-list{
+  background:linear-gradient(145deg,rgba(26,34,45,.98),rgba(13,18,27,.99))!important;
+  border:1px solid rgba(216,183,122,.25)!important;
+  border-radius:18px!important;
+  color:#f1eee7!important;
+  box-shadow:0 12px 34px rgba(0,0,0,.34),inset 0 1px rgba(255,255,255,.04)!important;
+}
+#app #cloud-view .cloud-api-panel h3,
+#app #cloud-view .cloud-webdav-panel h3,
+#app #cloud-view .cloud-content h3,
+#app #cloud-view .cloud-categories a{color:#f0d29a!important}
+#app #cloud-view .cloud-api-panel p,
+#app #cloud-view .cloud-webdav-panel p,
+#app #cloud-view .cloud-content p,
+#app #cloud-view .cloud-content label{color:#d0d2d5!important}
+#app #cloud-view .cloud-connect input,
+#app #cloud-view .cloud-connect select,
+#app #cloud-view .cloud-connect textarea{
+  background:#090f18!important;color:#f3f0e9!important;
+  border:1px solid rgba(216,183,122,.28)!important;
+}
+#app #cloud-view .cloud-connect button,
+#app #cloud-view .cloud-webdav-panel button,
+#app #cloud-view .cloud-api-panel button{
+  background:rgba(216,183,122,.13)!important;
+  border:1px solid rgba(216,183,122,.42)!important;
+  color:#f3d9a8!important;
+}
+#app #cloud-view #cloud-webdav-toggle{
+  background:rgba(216,183,122,.12)!important;color:#f3d9a8!important;
+}
+#app #cloud-view .cloud-remember{color:#f1eee7!important}
+#app #cloud-view .cloud-remember input{accent-color:#d8b77a!important}
+#app #more-view .lan-live-source-slot{
+  background:linear-gradient(145deg,rgba(26,34,45,.98),rgba(13,18,27,.99))!important;
+  color:#f1eee7!important;border:1px solid rgba(216,183,122,.25)!important;
+}
+#app #more-view .lan-live-source-slot h4{color:#f0d29a!important}
+#app #more-view .lan-live-source-slot p,
+#app #more-view .lan-live-source-slot small{color:#c7cbd0!important}
+
+/* Playback control strip behind the live guide also follows the same glass system. */
+#app>#live-playback-dock,
+#app #live-playback-dock{
+  background:rgba(12,17,25,.96)!important;
+  color:#f3f0e9!important;
+  border:1px solid rgba(216,183,122,.38)!important;
+  box-shadow:0 12px 36px rgba(0,0,0,.48)!important;
+  backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+}
+#app #live-playback-dock button,
+#app #live-playback-dock span,
+#app #live-playback-dock small{color:#eee9df!important}
+#app #live-playback-dock button{background:rgba(216,183,122,.1)!important;border-color:rgba(216,183,122,.28)!important}
+#app #live-playback-dock button:focus-visible{color:#ffe0a8!important;border-color:#e5c58e!important}
+html.vela-low-effects #app .topbar{background:rgba(7,11,17,.98)!important}
+html.vela-low-effects #app #home-view .hero-backdrop{
+  background:linear-gradient(105deg,#080b11,#101722 58%,#090e16)!important;
+}
+html.vela-low-effects #app .floating-dock button svg{stroke:#f0d29a!important}
+
+
+/* Last-mile contrast: darken the centered search control and live playback strip. */
+#app .topbar .search.global-search{
+  background:rgba(18,24,34,.96)!important;
+  border:1px solid rgba(216,183,122,.34)!important;
+  color:#f0d29a!important;
+  box-shadow:0 8px 28px rgba(0,0,0,.34)!important;
+}
+#app .topbar .search.global-search input{
+  background:transparent!important;color:#f4f1e9!important;
+  -webkit-text-fill-color:#f4f1e9!important;
+}
+#app .topbar .search.global-search input::placeholder{color:#c3c5c8!important;opacity:1!important}
+#app .topbar .search.global-search kbd{color:#e1c58f!important;border-color:rgba(216,183,122,.35)!important}
+#app .topbar .search.global-search:focus-within{
+  background:rgba(12,18,27,.99)!important;border-color:#e2c38d!important;
+}
+#app .global-search-results p,
+#app .global-search-results .global-search-locked,
+#app .global-search-results .global-search-foot,
+#app .global-search-results .global-search-result small{
+  color:#d9dce0!important;
+}
+#app .global-search-results .global-search-external,
+#app .global-search-results .global-search-external p,
+#app .global-search-results .global-search-external small{
+  color:#d9dce0!important;
+}
+#live-playback-dock,.live-playback-dock{
+  background:rgba(10,15,23,.97)!important;
+  color:#f3f0e9!important;
+  border:1px solid rgba(216,183,122,.42)!important;
+  border-radius:16px!important;
+  box-shadow:0 12px 36px rgba(0,0,0,.5)!important;
+  backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+}
+#live-playback-dock button,#live-playback-dock span,#live-playback-dock small,
+.live-playback-dock button,.live-playback-dock span,.live-playback-dock small{
+  color:#f0eee8!important;
+}
+#live-playback-dock button,.live-playback-dock button{
+  background:rgba(216,183,122,.11)!important;
+  border:1px solid rgba(216,183,122,.32)!important;
+}
+#live-playback-dock button:focus-visible,.live-playback-dock button:focus-visible{
+  color:#ffe0a8!important;border-color:#e5c58e!important;
+  outline:2px solid #f0d29a!important;outline-offset:2px!important;
+}
+
+
+/* Specificity-matched override for the live playback dock's legacy light-theme rule. */
+html.live-page.live-playback #app > #live-playback-dock{
+  background:rgba(10,15,23,.97)!important;
+  border:1px solid rgba(216,183,122,.48)!important;
+  color:#f3f0e9!important;
+  box-shadow:0 12px 36px rgba(0,0,0,.52)!important;
+  backdrop-filter:blur(16px)!important;-webkit-backdrop-filter:blur(16px)!important;
+}
+html.live-page.live-playback #app > #live-playback-dock #live-dock-channel,
+html.live-page.live-playback #app > #live-playback-dock .live-status,
+html.live-page.live-playback #app > #live-playback-dock #live-home-button,
+html.live-page.live-playback #app > #live-playback-dock #choose-other-channel,
+html.live-page.live-playback #app > #live-playback-dock #live-volume-toggle{
+  color:#f2eee6!important;
+}
+html.live-page.live-playback #app > #live-playback-dock .route-summary,
+html.live-page.live-playback #app > #live-playback-dock .route-mode,
+html.live-page.live-playback #app > #live-playback-dock #live-home-button,
+html.live-page.live-playback #app > #live-playback-dock #choose-other-channel,
+html.live-page.live-playback #app > #live-playback-dock #live-volume-toggle{
+  background:rgba(216,183,122,.13)!important;
+  border:1px solid rgba(216,183,122,.32)!important;
+  color:#f3d9a8!important;
+}
+html.live-page.live-playback #app > #live-playback-dock button:focus-visible{
+  outline:2px solid #f0d29a!important;outline-offset:2px!important;
+  box-shadow:0 0 0 4px rgba(216,183,122,.22)!important;
+}
+html.live-page #app #live-view #refresh-live{display:none!important}
+html.live-page #app #live-view .channel-heading{min-height:42px!important;margin-bottom:9px!important}
+html.live-page #app .player-top{
+  background:linear-gradient(180deg,rgba(5,8,13,.22),rgba(5,8,13,0))!important;
+  border:0!important;box-shadow:none!important;
+}
+html.live-page #app .player-top:before,
+html.live-page #app .player-top:after{border:0!important;box-shadow:none!important}
+html.live-page #app .home-live-quick button:hover,
+html.live-page #app .home-live-quick button:focus-visible{
+  color:#fff0d0!important;
+  background:rgba(216,183,122,.2)!important;
+  border-color:rgba(236,207,157,.78)!important;
+}
+html.live-page #app #live-playback-dock > button,
+html.live-page #app #live-playback-dock .live-volume-control > button,
+html.live-page #app #live-playback-dock .route-bar button{
+  background:linear-gradient(145deg,#1b2430,#0c121b)!important;
+  border:1px solid rgba(216,183,122,.38)!important;
+  color:#f6f0e5!important;
+}
+html.live-page #app #live-playback-dock > button:hover,
+html.live-page #app #live-playback-dock .live-volume-control > button:hover,
+html.live-page #app #live-playback-dock .route-bar button:hover{
+  background:#27313e!important;color:#ffe2ae!important;
+  border-color:rgba(236,207,157,.8)!important;
+}
+html.live-page #app #live-playback-dock > button:focus-visible,
+html.live-page #app #live-playback-dock .live-volume-control > button:focus-visible,
+html.live-page #app #live-playback-dock .route-bar button:focus-visible{
+  outline:2px solid #f2d8a7!important;outline-offset:2px!important;
+}
+html.vela-low-effects.live-page #app #live-playback-dock,
+html.vela-low-effects.live-page #app #live-playback-dock > button,
+html.vela-low-effects.live-page #app #live-playback-dock .route-bar button{
+  backdrop-filter:none!important;-webkit-backdrop-filter:none!important;
+  box-shadow:none!important;
+}
+html.live-page #app #live-view .channel-heading{
+  flex:0 0 auto!important;min-height:38px!important;margin:0 0 8px!important;
+}
+html.live-page #app #live-view .channel-heading h3{color:#f3f0e9!important;font-size:16px!important}
+html.live-page #app #live-view .channel-heading span{color:#c7c0b4!important}
+html.live-page #app #live-view .channel-heading{flex:0 0 36px!important;height:36px!important;min-height:36px!important;margin:0 0 6px!important}
+html.live-page #app #live-view .channel-heading h3{font-size:22px!important;line-height:1.1!important;color:#f3f0e9!important}
+html.live-page #app #live-view .channel-heading span{font-size:14px!important;color:#c7c0b4!important}
+
+
+/* PR #107 home finish: clean obsidian hero, champagne CTA, centered five-entry Dock. */
+#app #home-view .hero-backdrop{
+  background:
+    radial-gradient(ellipse at 77% 34%,rgba(205,169,111,.075),transparent 27%),
+    radial-gradient(ellipse at 56% 72%,rgba(145,111,69,.035),transparent 38%),
+    linear-gradient(112deg,#080b11 0%,#111722 54%,#090e16 100%)!important;
+}
+#app #home-view .hero-art{display:none!important}
+#app #home-view .discover{
+  min-height:56px!important;padding:15px 32px!important;border-radius:999px!important;
+  background:linear-gradient(135deg,#e8cc98 0%,#c9a36b 100%)!important;
+  border:1px solid rgba(244,220,176,.82)!important;color:#17130d!important;
+  box-shadow:0 9px 28px rgba(0,0,0,.30),inset 0 1px rgba(255,255,255,.24)!important;
+  font-size:20px!important;font-weight:750!important;letter-spacing:.025em!important;
+}
+#app #home-view .discover:hover,#app #home-view .discover:focus-visible{
+  background:linear-gradient(135deg,#f1dcae 0%,#d7b47b 100%)!important;
+  border-color:#f2d9a8!important;color:#17130d!important;
+}
+html:not(.live-page) #app > #floating-dock{
+  left:50%!important;right:auto!important;bottom:24px!important;transform:translateX(-50%)!important;
+  width:min(820px,calc(100vw - 64px))!important;max-width:calc(100vw - 64px)!important;
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  align-items:center!important;justify-content:center!important;gap:8px!important;
+  padding:12px 16px!important;border-radius:24px!important;
+}
+html:not(.live-page) #app > #floating-dock button{
+  min-width:0!important;min-height:68px!important;padding:8px 10px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;gap:6px!important;
+}
+html:not(.live-page) #app > #floating-dock button svg{width:28px!important;height:28px!important}
+html:not(.live-page) #app > #floating-dock button b{font-size:15px!important;line-height:1.2!important}
+@media(max-width:760px){
+ html:not(.live-page) #app > #floating-dock{width:calc(100vw - 18px)!important;max-width:calc(100vw - 18px)!important;gap:2px!important;padding:7px!important}
+ html:not(.live-page) #app > #floating-dock button{min-height:60px!important;padding:6px 2px!important}
+ html:not(.live-page) #app > #floating-dock button svg{width:22px!important;height:22px!important}
+ html:not(.live-page) #app > #floating-dock button b{font-size:11px!important}
+}
+/* YouTube public catalogue: VELA Obsidian glass with restrained champagne accents. */
+.youtube-category-tabs{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 14px}
+.youtube-category-tabs button{border:1px solid rgba(216,193,143,.22);border-radius:999px;padding:9px 17px;background:rgba(20,25,34,.78);color:#c9c5bb;cursor:pointer}
+.youtube-category-tabs button:hover,.youtube-category-tabs button.active{border-color:#f3dfa8;background:rgba(227,193,125,.22);color:#f7f4ec;box-shadow:0 0 12px rgba(243,223,168,.18)}
+.youtube-results{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+.youtube-result-card{position:relative;text-align:left;cursor:pointer;border-color:rgba(216,193,143,.17);background:linear-gradient(145deg,rgba(35,39,47,.94),rgba(14,17,24,.96));box-shadow:inset 0 1px rgba(255,255,255,.035);transition:border-color .18s ease,transform .18s ease}
+.youtube-result-card:hover,.youtube-result-card:focus-visible{border-color:rgba(243,223,168,.7);transform:translateY(-2px);outline:none}
+.youtube-result-card img{aspect-ratio:16/9;object-fit:cover}
+.youtube-result-card b{font-size:14px;line-height:1.45;color:#f2eee5}
+.youtube-result-card small{font-size:12px;color:#c2b99f}
+.youtube-result-card .youtube-duration{align-self:flex-start;padding:3px 7px;border-radius:5px;background:rgba(5,7,11,.78);color:#f5e2b3;font-size:11px}
+.youtube-player-panel{margin:24px 0;padding:16px;border:1px solid rgba(216,193,143,.28);border-radius:18px;background:linear-gradient(145deg,rgba(34,39,48,.94),rgba(11,14,20,.97));box-shadow:0 16px 44px rgba(0,0,0,.25)}
+.youtube-player-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;color:#f5e2b3}
+.youtube-player-heading button{border:1px solid rgba(243,223,168,.3);border-radius:999px;background:transparent;color:#e9dfc8;padding:7px 13px}
+.youtube-iframe-wrap{position:relative;width:100%;aspect-ratio:16/9;max-height:68vh;background:#050608;border-radius:12px;overflow:hidden}
+.youtube-iframe-wrap iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.youtube-player-note{color:#aaa394;font-size:12px}
+#youtube-open-official{color:#f5e2b3;text-decoration:none}
+.youtube-loading,.youtube-error{padding:18px;border:1px solid rgba(216,193,143,.18);border-radius:12px;background:rgba(18,22,29,.8);color:#d8d1c4}
+.youtube-error{border-color:rgba(206,153,118,.35);color:#e7c1a7}
+@media(prefers-reduced-motion:reduce){.youtube-result-card{transition:none}.youtube-result-card:hover{transform:none}}
+
+
+/* P1 home discovery: real CMS posters, independent live quick-switch rail. */
+#app #home-view{position:relative;isolation:isolate}
+#app #home-view .hero-copy{position:absolute;z-index:4;left:8vw;top:10vh;bottom:auto;max-width:650px;padding:0}
+#app #home-view .hero-copy h1{font-size:clamp(38px,4.2vw,64px)!important;line-height:1.12!important}
+#app #home-view .hero-copy .hero-note{max-width:560px}
+#app #home-view .home-featured{position:absolute;z-index:4;left:8vw;right:clamp(280px,22vw,390px);bottom:1vh;height:clamp(170px,19vh,205px);display:grid;grid-template-columns:minmax(260px,1.35fr) repeat(4,minmax(112px,.72fr));gap:13px;align-items:stretch}
+#app #home-view .home-feature-card{position:relative;display:flex;flex-direction:column;justify-content:flex-end;min-width:0;min-height:0;padding:0;overflow:hidden;text-align:left;border:1px solid rgba(231,220,196,.16);border-radius:13px;background:linear-gradient(145deg,#24262a,#101318);color:#f5f2eb;box-shadow:0 12px 34px rgba(0,0,0,.28);isolation:isolate}
+#app #home-view .home-feature-card:hover,#app #home-view .home-feature-card:focus-visible{border-color:rgba(225,194,137,.8);transform:translateY(-3px)}
+#app #home-view .home-feature-art{position:relative;display:block;flex:1 1 auto;min-height:0;width:100%;overflow:hidden;background:radial-gradient(ellipse at 68% 22%,rgba(198,164,108,.12),transparent 50%),linear-gradient(145deg,#25282d,#101318)}
+#app #home-view .home-feature-art img{display:block;width:100%;height:100%;object-fit:cover;object-position:center;transition:transform .24s ease}
+#app #home-view .home-feature-card:hover .home-feature-art img{transform:scale(1.035)}
+#app #home-view .home-feature-art.is-landscape{aspect-ratio:16/9}
+#app #home-view .home-feature-art.is-portrait{aspect-ratio:2/3}
+#app #home-view .home-feature-art.poster-failed{background:radial-gradient(ellipse at 68% 28%,rgba(198,164,108,.14),transparent 48%),linear-gradient(145deg,#25282d,#101318)}
+#app #home-view .home-feature-copy{position:relative;z-index:2;display:flex;flex-direction:column;gap:5px;min-width:0;padding:10px 11px 11px;background:linear-gradient(180deg,rgba(12,14,18,.86),rgba(9,11,15,.98))}
+#app #home-view .home-feature-copy small{color:rgba(230,211,174,.82);font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app #home-view .home-feature-copy b{font-size:13px;line-height:1.25;font-weight:620;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#app #home-view .home-feature-copy em{align-self:flex-start;margin-top:3px;padding:5px 11px;border:1px solid rgba(241,213,162,.72);border-radius:999px;background:linear-gradient(135deg,#e6ca98,#c5a36c);color:#211b11;font-size:10px;font-style:normal;font-weight:700;white-space:nowrap}
+#app #home-view .home-feature-card.is-featured .home-feature-art{position:absolute;inset:0;z-index:0;aspect-ratio:auto}
+#app #home-view .home-feature-card.is-featured .home-feature-art:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(6,8,12,.94) 0%,rgba(6,8,12,.70) 38%,rgba(6,8,12,.06) 100%),linear-gradient(0deg,rgba(6,8,12,.82),transparent 70%)}
+#app #home-view .home-feature-card.is-featured .home-feature-copy{background:linear-gradient(90deg,rgba(7,9,13,.76),rgba(7,9,13,.12));max-width:78%;padding:16px}
+#app #home-view .home-feature-card.is-featured .home-feature-copy b{font-size:clamp(17px,1.4vw,24px)}
+#app #home-view .home-feature-card.is-featured .home-feature-copy em{font-size:12px;padding:7px 16px}
+#app #home-view .home-featured-loading,#app #home-view .home-featured-empty{grid-column:1/-1;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:24px;border:1px solid rgba(216,183,122,.12);border-radius:14px;background:radial-gradient(ellipse at 70% 20%,rgba(216,183,122,.10),transparent 42%),linear-gradient(135deg,#171a20,#0b0e13);color:#e9e3d8}
+#app #home-view .home-featured-empty span{color:rgba(222,214,198,.55);font-size:12px}
+#app #home-view .hero-backdrop{background:radial-gradient(ellipse at 72% 34%,rgba(188,151,93,.13),transparent 32%),linear-gradient(90deg,rgba(5,7,11,.97) 0%,rgba(5,7,11,.78) 34%,rgba(5,7,11,.18) 78%,rgba(5,7,11,.34) 100%)}
+#app #home-view .discover{border-radius:999px;background:linear-gradient(135deg,#e8d0a2,#c5a16a);border:1px solid rgba(248,225,183,.8);color:#211b12;padding:11px 23px;font-size:13px;box-shadow:0 7px 22px rgba(0,0,0,.28)}
+#app #home-view .home-live-quick{right:clamp(34px,5vw,92px);top:51%;transform:translateY(-42%);width:210px}
+@media(max-width:1100px){
+ #app #home-view .home-featured{right:250px;left:5vw;grid-template-columns:minmax(210px,1.2fr) repeat(3,minmax(90px,.7fr));}
+ #app #home-view .home-feature-card:nth-child(n+5){display:none}
+ #app #home-view .hero-copy{left:5vw;top:12vh}
+}
+@media(max-width:760px){
+ #app #home-view .hero-copy{top:12vh;left:6vw;max-width:85%}
+ #app #home-view .home-featured{left:6vw;right:6vw;bottom:15vh;height:190px;grid-template-columns:minmax(180px,1.2fr) repeat(2,minmax(90px,.7fr))}
+ #app #home-view .home-feature-card:nth-child(n+4){display:none}
+ #app #home-view .home-live-quick{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ #app #home-view .home-feature-art img{transition:none!important}
+ #app #home-view .home-feature-card:hover .home-feature-art img{transform:none}
+}
+
+/* VELA-LIVE-CARD-396x460-V2-CLEAN — approved master micro-arc; final edge and glass treatment. */
+.vela-live-card {
+  pointer-events:auto;
+  position:fixed; left:40px; top:320px; width:396px; height:460px;
+  background:transparent; border:0; box-shadow:none; overflow:visible;
+  font-family:"Inter","Noto Sans SC","Microsoft YaHei UI","Microsoft YaHei",sans-serif;
+}
+.vela-live-card-bg {
+  position:absolute; inset:0; width:396px; height:460px;
+  overflow:visible; pointer-events:none; z-index:0;
+}
+.vela-live-card-body {
+  pointer-events:auto; position:relative; z-index:1;
+  width:100%; height:100%; display:flex; flex-direction:column;
+  clip-path:url(#velaCrescentClip);
+  -webkit-backdrop-filter:blur(16px) saturate(1.12); backdrop-filter:blur(16px) saturate(1.12);
+}
+.vela-live-card-header {
+  flex:0 0 44px; height:44px; min-height:44px; max-height:44px;
+  line-height:44px; padding:0 18px; font-size:18px; font-weight:600;
+  white-space:nowrap; display:block; border:0; background:transparent;
+}
+.vela-live-brand { color:#e8c882; letter-spacing:.04em; }
+.vela-live-sep { color:rgba(245,241,230,.45); }
+.vela-live-title { color:#f5f1e6; }
+.vela-live-card-header, .vela-live-cat-item, .vela-live-channel-row .channel-play { text-shadow:0 1px 6px rgba(0,0,0,.55); }
+.vela-live-card-cols {
+  position:relative; flex:1; min-height:0; display:grid;
+  grid-template-columns:148px 248px;
+}
+.vela-live-card-cols::before {
+  content:""; position:absolute; z-index:2; pointer-events:none;
+  top:8px; bottom:12px; left:148px; width:1px;
+  background:rgba(245,241,230,.08);
+}
+.vela-live-cat-col {
+  min-width:0; display:flex; flex-direction:column; gap:8px;
+  padding:8px 14px 12px; box-sizing:border-box; overflow:visible;
+}
+#group-list { display:flex; flex-direction:column; gap:8px; width:100%; overflow:visible; }
+.vela-live-cat-item {
+  width:100%; height:42px; min-height:42px; padding:0 10px;
+  display:flex; align-items:center; justify-content:center;
+  border-radius:999px; border:1px solid transparent; font-size:17px;
+  color:rgba(245,241,230,.82); white-space:nowrap; box-sizing:border-box;
+  background:transparent; box-shadow:none;
+}
+.vela-live-cat-active {
+  background:linear-gradient(180deg,rgba(245,224,173,.34),rgba(208,173,104,.18));
+  border:1px solid #f3dfa8; color:#f7f4ec;
+  box-shadow:inset 0 1px 0 rgba(255,245,218,.42),0 0 16px rgba(243,223,168,.30);
+}
+.vela-live-channel-list {
+  width:248px; min-width:248px; max-width:248px; min-height:0;
+  margin:0; padding:4px 18px 12px 6px; list-style:none;
+  display:flex; flex-direction:column; overflow-y:auto; overflow-x:hidden;
+  background:transparent; border:0; box-shadow:none; box-sizing:border-box;
+  -webkit-mask-image:linear-gradient(to bottom,#000 74%,transparent 94%);
+  mask-image:linear-gradient(to bottom,#000 74%,transparent 94%);
+}
+.vela-live-channel-row {
+  position:relative; display:flex; align-items:center; gap:10px;
+  min-height:62px; height:62px; padding:6px 12px; margin:0;
+  border:1px solid transparent; outline:none; background:transparent;
+  border-radius:14px; box-sizing:border-box; overflow:visible;
+}
+.vela-live-channel-row * { border:none; outline:none; box-shadow:none; }
+.vela-live-channel-row:nth-child(2) { margin-right:8px; }
+.vela-live-channel-row:nth-child(3) { margin-right:18px; }
+.vela-live-channel-row:nth-child(4) { margin-right:32px; }
+.vela-live-channel-row:nth-child(5) { margin-right:46px; }
+.vela-live-channel-row:nth-child(n+6) { margin-right:60px; }
+.vela-live-channel-row.is-focused, .vela-live-channel-row:focus-within {
+  border:1px solid #f3dfa8; background:rgba(243,223,168,.08);
+  outline:none; box-shadow:none;
+}
+.vela-live-channel-row .channel-play {
+  flex:1; min-width:0; min-height:0; height:100%; display:flex;
+  align-items:center; gap:10px; padding:0; margin:0; border:0;
+  border-radius:0; outline:none; background:transparent; box-shadow:none;
+  color:#f5f1e6; text-align:left; overflow:hidden;
+}
+.vela-live-channel-logo, .vela-live-channel-row .channel-logo {
+  flex:0 0 42px; width:42px; height:42px; padding:4px;
+  border-radius:10px; background:rgba(255,255,255,.07);
+  object-fit:contain; overflow:hidden; box-sizing:border-box;
+}
+.vela-live-channel-row .channel-logo img {
+  display:block; width:100%; height:100%; object-fit:contain;
+}
+.vela-live-channel-row .channel-copy {
+  min-width:0; flex:1; display:flex; flex-direction:column;
+  justify-content:center; gap:2px; overflow:hidden; background:transparent;
+}
+.vela-live-channel-row .channel-copy b, .vela-live-channel-name {
+  display:block; min-width:0; font-size:19px; line-height:1.25;
+  color:#f5f1e6; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+}
+.vela-live-channel-row .vela-live-channel-epg {
+  display:block; min-width:0; font-size:13px; line-height:1.25;
+  color:rgba(245,241,230,.62); overflow:hidden; text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.vela-live-active-dot {
+  position:absolute; top:50%; right:14px; transform:translateY(-50%); width:7px; height:7px;
+  border-radius:50%; background:rgba(255,86,86,.58); pointer-events:none;
+}
+.vela-live-active-dot.is-playing {
+  background:#ff4d4f; box-shadow:0 0 6px rgba(255,77,79,.7);
+}
+.vela-live-channel-row .channel-play:focus-visible {
+  outline:none; box-shadow:none; background:transparent; transform:none;
+}
+html.live-page #app #live-view #live-guide[hidden] { display:none!important; }
+/* Exact desktop geometry; parent and SVG must never clip the outside bloom. */
+#app #live-view, #app #live-view .live-cinema { overflow:visible!important; }
+#app #live-view #live-guide.vela-live-card {
+  position:fixed!important; left:40px!important; right:auto!important;
+  top:320px!important; bottom:auto!important; width:396px!important;
+  min-width:396px!important; max-width:396px!important; height:460px!important;
+  min-height:460px!important; max-height:460px!important; padding:0!important;
+  margin:0!important; border:0!important; border-radius:0!important;
+  background:transparent!important; box-shadow:none!important;
+  overflow:visible!important; transform:none!important; pointer-events:auto!important;
+}
+#app #live-view #live-guide.vela-live-card .vela-live-card-bg {
+  position:absolute!important; inset:0!important; width:396px!important;
+  height:460px!important; overflow:visible!important;
+}
+#app #live-view #live-guide.vela-live-card .vela-live-card-body {
+  width:100%!important; height:100%!important; overflow:visible!important;
+  clip-path:url(#velaCrescentClip)!important;
+  -webkit-backdrop-filter:blur(16px) saturate(1.12)!important; backdrop-filter:blur(16px) saturate(1.12)!important;
+}
+#app #live-view #live-guide.vela-live-card .vela-live-card-header {
+  flex:0 0 44px!important; height:44px!important; min-height:44px!important;
+  max-height:44px!important; padding:0 18px!important;
+}
+#app #live-view #live-guide.vela-live-card .vela-live-card-cols {
+  display:grid!important; grid-template-columns:148px 248px!important;
+  gap:0!important; width:396px!important; height:416px!important;
+  min-height:0!important; max-height:416px!important; overflow:visible!important;
+}
+#app #live-view #live-guide.vela-live-card #live-sidebar {
+  display:flex!important; width:148px!important; min-width:148px!important;
+  max-width:148px!important; height:416px!important; min-height:0!important;
+  padding:8px 14px 12px!important; border:0!important; overflow:visible!important;
+}
+#app #live-view #live-guide.vela-live-card #group-list {
+  display:flex!important; flex-direction:column!important; gap:8px!important;
+  width:100%!important; overflow:visible!important;
+}
+#app #live-view #live-guide.vela-live-card .vela-live-cat-item {
+  width:100%!important; height:42px!important; min-height:42px!important;
+  padding:0 10px!important; border-radius:999px!important;
+  border:1px solid transparent!important; background:transparent!important;
+  color:rgba(245,241,230,.82)!important; box-shadow:none!important;
+  font-size:17px!important;
+}
+#app #live-view #live-guide.vela-live-card .vela-live-cat-item.vela-live-cat-active {
+  background:linear-gradient(180deg,rgba(245,224,173,.34),rgba(208,173,104,.18))!important;
+  border:1px solid #f3dfa8!important; color:#f7f4ec!important;
+  box-shadow:inset 0 1px 0 rgba(255,245,218,.42),0 0 16px rgba(243,223,168,.30)!important;
+}
+#app #live-view #live-guide.vela-live-card #channel-grid {
+  display:flex!important; flex-direction:column!important; width:248px!important;
+  min-width:248px!important; max-width:248px!important; height:416px!important;
+  min-height:0!important; max-height:416px!important;
+  padding:4px 18px 12px 6px!important; margin:0!important;
+  overflow-y:auto!important; overflow-x:hidden!important; border:0!important;
+  border-radius:0!important; background:transparent!important; box-shadow:none!important;
+}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row {
+  display:flex!important; width:100%!important; min-width:0!important;
+  height:62px!important; min-height:62px!important; padding:6px 12px!important;
+  margin-top:0!important; margin-bottom:0!important; border:1px solid transparent!important;
+  border-radius:14px!important; background:transparent!important;
+  box-shadow:none!important; overflow:visible!important;
+}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row.is-focused,
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row:focus-within {
+  border:1px solid #f3dfa8!important; border-radius:14px!important;
+  outline:none!important; background:rgba(243,223,168,.08)!important; box-shadow:none!important;
+}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row .channel-play {
+  width:auto!important; min-width:0!important; height:100%!important;
+  min-height:0!important; padding:0!important; border:0!important;
+  border-radius:0!important; background:transparent!important; color:#f5f1e6!important;
+}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row .channel-logo,
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row .channel-logo img {
+  flex:0 0 42px!important; width:42px!important; min-width:42px!important;
+  max-width:42px!important; height:42px!important; min-height:42px!important;
+  max-height:42px!important; border:0!important; box-shadow:none!important;
+  object-fit:contain!important;
+}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row .channel-logo {
+  padding:4px!important; box-sizing:border-box!important;
+}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row .channel-copy {
+  min-width:0!important; flex:1!important; overflow:hidden!important;
+}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row .channel-copy b {
+  font-size:19px!important; line-height:1.25!important; color:#f5f1e6!important;
+  white-space:nowrap!important; overflow:hidden!important; text-overflow:ellipsis!important;
+}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row .vela-live-channel-epg {
+  font-size:13px!important; line-height:1.25!important;
+  color:rgba(245,241,230,.62)!important; white-space:nowrap!important;
+  overflow:hidden!important; text-overflow:ellipsis!important;
+}
+#app #live-view #live-guide.vela-live-card .vela-live-card-edge-glow,
+#app #live-view #live-guide.vela-live-card .vela-live-card-glow-fill { pointer-events:none!important; }
+#app #live-view #live-guide.vela-live-card .vela-live-channel-list {
+  -webkit-mask-image:linear-gradient(to bottom,#000 74%,transparent 94%)!important;
+  mask-image:linear-gradient(to bottom,#000 74%,transparent 94%)!important;
+  scrollbar-width:none!important; -ms-overflow-style:none!important;
+}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-list::-webkit-scrollbar { display:none!important; }
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row:nth-child(2) { margin-right:8px!important; }
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row:nth-child(3) { margin-right:18px!important; }
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row:nth-child(4) { margin-right:32px!important; }
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row:nth-child(5) { margin-right:46px!important; }
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row:nth-child(n+6) { margin-right:60px!important; }
+.vela-low-effects .vela-live-card-body {
+  -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
+}
+.vela-low-effects .vela-live-card-base, html.vela-low-effects .vela-live-card-base { fill:rgba(18,16,14,.78)!important; }
+.vela-low-effects .vela-live-card-edge-glow,
+.vela-low-effects .vela-live-card-glow-fill { display:none!important; }
+.vela-low-effects .vela-live-cat-active,
+.vela-low-effects .vela-live-active-dot.is-playing { box-shadow:none!important; }
+html.vela-low-effects .vela-live-card-body {
+  -webkit-backdrop-filter:none!important; backdrop-filter:none!important;
+}
+html.vela-low-effects .vela-live-card-edge-glow,
+html.vela-low-effects .vela-live-card-glow-fill { display:none!important; }
+html.vela-low-effects .vela-live-cat-active,
+html.vela-low-effects .vela-live-active-dot.is-playing { box-shadow:none!important; }
+@media(max-width:430px) {
+  #app #live-view #live-guide.vela-live-card {
+    left:3vw!important; top:12vh!important; width:94vw!important;
+    min-width:0!important; max-width:94vw!important;
+    height:min(460px,76vh)!important; min-height:0!important; max-height:76vh!important;
+  }
+  #app #live-view #live-guide.vela-live-card .vela-live-card-cols {
+    width:100%!important; height:calc(100% - 44px)!important;
+    grid-template-columns:38% 62%!important;
+  }
+  #app #live-view #live-guide.vela-live-card #live-sidebar {
+    width:100%!important; min-width:0!important; height:100%!important;
+    padding:8px 8px 10px!important;
+  }
+  #app #live-view #live-guide.vela-live-card #channel-grid {
+    width:100%!important; min-width:0!important; max-width:none!important;
+    height:100%!important; max-height:none!important; padding-right:10px!important;
+  }
+  #app #live-view #live-guide.vela-live-card .vela-live-channel-row {
+    min-height:54px!important; height:54px!important; padding:5px 7px!important;
+  }
+  #app #live-view #live-guide.vela-live-card .vela-live-cat-item {
+    font-size:12px!important; height:36px!important; min-height:36px!important;
+  }
+}
