@@ -4,6 +4,7 @@ const dns = require('node:dns').promises
 const net = require('node:net')
 
 const failures = Object.fromEntries(['ssrf_blocked','timeout','http_4xx','http_5xx','bad_mime','too_large','decode_error'].map(key=>[key,0]))
+const FAILURE_REASONS = new Set(Object.keys(failures))
 const statuses = {}
 const statusesByKind = {json:{},image:{}}
 const JSON_LIMIT = 5 * 1024 * 1024
@@ -207,6 +208,6 @@ function createExternalProxyServer({allowedSourceUrls=[],trustedImageHosts=[]}={
       res.end(JSON.stringify({error:reason}))
     }
   })
-  return {server,listen:()=>new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',()=>resolve('http://127.0.0.1:'+server.address().port))}),close:()=>new Promise(resolve=>server.close(()=>resolve())),diagnostics:()=>({statuses:{...statuses},statusesByKind:{json:{...statusesByKind.json},image:{...statusesByKind.image}},failures:{...failures},allowedSourceHostCount:sourceHosts.size,allowedImageHostCount:imageHosts.size}),setAllowedSourceUrls}
+  return {server,listen:()=>new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',()=>resolve('http://127.0.0.1:'+server.address().port))}),close:()=>new Promise(resolve=>server.close(()=>resolve())),diagnostics:()=>({statuses:{...statuses},statusesByKind:{json:{...statusesByKind.json},image:{...statusesByKind.image}},failures:{...failures},allowedSourceHostCount:sourceHosts.size,allowedImageHostCount:imageHosts.size}),recordFailure:reason=>{if(!FAILURE_REASONS.has(reason))return false;failures[reason]++;return true},setAllowedSourceUrls}
 }
 module.exports={createExternalProxyServer,isBlockedAddress,normalizeAllowedHost,isAllowedExternalTarget,collectPosterImageHosts}
