@@ -39,7 +39,7 @@ if(externalProxyOrigin){
  const nativeImageSrc=Object.getOwnPropertyDescriptor(HTMLImageElement.prototype,'src')
  if(nativeImageSrc?.set)Object.defineProperty(HTMLImageElement.prototype,'src',{...nativeImageSrc,set(value){const raw=String(value||'');if(raw.startsWith('http://')||raw.startsWith('https://')){this.dataset.velaOriginalSrc=raw;nativeImageSrc.set.call(this,externalProxyOrigin+'/proxy?kind=image&url='+encodeURIComponent(raw))}else nativeImageSrc.set.call(this,value)}})
  const nativeElementSet=Element.prototype.setAttribute
- Element.prototype.setAttribute=function(name,value){if(this instanceof HTMLImageElement&&String(name).toLowerCase()==='src'&&/^https?:\/\//i.test(String(value||''))){this.dataset.velaOriginalSrc=String(value);return nativeElementSet.call(this,name,externalProxyOrigin+'/proxy?kind=image&url='+encodeURIComponent(String(value)))}return nativeElementSet.call(this,name,value)}
+ Element.prototype.setAttribute=function(name,value){if(this instanceof HTMLImageElement&&String(name).toLowerCase()==='src'&&(String(value||'').startsWith('http://')||String(value||'').startsWith('https://'))){this.dataset.velaOriginalSrc=String(value);return nativeElementSet.call(this,name,externalProxyOrigin+'/proxy?kind=image&url='+encodeURIComponent(String(value)))}return nativeElementSet.call(this,name,value)}
  const rewriteImages=root=>{if(root instanceof HTMLImageElement)proxyImage(root);root?.querySelectorAll?.('img[src]').forEach(proxyImage)}
  new MutationObserver(records=>records.forEach(record=>{if(record.type==='childList')record.addedNodes.forEach(rewriteImages);else if(record.target instanceof HTMLImageElement)proxyImage(record.target)})).observe(document,{subtree:true,childList:true,attributes:true,attributeFilter:['src']})
  document.addEventListener('error',event=>{const img=event.target;if(!(img instanceof HTMLImageElement))return;const entry=performance.getEntriesByName(img.src).at(-1);img.dataset.velaOriginalErrorCode=String(entry?.responseStatus||0);img.dataset.velaOriginalError='image_load_error'},true)
@@ -253,14 +253,14 @@ function parseM3U(raw){
   const reason=classifyLiveM3uDiscard({groupTitle:originalGroup,url})
   if(reason){dropped[reason]++;continue}
   const rawName=line.split(',').slice(1).join(',').trim()||'未命名频道'
-  const normalizedName=normalizeChannelName(rawName)
-  const group=normalizeGroup(originalGroup,normalizedName)
+  const name=normalizeChannelName(rawName)
+  const group=normalizeGroup(originalGroup,name)
   const category=group==='国际频道'?'international':group==='卫视频道'?'satellite':group==='央视频道'?'cctv':group
-  const name=cleanLiveDisplayName(normalizedName,category)
-  const key=name.toLocaleLowerCase().replace(/[\s_-]+/g,'').replace(/[（）()]/g,'')
+  const displayName=cleanLiveDisplayName(name,category)
+  const key=displayName.toLocaleLowerCase().replace(/[\s_-]+/g,'').replace(/[（）()]/g,'')
   const item=merged.get(key)
   if(item){if(!item.routes.includes(url))item.routes.push(url)}
-  else merged.set(key,{name,rawName,group,originalGroup,logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})
+  else merged.set(key,{name:displayName,rawName,group,originalGroup,logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})
  }
  window.__velaLiveM3UDropped=dropped
  console.info('[VELA] live M3U discarded rows',dropped)
