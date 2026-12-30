@@ -7,7 +7,7 @@ import { ASPECT_RATIO_MODES, ASPECT_RATIO_ORDER, normalizeAspectRatioMode, apply
 import { attachActivityListeners } from './input-events.js'
 import { RoutePreferenceStore, networkBucket, classifyAdEvidence, classifySourceHealth, routeSafetyPenalty, createRouteRecovery } from './playback-policy.js'
 import { createPlaybackSessionGuard } from './playback-session.js'
-import { createRouteFailureGuard } from './route-failover.js'
+import { createRouteFailureGuard, createRouteRetryPlan } from './route-failover.js'
 let vodCatalogModulePromise
 let homeFeaturedItems=[]
 let homeFeaturedLoadPromise=null
@@ -267,11 +267,12 @@ function showBrand(){
 const playbackSession = createPlaybackSessionGuard()
 function parseM3U(raw){
  const lines=raw.replace(/^\uFEFF/,'').split(/\r?\n/), merged=new Map()
- const dropped={updated_group:0,private_path:0,dynamic_php:0}
+ const dropped={updated_group:0,private_path:0,dynamic_php:0,dynamic_redirect:0,empty_url:0}
  for(let i=0;i<lines.length;i++){
   const line=lines[i].trim();if(!line.startsWith('#EXTINF:'))continue
-  const url=lines.slice(i+1).find(x=>x.trim()&&!x.trim().startsWith('#'))?.trim();if(!url)continue
+  const url=lines.slice(i+1).find(x=>x.trim()&&!x.trim().startsWith('#'))?.trim()||''
   const originalGroup=(line.match(/group-title="([^"]*)"/i)||[])[1]||''
+  if(!url){dropped.empty_url++;continue}
   const reason=classifyLiveM3uDiscard({groupTitle:originalGroup,url})
   if(reason){dropped[reason]++;continue}
   const rawName=line.split(',').slice(1).join(',').trim()||'未命名频道'
@@ -285,7 +286,7 @@ function parseM3U(raw){
   else merged.set(key,{name:displayName,rawName,group,originalGroup,logo:(line.match(/tvg-logo="([^"]*)"/i)||[])[1]||'',url,routes:[url]})
  }
  window.__velaLiveM3UDropped=dropped
- const totals=window.__velaLiveM3UDroppedTotals||{updated_group:0,private_path:0,dynamic_php:0}
+ const totals=window.__velaLiveM3UDroppedTotals||{updated_group:0,private_path:0,dynamic_php:0,dynamic_redirect:0,empty_url:0}
  for(const key of Object.keys(dropped))totals[key]=(Number(totals[key])||0)+dropped[key]
  window.__velaLiveM3UDroppedTotals=totals
  console.info('[VELA] live M3U discarded rows',dropped)
@@ -1007,15 +1008,17 @@ function failCurrentRoute(reason,sessionToken,kind='decoder-error'){
  document.documentElement.classList.remove('first-frame-pending','first-frame-confirmed')
  clearPlaybackWatchdogs()
  routeLatencies.set(failedRoute,Number.MAX_SAFE_INTEGER)
- const attemptedRoutes=[...new Set([...(currentPlaybackMeta?.attemptedRoutes||[]),failedRoute])]
- const nextRoute=currentRoutes.find(route=>!attemptedRoutes.includes(route))
+ const retryPlan=createRouteRetryPlan(currentRoutes,currentPlaybackMeta?.attemptedRoutes,failedRoute,currentPlaybackMeta?.retryCount||0)
+ const {attemptedRoutes,nextRoute,retryCount}=retryPlan
  if(nextRoute){
   const next=currentRoutes.indexOf(nextRoute)
   $('#player-message').textContent=reason+' 正在自动切换到第 '+(next+1)+' 条线路…';$('#live-playback-dock .live-status').textContent='● 正在换线'
   const resumePosition=activePlaybackMode==='vod'?(Number($('#video').currentTime)||Number(currentPlaybackMeta?.resumePosition)||0):0
-  const retryCount=Number(currentPlaybackMeta?.retryCount||0)+1
   const retryMeta=activePlaybackMode==='vod'?{...(currentPlaybackMeta||{}),resumePosition,forceRoute:true,attemptedRoutes,retryCount}:{...(currentPlaybackMeta||{}),forceRoute:true,attemptedRoutes,retryCount}
   window.__velaRouteRetryCount=retryCount
+  const failoverRows=Array.isArray(window.__velaLiveFailoverDiagnostics)?window.__velaLiveFailoverDiagnostics:[]
+  failoverRows.push({mode:activePlaybackMode,failedRouteIndex:currentRouteIndex,nextRouteIndex:next,retryCount,kind,reasonCode:(String(reason).match(/-?\d{4,5}/)||[])[0]||''})
+  window.__velaLiveFailoverDiagnostics=failoverRows.slice(-20)
   play(nextRoute,$('#playing-name').textContent,currentRoutes,activePlaybackMode,retryMeta)
  }else{if(activePlaybackMode==='live'&&currentPage==='电视直播'){playbackMarkerState=null;render()}$('#player-message').textContent=reason+' 已尝试其他可用线路。';$('#player-message').classList.add('is-error');$('#live-playback-dock .live-status').textContent='● 暂不可播放';if(activePlaybackMode==='vod'){$('#retry-playback').hidden=false;$('#back-to-vod-detail').hidden=false}}
 }
