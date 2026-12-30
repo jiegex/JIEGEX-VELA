@@ -609,6 +609,15 @@ function render(){
  hydrateChannelLogos($('#channel-grid'))
  document.querySelectorAll('.channel-play').forEach(b=>{b.addEventListener('focus',()=>{if(currentPage!=='电视直播')return;const list=$('#channel-grid'),row=b.closest('.vela-live-channel-row');if(!list||!row)return;row.classList.add('is-focused');const rowRect=row.getBoundingClientRect(),listRect=list.getBoundingClientRect();list.scrollTo({top:Math.max(0,list.scrollTop+rowRect.top-listRect.top-(list.clientHeight-rowRect.height)/2),behavior:'smooth'})});b.addEventListener('blur',()=>b.closest('.vela-live-channel-row')?.classList.remove('is-focused'));b.addEventListener('click',()=>{const routes=JSON.parse(decodeURIComponent(b.dataset.routes));closeLiveGuide();play(routes[0],b.dataset.name,routes)})})
 }
+// Keyboard activation for live categories: preserve remote/keyboard operation
+// even when the active button is re-rendered immediately after selection.
+$('#group-list').addEventListener('keydown',event=>{
+ if((event.key!=='Enter'&&event.key!==' ')||event.repeat)return
+ const button=event.target.closest('button[data-group]')
+ if(!button)return
+ event.preventDefault()
+ button.click()
+})
 function maybeStartDefaultLive(){
  if(!liveAutoStartPending||currentPage!=='电视直播'||!channels.length||!$('#player-overlay').hidden)return
  const history=readLocalPlaybackHistory()
