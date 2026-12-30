@@ -37,9 +37,12 @@ function evaluate(expression,label){
     setTimeout(()=>{if(pending.has(id)){pending.delete(id);reject(new Error(label+': Runtime evaluation timeout'))}},25000)
   })
 }
+function safeErrorText(error){
+  return String(error?.message||error||'runtime error').replace(/https?:\/\/[^\s"'<>]+/g,'[url-redacted]').slice(0,240)
+}
 async function safeEvaluate(expression,label,fallback){
   try{return await evaluate(expression,label)}
-  catch(error){diagnosticErrors.push({step:label,error:String(error)});console.warn('[VELA DIAGNOSTICS] '+label+' failed: '+String(error));return fallback}
+  catch(error){const message=safeErrorText(error);diagnosticErrors.push({step:label,error:message});console.warn('[VELA DIAGNOSTICS] '+label+' failed: '+message);return fallback}
 }
 const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 async function snapshot(selector,label){
@@ -116,10 +119,10 @@ const cacheSummary=await safeEvaluate(cacheExpression,'read source cache and mat
 const sourceRead={...identity,generatedAt:new Date().toISOString(),cacheReadAvailable:Number.isFinite(cacheSummary.cacheRecordCount),sourceReadPaths:cacheSummary.sourceReadPaths,cacheRecordCount:cacheSummary.cacheRecordCount,movieTotal:cacheSummary.movieTotal,rawMovieCount:cacheSummary.rawMovieCount,nonEmptyPosterCount:cacheSummary.nonEmptyPosterCount,rawPosterUrlRecordCount:cacheSummary.rawPosterUrlRecordCount,uniquePosterUrlCount:cacheSummary.uniquePosterUrlCount}
 const fieldMatch={...identity,generatedAt:new Date().toISOString(),cacheReadAvailable:Number.isFinite(cacheSummary.cacheRecordCount),rawFields:['vod_pic','vod_pic_slide','pic','poster'],pagePosterFields:cacheSummary.pagePosterFields,pagePosterField:cacheSummary.pagePosterField||'item.poster -> img.src',pageInputCount:cacheSummary.pageInputCount,pageNonEmptyPosterCount:cacheSummary.pageNonEmptyPosterCount,pageRenderedCount:cacheSummary.pageRenderedCount,filteredOutCount:cacheSummary.filteredOutCount,rawMovieCount:cacheSummary.rawMovieCount,nonEmptyPosterCount:cacheSummary.nonEmptyPosterCount,rawPosterRecordCount:cacheSummary.rawPosterRecordCount,rawPosterUrlRecordCount:cacheSummary.rawPosterUrlRecordCount,rawPosterUrlCount:cacheSummary.uniquePosterUrlCount,pagePosterField:'item.poster -> img.src (proxied; original in data-vela-original-src)',mountedPosterCount:cacheSummary.mountedPosterCount,matchedPosterCount:cacheSummary.matchedPosterCount,filteredCount:cacheSummary.filteredCount,unmatchedPosterUrlCount:cacheSummary.unmatchedPosterUrlCount,matchRate:cacheSummary.matchRate}
 const vod=await snapshot('#catalog-content img','VOD image snapshot')
-const proxy=initial.proxyOrigin?await fetch(initial.proxyOrigin+'/diagnostics').then(response=>response.json()).catch(error=>({error:String(error)})):{error:'proxy unavailable'}
+const proxy=initial.proxyOrigin?await fetch(initial.proxyOrigin+'/diagnostics').then(response=>response.json()).catch(error=>({error:safeErrorText(error)})):{error:'proxy unavailable'}
 const liveM3UDropped=await safeEvaluate('window.__velaLiveM3UDroppedTotals||window.__velaLiveM3UDropped||{}','read live M3U discard counters',{})
 const perf=await safeEvaluate("performance.getEntriesByType('resource').filter(entry=>entry.name.includes('/proxy?')).map(entry=>{const url=new URL(entry.name);return {kind:url.searchParams.get('kind')||'unknown',duration:Math.round(entry.duration),responseStatus:entry.responseStatus||0}})",'read local proxy resource statuses',[])
-const liveRetryCount=await safeEvaluate('Number(window.__velaRouteRetryCount||0)','read live route retry count',0)
+const liveRetryCount=await safeEvaluate('Number(window.__velaRouteRetryCount||0)','read live route retry count',null)
 const proxyJson={...identity,generatedAt:new Date().toISOString(),proxyAvailable:!!initial.proxyOrigin,proxy,localProxyResourceStatuses:perf,liveM3UDropped,liveRetryCount,diagnosticErrors}
 const domJson={...identity,generatedAt:new Date().toISOString(),home,vod,diagnosticErrors}
 await fs.mkdir('release/windows-runtime-diagnostics',{recursive:true})
