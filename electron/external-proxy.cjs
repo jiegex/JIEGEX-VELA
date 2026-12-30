@@ -99,7 +99,8 @@ async function requestExternal(urlValue,kind) {
         if(settled)return
         const body=Buffer.concat(chunks)
         if(!image){try{new TextDecoder('utf-8',{fatal:true}).decode(body)}catch{const e=new Error('decode_error');e.reason='decode_error';finish(e);return}}
-        finish(null,{status,mime,body})
+        const safeHeaders={};for(const name of ['etag','last-modified','x-vela-worker-version','x-vela-distribution-revision','x-vela-source','x-vela-upstream-revision','x-vela-content-sha256','x-vela-stale'])if(response.headers[name])safeHeaders[name]=response.headers[name]
+        finish(null,{status,mime,body,headers:safeHeaders})
       })
       response.on('error',error=>{const e=new Error(error.code==='ETIMEDOUT'?'timeout':'decode_error');e.reason=error.code==='ETIMEDOUT'?'timeout':'decode_error';finish(e)})
     })
@@ -123,7 +124,7 @@ function createExternalProxyServer() {
       const kind=local.searchParams.get('kind'),target=local.searchParams.get('url')
       if(!['json','image'].includes(kind)||!target)fail('ssrf_blocked')
       const result=await requestExternal(target,kind)
-      res.writeHead(result.status,{'Content-Type':result.mime,'Content-Length':result.body.length,'X-VELA-Proxy':'1'})
+      res.writeHead(result.status,{'Content-Type':result.mime,'Content-Length':result.body.length,'X-VELA-Proxy':'1',...result.headers})
       if(req.method==='HEAD')res.end();else res.end(result.body)
     }catch(error){
       const reason=error.reason||'decode_error'

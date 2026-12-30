@@ -252,11 +252,11 @@ function parseM3U(raw){
   const originalGroup=(line.match(/group-title="([^"]*)"/i)||[])[1]||''
   const reason=classifyLiveM3uDiscard({groupTitle:originalGroup,url})
   if(reason){dropped[reason]++;continue}
-  const name=normalizeChannelName(line.split(',').slice(1).join(',').trim()||'未命名频道')
-  const group=normalizeGroup(originalGroup,name)
-  const rawName=name
+  const rawName=line.split(',').slice(1).join(',').trim()||'未命名频道'
+  const normalizedName=normalizeChannelName(rawName)
+  const group=normalizeGroup(originalGroup,normalizedName)
   const category=group==='国际频道'?'international':group==='卫视频道'?'satellite':group==='央视频道'?'cctv':group
-  const name=cleanLiveDisplayName(rawName,category)
+  const name=cleanLiveDisplayName(normalizedName,category)
   const key=name.toLocaleLowerCase().replace(/[\s_-]+/g,'').replace(/[（）()]/g,'')
   const item=merged.get(key)
   if(item){if(!item.routes.includes(url))item.routes.push(url)}
@@ -983,7 +983,9 @@ function failCurrentRoute(reason,sessionToken,kind='decoder-error'){
   const next=currentRoutes.indexOf(nextRoute)
   $('#player-message').textContent=reason+' 正在自动切换到第 '+(next+1)+' 条线路…';$('#live-playback-dock .live-status').textContent='● 正在换线'
   const resumePosition=activePlaybackMode==='vod'?(Number($('#video').currentTime)||Number(currentPlaybackMeta?.resumePosition)||0):0
-  const retryMeta=activePlaybackMode==='vod'?{...(currentPlaybackMeta||{}),resumePosition,forceRoute:true,attemptedRoutes}:{...(currentPlaybackMeta||{}),forceRoute:true,attemptedRoutes}
+  const retryCount=Number(currentPlaybackMeta?.retryCount||0)+1
+  const retryMeta=activePlaybackMode==='vod'?{...(currentPlaybackMeta||{}),resumePosition,forceRoute:true,attemptedRoutes,retryCount}:{...(currentPlaybackMeta||{}),forceRoute:true,attemptedRoutes,retryCount}
+  window.__velaRouteRetryCount=retryCount
   play(nextRoute,$('#playing-name').textContent,currentRoutes,activePlaybackMode,retryMeta)
  }else{if(activePlaybackMode==='live'&&currentPage==='电视直播'){playbackMarkerState=null;render()}$('#player-message').textContent=reason+' 已尝试其他可用线路。';$('#player-message').classList.add('is-error');$('#live-playback-dock .live-status').textContent='● 暂不可播放';if(activePlaybackMode==='vod'){$('#retry-playback').hidden=false;$('#back-to-vod-detail').hidden=false}}
 }
