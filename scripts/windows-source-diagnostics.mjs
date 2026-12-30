@@ -7,8 +7,7 @@ const identity={
   run_id:Number(process.env.VELA_DIAGNOSTIC_RUN_ID||process.env.GITHUB_RUN_ID||0),
   run_attempt:Number(process.env.VELA_DIAGNOSTIC_RUN_ATTEMPT||process.env.GITHUB_RUN_ATTEMPT||1)
 }
-const targets=await fetch('http://127.0.0.1:9222/json').catch(()=>null)
-const devtoolsTargets=targets?await targets.json():await fetch('http://127.0.0.1:9229/json').then(r=>r.json())
+const devtoolsTargets=await fetch('http://127.0.0.1:9229/json').then(r=>r.json())
 const page=devtoolsTargets.find(x=>x.type==='page'&&x.title==='VELA')
 assert.ok(page?.webSocketDebuggerUrl,'VELA DevTools page missing')
 const ws=new WebSocket(page.webSocketDebuggerUrl)
