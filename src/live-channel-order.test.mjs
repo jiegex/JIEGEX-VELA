@@ -5,7 +5,12 @@ const rows=names=>names.map(name=>({name}))
 test('five live groups stay in approved order',()=>assert.deepEqual(liveGroupOrder(),['央视频道','卫视频道','国际频道','体育频道','赛事']))
 test('satellite first five fixed and tail preserves input order',()=>assert.deepEqual(sortLiveChannels(rows(['河南梨园','湖南卫视','河南都市','北京卫视','河南卫视','浙江卫视','东方卫视','江苏卫视']),'卫视频道').map(x=>x.name),['北京卫视','东方卫视','湖南卫视','浙江卫视','河南卫视','河南梨园','河南都市','江苏卫视']))
 test('Phoenix News and Chinese stay separate and prioritized',()=>assert.deepEqual(sortLiveChannels(rows(['翡翠台北美版','凤凰中文','凤凰资讯','翡翠台','凤凰卫视']),'国际频道').slice(0,2).map(x=>x.name),['凤凰资讯','凤凰中文']))
-test('football and basketball lead the unified event list',()=>assert.deepEqual(sortLiveChannels(rows(['网球赛事','NBA赛事','足球赛事','CBA篮球','英超足球']),'赛事').map(x=>x.name),['足球赛事','英超足球','NBA赛事','CBA篮球','网球赛事']))
+test('first event entries are real football and basketball channels; remaining rows keep upstream priority',()=>{
+ const ordered=sortLiveChannels(rows(['网球赛事','NBA赛事','足球赛事','CBA篮球','英超足球','田径赛事']),'赛事').map(x=>x.name)
+ assert.deepEqual(ordered,['足球赛事','NBA赛事','网球赛事','CBA篮球','英超足球','田径赛事'])
+ assert.notEqual(ordered[0],'足球')
+ assert.notEqual(ordered[1],'篮球')
+})
 test('official international channel suffixes are retained',()=>{
  for(const name of ['翡翠台','翡翠台北美版','明珠台','TVB星河台','香港31台','香港32台','TVB娱乐新闻台','无线新闻台','TVBS新闻台']) assert.equal(cleanLiveDisplayName(name,'international'),name)
 })
