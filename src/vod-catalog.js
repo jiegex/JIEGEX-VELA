@@ -46,7 +46,7 @@ export function combineSourceOptions(builtins=[], imported=[]) {
 const DB_NAME = 'vela-vod-local-index'
 const DB_STORE = 'indexes'
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
-const httpUrl = value => { try { const u = new URL(String(value || '').trim()); return ['http:','https:'].includes(u.protocol) && !u.username && !u.password ? u.href : '' } catch { return '' } }
+const httpUrl = value => { try { const u = new URL(String(value || '').trim()); return ['http:','https:'].includes(u.protocol) && !u.username && !u.password ? u.origin : '' } catch { return '' } }
 export function getConfiguredExternalSourceUrls() {
   const sources=combineSourceOptions([...BUILTIN_DEFAULT_SOURCES,...BUILTIN_BROWSE_SOURCES],readSources())
   return [...new Set(sources.flatMap(source=>[source.upstreamApi,source.api,source.url,source.baseUrl]).map(httpUrl).filter(Boolean))]
