@@ -1,5 +1,5 @@
 import './style.css'
-import { compareLiveChannels, cleanLiveDisplayName, classifyLiveM3uDiscard } from './live-channel-order.mjs'
+import { compareLiveChannels, sortLiveChannels, cleanLiveDisplayName, classifyLiveM3uDiscard } from './live-channel-order.mjs'
 import './styles/design-system.css'
 import './styles/obsidian-cinema.css'
 import { validateOperaCatalog, isOperaPlayable, getOperaStageStatus } from './opera-catalog-contract.mjs'
