@@ -224,7 +224,7 @@ try{
     if(x!==y)return(x<0?999:x)-(y<0?999:y)
     return 0
    }
-   const parse=n=>{const m=n.match(/CCTV[-_ ]?(\\d{1,2})(\\+)?/i);return m?{n:Number(m[1]),plus:!!m[2]}:null};const x=parse(a),y=parse(b);if(x&&y)return x.n-y.n||Number(x.plus)-Number(y.plus);if(x)return -1;if(y)return 1;if(/^CGTN/i.test(a)&&!/^CGTN/i.test(b))return -1;if(/^CGTN/i.test(b)&&!/^CGTN/i.test(a))return 1;return a.localeCompare(b,'zh-CN',{numeric:true,sensitivity:'base'})})
+   const parse=n=>{const value=String(n).toUpperCase().replace(/^CCTV[-_ ]?/,'');const plus=value.endsWith('+');const digits=plus?value.slice(0,-1):value;return /^[0-9]{1,2}$/.test(digits)?{n:Number(digits),plus}:null};const x=parse(a),y=parse(b);if(x&&y)return x.n-y.n||Number(x.plus)-Number(y.plus);if(x)return -1;if(y)return 1;if(/^CGTN/i.test(a)&&!/^CGTN/i.test(b))return -1;if(/^CGTN/i.test(b)&&!/^CGTN/i.test(a))return 1;return a.localeCompare(b,'zh-CN',{numeric:true,sensitivity:'base'})})
   assert.deepEqual(names,sorted,groupName+' channel order must retain the existing normalized order')
   groupChannelAudit.push({group:groupName,count:names.length,first:names.slice(0,5),last:names.slice(-3)})
  }
