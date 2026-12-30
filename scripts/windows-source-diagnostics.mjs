@@ -81,6 +81,7 @@ for(let attempt=0;attempt<20&&(!categoryReadiness.count||!categoryReadiness.enab
  categoryReadiness=await safeEvaluate(readinessExpression,'wait for initial VOD category load',{count:0,enabledCount:0,loading:true,status:''},3000)
 }
 const categoryNames=await safeEvaluate("([...document.querySelectorAll('#catalog-content .vod-category-menu [data-vod-group]')]).map((button,index)=>({index,name:button.textContent.trim(),disabled:button.disabled}))",'read VOD category names',[])
+groupCount=categoryNames.length
 const categoryAttempts=[]
 let selectedCategory=''
 if(groupCount>0&&categoryReadiness.enabledCount>0&&!categoryReadiness.loading){
