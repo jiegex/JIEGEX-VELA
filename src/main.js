@@ -852,7 +852,8 @@ $('#home-featured').addEventListener('keydown',event=>{if(event.key!=='ArrowLeft
 void loadHomeFeaturedShelf()
 function render(){
  const all=groups
- const list=channels.filter(c=>c.group===selectedGroup&&(!$('#search').value||c.name.toLowerCase().includes($('#search').value.toLowerCase()))).sort((a,b)=>compareChannelNames(a.name,b.name))
+  const filtered=channels.filter(c=>c.group===selectedGroup&&(!$('#search').value||c.name.toLowerCase().includes($('#search').value.toLowerCase())))
+  const list=selectedGroup==='赛事'?sortLiveChannels(filtered,'赛事'):filtered.sort((a,b)=>compareChannelNames(a.name,b.name))
  $('#group-list').innerHTML=groups.map(g=>'<button class="group-button vela-live-cat-item '+(selectedGroup===g[0]?'selected vela-live-cat-active':'')+'" data-group="'+g[0]+'">'+g[1]+'</button>').join('')
  document.querySelectorAll('[data-group]').forEach(b=>b.addEventListener('click',()=>{selectedGroup=b.dataset.group;render()}))
  $('#group-title').textContent=(all.find(g=>g[0]===selectedGroup)||all[0])[1];$('#channel-count').textContent=list.length+' 个频道'
