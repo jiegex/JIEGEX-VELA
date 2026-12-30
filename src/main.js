@@ -1,5 +1,6 @@
 import './style.css'
 import { compareLiveChannels } from './live-channel-order.mjs'
+import { compareLiveChannels } from './live-channel-order.mjs'
 import './styles/design-system.css'
 import './styles/obsidian-cinema.css'
 import { validateOperaCatalog, isOperaPlayable, getOperaStageStatus } from './opera-catalog-contract.mjs'
@@ -594,7 +595,7 @@ async function searchYouTubePublic(query,pageToken=''){
   status.textContent='已载入 '+$('#youtube-results').querySelectorAll('.youtube-result-card').length+' 条公开视频。播放由 YouTube 官方播放器处理。'
  }catch(error){
   if(!pageToken)results.innerHTML='<p class="youtube-error">'+(error.name==='AbortError'?'YouTube 请求超时或已取消。':escapeHtml((error.message==='Failed to fetch'?'当前设备暂时无法连接公开视频目录，可直接打开 YouTube 官方搜索。':error.message)||'网络连接失败。'))+' 请重试，或打开 YouTube 官方页面。</p>'
-  status.textContent=(error.name==='AbortError'?'YouTube 请求超时或已取消。':escapeHtml(error.message||'网络连接失败。'))+' 已停止加载；可重试或打开官方页面。'
+  status.textContent=(error.name==='AbortError'?'YouTube 请求超时或已取消。':escapeHtml((error.message==='Failed to fetch'?'当前设备暂时无法连接公开视频目录，可直接打开 YouTube 官方搜索。':error.message)||'网络连接失败。'))+' 已停止加载；可重试或打开官方页面。'
  }finally{clearTimeout(timeout);if(youtubeRequestController===controller)youtubeRequestController=null}
 }
 function playYouTubeOfficial(videoId,officialUrl,title){
