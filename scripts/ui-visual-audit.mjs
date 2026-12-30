@@ -37,8 +37,8 @@ const failures = []
 try {
   for (const viewport of viewports) {
     const page = await browser.newPage({ viewport: { width: viewport.width, height: viewport.height }, deviceScaleFactor: 1 })
-    const consoleErrors = []
-    page.on('pageerror', error => consoleErrors.push(error.stack || error.message))
+    const pageErrors = []
+    page.on('pageerror', error => {const detail=error.stack||error.message;pageErrors.push(detail);console.error('UI_GATE_PAGEERROR '+detail)})
     
     await page.addInitScript(() => {localStorage.setItem('vela-playback-history', JSON.stringify([{kind:'live',title:'CCTV-1',url:'https://history.fixture.test/live.m3u',updatedAt:Date.now()}]));window.addEventListener('vela:play-vod',event=>{window.__velaPlayVodEvent=event.detail})})
     await page.route('https://**/*', route => route.abort())
@@ -101,7 +101,11 @@ try {
     await page.locator('#home-search').click()
     await page.locator('#search').fill('VELA')
     await page.locator('#search').press('Enter')
+    await page.locator('#global-search-results').waitFor({state:'visible',timeout:5000})
     await page.waitForTimeout(450)
+    assert.equal(await page.locator('.global-search-error').count(),0,'Global search must not show a caught VOD runtime exception')
+    assert.ok(!(await page.locator('#global-search-results').innerText()).includes('影视搜索暂时失败'),'Global search must complete without a VOD search failure message')
+    assert.equal(pageErrors.length,0,'Global search must not raise uncaught browser exceptions: '+pageErrors.join(' | '))
     assert.ok(await page.locator('#catalog-view').isVisible(), 'Global search must open VOD search')
     assert.equal(await page.locator('#catalog-content [data-vod-search]').inputValue(), 'VELA', 'Global search query must transfer to VOD search')
     await page.reload({waitUntil:'domcontentloaded'})
@@ -278,13 +282,20 @@ try {
         await page.screenshot({path:`${output}/${viewport.name}-ktv.png`,fullPage:true})
       }
       if (target.name === 'cloud') {
+        assert.ok(await page.locator('#cloud-view').isVisible(),'Settings → 我的资源 → 云盘 must open the cloud page')
         assert.equal(await page.locator('#cloud-webdav-panel:visible').count(),0,'Advanced WebDAV form must be collapsed by default')
         await page.screenshot({path:`${output}/${viewport.name}-cloud-default.png`,fullPage:true})
-        await page.locator('#cloud-webdav-toggle').click()
+        await page.locator('#cloud-add-mount').click({timeout:3000})
+        assert.ok(await page.locator('#cloud-layout').isVisible(),'Adding a personal mount must reveal the connection layout before advanced controls are used')
+        const toggleState=await page.locator('#cloud-webdav-toggle').evaluate(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el),hit=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return {visible:!!(r.width&&r.height)&&s.visibility!=='hidden'&&s.display!=='none',ariaExpanded:el.getAttribute('aria-expanded'),topmost:hit===el||el.contains(hit)}})
+        assert.ok(toggleState.visible&&toggleState.topmost&&toggleState.ariaExpanded==='false','WebDAV toggle must be visible, unobstructed and collapsed before click: '+JSON.stringify(toggleState))
+        await page.locator('#cloud-webdav-toggle').click({timeout:3000})
         assert.equal(await page.locator('#cloud-webdav-panel:visible').count(),1,'Advanced WebDAV form must open on demand')
+        assert.equal(await page.locator('#cloud-webdav-toggle').getAttribute('aria-expanded'),'true','WebDAV aria-expanded must track the open panel')
         await page.screenshot({path:`${output}/${viewport.name}-cloud-advanced.png`,fullPage:true})
-        await page.locator('#cloud-webdav-toggle').click()
+        await page.locator('#cloud-webdav-toggle').click({timeout:3000})
         assert.equal(await page.locator('#cloud-webdav-panel:visible').count(),0,'Advanced WebDAV form must collapse on demand')
+        assert.equal(await page.locator('#cloud-webdav-toggle').getAttribute('aria-expanded'),'false','WebDAV aria-expanded must track the collapsed panel')
       }
       if (target.name === 'vod') {
         assert.ok(await page.locator('#catalog-view').isVisible(),'VOD Dock entry must open the movie catalog')
@@ -425,7 +436,7 @@ try {
     await page.locator('#more-view').evaluate(el => { el.hidden = true; el.style.display = '' })
     const bodyText = await page.locator('body').innerText()
     assert.ok(!bodyText.includes('${renderSourceHealthPanel()}'), 'Template expression leaked into rendered document')
-    assert.equal(consoleErrors.length, 0, `Browser console errors: ${consoleErrors.join(' | ')}`)
+    assert.equal(pageErrors.length, 0, `Browser console errors: ${pageErrors.join(' | ')}`)
     await page.close()
   }
 } finally {

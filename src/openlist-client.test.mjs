@@ -19,6 +19,8 @@ test("deletion whitelist excludes traversal and sibling private folders", () => 
   assert.equal(isInsideCache(root, "/Quark/VELA_Cache/movie.mkv"), true);
   assert.equal(isInsideCache(root, "/Quark/Private/movie.mkv"), false);
   assert.equal(isInsideCache(root, "/Quark/VELA_Cache/../Private/a.mkv"), false);
+  assert.equal(isInsideCache(root, "/Quark/VELA_Cache/%2e%2e/Private/a.mkv"), false);
+  assert.equal(isInsideCache(root, "/Quark/VELA_Cache\\\\Private\\\\a.mkv"), false);
   assert.equal(isInsideCache(root, "/Quark/VELA_Cache"), false);
 });
 test("OpenList credentials are restricted to customer LAN endpoints", () => {
@@ -36,7 +38,8 @@ test("share links require provider authorization, never fake SimpleHttp success"
 });
 test("cleanup refuses to run without verified quota metrics", async () => {
   const client = new OpenListClient({ baseUrl: "https://192.168.50.220:5244", token: "token" });
-  assert.equal((await client.cleanupCache("/Quark", null)).status, "skipped");
+  assert.equal((await client.cleanupCache("/Quark", null)).status, "cleanup-blocked");
+  await assert.rejects(client.removeCacheFile("/Quark", "/Quark/VELA_Cache/user-file.mkv"), /Direct cache deletion is disabled/);
 });
 
 test("recognizes Google Drive and OneDrive share links as provider-authenticated links", () => {
