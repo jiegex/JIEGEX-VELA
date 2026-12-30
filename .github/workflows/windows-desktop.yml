@@ -81,7 +81,8 @@ jobs:
           $paths = @(
             "public/data/daily-catalog.json",
             "public/sources/vod.json",
-            "sources/vod.json"
+            "sources/vod.json",
+            "public/brand/jiege-symbol.svg"
           )
           $baseSha = $env:VELA_BASE_SHA
           if ([string]::IsNullOrWhiteSpace($baseSha)) { throw "Missing immutable PR base SHA" }
