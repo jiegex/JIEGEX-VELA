@@ -70,6 +70,72 @@ function oauthJson(response) {
 }
 
 
+
+const YT_CATEGORIES = Object.freeze({ popular: "popular videos", classic: "classic film and television", documentary: "documentary", music: "live music performance" });
+const YT_ORIGINS = new Set(["https://vela.jiegex.workers.dev"]);
+function ytJson(request, data, status = 200) {
+  const headers = new Headers({ "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Pragma": "no-cache", "X-Content-Type-Options": "nosniff", "Vary": "Origin" });
+  const origin = request.headers.get("Origin");
+  if (origin && YT_ORIGINS.has(origin)) {
+    headers.set("Access-Control-Allow-Origin", origin);
+    headers.set("Access-Control-Allow-Methods", "GET, OPTIONS");
+    headers.set("Access-Control-Allow-Headers", "Accept, Content-Type");
+    headers.set("Access-Control-Max-Age", "600");
+  }
+  return new Response(data == null ? null : JSON.stringify(data), { status, headers });
+}
+function ytError(request, status, code, message) { return ytJson(request, { error: { code, message } }, status); }
+function ytClean(value, max = 300) { return typeof value === "string" ? value.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, max) : ""; }
+function ytThumb(value) {
+  if (typeof value !== "string" || value.length > 2048) return "";
+  try { const u = new URL(value); return u.protocol === "https:" && ["i.ytimg.com", "yt3.ggpht.com"].includes(u.hostname) && !u.username && !u.password ? u.href : ""; } catch { return ""; }
+}
+async function handleYouTubePublicSearch(request, env) {
+  const origin = request.headers.get("Origin");
+  if (origin && !YT_ORIGINS.has(origin)) return ytError(request, 403, "originDenied", "Origin is not allowed.");
+  if (request.method === "OPTIONS") return origin ? ytJson(request, null, 204) : ytError(request, 403, "originDenied", "Trusted Origin required.");
+  if (request.method !== "GET") return ytError(request, 405, "invalidRequest", "Only GET is supported.");
+  const url = new URL(request.url), allowed = new Set(["q", "category", "pageToken"]);
+  for (const key of url.searchParams.keys()) if (!allowed.has(key)) return ytError(request, 400, "invalidRequest", "Unknown query parameter.");
+  if (["q", "category", "pageToken"].some(key => url.searchParams.getAll(key).length > 1)) return ytError(request, 400, "invalidRequest", "Duplicate query parameter.");
+  const rawQ = url.searchParams.get("q"), q = rawQ == null ? "" : rawQ.trim();
+  const category = url.searchParams.get("category") || "popular", pageToken = url.searchParams.get("pageToken") || "";
+  if (q.length > 100 || /[\u0000-\u001f\u007f]/.test(q)) return ytError(request, 400, "invalidRequest", "q must be at most 100 printable characters.");
+  if (!q && !Object.hasOwn(YT_CATEGORIES, category)) return ytError(request, 400, "invalidRequest", "Unsupported category.");
+  if (pageToken.length > 2048 || /[\u0000-\u001f\u007f]/.test(pageToken)) return ytError(request, 400, "invalidRequest", "Invalid pageToken.");
+  const key = env?.YOUTUBE_DATA_API_KEY;
+  if (typeof key !== "string" || !key.trim()) return ytError(request, 503, "notConfigured", "Public YouTube search is not configured.");
+  const limiter = env?.YOUTUBE_PUBLIC_LIMITER, ip = request.headers.get("CF-Connecting-IP");
+  if (!limiter || typeof limiter.limit !== "function" || !ip) return ytError(request, 503, "networkUnavailable", "Public search protection is unavailable.");
+  try {
+    const limited = await limiter.limit({ key: ip });
+    if (!limited || limited.success !== true) return ytError(request, 429, "quotaExceeded", "Public search rate limit exceeded.");
+  } catch { return ytError(request, 503, "networkUnavailable", "Public search protection is unavailable."); }
+  const target = new URL("https://www.googleapis.com/youtube/v3/search");
+  target.searchParams.set("part", "snippet"); target.searchParams.set("type", "video"); target.searchParams.set("maxResults", "12");
+  target.searchParams.set("q", q || YT_CATEGORIES[category]); if (pageToken) target.searchParams.set("pageToken", pageToken); target.searchParams.set("key", key);
+  let upstream;
+  try { upstream = await fetch(target.href, { headers: { Accept: "application/json" }, redirect: "error", signal: AbortSignal.timeout(8000) }); }
+  catch { return ytError(request, 504, "networkUnavailable", "YouTube search is temporarily unreachable."); }
+  let body; try { body = await upstream.json(); } catch { body = null; }
+  if (!upstream.ok) {
+    const reasons = body?.error?.errors?.map(item => ytClean(item?.reason, 80)) || [], statusText = ytClean(body?.error?.status, 80);
+    if (upstream.status === 429 || reasons.includes("quotaExceeded") || statusText === "RESOURCE_EXHAUSTED") return ytError(request, 429, "quotaExceeded", "YouTube public API quota is exhausted.");
+    if ([400, 401].includes(upstream.status) && (reasons.some(reason => /keyInvalid|invalidKey|keyExpired|ipRefererBlocked/i.test(reason)) || /API_KEY_INVALID|UNAUTHENTICATED/.test(statusText))) return ytError(request, 503, "keyInvalid", "YouTube API key is invalid or restricted.");
+    if (upstream.status === 403) return ytError(request, 403, "permissionDenied", "YouTube API access is not permitted.");
+    if (upstream.status >= 500) return ytError(request, 504, "networkUnavailable", "YouTube search is temporarily unavailable.");
+    return ytError(request, 502, "upstreamError", "YouTube returned an unexpected response.");
+  }
+  const items = (Array.isArray(body?.items) ? body.items : []).slice(0, 12).map(item => {
+    const videoId = ytClean(item?.id?.videoId, 32);
+    if (!/^[A-Za-z0-9_-]{11}$/.test(videoId)) return null;
+    const snippet = item?.snippet || {}, thumbs = snippet.thumbnails || {};
+    return { videoId, title: ytClean(snippet.title), channelName: ytClean(snippet.channelTitle, 160), thumbnail: ytThumb(thumbs.high?.url || thumbs.medium?.url || thumbs.default?.url), duration: null, officialUrl: "https://www.youtube.com/watch?v=" + videoId };
+  }).filter(item => item && item.title);
+  const nextPageToken = typeof body?.nextPageToken === "string" && body.nextPageToken.length <= 2048 ? body.nextPageToken.replace(/[\u0000-\u001f\u007f]/g, "") : "";
+  return ytJson(request, { items, nextPageToken });
+}
+
 const VOD_UPSTREAMS = Object.freeze({
   "360": "https://360zy.com/api.php/seaxml/vod/",
   "modu": "https://caiji.moduapi.cc/api.php/provide/vod/",
@@ -232,6 +298,7 @@ export default {
     // OAuth remains production-host-only below.
     const isVelaHost = host === "vela.jiegex.workers.dev" || host.endsWith("-vela.jiegex.workers.dev");
 
+    if (isVelaHost && url.pathname === "/youtube/public/search") return handleYouTubePublicSearch(request, env);
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
     if (host === "vela.jiegex.workers.dev" && url.pathname.startsWith("/oauth/google/")) {
       return handleGoogleOAuth(request, env, url.pathname);

@@ -44,6 +44,9 @@ jobs:
               - 'src/main.js'
               - 'src/style.css'
               - 'src/live-guide-contract.test.mjs'
+              - 'src/*youtube*.test.mjs'
+              - 'src/opera-catalog.test.mjs'
+              - 'shared-contracts/**'
 
   windows-portable:
     needs: desktop-changes
@@ -53,6 +56,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -65,6 +70,40 @@ jobs:
         run: npm install
       - name: Run shared contract tests
         run: npm test
+      - name: Run Windows CRLF-normalized Git Blob SHA contract tests
+        shell: pwsh
+        run: |
+          $expected = @{
+            "public/data/daily-catalog.json" = "621dcf348108e5d9370f17dd0e52bca2f7cdd33a"
+            "public/sources/vod.json" = "f12e80b7a00c5a236d1baf4c64e6c8afcb05d498"
+            "sources/vod.json" = "f12e80b7a00c5a236d1baf4c64e6c8afcb05d498"
+          }
+          $sha1 = [System.Security.Cryptography.SHA1]::Create()
+          foreach ($path in $expected.Keys) {
+            $rawSha = (git hash-object --no-filters -- $path).Trim()
+            $canonicalSha = (git rev-parse "HEAD:$path").Trim()
+            $bytes = [System.IO.File]::ReadAllBytes((Join-Path $PWD $path))
+            $normalizedList = New-Object 'System.Collections.Generic.List[byte]'
+            for ($i = 0; $i -lt $bytes.Length; $i++) {
+              if ($bytes[$i] -eq 13) {
+                $normalizedList.Add([byte]10)
+                if ($i + 1 -lt $bytes.Length -and $bytes[$i + 1] -eq 10) { $i++ }
+              } else {
+                $normalizedList.Add($bytes[$i])
+              }
+            }
+            $normalized = $normalizedList.ToArray()
+            $header = [System.Text.Encoding]::ASCII.GetBytes("blob $($normalized.Length)" + [char]0)
+            $payload = New-Object byte[] ($header.Length + $normalized.Length)
+            [Array]::Copy($header, 0, $payload, 0, $header.Length)
+            [Array]::Copy($normalized, 0, $payload, $header.Length, $normalized.Length)
+            $normalizedSha = ([System.BitConverter]::ToString($sha1.ComputeHash($payload))).Replace("-", "").ToLowerInvariant()
+            Write-Host "$path raw working-tree SHA: $rawSha"
+            Write-Host "$path CRLF-normalized SHA: $normalizedSha"
+            Write-Host "$path committed Git Blob SHA: $canonicalSha"
+            if ($canonicalSha -ne $expected[$path] -or $normalizedSha -ne $expected[$path]) { throw "Protected VOD blob changed: $path" }
+          }
+          $sha1.Dispose()
       - name: Run ICO container corruption and round-trip tests
         run: python scripts/test_windows_icon.py
       - name: Generate and structurally verify Windows brand icon

@@ -16,7 +16,8 @@
       "/sports.m3u",
       "/VELA-SPORTS.m3u",
       "/vod-source/*",
-      "/oauth/google/*"
+      "/oauth/google/*",
+      "/youtube/public/search"
     ]
   },
   "previews": {
@@ -36,6 +37,11 @@
           "limit": 30,
           "period": 60
         }
+      },
+      {
+        "name": "YOUTUBE_PUBLIC_LIMITER",
+        "namespace_id": "202612309302",
+        "simple": { "limit": 30, "period": 60 }
       }
     ]
   },
@@ -55,6 +61,11 @@
         "limit": 30,
         "period": 60
       }
+    },
+    {
+      "name": "YOUTUBE_PUBLIC_LIMITER",
+      "namespace_id": "2026123003",
+      "simple": { "limit": 30, "period": 60 }
     }
   ],
   "observability": {
