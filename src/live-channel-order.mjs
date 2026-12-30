@@ -8,6 +8,8 @@ const comparisonName=value=>String(value||'').replace(/\\s*(?:高清|超清|FHD|
 export function cleanLiveDisplayName(rawName, category) {
   const original=String(rawName??'')
   if(category!=='international') return original
+  const compact=original.replace(/\\s+/g,'')
+  if(/^翡翠台(?:北美版|[（(]北美版[）)])(?:高清|超清|FHD|HD|4K|备用)*$/i.test(compact))return '翡翠台北美版'
   let name=original.replace(/[（(][^）)]*[）)]/g,'')
     .replace(/\s+/g,'')
     .replace(/(?:高清|超清|FHD|HD|4K|备用)+$/i,'')
