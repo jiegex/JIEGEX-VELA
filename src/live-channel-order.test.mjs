@@ -49,3 +49,9 @@ test('Jade Channel North America parenthetical alias remains separate from Jade 
  assert.equal(cleanLiveDisplayName('翡翠台 (北美版)','international'),'翡翠台北美版')
  assert.equal(cleanLiveDisplayName('翡翠台 HD','international'),'翡翠台')
 })
+
+
+test('FIFA+ and Serie A count as football when pinning event channels',()=>{
+ const events=rows(['NBA TV','FIFA+','CCTV-5','Serie A','beIN Sports'])
+ assert.deepEqual(sortLiveChannels(events,'赛事').map(row=>row.name),['FIFA+','NBA TV','CCTV-5','Serie A','beIN Sports'])
+})
