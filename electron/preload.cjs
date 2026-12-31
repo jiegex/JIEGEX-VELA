@@ -1,6 +1,11 @@
 const { contextBridge, ipcRenderer } = require('electron')
+const externalProxyOrigin = ipcRenderer.sendSync('vela:external-proxy-origin')
 contextBridge.exposeInMainWorld('velaWindow', {
+  externalProxyOrigin,
+  setExternalProxyAllowlist: urls => ipcRenderer.invoke('vela:external-proxy-allowlist', urls),
+  recordExternalProxyFailure: reason => ipcRenderer.invoke('vela:external-proxy-record-failure', reason),
   enterPlayback: () => ipcRenderer.invoke('vela:enter-playback'),
+  youtubePublicSearch: params => ipcRenderer.invoke('vela:youtube-public-search', params),
   restoreWindow: state => ipcRenderer.invoke('vela:restore-window', state),
   startLanSourceTransfer: () => ipcRenderer.invoke('vela:start-lan-source-transfer'),
   stopLanSourceTransfer: () => ipcRenderer.invoke('vela:stop-lan-source-transfer'),

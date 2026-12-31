@@ -121,12 +121,17 @@ const ALIASES={
   "CCTV-17": "CCTV17",
   "CGTN纪录": "CGTN纪录",
   "CGTN记录": "CGTN记录",
+  "香港31台": "RTHK31",
+  "香港32台": "RTHK32",
+  "TVBS新闻台": "TVBS新闻",
   "上海东方卫视": "东方卫视",
   "福建东南卫视": "东南卫视"
 };
 const normalize=value=>String(value||'').trim().replace(/\s+/g,'').replace(/[-_]/g,'').replace(/(超高清|高清|FHD|HD|4K|备用)$/i,'');
-export function resolveChannelLogo(name){
+export function resolveChannelLogo(name,group=''){
  const raw=String(name||'').trim();
+ const sportIcon=/足球|英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯|FIFA\+|Serie\s+A/i.test(raw)?'sport-football.png':/篮球|NBA|CBA/i.test(raw)?'sport-basketball.png':/Strongman|powerlifting|weightlifting|举重|健美|大力士/i.test(raw)?'sport-strength.png':/TNT\s*Sports/i.test(raw)||group==='赛事'?'sport-multisport.png':'';
+ if(sportIcon)return typeof window!=='undefined'?new URL('./icons/'+sportIcon,window.location.href).href:'./icons/'+sportIcon;
  const cctv=raw.match(/CCTV\s*[-_ ]?\s*(\d{1,2})\s*(\+)?/i);
  let key=cctv?('CCTV'+cctv[1]+(cctv[2]?'+':'')):normalize(raw);
  key=ALIASES[key]||key;

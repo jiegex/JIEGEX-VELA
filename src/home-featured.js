@@ -1,5 +1,5 @@
 import { BUILTIN_BROWSE_SOURCES } from './vod-catalog.js'
-import { fetchTextCached } from './source-cache.js'
+import { fetchTextCached, readSourceCacheEntry } from './source-cache.js'
 
 const LIST_TTL = 6 * 60 * 60 * 1000
 const DETAIL_TTL = 24 * 60 * 60 * 1000
@@ -78,7 +78,13 @@ function categoriesOf(payload) {
 }
 
 function apiUrl(api, params) {
-  const url = new URL(api, globalThis.location?.origin || 'https://vela.jiegex.workers.dev')
+  let target=String(api||'')
+  if(globalThis.window?.velaWindow?.externalProxyOrigin){
+    const builtin=BUILTIN_BROWSE_SOURCES.find(source=>source.api===target)
+    if(builtin?.upstreamApi)target=builtin.upstreamApi
+  }
+  const origin=globalThis.location?.protocol==='file:'?'https://vela.jiegex.workers.dev':(globalThis.location?.origin||'https://vela.jiegex.workers.dev')
+  const url = new URL(target, origin)
   for (const [key, value] of Object.entries(params)) url.searchParams.set(key, String(value))
   return url.href
 }
@@ -87,13 +93,19 @@ function cacheKey(url, ttl) { return CACHE_PREFIX + ttl + ':' + url }
 
 async function fetchJsonCached(url, ttl, now = Date.now()) {
   const key = cacheKey(url, ttl)
+  const valid = text => { try { const value = JSON.parse(text); return !!value && typeof value === 'object' } catch { return false } }
   try {
     const cached = JSON.parse(localStorage.getItem(key) || 'null')
     if (cached?.expiresAt > now && cached.payload) return cached.payload
   } catch {}
-  const result = await fetchTextCached(url, { maxStaleMs: ttl * 2, signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined, validate: text => {
-    try { const value = JSON.parse(text); return !!value && typeof value === 'object' } catch { return false }
-  } })
+  const indexed = await readSourceCacheEntry(url, { now, maxAgeMs: ttl * 2 })
+  if (indexed && valid(indexed.text)) {
+    const payload = JSON.parse(indexed.text)
+    try { localStorage.setItem(key, JSON.stringify({ expiresAt: now + Math.max(0,ttl-indexed.ageMs), payload })) } catch {}
+    if (indexed.ageMs > ttl) void fetchTextCached(url, { maxStaleMs: ttl * 2, signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined, validate: valid }).catch(()=>{})
+    return payload
+  }
+  const result = await fetchTextCached(url, { maxStaleMs: ttl * 2, signal: typeof AbortSignal !== 'undefined' && AbortSignal.timeout ? AbortSignal.timeout(8000) : undefined, validate: valid })
   const payload = JSON.parse(result.text)
   try { localStorage.setItem(key, JSON.stringify({ expiresAt: now + ttl, payload })) } catch {}
   return payload
@@ -121,9 +133,10 @@ function extractEpisodes(row) {
   return [...new Map(result.map(item => [item.url, item])).values()]
 }
 
-export async function loadHomeFeatured({ sources = BUILTIN_BROWSE_SOURCES, now = Date.now() } = {}) {
-  const candidates = (sources || []).filter(source => source?.api && source?.browseOnly === true).slice(0, 4)
-  const sourceResults = await Promise.all(candidates.map(async source => {
+export async function loadHomeFeatured({ sources = BUILTIN_BROWSE_SOURCES, now = Date.now(), onUpdate } = {}) {
+  const candidates = (sources || []).filter(source => source?.api && source?.browseOnly === true)
+  const progressive = []
+  const loadSource = async source => {
     const base = source.upstreamApi || source.api
     let categories
     try {
@@ -156,12 +169,14 @@ export async function loadHomeFeatured({ sources = BUILTIN_BROWSE_SOURCES, now =
           const detail = details.get(vodId) || row
           const title = String(detail.vod_name ?? row.vod_name ?? detail.title ?? '').trim()
           const year = String(detail.vod_year ?? row.vod_year ?? '').match(/(?:19|20)\d{2}/)?.[0] || ''
-          const poster = safeHttpUrl(detail.vod_pic_slide ?? detail.backdrop, base)
-          const portrait = safeHttpUrl(detail.vod_pic ?? detail.pic ?? detail.poster, base)
-          if (!title || (!poster && !portrait)) return []
+          const posterField = [['vod_pic_slide',detail.vod_pic_slide],['backdrop',detail.backdrop]].map(([field,value])=>({field,url:safeHttpUrl(value,base)})).find(item=>item.url)
+          const portraitField = [['vod_pic',detail.vod_pic],['pic',detail.pic],['poster',detail.poster]].map(([field,value])=>({field,url:safeHttpUrl(value,base)})).find(item=>item.url)
+          const poster = posterField?.url || portraitField?.url || ''
+          const portrait = portraitField?.url || posterField?.url || ''
+          if (!title || !poster) return []
           return [{
             id: source.id + ':' + vodId, vodId, title, year, kind, group: category.name,
-            poster: poster || portrait, posterField: poster ? 'vod_pic_slide' : 'vod_pic',
+            poster, posterField: posterField?.url ? posterField.field : portraitField?.field, posterOriginalSrc:poster,
             portrait, backdrop: poster || portrait, popularity: Number(detail.vod_hits ?? row.vod_hits ?? 0) || 0,
             source: source.name, sourceApi: source.api, episodes: extractEpisodes(detail),
             description: String(detail.vod_content ?? detail.vod_blurb ?? ''),
@@ -171,6 +186,21 @@ export async function loadHomeFeatured({ sources = BUILTIN_BROWSE_SOURCES, now =
       } catch { return [] }
     }))
     return kindResults.flat()
+  }
+  const publish = items => {
+    if (!items.length) return
+    progressive.push(...items)
+    if (typeof onUpdate === 'function') onUpdate(dedupeHomeFeatured(progressive).slice(0, 12))
+  }
+  if (!candidates.length) return []
+  const primaryPromise = loadSource(candidates[0])
+  const secondaryPromises = candidates.slice(1).map(source => loadSource(source))
+  const primaryItems = await primaryPromise
+  publish(primaryItems)
+  const secondaryResults = await Promise.all(secondaryPromises.map(async promise => {
+    const items = await promise
+    publish(items)
+    return items
   }))
-  return dedupeHomeFeatured(sourceResults.flat()).slice(0, 12)
+  return dedupeHomeFeatured([primaryItems, ...secondaryResults].flat()).slice(0, 12)
 }

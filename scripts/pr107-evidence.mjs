@@ -3,6 +3,7 @@ import { spawn } from 'node:child_process'
 import { setTimeout as delay } from 'node:timers/promises'
 import { mkdir } from 'node:fs/promises'
 import assert from 'node:assert/strict'
+import { sortLiveChannels } from '../src/live-channel-order.mjs'
 
 const out='artifacts/pr107-evidence'
 await mkdir(out,{recursive:true})
@@ -216,8 +217,22 @@ try{
   await page.waitForFunction(name=>[...document.querySelectorAll('#group-list .group-button')].some(button=>button.textContent.trim()===name&&button.classList.contains('selected')),groupName,{timeout:3000})
   await page.waitForTimeout(100)
   const names=await page.locator('#channel-grid .channel-play b').allTextContents()
-  const sorted=[...names].sort((a,b)=>{const parse=n=>{const m=n.match(/CCTV[-_ ]?(\d{1,2})(\+)?/i);return m?{n:Number(m[1]),plus:!!m[2]}:null};const x=parse(a),y=parse(b);if(x&&y)return x.n-y.n||Number(x.plus)-Number(y.plus);if(x)return -1;if(y)return 1;if(/^CGTN/i.test(a)&&!/^CGTN/i.test(b))return -1;if(/^CGTN/i.test(b)&&!/^CGTN/i.test(a))return 1;return a.localeCompare(b,'zh-CN',{numeric:true,sensitivity:'base'})})
-  assert.deepEqual(names,sorted,groupName+' channel order must retain the existing normalized order')
+  const sortGroup=groupName==='赛事直播'?'赛事':groupName
+  const sorted=sortLiveChannels(names.map(name=>({name})),sortGroup).map(row=>row.name)
+  assert.deepEqual(names,sorted,groupName+' channel order must match the application ordering contract')
+  if(sortGroup==='赛事'){
+   const isFootball=name=>/足球|英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯|FIFA\+|Serie\s+A/i.test(name)
+   const isBasketball=name=>/篮球|NBA|CBA/i.test(name)
+   const firstFootball=names.findIndex(isFootball)
+   const firstBasketball=names.findIndex(isBasketball)
+    assert.equal(firstFootball,0,'01 must be a real football channel')
+    assert.equal(firstBasketball,1,'02 must be a real basketball channel')
+    assert.ok(!['足球','篮球'].includes(names[0])&&!['足球','篮球'].includes(names[1]),'The first two event rows must be real channel names, not abstract category labels')
+    const eventIcons=await page.locator('#channel-grid .channel-play').evaluateAll(buttons=>buttons.map(button=>({name:button.querySelector('.channel-copy b')?.textContent?.trim()||'',icon:button.querySelector('.channel-logo img')?.getAttribute('data-logo-src')||''})))
+    assert.equal(eventIcons.length,names.length,'Every event channel must render one dedicated sport icon')
+    const expectedSportIcon=name=>isFootball(name)?'sport-football.png':isBasketball(name)?'sport-basketball.png':/Strongman|powerlifting|weightlifting|举重|健美|大力士/i.test(name)?'sport-strength.png':'sport-multisport.png'
+    assert.ok(eventIcons.every(row=>row.icon.endsWith('/icons/'+expectedSportIcon(row.name))),'Every event channel must use its own project-matched packaged PNG sport icon: '+JSON.stringify(eventIcons))
+  }
   groupChannelAudit.push({group:groupName,count:names.length,first:names.slice(0,5),last:names.slice(-3)})
  }
  console.log('LIVE_GROUP_CHANNEL_AUDIT '+JSON.stringify(groupChannelAudit))

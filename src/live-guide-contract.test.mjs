@@ -24,12 +24,13 @@ test("live guide preserves all five production channel groups on web and Android
   assert.doesNotMatch(web, /sports-view|sportsPage|sportsOnly|isSportsChannel|sportsCategory|sportsGroups/);
   assert.match(web, /const all=groups/);
   assert.match(web, /channels\.filter\(c=>c\.group===selectedGroup/);
-  assert.match(web, /return \[\.\.\.new Set\(\[live,sports,\.\.\.custom\.map\(x=>x\.url\)\]\)\]/);
+  assert.match(web, /return buildLiveSourceUrls\(\{liveOverride:overrides\.live,sportsOverride:overrides\.sports,customSources:custom\}\)/);
   assert.match(android, /loadedLiveChannels\.filter \{ it\.channel\.group == groups\.getOrNull\(position\) \}/);
   assert.match(web, /\['国际频道','国际频道'\]/);
   assert.match(web, /return '国际频道'/);
   assert.match(web, /originalGroup/);
-  assert.match(web, /normalizeGroup\(originalGroup,name\)/);
+  assert.match(web, /normalizeGroup\(originalGroup,rawName\)/);
+  assert.match(web, /const name=category==='international'\?normalizeChannelName\(rawName\):rawName/);
 });
 
 test("live guide remains a presentation overlay with the agreed hide and Back behavior", () => {

@@ -1,4 +1,7 @@
 const { app, BrowserWindow, shell, ipcMain, safeStorage } = require('electron')
+const { createExternalProxyServer } = require('./external-proxy.cjs')
+let externalProxy = null
+let externalProxyOrigin = ''
 const path = require('node:path')
 const fs = require('node:fs/promises')
 const http = require('node:http')
@@ -378,6 +381,29 @@ ipcMain.handle('vela:webdav-close', (event,payload = {}) => {
   for (const [streamId,stream] of webDavStreams) if (stream.sessionToken === session.token) webDavStreams.delete(streamId)
   return true
 })
+ipcMain.handle('vela:youtube-public-search', async (event, payload = {}) => {
+  const owner = BrowserWindow.fromWebContents(event.sender)
+  if (!owner || owner.isDestroyed()) throw new Error('VELA 窗口不可用')
+  const params = new URLSearchParams()
+  const query = String(payload.q || '').trim().slice(0,160)
+  const category = String(payload.category || '').trim()
+  const pageToken = String(payload.pageToken || '').trim().slice(0,2048)
+  if (query) params.set('q',query)
+  else params.set('category',/^(popular|classic|documentary|music)$/.test(category)?category:'popular')
+  if (pageToken) params.set('pageToken',pageToken)
+  const controller = new AbortController(), timeout = setTimeout(()=>controller.abort(),12000)
+  try {
+    const response = await fetch('https://velatv.jiegex.workers.dev/youtube/public/search?'+params.toString(),{headers:{Accept:'application/json'},redirect:'error',signal:controller.signal})
+    const body = await response.text()
+    if (Buffer.byteLength(body,'utf8') > 3*1024*1024) throw new Error('公开视频目录响应超过 3 MiB 限制')
+    let data;try{data=JSON.parse(body)}catch{throw new Error('公开视频目录返回格式暂不可用')}
+    return {status:response.status,ok:response.ok,data}
+  } catch(error) {
+    if(error.name==='AbortError')throw new Error('连接公开视频目录超时，请检查网络或使用官方搜索')
+    if(error.message.includes('超过 3 MiB')||error.message.includes('格式暂不可用'))throw error
+    throw new Error('暂时无法连接公开视频目录，请检查网络或使用官方搜索')
+  } finally {clearTimeout(timeout)}
+})
 ipcMain.handle('vela:enter-playback', event => {
   const window = BrowserWindow.fromWebContents(event.sender)
   if (!window || window.isDestroyed()) return null
@@ -392,6 +418,17 @@ ipcMain.handle('vela:restore-window', (event, state) => {
   const bounds = state.bounds
   if ([bounds.x,bounds.y,bounds.width,bounds.height].every(Number.isFinite)) window.setBounds({ x:bounds.x, y:bounds.y, width:Math.max(960,bounds.width), height:Math.max(600,bounds.height) })
   return true
+})
+ipcMain.on('vela:external-proxy-origin', event => { event.returnValue = externalProxyOrigin })
+ipcMain.handle('vela:external-proxy-allowlist',(event,urls)=>{
+  const owner=BrowserWindow.fromWebContents(event.sender)
+  if(!owner||owner.isDestroyed()||!externalProxy)throw new Error('本机外部源代理当前不可用')
+  return externalProxy.setAllowedSourceUrls(urls)
+})
+ipcMain.handle('vela:external-proxy-record-failure',(event,reason)=>{
+  const owner=BrowserWindow.fromWebContents(event.sender)
+  if(!owner||owner.isDestroyed()||!externalProxy)throw new Error('本机外部源代理当前不可用')
+  return externalProxy.recordFailure(reason)
 })
 function openWindow() {
   const window = new BrowserWindow({
@@ -411,7 +448,9 @@ function openWindow() {
   window.on('closed',()=>{stopLanSession(window.id);stopWebDavSessionsForWindow(window.id)})
   window.loadFile(path.join(__dirname,'..','dist','index.html'))
 }
-app.whenReady().then(()=>{
+app.whenReady().then(async()=>{
+  externalProxy = createExternalProxyServer({trustedImageHosts:['https://live.fanmingming.com']})
+  externalProxyOrigin = await externalProxy.listen()
   openWindow()
   app.on('activate',()=>{if(BrowserWindow.getAllWindows().length===0)openWindow()})
 })
@@ -419,5 +458,6 @@ app.on('window-all-closed',()=>{
   for(const id of lanSessions.keys()) stopLanSession(id)
   webDavSessions.clear();webDavStreams.clear()
   if(webDavProxyServer){webDavProxyServer.close();webDavProxyServer=null;webDavProxyPort=null}
+  if(externalProxy){void externalProxy.close();externalProxy=null;externalProxyOrigin=''}
   if(process.platform!=='darwin') app.quit()
 })

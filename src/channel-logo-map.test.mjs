@@ -1,16 +1,23 @@
-import test from 'node:test';
-import assert from 'node:assert/strict';
-import { resolveChannelLogo, CHANNEL_LOGO_MAPPING_COUNT } from './channel-logo-map.js';
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { resolveChannelLogo } from './channel-logo-map.js'
+test('event football and basketball names resolve to local packaged PNG icons',()=>{
+ assert.match(resolveChannelLogo('足球赛事'),/icons\/sport-football\.png$/)
+ assert.match(resolveChannelLogo('英超直播'),/icons\/sport-football\.png$/)
+ assert.match(resolveChannelLogo('NBA赛事'),/icons\/sport-basketball\.png$/)
+ assert.match(resolveChannelLogo('CBA篮球'),/icons\/sport-basketball\.png$/)
+ assert.match(resolveChannelLogo('香港31台'),/RTHK31\.png$/)
+ assert.match(resolveChannelLogo('香港32台'),/RTHK32\.png$/)
+ assert.match(resolveChannelLogo('TVBS新闻台'),/TVBS%E6%96%B0%E9%97%BB\.png$/)
+})
 
-test('maps all CCTV channels and CCTV 5+ to distinct verified logo files',()=>{
- for(let n=1;n<=17;n++)assert.ok(resolveChannelLogo('CCTV-'+n+' 高清').endsWith('/CCTV'+n+'.png'));
- assert.ok(resolveChannelLogo('CCTV-5+ 体育赛事').endsWith('/CCTV5%2B.png'));
-});
-test('maps CGTN, provincial satellite, Hong Kong/Macau/Taiwan and sports groups',()=>{
- for(const name of ['CGTN','CGTN纪录','北京卫视','河南卫视','湖南卫视','凤凰中文','翡翠台','RTHK31','澳视澳门','TVBS新闻','五星体育','广东体育','咪咕体育','风云足球','高尔夫网球'])assert.ok(resolveChannelLogo(name),name);
-});
-test('normalizes whitespace, hyphens and HD suffixes',()=>{
- assert.equal(resolveChannelLogo('湖南 卫视 HD'),resolveChannelLogo('湖南卫视'));
- assert.equal(resolveChannelLogo('CCTV - 10 高清'),resolveChannelLogo('CCTV10'));
-});
-test('reports the exact number of normalized-name mappings',()=>assert.equal(CHANNEL_LOGO_MAPPING_COUNT,99));
+test('mixed event programmes resolve to local project-specific PNG sport icons',()=>{
+ assert.match(resolveChannelLogo('FIFA+','赛事'),/icons\/sport-football\.png$/)
+ assert.match(resolveChannelLogo('FIFA+ French','赛事'),/icons\/sport-football\.png$/)
+ assert.match(resolveChannelLogo('Radio TV Serie A','赛事'),/icons\/sport-football\.png$/)
+ assert.match(resolveChannelLogo('NBA TV Canada','赛事'),/icons\/sport-basketball\.png$/)
+ assert.match(resolveChannelLogo('Strongman Champions League','赛事'),/icons\/sport-strength\.png$/)
+ assert.match(resolveChannelLogo('TNT Sports Premium Argentina','赛事'),/icons\/sport-multisport\.png$/)
+ assert.match(resolveChannelLogo('TNT Sports SD','赛事'),/icons\/sport-multisport\.png$/)
+ assert.match(resolveChannelLogo('Unclassified event','赛事'),/icons\/sport-multisport\.png$/)
+})

@@ -8,7 +8,7 @@ on:
     branches: [main]
 
 concurrency:
-  group: vela-windows-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  group: vela-windows-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}-${{ github.sha }}
   cancel-in-progress: true
 
 jobs:
@@ -73,6 +73,8 @@ jobs:
         run: npx playwright install chromium
       - name: Run shared contract tests
         run: npm test
+      - name: Audit every built-in VOD source and probe five real media samples
+        run: node scripts/vod-live-source-runtime-audit.mjs
       - name: Run Windows CRLF-normalized Git Blob SHA contract tests
         shell: pwsh
         env:
@@ -81,7 +83,8 @@ jobs:
           $paths = @(
             "public/data/daily-catalog.json",
             "public/sources/vod.json",
-            "sources/vod.json"
+            "sources/vod.json",
+            "public/brand/jiege-symbol.svg"
           )
           $baseSha = $env:VELA_BASE_SHA
           if ([string]::IsNullOrWhiteSpace($baseSha)) { throw "Missing immutable PR base SHA" }
@@ -145,6 +148,10 @@ jobs:
         run: npm run build:windows
       - name: Verify dependencies and launch renderer smoke test
         shell: pwsh
+        env:
+          VELA_DIAGNOSTIC_COMMIT_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          VELA_DIAGNOSTIC_RUN_ID: ${{ github.run_id }}
+          VELA_DIAGNOSTIC_RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           $appDir = Join-Path $PWD "release/win-unpacked"
           $exe = Join-Path $appDir "VELA.exe"
@@ -190,6 +197,7 @@ jobs:
             Write-Host "VELA renderer loaded: $($page.title)"
 
             node scripts/windows-brand-smoke.mjs
+            node scripts/windows-source-diagnostics.mjs
           } finally {
             if (!$process.HasExited) {
               Stop-Process -Id $process.Id -Force -ErrorAction SilentlyContinue
@@ -239,9 +247,11 @@ jobs:
           "$hash  $($zip.Name)" | Set-Content -Path (Join-Path $PWD "release/SHA256SUMS.txt") -Encoding ascii
           Get-Content (Join-Path $PWD "release/SHA256SUMS.txt")
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: vela-windows-x64-unpack-and-run
           path: |
             release/*-windows-x64.zip
             release/SHA256SUMS.txt
+            release/windows-runtime-diagnostics/*.json
           if-no-files-found: error
