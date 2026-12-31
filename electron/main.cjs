@@ -432,7 +432,7 @@ ipcMain.handle('vela:external-proxy-record-failure',(event,reason)=>{
 })
 function openWindow() {
   const window = new BrowserWindow({
-    width:1440,height:900,minWidth:960,minHeight:600,show:false,autoHideMenuBar:true,backgroundColor:'#080d16',title:'VELA',icon:path.join(__dirname,'..','build','icon.ico'),
+    width:1440,height:900,minWidth:960,minHeight:600,show:false,autoHideMenuBar:true,backgroundColor:'#0B0E14',title:'VELA',icon:path.join(__dirname,'..','build','icon.ico'),
     webPreferences:{preload:path.join(__dirname,'preload.cjs'),contextIsolation:true,nodeIntegration:false,sandbox:true,webSecurity:true}
   })
   window.once('ready-to-show',()=>window.show())

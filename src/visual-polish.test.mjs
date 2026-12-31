@@ -203,12 +203,40 @@ test('live guide V2 preserves the compact crescent card and independent playback
 });
 
 
-test('home brand signature is rendered exactly once beside the single VELA wordmark',async()=>{
+test('JIEGE attribution is limited to a standalone startup screen when present and Settings → About',async()=>{
  const shell=await read('./main.js')
- assert.equal((shell.match(/class="brand-signature-lockup"/g)||[]).length,1)
- assert.equal((shell.match(/class="home-brand-signature"/g)||[]).length,0)
+ assert.equal((shell.match(/class="brand-signature-lockup"/g)||[]).length,0)
+ assert.equal((shell.match(/class="home-brand-footer"/g)||[]).length,0)
+ assert.equal((shell.match(/class="about-brand-lockup"/g)||[]).length,1)
  assert.equal((shell.match(/class="brand-logo"/g)||[]).length,1)
  assert.ok(shell.includes('A product by JIEGE'))
  assert.ok(shell.includes('./brand/jiege-symbol.svg'))
  assert.ok(shell.includes('https://jiege.net'))
+})
+
+test('PR #124 UI closeout keeps the product sail mark, eight truthful opera entries and single-ring search', async () => {
+  const [shell, cinema, icon, generator, ktv] = await Promise.all([
+    read('./main.js'), read('./styles/obsidian-cinema.css'),
+    read('../public/brand/vela-app-icon.svg'), read('../scripts/generate_windows_icon.py'),
+    read('./ktv-page.js')
+  ])
+  assert.match(shell, /brand\/vela-app-icon\.svg/)
+  assert.doesNotMatch(shell, /brand-signature-lockup/)
+  const home=shell.split('<section class="hero" id="home-view">')[1]?.split('<section class="section home-spacer"')[0]||''
+  assert.doesNotMatch(home,/home-brand-footer|A product by JIEGE|brand\/jiege-symbol\.svg|jiege\.net/)
+  assert.match(shell,/id="more-view"[\s\S]*?关于 VELA[\s\S]*?class="about-brand-lockup"[\s\S]*?brand\/jiege-symbol\.svg[\s\S]*?A product by JIEGE[\s\S]*?jiege\.net/)
+  assert.match(shell, /关于 VELA[\s\S]*?brand\/jiege-symbol\.svg/)
+  for (const genre of ['京剧','豫剧','越剧','黄梅戏','评剧','粤剧']) assert.ok(shell.includes(genre))
+  assert.match(shell, /节目与播放地址还在核对，整理好后再上架/)
+  assert.match(icon, /#0B0E14/)
+  assert.match(icon, /#EAE6DF/)
+  assert.match(icon, /#E89B2D/)
+  assert.match(generator, /vela-sail-\{size\}\.png/)
+  assert.match(generator, /vela-sail\.ico/)
+  assert.match(cinema, /search\.global-search:focus-within\{outline:2px solid/)
+  assert.match(cinema, /search\.global-search input:focus-visible\{outline:none/)
+  assert.match(cinema, /vela-live-card-body\{clip-path:none/)
+  assert.match(shell, /cloud-qr-status/)
+  assert.match(cinema, /cloud-qr-card/)
+  assert.doesNotMatch(ktv, /A product by JIEGE|brand\/jiege-symbol\.svg|jiege\.net/)
 })
