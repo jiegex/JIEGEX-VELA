@@ -68,9 +68,10 @@ test('films merge only with an external ID or complete title/year/region identit
   const base = { title:'测试电影 2024 1080P', year:'2024', region:'中国大陆', group:'电影', episodes:[{name:'播放',url:'https://a.example/a.m3u8'}] }
   assert.equal(matchVodIdentity(base, { ...base, source:'B' }).status, 'verified-match')
   assert.equal(matchVodIdentity({ ...base, region:'' }, { ...base, region:'' }).status, 'probable-match')
-  assert.equal(matchVodIdentity({ ...base, year:'' }, { ...base, year:'' }).status, 'probable-match')
+  assert.equal(matchVodIdentity({ ...base, title:'测试电影', year:'' }, { ...base, title:'测试电影', year:'' }).status, 'probable-match')
   assert.equal(matchVodIdentity({ ...base, title:'ABC' }, { ...base, title:'ABC' }).status, 'probable-match')
   assert.equal(matchVodIdentity({ title:'不同影片', imdb_id:'tt1234567' }, { title:'ABC', imdb_id:'tt1234567' }).status, 'verified-match')
+  assert.equal(matchVodIdentity({ ...base, imdb_id:'tt1111111' }, { ...base, imdb_id:'tt2222222' }).status, 'probable-match')
 })
 
 test('series season, sequel and total episode count are hard constraints even with matching IDs', () => {
