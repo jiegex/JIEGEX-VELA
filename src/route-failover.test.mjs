@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { createRouteFailureGuard, createRouteRetryPlan } from './route-failover.js'
+import { createRouteFailureGuard, createRouteRetryPlan, createLiveRoutePlan } from './route-failover.js'
 
 test('one playback session advances only once after repeated media errors',()=>{
   const guard=createRouteFailureGuard()
@@ -33,4 +33,15 @@ test('CCTV-1 -10054 disconnect advances to the next candidate and increments ret
  const next=createRouteRetryPlan(candidates,plan.attemptedRoutes,plan.nextRoute,plan.retryCount)
  assert.equal(next.nextRoute,candidates[2])
  assert.equal(next.retryCount,2)
+})
+
+
+test('live route candidates preserve upstream order while allowing an explicit active line',()=>{
+ const candidates=['primary','backup-a','backup-b','backup-a']
+ const plan=createLiveRoutePlan(candidates,'backup-a')
+ assert.deepEqual(plan.routes,['primary','backup-a','backup-b'])
+ assert.equal(plan.activeRoute,'backup-a')
+ const afterBlock=createLiveRoutePlan(candidates,'primary',route=>route==='backup-a')
+ assert.deepEqual(afterBlock.routes,['primary','backup-b'])
+ assert.equal(afterBlock.activeRoute,'primary')
 })

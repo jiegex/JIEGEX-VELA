@@ -7,7 +7,8 @@ import { ASPECT_RATIO_MODES, ASPECT_RATIO_ORDER, normalizeAspectRatioMode, apply
 import { attachActivityListeners } from './input-events.js'
 import { RoutePreferenceStore, networkBucket, classifyAdEvidence, classifySourceHealth, routeSafetyPenalty, createRouteRecovery } from './playback-policy.js'
 import { createPlaybackSessionGuard } from './playback-session.js'
-import { createRouteFailureGuard, createRouteRetryPlan } from './route-failover.js'
+import { createRouteFailureGuard, createRouteRetryPlan, createLiveRoutePlan } from './route-failover.js'
+import { DEFAULT_PUBLIC_LIVE_URL, DEFAULT_LIVE_FALLBACK_URL, DEFAULT_SPORTS_URL, buildLiveSourceUrls } from './live-source-config.mjs'
 let vodCatalogModulePromise
 let homeFeaturedItems=[]
 let homeFeaturedLoadPromise=null
@@ -67,8 +68,9 @@ if(externalProxyOrigin){
  document.addEventListener('error',event=>{const img=event.target;if(!(img instanceof HTMLImageElement))return;const entry=performance.getEntriesByName(img.src).at(-1);const status=Number(entry?.responseStatus||0);img.dataset.velaOriginalErrorCode=String(status);img.dataset.velaOriginalError='image_load_error';try{const request=new URL(img.src);if(status===200&&request.origin===externalProxyOrigin&&request.pathname==='/proxy'&&request.searchParams.get('kind')==='image'&&!img.dataset.velaDecodeErrorReported){img.dataset.velaDecodeErrorReported='1';const record=window.velaWindow?.recordExternalProxyFailure;if(typeof record==='function')void record('decode_error').catch(()=>{})}}catch{}},true)
  window.__velaExternalProxyOrigin=externalProxyOrigin
 }
-const LIVE_URL = 'https://velatv.jiegex.workers.dev/live.m3u'
-const SPORTS_URL = 'https://velatv.jiegex.workers.dev/sports.m3u'
+const LIVE_URL = DEFAULT_PUBLIC_LIVE_URL
+const LIVE_FALLBACK_URL = DEFAULT_LIVE_FALLBACK_URL
+const SPORTS_URL = DEFAULT_SPORTS_URL
 const ua=navigator.userAgent||''
 const androidVersion=Number((ua.match(/Android\s+(\d+)/i)||[])[1]||0)
 const lowHardware=(Number(navigator.deviceMemory)||4)<=2||(Number(navigator.hardwareConcurrency)||4)<=2
@@ -591,12 +593,11 @@ function readLiveSourceSettings(){
 }
 function getLiveSourceUrls(){
  const {custom,overrides}=readLiveSourceSettings()
- const live=overrides.live||LIVE_URL,sports=overrides.sports||SPORTS_URL
- return [...new Set([live,sports,...custom.map(x=>x.url)])]
+ return buildLiveSourceUrls({liveOverride:overrides.live,sportsOverride:overrides.sports,customSources:custom})
 }
 function openSourceManager(){
  const {custom,overrides}=readLiveSourceSettings()
- const list=['出厂直播总源：'+(overrides.live||LIVE_URL),'出厂体育赛事源：'+(overrides.sports||SPORTS_URL),
+ const list=['出厂直播主源（IPv4）：'+(overrides.live||LIVE_URL),'出厂直播补充源：'+LIVE_FALLBACK_URL,'出厂体育赛事源：'+(overrides.sports||SPORTS_URL),
   ...custom.map(x=>(x.kind==='sports'?'自定义体育':'自定义直播')+'：'+(x.name||x.url)+' · '+x.url)]
  const action=prompt('VELA 源管理\n'+list.join('\n')+'\n\n1 添加直播 M3U\n2 添加体育 M3U\n3 覆盖直播总源\n4 覆盖体育赛事源\n5 恢复两个出厂地址\n6 打开影视源管理\n输入操作编号：')
  if(action==='1'||action==='2'){
@@ -1065,17 +1066,18 @@ async function play(url,name,routes=[url],mode='live',meta={}){
  const manuallyPinned=routePreferenceStore.isManuallyPinned(name,{bucket:currentNetworkBucket})
  const playbackAutoFailover=mode==='vod'?(meta.manualRouteSelection!==true&&!manuallyPinned):(autoRoute&&!manuallyPinned)
  activePlaybackAutoFailover=playbackAutoFailover
- currentRoutes=routePreferenceStore.orderRoutes(name,routes.length?routes:[url],{bucket:currentNetworkBucket,manualRouteId:forcePrimaryRoute?primaryRouteId:(playbackAutoFailover?null:url)})
- if(playbackAutoFailover&&!meta.forceRoute)currentRoutes.sort((a,b)=>routeSafetyPenalty(safetyFor(name,a))-routeSafetyPenalty(safetyFor(name,b))||(routeLatencies.get(a)??Number.MAX_SAFE_INTEGER)-(routeLatencies.get(b)??Number.MAX_SAFE_INTEGER))
+ currentRoutes=mode==='live'?createLiveRoutePlan(routes.length?routes:[url],url,route=>routePreferenceStore.isBlocked(name,route)).routes:routePreferenceStore.orderRoutes(name,routes.length?routes:[url],{bucket:currentNetworkBucket,manualRouteId:forcePrimaryRoute?primaryRouteId:(playbackAutoFailover?null:url)})
+ if(mode!=='live'&&playbackAutoFailover&&!meta.forceRoute)currentRoutes.sort((a,b)=>routeSafetyPenalty(safetyFor(name,a))-routeSafetyPenalty(safetyFor(name,b))||(routeLatencies.get(a)??Number.MAX_SAFE_INTEGER)-(routeLatencies.get(b)??Number.MAX_SAFE_INTEGER))
  if(!currentRoutes.length){if(mode==='live'&&currentPage==='电视直播'){playbackMarkerState=null;render()}$('#player-message').textContent='该频道的线路均已被本机精准屏蔽；可在线路菜单撤销屏蔽。';return}
  const rememberedRoute=routePreferenceStore.preferredRoute(name,{bucket:currentNetworkBucket})
- if(playbackAutoFailover&&!forcePrimaryRoute&&!meta.forceRoute&&rememberedRoute&&currentRoutes.includes(rememberedRoute))url=rememberedRoute
+ if(mode==='live'&&manuallyPinned&&rememberedRoute&&currentRoutes.includes(rememberedRoute))url=rememberedRoute
+ if(mode!=='live'&&playbackAutoFailover&&!forcePrimaryRoute&&!meta.forceRoute&&rememberedRoute&&currentRoutes.includes(rememberedRoute))url=rememberedRoute
  if(forcePrimaryRoute)url=primaryRouteId
  if(!currentRoutes.includes(url))url=currentRoutes[0]
  // Keep the original route order so the selector shows the real line number; attemptedRoutes prevents retry loops.
  currentRouteIndex=Math.max(0,currentRoutes.indexOf(url));window.__velaPlaybackDebug={url,currentRouteIndex,routes:[...currentRoutes]};routeRecovery.activate(url);if(!playbackAutoFailover)routeRecovery.selectManually(url);renderRouteBar()
  // After a backup has played steadily, probe the original primary twice before trying a position-preserving recovery.
- if(primaryRouteId&&currentRoutes.includes(primaryRouteId)&&currentRoutes.length>1&&url!==primaryRouteId&&playbackAutoFailover&&routeSafetyPenalty(safetyFor(name,primaryRouteId))===0)primaryRouteRecheckTimer=setInterval(async()=>{
+ if(mode!=='live'&&primaryRouteId&&currentRoutes.includes(primaryRouteId)&&currentRoutes.length>1&&url!==primaryRouteId&&playbackAutoFailover&&routeSafetyPenalty(safetyFor(name,primaryRouteId))===0)primaryRouteRecheckTimer=setInterval(async()=>{
   if(!playbackSession.isCurrent(sessionToken)||!playbackAutoFailover||!routeRecovery.canProbePrimary())return
   const latency=await probeRoute(primaryRouteId)
   if(!playbackSession.isCurrent(sessionToken))return
@@ -1085,7 +1087,7 @@ async function play(url,name,routes=[url],mode='live',meta={}){
   renderRouteBar()
  },30000)
  const routesForProbe=[...currentRoutes]
- if(playbackAutoFailover&&!meta.forceRoute&&routesForProbe.length>1){
+ if(mode!=='live'&&playbackAutoFailover&&!meta.forceRoute&&routesForProbe.length>1){
   Promise.all(routesForProbe.map(async route=>{if(!routeLatencies.has(route)){const ms=await probeRoute(route);if(ms!==null)routeLatencies.set(route,ms)}})).then(()=>{
    if(!playbackSession.isCurrent(sessionToken))return
    routesForProbe.sort((a,b)=>routeSafetyPenalty(safetyFor(name,a))-routeSafetyPenalty(safetyFor(name,b))||(routeLatencies.get(a)??99999)-(routeLatencies.get(b)??99999))
