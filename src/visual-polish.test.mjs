@@ -203,10 +203,10 @@ test('live guide V2 preserves the compact crescent card and independent playback
 });
 
 
-test('JIEGE attribution is limited to the home footer and Settings → About',async()=>{
+test('JIEGE attribution is limited to a standalone startup screen when present and Settings → About',async()=>{
  const shell=await read('./main.js')
  assert.equal((shell.match(/class="brand-signature-lockup"/g)||[]).length,0)
- assert.equal((shell.match(/class="home-brand-footer"/g)||[]).length,1)
+ assert.equal((shell.match(/class="home-brand-footer"/g)||[]).length,0)
  assert.equal((shell.match(/class="about-brand-lockup"/g)||[]).length,1)
  assert.equal((shell.match(/class="brand-logo"/g)||[]).length,1)
  assert.ok(shell.includes('A product by JIEGE'))
@@ -222,7 +222,9 @@ test('PR #124 UI closeout keeps the product sail mark, eight truthful opera entr
   ])
   assert.match(shell, /brand\/vela-app-icon\.svg/)
   assert.doesNotMatch(shell, /brand-signature-lockup/)
-  assert.match(shell, /home-brand-footer[\s\S]*?brand\/jiege-symbol\.svg/)
+  const home=shell.split('<section class="hero" id="home-view">')[1]?.split('<section class="section home-spacer"')[0]||''
+  assert.doesNotMatch(home,/home-brand-footer|A product by JIEGE|brand\/jiege-symbol\.svg|jiege\.net/)
+  assert.match(shell,/id="more-view"[\s\S]*?关于 VELA[\s\S]*?class="about-brand-lockup"[\s\S]*?brand\/jiege-symbol\.svg[\s\S]*?A product by JIEGE[\s\S]*?jiege\.net/)
   assert.match(shell, /关于 VELA[\s\S]*?brand\/jiege-symbol\.svg/)
   for (const genre of ['京剧','豫剧','越剧','黄梅戏','评剧','粤剧']) assert.ok(shell.includes(genre))
   assert.match(shell, /节目与播放地址还在核对，整理好后再上架/)
@@ -236,5 +238,5 @@ test('PR #124 UI closeout keeps the product sail mark, eight truthful opera entr
   assert.match(cinema, /vela-live-card-body\{clip-path:none/)
   assert.match(shell, /cloud-qr-status/)
   assert.match(cinema, /cloud-qr-card/)
-  assert.doesNotMatch(ktv, /A product by JIEGE/)
+  assert.doesNotMatch(ktv, /A product by JIEGE|brand\/jiege-symbol\.svg|jiege\.net/)
 })

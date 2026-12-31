@@ -51,7 +51,9 @@ test('opera stage uses plain-language actions and follows Settings → My Resour
 test('JIEGE attribution is canonical and the legacy creator lockup never returns',async()=>{
  const main=await readFile(new URL('../src/main.js',import.meta.url),'utf8')
  const ktv=await readFile(new URL('../src/ktv-page.js',import.meta.url),'utf8')
- assert.doesNotMatch(ktv,/A product by JIEGE/)
- assert.match(main,/home-brand-footer[\s\S]*?brand\/jiege-symbol\.svg/)
+ assert.doesNotMatch(ktv,/A product by JIEGE|brand\/jiege-symbol\.svg|jiege\.net/)
+ const home=main.split('<section class="hero" id="home-view">')[1]?.split('<section class="section home-spacer"')[0]||''
+ assert.doesNotMatch(home,/home-brand-footer|A product by JIEGE|brand\/jiege-symbol\.svg|jiege\.net/)
+ assert.match(main,/id="more-view"[\s\S]*?关于 VELA[\s\S]*?class="about-brand-lockup"[\s\S]*?brand\/jiege-symbol\.svg[\s\S]*?A product by JIEGE[\s\S]*?jiege\.net/)
  assert.doesNotMatch(main+'\n'+ktv,/Crafted by JIEGEX/)
 })
