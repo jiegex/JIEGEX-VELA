@@ -8,6 +8,8 @@ on:
       - 'src/worker-routes.test.mjs'
       - 'src/vod-catalog.js'
       - 'src/vod-catalog.test.mjs'
+      - 'src/vod-source-policy.mjs'
+      - 'scripts/diagnose-live-m3u-headers.mjs'
       - 'electron/main.cjs'
       - 'wrangler*.jsonc'
       - 'package.json'
@@ -32,4 +34,7 @@ jobs:
       - name: Install pinned Chromium for real viewport contract tests
         run: npx playwright install --with-deps chromium
       - run: npm test
+      - name: Probe public live M3U headers (non-blocking)
+        continue-on-error: true
+        run: node scripts/diagnose-live-m3u-headers.mjs
       - run: npm run build
