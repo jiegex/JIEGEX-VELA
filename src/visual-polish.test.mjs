@@ -203,10 +203,11 @@ test('live guide V2 preserves the compact crescent card and independent playback
 });
 
 
-test('home brand signature is rendered exactly once beside the single VELA wordmark',async()=>{
+test('JIEGE attribution is limited to the home footer and Settings → About',async()=>{
  const shell=await read('./main.js')
- assert.equal((shell.match(/class="brand-signature-lockup"/g)||[]).length,1)
- assert.equal((shell.match(/class="home-brand-signature"/g)||[]).length,0)
+ assert.equal((shell.match(/class="brand-signature-lockup"/g)||[]).length,0)
+ assert.equal((shell.match(/class="home-brand-footer"/g)||[]).length,1)
+ assert.equal((shell.match(/class="about-brand-lockup"/g)||[]).length,1)
  assert.equal((shell.match(/class="brand-logo"/g)||[]).length,1)
  assert.ok(shell.includes('A product by JIEGE'))
  assert.ok(shell.includes('./brand/jiege-symbol.svg'))
