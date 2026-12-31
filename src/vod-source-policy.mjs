@@ -69,7 +69,7 @@ export function isStrictExtM3u(text) {
   if (typeof text !== 'string') return false
   const normalized = text.replace(/^\uFEFF/, '')
   const first = normalized.split(/\r\n|\n|\r/).map(line => line.trim()).find(Boolean)
-  return first === '#EXTM3U'
+  return /^#EXTM3U(?:\s|$)/.test(first || '')
 }
 
 export function diagnoseM3uSources(samples = [], logger = console) {

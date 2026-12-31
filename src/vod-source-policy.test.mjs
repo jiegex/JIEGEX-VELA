@@ -26,6 +26,7 @@ test('A/B source pools are ordered and separated without changing evidence grade
 
 test('strict M3U header accepts BOM and whitespace but rejects preambles and impostors', () => {
   assert.equal(isStrictExtM3u('\uFEFF  \r\n  #EXTM3U  \r\n#EXTINF:-1,频道'), true)
+  assert.equal(isStrictExtM3u('#EXTM3U x-tvg-url="https://guide.example/epg.xml"\n#EXTINF:-1,频道'), true)
   for (const invalid of [
     '<html><body>#EXTM3U</body></html>',
     '{"header":"#EXTM3U"}',
