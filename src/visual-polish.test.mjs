@@ -123,7 +123,7 @@ test('sports and event channels are selected from the TV live category groups', 
   const shell = await read('./main.js')
   assert.match(shell, /channels\.filter\(c=>c\.group===selectedGroup/)
   assert.match(shell, /\['体育频道','体育频道'\],\['赛事','赛事直播'\]/)
-  assert.match(shell, /return \[\.\.\.new Set\(\[live,sports,\.\.\.custom\.map\(x=>x\.url\)\]\)\]/)
+  assert.match(shell, /return buildLiveSourceUrls\(\{liveOverride:overrides\.live,sportsOverride:overrides\.sports,customSources:custom\}\)/)
   assert.doesNotMatch(shell, /sportsCategory|currentPage==='体育赛事'|sportsPage|sportsOnly/)
 })
 
