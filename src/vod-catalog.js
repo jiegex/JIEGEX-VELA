@@ -214,7 +214,8 @@ async function fetchJson(url) {
   return payload
 }
 async function fetchM3u(source) {
-  const sourceId=String(source.id||source.name||'m3u-source')
+  const rawSourceId=String(source.id||'')
+  const sourceId=/^m3u-https?:/i.test(rawSourceId)?'imported-m3u':String(source.name||rawSourceId||'m3u-source').replace(/https?:\/\/\S+/gi,'source').slice(0,64)
   if (source.contentId||source.id?.startsWith('m3u-')) {
     const text=await readText(source.contentId||source.id)
     diagnoseM3uSources([{sourceId,text}])
@@ -576,7 +577,7 @@ async function parseAndSaveImport({url='',content='',filename='',name='',forcedT
   }
   let board=forcedBoard==='auto'?classifyBoard(label,'',hint):forcedBoard
   if(type==='m3u'){
-    diagnoseM3uSources([{sourceId:label||filename||'imported-m3u',text:body}])
+    diagnoseM3uSources([{sourceId:'imported-m3u',text:body}])
     if(!isStrictExtM3u(body))throw new Error('不是有效 M3U 播放列表')
     const rows=parseM3u(body,label||'M3U')
     if(!rows.length)throw new Error('M3U 中没有可解析的 HTTP(S) 播放地址')
