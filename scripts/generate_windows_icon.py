@@ -35,8 +35,8 @@ def brand_image(size: int) -> Image.Image:
     draw.polygon(pts([(535, 300), (535, 650), (820, 650)]), fill=SILVER + (255,))
     draw.polygon(pts([(515, 160), (700, 205), (515, 248)]), fill=AMBER + (255,))
     draw.polygon(pts([(125, 700), (875, 700), (760, 805), (245, 805)]), fill=WARM_WHITE + (255,))
-    draw.rounded_rectangle((220 * scale, 850 * scale, 780 * scale, 890 * scale),
-                           radius=max(1, round(16 * scale)), fill=AMBER + (255,))
+    # Keep the amber accent optically present even in the 16px and 48px layers.
+    draw.rectangle((300 * scale, 840 * scale, 700 * scale, 940 * scale), fill=AMBER + (255,))
     return image.resize((size, size), Image.Resampling.LANCZOS)
 
 def png_payload(size: int) -> bytes:
