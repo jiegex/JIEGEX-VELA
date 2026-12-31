@@ -597,7 +597,7 @@ function getLiveSourceUrls(){
 }
 function openSourceManager(){
  const {custom,overrides}=readLiveSourceSettings()
- const list=['出厂直播主源（IPv4）：'+(overrides.live||LIVE_URL),'出厂直播补充源：'+LIVE_FALLBACK_URL,'出厂体育赛事源：'+(overrides.sports||SPORTS_URL),
+ const list=['出厂直播主源：'+(overrides.live||LIVE_URL),...(overrides.live&&overrides.live!==LIVE_FALLBACK_URL?['出厂直播补充源：'+LIVE_FALLBACK_URL]:[]),'出厂体育赛事源：'+(overrides.sports||SPORTS_URL),
   ...custom.map(x=>(x.kind==='sports'?'自定义体育':'自定义直播')+'：'+(x.name||x.url)+' · '+x.url)]
  const action=prompt('VELA 源管理\n'+list.join('\n')+'\n\n1 添加直播 M3U\n2 添加体育 M3U\n3 覆盖直播总源\n4 覆盖体育赛事源\n5 恢复两个出厂地址\n6 打开影视源管理\n输入操作编号：')
  if(action==='1'||action==='2'){
