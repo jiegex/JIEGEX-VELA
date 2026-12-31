@@ -1267,7 +1267,7 @@ html,body{background:#0B0E14!important}
 #app .shell>.topbar .search.global-search input:focus-visible{outline:none!important;outline-offset:0!important;box-shadow:none!important;transform:none!important;background:transparent!important}
 #app .shell>.topbar .search.global-search:focus-within input{outline:none!important;box-shadow:none!important;transform:none!important}
 #app #home-view{padding-bottom:170px!important}
-#app #home-view .home-brand-footer{position:absolute!important;z-index:8!important;left:64px!important;bottom:112px!important;display:flex!important;align-items:center!important;gap:9px!important;color:rgba(234,230,223,.66)!important;font-size:11px!important;letter-spacing:.04em!important}
+#app #home-view .home-brand-footer{position:absolute!important;z-index:8!important;left:64px!important;bottom:132px!important;display:flex!important;align-items:center!important;gap:9px!important;color:rgba(234,230,223,.66)!important;font-size:11px!important;letter-spacing:.04em!important}
 #app #home-view .home-brand-footer img{width:22px!important;height:22px!important;object-fit:contain!important;opacity:.82}
 #app #home-view .home-brand-footer a{color:inherit!important;text-decoration:none!important}
 #app #more-view .about-brand-lockup{display:flex;align-items:center;gap:12px;width:max-content;max-width:100%;padding:14px 18px;border:1px solid rgba(234,230,223,.12);border-radius:14px;background:rgba(255,255,255,.025)}
