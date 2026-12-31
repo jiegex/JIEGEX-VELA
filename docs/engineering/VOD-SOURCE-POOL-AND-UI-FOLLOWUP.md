@@ -118,7 +118,7 @@
 - 只有 verified-match 候选可加入同集备用线路；稳定播放期间不得因测速排名变化重新调用 play()。
 
 ### 6.4 M3U 与 TVBox 纯数据导入
-- M3U 去除 UTF-8 BOM 与前导空白后，首个有效正文行必须**严格等于** #EXTM3U；HTML、JSON、登录页、错误页、注释前缀和伪造相似头均拒绝。
+- M3U 去除 UTF-8 BOM 与前导空白后，首个有效正文行必须以标准标记 #EXTM3U 开始；标记后只允许行结束或空白分隔的标准属性，拒绝 #EXTM3U-extra、HTML、JSON、登录页、错误页及前置注释。
 - 每个来源轮询输出 sourceId 与 startsWithExtM3u 布尔诊断，不输出原始 URL、查询参数或凭据。
 - TVBox 只拆解 type=0 XML、type=1 JSON 与直播源；按域名去重，优先保留同域名的标准 JSON 入口。XML 站点只保留为待服务端标准化的纯数据候选，不在客户端假装成 JSON 直接解析。
 - .jar、Spider、type=3、远程 JS、脚本扩展、Cookie / Authorization 等凭据依赖一律跳过；客户端不读取或执行远程 JS / JAR。
