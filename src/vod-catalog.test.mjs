@@ -76,9 +76,9 @@ test('source grading requires a real first frame for A and byte-readable evidenc
 
 test('cross-source duplicate titles merge routes while preserving year and episode identity',()=>{
   const merged=mergeDuplicateVodItems([
-    {title:'测试电影（2024） 1080P',year:'2024',group:'电影',source:'来源 A',grade:'B',episodes:[{name:'主线 · 第1集',url:'https://a.example/ep1.m3u8'}]},
-    {title:'测试电影 2024 HD',year:'2024',group:'电影',source:'来源 B',grade:'B',episodes:[{name:'主线 · 第1集',url:'https://b.example/ep1.m3u8'}]},
-    {title:'测试电影 2023',year:'2023',group:'电影',source:'来源 C',grade:'B',episodes:[{name:'主线 · 第1集',url:'https://c.example/ep1.m3u8'}]}
+    {title:'测试电影（2024） 1080P',year:'2024',region:'中国大陆',imdb_id:'tt1234567',group:'电影',source:'来源 A',grade:'B',episodes:[{name:'主线 · 第1集',url:'https://a.example/ep1.m3u8'}]},
+    {title:'测试电影 2024 HD',year:'2024',region:'中国大陆',imdb_id:'tt1234567',group:'电影',source:'来源 B',grade:'B',episodes:[{name:'主线 · 第1集',url:'https://b.example/ep1.m3u8'}]},
+    {title:'测试电影 2023',year:'2023',region:'中国大陆',imdb_id:'tt7654321',group:'电影',source:'来源 C',grade:'B',episodes:[{name:'主线 · 第1集',url:'https://c.example/ep1.m3u8'}]}
   ])
   assert.equal(merged.length,2)
   const joined=merged.find(item=>item.year==='2024')
@@ -89,22 +89,16 @@ test('cross-source duplicate titles merge routes while preserving year and episo
   assert.equal(joined.verificationLabel,undefined)
 })
 
-test('same-title VOD items merge across sources even when year and category metadata are missing or inconsistent',()=>{
+test('missing year or region leaves same-title cross-source records as probable candidates, not merged routes',()=>{
   const merged=mergeDuplicateVodItems([
     {title:'无年份同名影片',group:'电影',source:'来源 A',episodes:[{name:'第1集',url:'https://a.example/no-year-1.m3u8'}]},
     {title:'无年份同名影片',group:'动作',source:'来源 B',episodes:[{name:'第1集',url:'https://b.example/no-year-1.m3u8'}]},
-    {title:'有年份影片 2024',group:'电影',source:'来源 C',episodes:[{name:'第1集',url:'https://c.example/2024-1.m3u8'}]},
+    {title:'有年份影片 2024',group:'电影',year:'2024',source:'来源 C',episodes:[{name:'第1集',url:'https://c.example/2024-1.m3u8'}]},
     {title:'有年份影片',year:'2024',group:'动作',source:'来源 D',episodes:[{name:'第1集',url:'https://d.example/2024-1.m3u8'}]}
   ])
-  assert.equal(merged.length,2)
-  const unknownYear=merged.find(item=>item.title==='无年份同名影片')
-  const knownYear=merged.find(item=>item.year==='2024')
-  assert.equal(unknownYear.sourceCount,2)
-  assert.equal(unknownYear.episodes.length,1)
-  assert.equal(unknownYear.episodes[0].fallbackUrls.length,2)
-  assert.equal(knownYear.sourceCount,2)
-  assert.equal(knownYear.episodes.length,1)
-  assert.equal(knownYear.episodes[0].fallbackUrls.length,2)
+  assert.equal(merged.length,4)
+  assert.ok(merged.some(item=>item.matchStatus==='probable-match'))
+  assert.ok(merged.every(item=>item.episodes.every(ep=>ep.fallbackUrls.length===1)))
 })
 
 test('built-in source catalogue only admits real first-frame-verified cookie-free APIs', async()=>{
@@ -237,4 +231,20 @@ test('CMS poster normalization includes vod_pic_slide and protocol-relative URLs
     assert.equal(result.originalSrc,result.url)
   }
   assert.equal(resolveCmsPoster({vod_pic_slide:'//images.example/slide.jpg'}).url,'https://images.example/slide.jpg')
+})
+
+
+test('series merge requires season, sequel and total episode equality while preserving all version labels',()=>{
+  const base={title:'测试剧 第2季 4K',year:'2025',region:'中国大陆',group:'电视剧',imdb_id:'tt7654321',season:2,sequelNumber:1,totalEpisodes:24,source:'来源 A',episodes:[{name:'第1集',url:'https://a.example/s2e1.m3u8'}]}
+  const same={...base,title:'测试剧 第2季 TS',source:'来源 B',versions:['TS'],episodes:[{name:'第1集',url:'https://b.example/s2e1.m3u8'}]}
+  const merged=mergeDuplicateVodItems([base,same])
+  assert.equal(merged.length,1)
+  assert.deepEqual(merged[0].versions,['4K','TS'])
+  assert.equal(merged[0].episodes[0].fallbackUrls.length,2)
+  const missing=mergeDuplicateVodItems([base,{...same,totalEpisodes:undefined,source:'来源 C'}])
+  assert.equal(missing.length,2)
+  assert.ok(missing.some(item=>item.matchStatus==='probable-match'))
+  const mismatch=mergeDuplicateVodItems([base,{...same,totalEpisodes:23,source:'来源 D'}])
+  assert.equal(mismatch.length,2)
+  assert.ok(mismatch.some(item=>item.matchStatus==='probable-match'))
 })

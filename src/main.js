@@ -1,3 +1,4 @@
+import { isStrictExtM3u, diagnoseM3uSources } from './vod-source-policy.mjs'
 import './style.css'
 import { compareLiveChannels, sortLiveChannels, cleanLiveDisplayName, classifyLiveM3uDiscard } from './live-channel-order.mjs'
 import './styles/design-system.css'
@@ -268,6 +269,7 @@ function showBrand(){
 }
 const playbackSession = createPlaybackSessionGuard()
 function parseM3U(raw,sourceUrl='',countDiagnostics=true){
+ if(!isStrictExtM3u(raw))return []
  const lines=raw.replace(/^\uFEFF/,'').split(/\r?\n/), merged=new Map()
  const dropped={updated_group:0,private_path:0,dynamic_php:0,dynamic_redirect:0,empty_url:0}
  for(let i=0;i<lines.length;i++){
@@ -909,8 +911,9 @@ function mirrorCctvFiveIntoCctvGroup(rows){
  const mirrors=originals.filter(channel=>!existing.has(channel.name)).map(channel=>({...channel,group:'央视频道',routes:[...channel.routes]}))
  return rows.concat(mirrors)
 }
-function isValidM3u(text){
- return typeof text==='string' && text.trimStart().startsWith('#EXTM3U') && parseM3U(text,'',false).length>0
+function isValidM3u(text,sourceId='live-source'){
+ const header=diagnoseM3uSources([{sourceId,text}])[0]?.startsWithExtM3u===true
+ return header&&parseM3U(text,'',false).length>0
 }
 const LIVE_SOURCE_CACHE_MAX_AGE_MS=6*60*60*1000
 function formatCacheAge(ageMs){
@@ -965,15 +968,15 @@ async function loadLive(force=false){
  try{if(!vodCatalogModulePromise)vodCatalogModulePromise=import('./vod-catalog.js');await syncExternalProxyAllowlist(await vodCatalogModulePromise)}catch(error){console.warn('[VELA] live proxy allowlist sync deferred',error)}
  const localVersion=await getLocalDistributionRevision()
  const cached=await Promise.all(urls.map(url=>readSourceCacheEntry(url,{maxAgeMs:LIVE_SOURCE_CACHE_MAX_AGE_MS})))
- const cachedFeeds=await filterConsistentCloudflareFeeds(cached.map((entry,index)=>entry&&isValidM3u(entry.text)?{url:urls[index],text:entry.text,fromCache:true,cacheAgeMs:entry.ageMs,responseMetadata:entry.metadata}:null).filter(Boolean),localVersion)
+ const cachedFeeds=await filterConsistentCloudflareFeeds(cached.map((entry,index)=>entry&&isValidM3u(entry.text,'live-source-'+(index+1))?{url:urls[index],text:entry.text,fromCache:true,cacheAgeMs:entry.ageMs,responseMetadata:entry.metadata}:null).filter(Boolean),localVersion)
  if(cachedFeeds.length){
   channels=mirrorCctvFiveIntoCctvGroup(mergeLiveFeeds(cachedFeeds.map(feed=>parseM3U(feed.text,feed.url,false))))
   $('#live-updated').textContent=formatLiveUpdateLabel(cachedFeeds)
   loadedFeedMode=mode;if(!groups.some(group=>group[0]===selectedGroup))selectedGroup=groups[0][0]
   render();maybeStartDefaultLive()
  }else if(!channels.length)$('#channel-grid').innerHTML='<p>正在读取直播列表…</p>'
- let results=await Promise.all(urls.map(async url=>{
-  try{return {url,...await fetchTextCached(url,{validate:isValidM3u,invalidMessage:'直播源格式无效或没有有效频道',maxStaleMs:LIVE_SOURCE_CACHE_MAX_AGE_MS})}}catch(error){return {url,error}}
+ let results=await Promise.all(urls.map(async (url,index)=>{
+  try{return {url,...await fetchTextCached(url,{validate:text=>isValidM3u(text,'live-source-'+(index+1)),invalidMessage:'直播源格式无效或没有有效频道',maxStaleMs:LIVE_SOURCE_CACHE_MAX_AGE_MS})}}catch(error){return {url,error}}
  }))
  const failedResults=results.filter(result=>result.error)
  const consistentFeeds=await filterConsistentCloudflareFeeds(results.filter(result=>typeof result.text==='string'&&result.text.trim()),localVersion)
