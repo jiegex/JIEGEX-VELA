@@ -113,7 +113,10 @@ def verify_ico(data: bytes) -> None:
         if not opaque:
             raise ValueError(f"ICO layer {size}x{size} has no opaque brand pixels")
         for color, label in ((OBSIDIAN, "obsidian field"), (WARM_WHITE, "warm-white sail"), (AMBER, "amber accent")):
-            if not any(pixel[:3] == color for pixel in opaque):
+            # Tiny PNG layers are resampled from transparent supersampled geometry;
+            # accept a small antialiasing tolerance while requiring a visible opaque swatch.
+            if not any(pixel[3] >= 220 and max(abs(pixel[channel] - color[channel]) for channel in range(3)) <= 18
+                       for pixel in frame.getdata()):
                 raise ValueError(f"ICO layer {size}x{size} is missing the {label}")
 
 def verify_canonical_svg() -> None:
