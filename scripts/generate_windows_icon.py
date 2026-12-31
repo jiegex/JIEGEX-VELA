@@ -17,7 +17,7 @@ OBSIDIAN = (11, 14, 20)
 WARM_WHITE = (234, 230, 223)
 SILVER = (198, 201, 203)
 AMBER = (232, 155, 45)
-PNG_SIGNATURE = b"\\x89PNG\\r\\n\\x1a\\n"
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 ICO_HEADER = struct.Struct("<HHH")
 ICO_ENTRY = struct.Struct("<BBBBHHII")
 
