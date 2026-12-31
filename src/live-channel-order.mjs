@@ -1,7 +1,7 @@
 const GROUP_ORDER=['央视频道','卫视频道','国际频道','体育频道','赛事']
 const SATELLITE_PRIORITY=['北京卫视','东方卫视','湖南卫视','浙江卫视','河南卫视']
 const INTERNATIONAL_PRIORITY=['凤凰资讯','凤凰中文']
-const EVENT_PRIORITY=[/足球|英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯|FIFA\\+|Serie\\s+A/i,/篮球|NBA|CBA/i]
+const EVENT_PRIORITY=[/足球|英超|西甲|意甲|德甲|法甲|欧冠|亚冠|世界杯|欧洲杯|FIFA\+|Serie\s+A/i,/篮球|NBA|CBA/i]
 const stable=(a,b)=>String(a.name||'').localeCompare(String(b.name||''),'zh-CN',{numeric:true,sensitivity:'base'})
 const comparisonName=value=>String(value||'').replace(/[（(][^）)]*[）)]/g,'').replace(/\s*(?:高清|超清|FHD|HD|4K|备用)+$/i,'').trim()
 
