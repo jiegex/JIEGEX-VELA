@@ -1,7 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" role="img" aria-labelledby="title desc">
-<title id="title">VELA Gold Play A</title><desc id="desc">A warm champagne-gold A-shaped play mark on a deep midnight-blue rounded square.</desc>
-<g transform="scale(0.9765625)">
-<rect width="1024" height="1024" rx="230" fill="#0B192C"/>
-<path d="M512 184 C536 184 555 199 567 225 L808 758 C820 785 801 812 771 812 L688 812 C669 812 653 801 645 784 L512 489 L379 784 C371 801 355 812 336 812 L253 812 C223 812 204 785 216 758 L457 225 C469 199 488 184 512 184 Z" fill="#E89B2D"/>
-<path d="M446 548 L650 662 L446 776 Z" fill="#0B192C"/>
-</g></svg>
+<title id="title">VELA sail mark</title><desc id="desc">A restrained geometric sailboat on an obsidian field, with warm ivory sails and a small amber pennant.</desc>
+<rect width="1000" height="1000" rx="210" fill="#0B0E14"/>
+<path d="M500 170V735" fill="none" stroke="#EAE6DF" stroke-width="24" stroke-linecap="round"/>
+<path d="M468 210V650H170Z" fill="#EAE6DF"/>
+<path d="M535 300V650H820Z" fill="#C6C9CB"/>
+<path d="M515 160L700 205L515 248Z" fill="#E89B2D"/>
+<path d="M125 700H875L760 805H245Z" fill="#EAE6DF"/>
+<path d="M220 862H780" fill="none" stroke="#E89B2D" stroke-width="25" stroke-linecap="round"/>
+</svg>

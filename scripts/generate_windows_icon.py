@@ -16,6 +16,7 @@ from PIL import Image, ImageDraw
 ROOT = Path(__file__).resolve().parents[1]
 SVG_PATH = ROOT / "public" / "brand" / "vela-app-icon.svg"
 ICO_PATH = ROOT / "build" / "icon.ico"
+ICO_COPY_PATH = ROOT / "electron" / "assets" / "vela-sail.ico"
 SIZES = (256, 128, 64, 48, 32, 16)
 SUPERSAMPLE = 4
 SVG_SCALE = 0.9765625

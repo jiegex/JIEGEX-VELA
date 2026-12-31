@@ -1255,3 +1255,71 @@ html,body{background:#0B0E14!important}
 .vela-live-channel-row .channel-logo{display:grid;place-items:center;overflow:hidden}
 .vela-live-channel-row .channel-logo img{width:100%;height:100%;padding:3px;object-fit:contain;object-position:center}
 .vela-live-channel-row .channel-logo .logo-fallback{inset:0;display:grid;place-items:center;text-align:center}
+
+
+/* PR #124 UI closeout — single focus ring, compact brand, readable living-room surfaces. */
+#app .shell>.topbar .brand{display:flex!important;align-items:center!important;gap:10px!important;width:auto!important;min-width:0!important;height:34px!important}
+#app .shell>.topbar .brand .brand-logo{width:34px!important;height:34px!important;max-width:34px!important;max-height:34px!important;object-fit:contain!important}
+#app .shell>.topbar .brand-wordmark{font-size:19px!important;line-height:1!important;letter-spacing:.2em!important;font-weight:650!important;color:#eae6df!important}
+#app .shell>.topbar .brand-signature,#app .shell>.topbar .brand-signature-lockup{display:none!important}
+#app .shell>.topbar .search.global-search kbd{display:none!important}
+#app .shell>.topbar .search.global-search:focus-within{outline:2px solid rgba(232,155,45,.9)!important;outline-offset:2px!important;border-color:rgba(232,155,45,.8)!important;border-radius:999px!important;box-shadow:0 0 0 5px rgba(232,155,45,.13)!important}
+#app .shell>.topbar .search.global-search input:focus-visible{outline:none!important;outline-offset:0!important;box-shadow:none!important;transform:none!important;background:transparent!important}
+#app .shell>.topbar .search.global-search:focus-within input{outline:none!important;box-shadow:none!important;transform:none!important}
+#app #home-view{padding-bottom:170px!important}
+#app #home-view .home-brand-footer{position:absolute!important;z-index:8!important;left:64px!important;bottom:112px!important;display:flex!important;align-items:center!important;gap:9px!important;color:rgba(234,230,223,.66)!important;font-size:11px!important;letter-spacing:.04em!important}
+#app #home-view .home-brand-footer img{width:22px!important;height:22px!important;object-fit:contain!important;opacity:.82}
+#app #home-view .home-brand-footer a{color:inherit!important;text-decoration:none!important}
+#app #more-view .about-brand-lockup{display:flex;align-items:center;gap:12px;width:max-content;max-width:100%;padding:14px 18px;border:1px solid rgba(234,230,223,.12);border-radius:14px;background:rgba(255,255,255,.025)}
+#app #more-view .about-brand-lockup img{width:32px;height:32px;object-fit:contain}
+#app #more-view .about-brand-lockup span{display:grid;gap:4px;color:#eae6df;font-size:12px}
+#app #more-view .about-brand-lockup a{color:#d8b77a;text-decoration:none}
+#app #floating-dock [data-home-page="戏曲"] svg{stroke:#eae6df!important;stroke-width:1.7!important;fill:none!important}
+#app #floating-dock [data-home-page="戏曲"] svg path:first-child{fill:rgba(216,183,122,.12)!important}
+#catalog-view .catalog-subnav{gap:9px!important}
+#catalog-view .catalog-subnav button{border:1px solid transparent!important;border-radius:12px!important;background:rgba(255,255,255,.035)!important;padding:10px 16px!important;color:#c8cbd0!important;box-shadow:none!important}
+#catalog-view .catalog-subnav button[aria-pressed=true],#catalog-view .catalog-subnav button:hover{border-color:rgba(232,155,45,.38)!important;background:rgba(232,155,45,.10)!important;color:#f1d6a7!important}
+#catalog-view .catalog-subnav button:focus-visible{outline:2px solid #e89b2d!important;outline-offset:3px!important;box-shadow:none!important}
+#ktv-view .ktv-signature{display:none!important}
+#ktv-view .ktv-status{display:none!important}
+#ktv-view .ktv-shell{color:#eae6df!important;background:linear-gradient(145deg,#141a23,#0b0e14)!important;border-color:rgba(234,230,223,.12)!important}
+#ktv-view .ktv-main,#ktv-view .ktv-main h2,#ktv-view .ktv-main h3,#ktv-view .ktv-main label{color:#eae6df!important}
+#ktv-view .ktv-empty{color:#c9c7c2!important;background:rgba(234,230,223,.035)!important;border-color:rgba(234,230,223,.18)!important}
+#ktv-view .ktv-empty h3{color:#f4f0e8!important}
+#ktv-view .ktv-empty p{color:#c5c2bb!important}
+#ktv-view .ktv-lyrics{color:#c8c5be!important}
+#ktv-view .ktv-lyrics p.active{color:#f0d29a!important}
+#ktv-view input,#ktv-view select{color:#f2eee6!important;background:#10151d!important;border-color:rgba(234,230,223,.18)!important}
+#ktv-view input::placeholder{color:#aaa79f!important}
+#app #cloud-view .cloud-qr-card{display:flex;align-items:center;justify-content:space-between;gap:24px;margin:18px 0 28px;padding:22px 26px;border:1px solid rgba(216,183,122,.24);border-radius:20px;background:linear-gradient(120deg,rgba(30,34,42,.96),rgba(14,18,25,.96))}
+#app #cloud-view .cloud-qr-copy{min-width:0;max-width:620px}
+#app #cloud-view .cloud-qr-kicker{font-size:10px;letter-spacing:.16em;color:#e89b2d}
+#app #cloud-view .cloud-qr-copy h3{margin:8px 0;color:#eae6df;font-size:22px}
+#app #cloud-view .cloud-qr-copy p{margin:0 0 9px;color:#c2c0ba;font-size:13px;line-height:1.7}
+#app #cloud-view .cloud-qr-copy small{color:#d2b987;font-size:11px;line-height:1.6}
+#app #cloud-view .cloud-qr-placeholder{flex:0 0 132px;min-height:132px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:1px dashed rgba(216,183,122,.34);border-radius:14px;color:#cdb98e;background:rgba(5,8,12,.28)}
+#app #cloud-view .cloud-qr-placeholder svg{width:48px;height:48px;opacity:.7}
+#app #cloud-view .cloud-qr-placeholder span{font-size:10px}
+#app #cloud-mount-path{min-width:0!important;width:100%!important;max-width:100%!important;text-overflow:clip!important;white-space:nowrap!important}
+#app #cloud-mount-path::placeholder{font-size:12px!important;letter-spacing:0!important;opacity:1!important;color:#a9adb5!important}
+#app #live-view #live-guide.vela-live-card{border:1px solid rgba(234,230,223,.14)!important;border-radius:20px!important;background:rgba(13,17,24,.88)!important;box-shadow:0 18px 52px rgba(0,0,0,.38)!important;overflow:hidden!important;backdrop-filter:blur(18px) saturate(1.1)!important;-webkit-backdrop-filter:blur(18px) saturate(1.1)!important}
+#app #live-view #live-guide.vela-live-card .vela-live-card-bg{display:none!important}
+#app #live-view #live-guide.vela-live-card .vela-live-card-body{clip-path:none!important;-webkit-clip-path:none!important;overflow:hidden!important;border-radius:20px!important;background:rgba(13,17,24,.78)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row:nth-child(n){margin-right:0!important}
+#app #live-view #live-guide.vela-live-card .vela-live-card-cols::before{background:rgba(234,230,223,.10)!important}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row .channel-copy b{padding-right:8px!important}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row .channel-play{overflow:hidden!important}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row .channel-copy{overflow:hidden!important}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row .channel-copy b{max-width:100%!important}
+#app #opera-view .opera-cards{grid-template-columns:repeat(4,minmax(0,1fr));max-width:1440px}
+#app #opera-view .opera-card{min-height:206px;display:flex;flex-direction:column;justify-content:space-between}
+#app #opera-view .opera-card-select{min-height:150px;align-content:start}
+#app #opera-view .opera-card.is-pending{background:linear-gradient(145deg,rgba(24,29,37,.92),rgba(12,16,23,.96))}
+#app #opera-view .opera-card.is-pending .opera-card-title{color:#eae6df}
+#app #opera-view .opera-card-status{color:#e9c58b}
+#app #opera-view .opera-card-note{color:#c1c0bc}
+#app #opera-view .opera-stage-list{margin-top:auto}
+#app #opera-view .opera-assist{align-items:stretch}
+#app #opera-view .opera-assist button{min-height:66px;align-content:center;justify-content:center}
+@media(max-width:1050px){#app #opera-view .opera-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){#app #opera-view .opera-cards{grid-template-columns:1fr}#app #cloud-view .cloud-qr-card{align-items:flex-start;flex-direction:column}#app #cloud-view .cloud-qr-placeholder{align-self:flex-end;min-height:104px;flex-basis:104px;width:104px}}
