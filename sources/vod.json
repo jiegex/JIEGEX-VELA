@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-31T11:25:36+00:00",
+  "updatedAt": "2027-01-01T11:38:24+00:00",
   "probeEnvironment": {
     "kind": "github-hosted-runner",
     "region": "not-assumed",
@@ -26,7 +26,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": null,
-      "responseMs": 2,
+      "responseMs": 29,
       "contentType": "",
       "candidateSites": 0,
       "testedSites": 0,
@@ -58,7 +58,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": null,
-      "responseMs": 124,
+      "responseMs": 146,
       "contentType": "",
       "candidateSites": 0,
       "testedSites": 0,
@@ -979,7 +979,7 @@
         }
       ],
       "httpStatus": 200,
-      "responseMs": 791,
+      "responseMs": 551,
       "contentType": "application/json",
       "candidateSites": 0,
       "testedSites": 0,
@@ -1228,7 +1228,7 @@
         }
       ],
       "httpStatus": 200,
-      "responseMs": 1158,
+      "responseMs": 2906,
       "contentType": "application/json",
       "candidateSites": 0,
       "testedSites": 0,
@@ -1453,7 +1453,7 @@
         }
       ],
       "httpStatus": 200,
-      "responseMs": 1076,
+      "responseMs": 911,
       "contentType": "application/json",
       "candidateSites": 0,
       "testedSites": 0,
@@ -1485,7 +1485,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": null,
-      "responseMs": 196,
+      "responseMs": 245,
       "contentType": "",
       "candidateSites": 0,
       "testedSites": 0,
@@ -1517,7 +1517,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": 200,
-      "responseMs": 69,
+      "responseMs": 89,
       "contentType": "text/plain; charset=utf-8",
       "candidateSites": 0,
       "testedSites": 0,
@@ -1581,7 +1581,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": 200,
-      "responseMs": 1099,
+      "responseMs": 9016,
       "contentType": "application/json",
       "candidateSites": 0,
       "testedSites": 0,
@@ -1613,7 +1613,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": null,
-      "responseMs": 29,
+      "responseMs": 25,
       "contentType": "",
       "candidateSites": 0,
       "testedSites": 0,
@@ -2630,7 +2630,7 @@
         }
       ],
       "httpStatus": 200,
-      "responseMs": 428,
+      "responseMs": 173,
       "contentType": "application/json",
       "candidateSites": 0,
       "testedSites": 0,
@@ -2662,7 +2662,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": 200,
-      "responseMs": 213,
+      "responseMs": 68,
       "contentType": "application/json",
       "candidateSites": 0,
       "testedSites": 0,
@@ -2694,7 +2694,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": 200,
-      "responseMs": 10,
+      "responseMs": 96,
       "contentType": "text/plain; charset=utf-8",
       "candidateSites": 0,
       "testedSites": 0,
@@ -2726,7 +2726,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": 200,
-      "responseMs": 12,
+      "responseMs": 126,
       "contentType": "text/plain; charset=utf-8",
       "candidateSites": 0,
       "testedSites": 0,
@@ -2758,7 +2758,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": null,
-      "responseMs": 8036,
+      "responseMs": 427,
       "contentType": "",
       "candidateSites": 0,
       "testedSites": 0,
@@ -5175,7 +5175,7 @@
         }
       ],
       "httpStatus": 200,
-      "responseMs": 45,
+      "responseMs": 117,
       "contentType": "text/plain; charset=utf-8",
       "candidateSites": 0,
       "testedSites": 0,
@@ -5207,7 +5207,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": 200,
-      "responseMs": 62,
+      "responseMs": 107,
       "contentType": "text/plain; charset=utf-8",
       "candidateSites": 0,
       "testedSites": 0,
@@ -5265,7 +5265,7 @@
       "status": "online",
       "configStatus": "reachable",
       "samplePlaybackStatus": "not-tested",
-      "mediaSampleStatus": "byte-range-readable",
+      "mediaSampleStatus": "not-tested",
       "firstFrameStatus": "not-tested",
       "disabled_by_default": true,
       "requires_spider_jar": false,
@@ -5984,20 +5984,20 @@
         }
       ],
       "httpStatus": 200,
-      "responseMs": 60,
+      "responseMs": 121,
       "contentType": "text/plain; charset=utf-8",
       "candidateSites": 4,
       "testedSites": 4,
       "verifiedSites": 0,
-      "mediaReadableSites": 1,
+      "mediaReadableSites": 0,
       "categoryReadableSites": 4,
       "detailReadableSites": 4,
       "playbackUrlSites": 4,
-      "unverifiedSites": 3,
+      "unverifiedSites": 4,
       "interfaceUnreachableSites": 0,
       "deadSites": null,
       "untestedSites": 0,
-      "cookieFreeSites": 1,
+      "cookieFreeSites": 0,
       "excludedPluginOrCookieSources": 89,
       "candidatePool": [
         {
@@ -6021,7 +6021,7 @@
           "httpStatus": 200,
           "samplePlaybackChecks": [
             {
-              "url": "https://vip.dytt-cinema.com/20250216/3531_e52ad5c9/index.m3u8",
+              "url": "https://svip.dyttai.com/20270101/19774_40bd33b3/index.m3u8",
               "httpStatus": 403,
               "verified": false,
               "error": "HTTP Error 403: Forbidden",
@@ -6029,7 +6029,7 @@
               "gradeReason": "sample-not-readable-or-blocked"
             },
             {
-              "url": "https://vip.dytt-cinema.com/20250216/3532_afab3e97/index.m3u8",
+              "url": "https://svip.dyttai.com/20270101/19772_074596f2/index.m3u8",
               "httpStatus": 403,
               "verified": false,
               "error": "HTTP Error 403: Forbidden",
@@ -6037,7 +6037,7 @@
               "gradeReason": "sample-not-readable-or-blocked"
             },
             {
-              "url": "https://vip.dytt-cinema.com/20250216/3533_5a9d8bf5/index.m3u8",
+              "url": "https://svip.dyttai.com/20270101/19773_0b61e0b5/index.m3u8",
               "httpStatus": 403,
               "verified": false,
               "error": "HTTP Error 403: Forbidden",
@@ -6046,8 +6046,8 @@
             }
           ],
           "contentType": "text/html;charset=utf-8",
-          "responseMs": 6246,
-          "sampleTitle": "完美世界",
+          "responseMs": 7657,
+          "sampleTitle": "芳名三九",
           "grade": "C",
           "gradeReason": "reachable-but-incomplete-or-media-unverified"
         },
@@ -6059,12 +6059,12 @@
           "quickSearch": true,
           "filterable": true,
           "cookieFree": true,
-          "status": "online",
+          "status": "candidate",
           "configStatus": "reachable",
           "samplePlaybackStatus": "not-tested",
-          "mediaSampleStatus": "byte-range-readable",
+          "mediaSampleStatus": "not-readable",
           "firstFrameStatus": "not-tested",
-          "verificationStatus": "media-sample-readable",
+          "verificationStatus": "media-sample-not-readable",
           "categoryStatus": "readable",
           "categoryCount": 51,
           "detailStatus": "readable",
@@ -6072,31 +6072,19 @@
           "httpStatus": 200,
           "samplePlaybackChecks": [
             {
-              "url": "https://vod1.maowushi.com/20261231/5GYLQvVl/index.m3u8",
-              "httpStatus": 200,
-              "contentType": "application/vnd.apple.mpegurl",
-              "sampleBytes": 119,
-              "verified": true,
-              "responseMs": 2220,
-              "grade": "B",
-              "gradeReason": "media-byte-range-readable"
-            },
-            {
-              "url": "https://vod1.maowushi.com/20261231/Hi7zshZP/index.m3u8",
-              "httpStatus": 200,
-              "contentType": "application/vnd.apple.mpegurl",
-              "sampleBytes": 119,
-              "verified": true,
-              "responseMs": 1886,
-              "grade": "B",
-              "gradeReason": "media-byte-range-readable"
+              "url": "https://vod1.maowushi.com/20270101/IzLtABBk/index.m3u8",
+              "httpStatus": 0,
+              "verified": false,
+              "error": "The read operation timed out",
+              "grade": "C",
+              "gradeReason": "sample-not-readable-or-blocked"
             }
           ],
           "contentType": "text/html;charset=utf-8",
-          "responseMs": 5980,
-          "sampleTitle": "无限商社：河与秀 Never Die",
-          "grade": "B",
-          "gradeReason": "metadata-and-media-byte-range-readable; first-frame-not-tested"
+          "responseMs": 11305,
+          "sampleTitle": "爱情谎言",
+          "grade": "C",
+          "gradeReason": "reachable-but-incomplete-or-media-unverified"
         },
         {
           "name": "🍀｜非凡｜采集",
@@ -6144,7 +6132,7 @@
             }
           ],
           "contentType": "text/html;charset=utf-8",
-          "responseMs": 7247,
+          "responseMs": 7625,
           "sampleTitle": "明日乐园",
           "grade": "C",
           "gradeReason": "reachable-but-incomplete-or-media-unverified"
@@ -6170,7 +6158,7 @@
           "httpStatus": 200,
           "samplePlaybackChecks": [
             {
-              "url": "https://vip.lz-cdn3.com/share/7b5b23f4aadf9513306bcd59afb6e4c9",
+              "url": "https://v.lzcdn27.com/share/e8f7da8e2d75253e4003cbc4c24286ac",
               "httpStatus": 404,
               "verified": false,
               "error": "HTTP Error 404: Not Found",
@@ -6178,7 +6166,7 @@
               "gradeReason": "sample-url-returned-404-or-410"
             },
             {
-              "url": "https://vip.lz-cdn3.com/share/0e4e946668cf2afc4299b462b812caca",
+              "url": "https://v.lzcdn27.com/share/a4589a60ea90b98f8f75780b4c829e9a",
               "httpStatus": 404,
               "verified": false,
               "error": "HTTP Error 404: Not Found",
@@ -6186,7 +6174,7 @@
               "gradeReason": "sample-url-returned-404-or-410"
             },
             {
-              "url": "https://vip.lz-cdn3.com/share/54072f485cdb7897ebbcaf7525139561",
+              "url": "https://v.lzcdn27.com/share/33e25ce2b801662e46a7b801301d5b94",
               "httpStatus": 404,
               "verified": false,
               "error": "HTTP Error 404: Not Found",
@@ -6195,63 +6183,15 @@
             }
           ],
           "contentType": "application/json; charset=utf-8",
-          "responseMs": 4030,
-          "sampleTitle": "完美世界",
+          "responseMs": 4070,
+          "sampleTitle": "芳名三九",
           "grade": "C",
           "gradeReason": "reachable-but-incomplete-or-media-unverified"
         }
       ],
-      "sites": [
-        {
-          "name": "🍀｜360｜采集",
-          "api": "https://360zy.com/api.php/seaxml/vod/",
-          "type": "1",
-          "searchable": true,
-          "quickSearch": true,
-          "filterable": true,
-          "cookieFree": true,
-          "status": "online",
-          "configStatus": "reachable",
-          "samplePlaybackStatus": "not-tested",
-          "mediaSampleStatus": "byte-range-readable",
-          "firstFrameStatus": "not-tested",
-          "verificationStatus": "media-sample-readable",
-          "categoryStatus": "readable",
-          "categoryCount": 51,
-          "detailStatus": "readable",
-          "playbackUrlStatus": "present",
-          "httpStatus": 200,
-          "samplePlaybackChecks": [
-            {
-              "url": "https://vod1.maowushi.com/20261231/5GYLQvVl/index.m3u8",
-              "httpStatus": 200,
-              "contentType": "application/vnd.apple.mpegurl",
-              "sampleBytes": 119,
-              "verified": true,
-              "responseMs": 2220,
-              "grade": "B",
-              "gradeReason": "media-byte-range-readable"
-            },
-            {
-              "url": "https://vod1.maowushi.com/20261231/Hi7zshZP/index.m3u8",
-              "httpStatus": 200,
-              "contentType": "application/vnd.apple.mpegurl",
-              "sampleBytes": 119,
-              "verified": true,
-              "responseMs": 1886,
-              "grade": "B",
-              "gradeReason": "media-byte-range-readable"
-            }
-          ],
-          "contentType": "text/html;charset=utf-8",
-          "responseMs": 5980,
-          "sampleTitle": "无限商社：河与秀 Never Die",
-          "grade": "B",
-          "gradeReason": "metadata-and-media-byte-range-readable; first-frame-not-tested"
-        }
-      ],
-      "grade": "B",
-      "gradeReason": "metadata-and-media-byte-range-readable; first-frame-not-tested"
+      "sites": [],
+      "grade": "C",
+      "gradeReason": "reachable-but-incomplete-or-media-unverified"
     },
     {
       "name": "嗷呜线路配置",
@@ -6266,7 +6206,7 @@
       "excludedSources": [
         {
           "key": "Douban",
-          "name": "🔥┃豆瓣┃主线：http://嗷呜cc/tv",
+          "name": "🔥┃豆瓣┃推荐",
           "api": "csp_DoubanAmns",
           "type": "3",
           "requires_spider_jar": true,
@@ -6970,7 +6910,7 @@
         }
       ],
       "httpStatus": 200,
-      "responseMs": 717,
+      "responseMs": 537,
       "contentType": "application/json",
       "candidateSites": 0,
       "testedSites": 0,
@@ -7371,7 +7311,7 @@
         }
       ],
       "httpStatus": 200,
-      "responseMs": 7017,
+      "responseMs": 1151,
       "contentType": "application/json",
       "candidateSites": 0,
       "testedSites": 0,
@@ -7403,7 +7343,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": 200,
-      "responseMs": 30,
+      "responseMs": 806,
       "contentType": "text/plain; charset=utf-8",
       "candidateSites": 0,
       "testedSites": 0,
@@ -7460,7 +7400,7 @@
         }
       ],
       "httpStatus": 200,
-      "responseMs": 96,
+      "responseMs": 115,
       "contentType": "application/json; charset=utf-8",
       "candidateSites": 0,
       "testedSites": 0,
@@ -7492,7 +7432,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": 200,
-      "responseMs": 1583,
+      "responseMs": 1420,
       "contentType": "text/html",
       "candidateSites": 0,
       "testedSites": 0,
@@ -7524,7 +7464,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": 200,
-      "responseMs": 1505,
+      "responseMs": 606,
       "contentType": "text/html",
       "candidateSites": 0,
       "testedSites": 0,
@@ -7556,7 +7496,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": null,
-      "responseMs": 820,
+      "responseMs": 566,
       "contentType": "",
       "candidateSites": 0,
       "testedSites": 0,
@@ -7588,7 +7528,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": 200,
-      "responseMs": 157,
+      "responseMs": 42,
       "contentType": "application/json",
       "candidateSites": 0,
       "testedSites": 0,
@@ -7620,7 +7560,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": 200,
-      "responseMs": 230,
+      "responseMs": 45,
       "contentType": "text/plain",
       "candidateSites": 0,
       "testedSites": 0,
@@ -7652,7 +7592,7 @@
       "requires_spider_jar": false,
       "excludedSources": [],
       "httpStatus": 200,
-      "responseMs": 336,
+      "responseMs": 320,
       "contentType": "text/plain; charset=UTF-8",
       "candidateSites": 0,
       "testedSites": 0,
@@ -7679,7 +7619,7 @@
       "api": "https://caiji.moduapi.cc/api.php/provide/vod",
       "status": "online",
       "httpStatus": 200,
-      "responseMs": 1149,
+      "responseMs": 223,
       "contentType": "text/html;charset=utf-8",
       "cookieFree": true,
       "protocol": "MacCMS JSON API",
@@ -7692,32 +7632,32 @@
       "firstFrameStatus": "not-tested",
       "samplePlaybackChecks": [
         {
-          "url": "https://play.modujx17.com/20261231/jJIVJdVx/index.m3u8",
+          "url": "https://play.modujx10.com/20240305/r6gxaBKQ/index.m3u8",
           "httpStatus": 206,
           "contentType": "application/vnd.apple.mpegurl",
           "sampleBytes": 118,
           "verified": true,
-          "responseMs": 399,
+          "responseMs": 417,
           "grade": "B",
           "gradeReason": "media-byte-range-readable"
         },
         {
-          "url": "https://play.modujx17.com/20261231/mI0yRVML/index.m3u8",
-          "httpStatus": 206,
+          "url": "https://play.modujx10.com/20240305/kqoSgm5y/index.m3u8",
+          "httpStatus": 200,
           "contentType": "application/vnd.apple.mpegurl",
           "sampleBytes": 118,
           "verified": true,
-          "responseMs": 280,
+          "responseMs": 132,
           "grade": "B",
           "gradeReason": "media-byte-range-readable"
         },
         {
-          "url": "https://play.modujx17.com/20261231/k9M3coi8/index.m3u8",
-          "httpStatus": 206,
+          "url": "https://play.modujx10.com/20240305/26ltxZvA/index.m3u8",
+          "httpStatus": 200,
           "contentType": "application/vnd.apple.mpegurl",
-          "sampleBytes": 118,
+          "sampleBytes": 119,
           "verified": true,
-          "responseMs": 328,
+          "responseMs": 139,
           "grade": "B",
           "gradeReason": "media-byte-range-readable"
         }
@@ -7732,7 +7672,7 @@
       "api": "https://cj.rycjapi.com/api.php/provide/vod",
       "status": "online",
       "httpStatus": 200,
-      "responseMs": 1633,
+      "responseMs": 1918,
       "contentType": "text/html;charset=utf-8",
       "cookieFree": true,
       "protocol": "MacCMS JSON API",
@@ -7741,51 +7681,45 @@
       "detailStatus": "readable",
       "playbackUrlStatus": "present",
       "samplePlaybackStatus": "not-tested",
-      "mediaSampleStatus": "byte-range-readable",
+      "mediaSampleStatus": "not-readable",
       "firstFrameStatus": "not-tested",
       "samplePlaybackChecks": [
         {
-          "url": "https://cdn.ryplay10.com/20241001/22945_228f3287/index.m3u8",
-          "httpStatus": 200,
-          "contentType": "application/vnd.apple.mpegurl",
-          "sampleBytes": 96,
-          "verified": true,
-          "responseMs": 968,
-          "grade": "B",
-          "gradeReason": "media-byte-range-readable"
+          "url": "https://svip.ryiplay18.com/20270101/19672_7c2c1898/index.m3u8",
+          "httpStatus": 404,
+          "verified": false,
+          "error": "HTTP Error 404: Not Found",
+          "grade": "D",
+          "gradeReason": "sample-url-returned-404-or-410"
         },
         {
-          "url": "https://cdn.ryplay10.com/20241001/22948_2816c24f/index.m3u8",
-          "httpStatus": 200,
-          "contentType": "application/vnd.apple.mpegurl",
-          "sampleBytes": 96,
-          "verified": true,
-          "responseMs": 452,
-          "grade": "B",
-          "gradeReason": "media-byte-range-readable"
+          "url": "https://svip.ryiplay18.com/20270101/19671_783ea08a/index.m3u8",
+          "httpStatus": 404,
+          "verified": false,
+          "error": "HTTP Error 404: Not Found",
+          "grade": "D",
+          "gradeReason": "sample-url-returned-404-or-410"
         },
         {
-          "url": "https://cdn.ryplay10.com/20241001/22950_08fd671c/index.m3u8",
-          "httpStatus": 200,
-          "contentType": "application/vnd.apple.mpegurl",
-          "sampleBytes": 96,
-          "verified": true,
-          "responseMs": 497,
-          "grade": "B",
-          "gradeReason": "media-byte-range-readable"
+          "url": "https://svip.ryiplay18.com/20270101/19670_ce546fd0/index.m3u8",
+          "httpStatus": 404,
+          "verified": false,
+          "error": "HTTP Error 404: Not Found",
+          "grade": "D",
+          "gradeReason": "sample-url-returned-404-or-410"
         }
       ],
-      "verificationStatus": "media-sample-readable",
+      "verificationStatus": "media-sample-not-readable",
       "note": "Only sampled media URLs were probed; this does not guarantee every title or device can play.",
-      "grade": "B",
-      "gradeReason": "metadata-and-media-byte-range-readable; first-frame-not-tested"
+      "grade": "C",
+      "gradeReason": "reachable-but-incomplete-or-media-unverified"
     },
     {
       "name": "360zy",
       "api": "https://360zy.com/api.php/provide/vod",
       "status": "online",
       "httpStatus": 200,
-      "responseMs": 1933,
+      "responseMs": 726,
       "contentType": "text/html;charset=utf-8",
       "cookieFree": true,
       "protocol": "MacCMS JSON API",
@@ -7794,41 +7728,29 @@
       "detailStatus": "readable",
       "playbackUrlStatus": "present",
       "samplePlaybackStatus": "not-tested",
-      "mediaSampleStatus": "byte-range-readable",
+      "mediaSampleStatus": "not-readable",
       "firstFrameStatus": "not-tested",
       "samplePlaybackChecks": [
         {
-          "url": "https://vod1.maowushi.com/20261231/5GYLQvVl/index.m3u8",
-          "httpStatus": 200,
-          "contentType": "application/vnd.apple.mpegurl",
-          "sampleBytes": 119,
-          "verified": true,
-          "responseMs": 672,
-          "grade": "B",
-          "gradeReason": "media-byte-range-readable"
-        },
-        {
-          "url": "https://vod1.maowushi.com/20261231/Hi7zshZP/index.m3u8",
-          "httpStatus": 200,
-          "contentType": "application/vnd.apple.mpegurl",
-          "sampleBytes": 119,
-          "verified": true,
-          "responseMs": 1064,
-          "grade": "B",
-          "gradeReason": "media-byte-range-readable"
+          "url": "https://vod1.maowushi.com/20270101/IzLtABBk/index.m3u8",
+          "httpStatus": 0,
+          "verified": false,
+          "error": "The read operation timed out",
+          "grade": "C",
+          "gradeReason": "sample-not-readable-or-blocked"
         }
       ],
-      "verificationStatus": "media-sample-readable",
+      "verificationStatus": "media-sample-not-readable",
       "note": "Only sampled media URLs were probed; this does not guarantee every title or device can play.",
-      "grade": "B",
-      "gradeReason": "metadata-and-media-byte-range-readable; first-frame-not-tested"
+      "grade": "C",
+      "gradeReason": "reachable-but-incomplete-or-media-unverified"
     },
     {
       "name": "CK",
       "api": "https://ckzy.me/api.php/provide/vod",
       "status": "online",
       "httpStatus": 200,
-      "responseMs": 177,
+      "responseMs": 211,
       "contentType": "text/html;charset=utf-8",
       "cookieFree": true,
       "protocol": "MacCMS JSON API",
@@ -7841,12 +7763,12 @@
       "firstFrameStatus": "not-tested",
       "samplePlaybackChecks": [
         {
-          "url": "https://ckzy3.com/20261009/464c0bc922c28e8a/index.m3u8",
+          "url": "https://ckzy3.com/20261024/2f3c67bcf64e560d/index.m3u8",
           "httpStatus": 200,
           "contentType": "application/vnd.apple.mpegurl",
           "sampleBytes": 4096,
           "verified": true,
-          "responseMs": 326,
+          "responseMs": 157,
           "grade": "B",
           "gradeReason": "media-byte-range-readable"
         }
@@ -7861,7 +7783,7 @@
       "api": "https://www.mdzyapi.com/api.php/provide/vod",
       "status": "online",
       "httpStatus": 200,
-      "responseMs": 384,
+      "responseMs": 405,
       "contentType": "text/html;charset=utf-8",
       "cookieFree": true,
       "protocol": "MacCMS JSON API",
@@ -7874,32 +7796,32 @@
       "firstFrameStatus": "not-tested",
       "samplePlaybackChecks": [
         {
-          "url": "https://play.modujx17.com/20261231/jJIVJdVx/index.m3u8",
+          "url": "https://play.modujx10.com/20240305/r6gxaBKQ/index.m3u8",
           "httpStatus": 206,
           "contentType": "application/vnd.apple.mpegurl",
           "sampleBytes": 118,
           "verified": true,
-          "responseMs": 330,
+          "responseMs": 73,
           "grade": "B",
           "gradeReason": "media-byte-range-readable"
         },
         {
-          "url": "https://play.modujx17.com/20261231/mI0yRVML/index.m3u8",
-          "httpStatus": 206,
+          "url": "https://play.modujx10.com/20240305/kqoSgm5y/index.m3u8",
+          "httpStatus": 200,
           "contentType": "application/vnd.apple.mpegurl",
           "sampleBytes": 118,
           "verified": true,
-          "responseMs": 298,
+          "responseMs": 139,
           "grade": "B",
           "gradeReason": "media-byte-range-readable"
         },
         {
-          "url": "https://play.modujx17.com/20261231/k9M3coi8/index.m3u8",
-          "httpStatus": 206,
+          "url": "https://play.modujx10.com/20240305/26ltxZvA/index.m3u8",
+          "httpStatus": 200,
           "contentType": "application/vnd.apple.mpegurl",
-          "sampleBytes": 118,
+          "sampleBytes": 119,
           "verified": true,
-          "responseMs": 224,
+          "responseMs": 155,
           "grade": "B",
           "gradeReason": "media-byte-range-readable"
         }
