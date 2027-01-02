@@ -1396,8 +1396,8 @@ html.vela-user-low-motion #app #home-view .hero-backdrop{background:#0b1119!impo
 html.vela-user-low-motion #app #home-view .hero-backdrop:after{display:none!important}
 
 /* Approved 2027-01-02 living-room layout: compact category channels and the 461x480 live guide. */
-#app #home-view .home-featured{top:164px!important;bottom:auto!important;left:64px!important;right:calc(64px + 220px + 18px)!important;width:auto!important;height:420px!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px!important}
-#app #home-view .home-feature-card{transform:none!important;min-height:0!important}
+#app #home-view .home-featured{top:164px!important;bottom:auto!important;left:64px!important;right:calc(64px + 220px + 18px)!important;width:auto!important;max-width:none!important;height:420px!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px!important}
+#app #home-view .home-feature-card{transform:none!important;flex:1 1 0!important;width:auto!important;max-width:none!important;min-width:0!important;min-height:0!important}
 #app #home-view .home-feature-card:hover,#app #home-view .home-feature-card:focus-visible{transform:none!important}
 #app #home-view .home-live-quick{top:164px!important;bottom:auto!important;right:64px!important;left:auto!important;transform:none!important;width:210px!important;height:420px!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:12px!important;padding:18px!important;border:1px solid rgba(216,183,122,.16)!important;border-radius:16px!important;background:#0B1119!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
 #app #home-view .home-live-quick>b{margin:0 0 8px!important;color:#D8B77A!important;font-size:14px!important}
