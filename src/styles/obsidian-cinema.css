@@ -1391,3 +1391,7 @@ html.vela-user-low-motion #app .home-tool-popover{backdrop-filter:none!important
 html.secondary-page #app .home-control-tools{display:none!important}
 html.secondary-page #app .topbar .search.global-search{display:none!important}
 #app .home-control-tools .home-tool:focus-visible{box-shadow:0 0 0 3px rgba(216,183,122,.10)!important}
+
+html.vela-user-low-motion #app #home-view,
+html.vela-user-low-motion #app #home-view .hero-backdrop{background:#0b1119!important}
+html.vela-user-low-motion #app #home-view .hero-backdrop:after{display:none!important}
