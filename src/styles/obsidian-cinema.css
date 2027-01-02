@@ -1459,3 +1459,6 @@ html.vela-low-effects #app #home-view .home-feature-card,html.vela-low-effects #
 
 /* Keep the five-icon control rail aligned to the topbar safe area. */
 #app .home-control-tools{margin-right:0!important}
+
+/* Lock the approved live guide footprint against legacy min/max sizing. */
+.vela-live-card{min-height:480px!important;max-height:480px!important}

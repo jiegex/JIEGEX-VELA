@@ -11,7 +11,7 @@ test('live guide uses the VELA 461x480 V2 CLEAN crescent card', async () => {
  const [shell,cinema]=await Promise.all([read('./main.js'),read('./styles/obsidian-cinema.css')])
  assert.doesNotMatch(shell,/live-guide-edge/)
  assert.match(shell,/viewBox="0 0 461 480" width="461" height="480" overflow="visible"/)
- assert.match(shell,/M16 0 H364 C384 0 396 12 393 32 C384 148 364 304 334 440/)
+ assert.match(shell,/M16 0 H429 C449 0 461 12 458 32 C449 148 429 324 399 460/)
  assert.match(shell,/<ul class="vela-live-channel-list" id="channel-grid">/)
  assert.match(cinema,/left:40px!important/)
  assert.match(cinema,/top:320px!important/)

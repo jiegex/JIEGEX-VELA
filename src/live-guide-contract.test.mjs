@@ -54,7 +54,7 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.match(style, /route-selection-error \.live-status/);
   assert.doesNotMatch(web, /currentPage==='体育赛事'|sportsPage|sportsOnly|sportsGroups/);
   assert.match(web, /if\(p==='体育赛事'\)p='电视直播'/, 'Legacy sports deep-links must redirect into TV live');
-  assert.ok(cinemaStyle.includes('height:480px!important;') && cinemaStyle.includes('min-height:480px!important;') && cinemaStyle.includes('max-height:480px!important;'), 'The V2 live card must keep its fixed 460px desktop height');
+  assert.ok(cinemaStyle.includes('height:480px!important;') && cinemaStyle.includes('min-height:480px!important;') && cinemaStyle.includes('max-height:480px!important;'), 'The V2 live card must keep its fixed 480px desktop height');
   assert.match(style, /html\.live-page\.live-playback #app > #live-playback-dock/);
   assert.match(web, /let chromeIdleTimer=null/);
   assert.match(web, /live-dock-hidden/);
@@ -215,7 +215,7 @@ test("web live card uses the exact V2 CLEAN DOM and crescent geometry", () => {
   assert.ok(web.includes('class="vela-live-card-edge-glow"'));
   assert.ok(web.includes('stroke="rgba(255, 244, 218, 0.14)" stroke-width="1"'));
   assert.ok(web.includes('stroke-width="1" stroke-opacity="0.88"'));
-  assert.ok(web.includes('stroke-width="1" stroke-linecap="round"'));
+  assert.ok(web.includes('stroke="#D8B77A" stroke-width="1" stroke-opacity="0.88" stroke-linecap="round"'));
   assert.ok(web.includes('id="velaCrescentBloom" cx="88%" cy="20%" r="56%"'));
   assert.ok(web.includes('stop-opacity="0.30"'));
   assert.ok(web.includes('stop-opacity="0.11"'));
