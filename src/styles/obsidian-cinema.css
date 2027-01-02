@@ -1432,9 +1432,13 @@ html.vela-user-low-motion #app #home-view .hero-backdrop:after{display:none!impo
 .vela-live-card-cols::before{left:194px!important}
 .vela-live-cat-col{width:194px!important}
 .vela-live-channel-list{width:267px!important;min-width:267px!important;max-width:267px!important}
-.vela-live-card-edge-glow{display:block!important;stroke:#D8B77A!important;stroke-width:1px!important;filter:none!important;opacity:.88!important}
+.vela-live-card-edge-shadow{display:block!important;stroke:#070B12!important;stroke-width:3px!important;filter:none!important;opacity:.38!important}
+.vela-live-card-edge-glow{display:block!important;stroke:url(#velaCrescentGold)!important;stroke-width:1px!important;filter:none!important;opacity:1!important}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row{padding-right:20px!important}
+#app #live-view #live-guide.vela-live-card .vela-live-active-dot{right:21px!important}
 html.vela-low-effects #app #live-view #live-guide.vela-live-card .vela-live-card-body{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
-html.vela-low-effects #app #live-view #live-guide.vela-live-card .vela-live-card-edge-glow{display:block!important;stroke:#D8B77A!important;stroke-width:1px!important;filter:none!important;opacity:.88!important}
+html.vela-low-effects #app #live-view #live-guide.vela-live-card .vela-live-card-edge-shadow{display:block!important;stroke:#070B12!important;stroke-width:3px!important;filter:none!important;opacity:.38!important}
+html.vela-low-effects #app #live-view #live-guide.vela-live-card .vela-live-card-edge-glow{display:block!important;stroke:url(#velaCrescentGold)!important;stroke-width:1px!important;filter:none!important;opacity:1!important}
 html.vela-low-effects #app #live-view #live-guide.vela-live-card .vela-live-card-glow-fill{display:none!important}
 html.vela-low-effects #app #home-view .home-discovery-grid button .home-category-art{filter:none!important;opacity:.38!important}
 html.vela-low-effects #app #home-view .home-feature-card,html.vela-low-effects #app #home-view .home-discovery-grid button,html.vela-low-effects #app #home-view .home-resume-card{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:none!important;transform:none!important}
