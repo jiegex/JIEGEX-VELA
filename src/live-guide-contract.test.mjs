@@ -251,3 +251,10 @@ test("web live channel list retains P1 marker and single champagne focus ring", 
   assert.ok(cinemaStyle.includes('right:14px;'));
   assert.ok(cinemaStyle.includes('.vela-live-active-dot.is-playing'));
 });
+
+
+test('active live category uses only a short champagne underline', () => {
+  assert.ok(cinemaStyle.includes('width:28px!important;height:2px!important;'));
+  assert.ok(cinemaStyle.includes('background:#D8B77A!important;'));
+  assert.ok(cinemaStyle.includes('.vela-live-cat-item.vela-live-cat-active::after'));
+});

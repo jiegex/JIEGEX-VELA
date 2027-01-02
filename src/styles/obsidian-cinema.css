@@ -1478,3 +1478,9 @@ html.vela-low-effects #app #home-view .home-feature-card,html.vela-low-effects #
 
 /* The legacy topbar selector is more specific; keep the approved normal focus at 2px. */
 #app .shell>.topbar #home-settings:focus,#app .shell>.topbar #home-settings:focus-visible{outline:2px solid rgba(216,183,122,.78)!important;outline-offset:2px!important;box-shadow:none!important}
+
+/* Active live category: a short champagne underline, never a filled pill. */
+#app #live-view #live-guide.vela-live-card .vela-live-cat-item{position:relative!important;height:42px!important;min-height:42px!important;padding:0 10px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:rgba(234,230,223,.78)!important;outline:none!important}
+#app #live-view #live-guide.vela-live-card .vela-live-cat-item.vela-live-cat-active{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#EAE6DF!important}
+#app #live-view #live-guide.vela-live-card .vela-live-cat-item.vela-live-cat-active::after,#app #live-view #live-guide.vela-live-card .vela-live-cat-item:focus-visible::after{content:""!important;position:absolute!important;left:50%!important;bottom:1px!important;width:28px!important;height:2px!important;transform:translateX(-50%)!important;border:0!important;border-radius:2px!important;background:#D8B77A!important;box-shadow:0 0 6px rgba(216,183,122,.22)!important;pointer-events:none!important}
+html.vela-low-effects #app #live-view #live-guide.vela-live-card .vela-live-cat-item.vela-live-cat-active::after,html.vela-low-effects #app #live-view #live-guide.vela-live-card .vela-live-cat-item:focus-visible::after{box-shadow:none!important}
