@@ -815,13 +815,19 @@ async function loadHomeFeaturedShelf(){
   const vodModule=await import('./vod-catalog.js')
   await syncExternalProxyAllowlist(vodModule)
   const {loadHomeFeatured,selectHomeFeatured}=await import('./home-featured.js')
+  const selectLivingRoomFeatured=items=>selectHomeFeatured((items||[]).filter(item=>{
+   const title=String(item?.title||'')
+   const unsuitable=/中国梦·我的梦|年度盛典|提姆[·・ ]?迪伦|Tim Dillon|我是你的妈|脱口秀|stand[ -]?up|几近成年/i.test(title)
+   const playable=Array.isArray(item?.episodes)&&item.episodes.some(episode=>/^https?:\/\//i.test(String(episode?.url||'')))
+   return !unsuitable&&playable&&!!item?.poster
+  }),5)
   const items=await loadHomeFeatured({onUpdate:partial=>{
    if(currentPage!=='首页'||!partial.length)return
-   homeFeaturedItems=selectHomeFeatured(partial,5)
+   homeFeaturedItems=selectLivingRoomFeatured(partial)
    root.innerHTML=homeFeaturedItems.map((item,index)=>'<button type="button" class="home-feature-card" data-home-vod="'+index+'" aria-label="查看影片详情 '+escapeHtml(item.title)+'"><span class="home-feature-art" data-poster-state="pending"><img data-vela-original-src="'+escapeHtml(item.posterOriginalSrc||item.poster)+'" src="'+escapeHtml(item.poster)+'" alt="" loading="eager" decoding="async"></span><span class="home-feature-copy"><small>'+escapeHtml(item.kind)+(item.year?' · '+escapeHtml(item.year):'')+'</small><b>'+escapeHtml(item.title)+'</b><em>查看详情</em></span></button>').join('')
   }})
   if(currentPage!=='首页')return
-  homeFeaturedItems=selectHomeFeatured(items,5)
+  homeFeaturedItems=selectLivingRoomFeatured(items)
   root.innerHTML=homeFeaturedItems.length?homeFeaturedItems.map((item,index)=>'<button type="button" class="home-feature-card" data-home-vod="'+index+'" aria-label="查看影片详情 '+escapeHtml(item.title)+'"><span class="home-feature-art" data-poster-state="pending"><img data-vela-original-src="'+escapeHtml(item.posterOriginalSrc||item.poster)+'" src="'+escapeHtml(item.poster)+'" alt="" loading="eager" decoding="async"></span><span class="home-feature-copy"><small>'+escapeHtml(item.kind)+(item.year?' · '+escapeHtml(item.year):'')+'</small><b>'+escapeHtml(item.title)+'</b><em>查看详情</em></span></button>').join(''):'<div class="home-featured-empty"><b>热门影视正在准备中</b><span>网络恢复后自动显示真实海报</span></div>'
   root.classList.remove('has-posters','no-posters');root.classList.add('is-settling')
   const backdrop=root.closest('#home-view')?.querySelector('.home-atmosphere-image')
