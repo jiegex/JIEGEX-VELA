@@ -104,7 +104,7 @@ function normalizeGroup(value,name=''){
  return ''
 }
 
-const pages = [['电视直播','◫'],['影视点播','▱'],['戏曲','🎭'],['YouTube','▶'],['KTV','♫','K歌']]
+const pages = [['电视直播','◫'],['影视点播','▱'],['戏曲','🎭'],['YouTube','▶'],['KTV','♫','KTV']]
 const app = document.querySelector('#app')
 app.innerHTML = `
 <div class="shell">
@@ -155,7 +155,7 @@ app.innerHTML = `
 <button data-home-page="影视点播"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M7 13h34v27H7zM7 13l5-8h34l-5 8M16 5l-5 8M27 5l-5 8M38 5l-5 8M15 22h18M15 29h18"/></svg><b>影视点播</b></button>
 <button data-home-page="戏曲" aria-label="戏曲"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M5 27C8 13 16 6 24 6s16 7 19 21L24 39 5 27Z"/><path d="M5 27 24 39 43 27M12 19l12 20M19 10l5 29M29 10l-5 29M36 19 24 39M8 29l16-23 16 23"/></svg><b>戏曲</b></button>
 <button data-home-page="YouTube"><svg viewBox="0 0 48 48" aria-hidden="true"><rect x="4" y="10" width="40" height="28" rx="8"/><path d="m20 17 12 7-12 7z"/></svg><b>YouTube</b></button>
-<button data-home-page="KTV"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M29 7v25a8 8 0 1 1-5-7V13l16-4v18a8 8 0 1 1-5-7V7z"/></svg><b>K歌</b></button>
+<button data-home-page="KTV"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M29 7v25a8 8 0 1 1-5-7V13l16-4v18a8 8 0 1 1-5-7V7z"/></svg><b>KTV</b></button>
 </nav>
  <div class="player-overlay" id="player-overlay" hidden><div class="player-window"><a id="playback-brand" class="playback-brand" href="#" aria-label="VELA"><img class="playback-brand-base" src="./brand/vela-wordmark.webp" alt="VELA"><img class="playback-brand-gold" src="./brand/vela-wordmark.webp" alt=""></a><div class="player-top"><b id="playing-name" class="visually-hidden">正在播放</b><div class="player-actions"><button id="switch-route" hidden aria-hidden="true" tabindex="-1">切换线路</button><button id="playback-settings-button" type="button" aria-label="画面与解码设置">画面与解码</button><button id="fit-mode-top" type="button" aria-label="切换画面比例">适应</button><button id="close-player">✕</button></div></div><section id="playback-settings-panel" class="playback-settings-panel" hidden aria-label="画面与解码设置"><div class="playback-settings-heading"><b>画面与解码</b><button id="close-playback-settings" type="button" aria-label="关闭画面与解码设置">✕</button></div><label>画面比例<select id="playback-aspect-mode"><option value="original">原始比例</option><option value="fit">适应屏幕</option><option value="fill">铺满屏幕</option><option value="stretch">拉伸画面</option></select></label><label>解码方式<select id="playback-decoder-mode"><option value="auto" selected>自动（浏览器管理）</option><option value="hardware" disabled>硬件解码（浏览器不可强制指定）</option><option value="software" disabled>软件解码（浏览器不可强制指定）</option></select></label><p>浏览器播放由浏览器和设备系统选择解码器；Android TV 原生播放器提供自动、硬件、软件解码切换。</p></section><video id="video" autoplay playsinline controls></video><section id="vod-player-controls" class="vod-player-controls" hidden aria-label="点播播放控制"><div class="vod-player-progress"><span id="vod-current-time">00:00</span><input id="vod-progress" type="range" min="0" max="1000" value="0" step="1" aria-label="播放进度"><span id="vod-total-time">00:00</span></div><div class="vod-player-actions"><button id="vod-back-10" type="button">↶ 10 秒</button><button id="vod-play-toggle" type="button">Ⅱ 暂停</button><button id="vod-forward-10" type="button">10 秒 ↷</button><button id="vod-next-episode" type="button">下一集</button><label>字幕<select id="vod-subtitle"><option value="-1">关闭</option></select></label><label>音轨<select id="vod-audio"><option value="-1">默认</option></select></label><label>倍速<select id="vod-speed"><option value="0.75">0.75×</option><option value="1" selected>1.0×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2.0×</option></select></label></div></section><div id="zap-toast" class="zap-toast" aria-live="polite" hidden></div><section id="live-playback-dock" class="live-playback-dock" hidden aria-label="播放控制栏"><button id="play-toggle" type="button" aria-label="暂停播放">Ⅱ 暂停</button><span class="live-status" aria-label="直播中">● 直播中</span><b id="live-dock-channel">正在播放</b><div id="route-bar" class="route-bar"></div><button id="fit-mode-dock" type="button" aria-label="切换画面适应方式">适应</button><div class="live-volume-control"><button id="live-volume-toggle" type="button" aria-label="展开音量与静音控制" aria-expanded="false">🔊</button><input id="live-volume-slider" type="range" min="0" max="100" step="5" value="100" aria-label="直播音量"><span id="live-volume-value" aria-live="polite">100%</span></div><button id="live-home-button" type="button" aria-label="退出播放并返回主页">⌂ 回主页</button><button id="choose-other-channel" type="button" aria-expanded="false">收起选台</button><button id="retry-playback" type="button" hidden>重试</button><button id="back-to-vod-detail" type="button" hidden>返回详情</button><span id="player-message" class="playback-status" aria-live="polite"></span></section></div></div>`
 const playbackDockNode=app.querySelector('#live-playback-dock')
@@ -331,7 +331,7 @@ async function page(p){
  document.querySelectorAll('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.page===navKey))
  $('#home-view').hidden=p!=='首页';$('#quick-view').hidden=p!=='首页'
  if(p==='首页')void loadHomeFeaturedShelf()
- if(p==='KTV')void import('./ktv-page.js').then(({mountKtv})=>mountKtv($('#ktv-root'))).catch(error=>{console.error('[VELA] KTV module failed',error);$('#ktv-root').textContent='K歌模块加载失败，请稍后重试。'})
+ if(p==='KTV')void import('./ktv-page.js').then(({mountKtv})=>mountKtv($('#ktv-root'))).catch(error=>{console.error('[VELA] KTV module failed',error);$('#ktv-root').textContent='KTV模块加载失败，请稍后重试。'})
  if(p==='戏曲')void loadOperaCatalog()
  const livePage=p==='电视直播'
  if(p==='电视直播')startLiveDock();else stopLiveDock()
@@ -433,7 +433,7 @@ function openCloudFrom(source) {
   cloudReturnTo = source === 'ktv' ? 'ktv' : 'opera';
   void page('我的网盘');
   const status = $('#cloud-api-status');
-  if (status) status.textContent = '从' + (cloudReturnTo === 'ktv' ? 'K歌' : '戏曲') + '进入。连接与浏览均由用户主动操作。';
+  if (status) status.textContent = '从' + (cloudReturnTo === 'ktv' ? 'KTV' : '戏曲') + '进入。连接与浏览均由用户主动操作。';
 }
 function openOperaCloudFromSettings(){
  cloudReturnTo='opera'
@@ -489,7 +489,7 @@ function renderGlobalSearchResults(query,liveMatches,vodResult){
  const channelHtml=liveMatches.length?liveMatches.slice(0,8).map((channel,index)=>'<button type="button" class="global-search-result" data-global-channel="'+index+'"><span class="global-search-kind">直播</span><b>'+escapeHtml(channel.name)+'</b><small>'+escapeHtml(channel.group)+'</small></button>').join(''):'<p class="global-search-empty">没有匹配的直播频道</p>'
  const vodHtml=globalSearchItems.length?globalSearchItems.slice(0,12).map((item,index)=>'<button type="button" class="global-search-result" data-global-vod="'+index+'"><span class="global-search-kind">影视</span><b>'+escapeHtml(item.title)+'</b><small>'+escapeHtml(item.group||'影视点播')+(item.year?' · '+escapeHtml(item.year):'')+'</small></button>').join(''):'<p class="global-search-empty">影视点播暂无匹配的真实片目</p>'
  const operaHtml=globalSearchOperaItems.length?globalSearchOperaItems.slice(0,6).map((item,index)=>'<button type="button" class="global-search-result" data-global-opera="'+index+'"><span class="global-search-kind">戏曲</span><b>'+escapeHtml(item.title)+'</b><small>'+escapeHtml(item.group||'已验证戏曲')+'</small></button>').join(''):'<p class="global-search-empty">暂无通过播放验证的戏曲内容</p>'
- panel.innerHTML='<div class="global-search-heading"><b>搜索结果</b><small>关键词：'+escapeHtml(query)+'</small><button type="button" data-global-search-close aria-label="关闭搜索结果">关闭</button></div><section><h3>电视直播</h3>'+channelHtml+'</section><section><h3>影视点播 · 含短剧</h3>'+vodHtml+'</section><section><h3>已验证戏曲</h3>'+operaHtml+'</section><section class="global-search-external"><h3>YouTube</h3><p>使用 YouTube 官方搜索查看公开视频。</p><button type="button" data-global-youtube>在 YouTube 搜索“'+escapeHtml(query)+'”</button></section><section class="global-search-locked"><b>K歌暂未开放</b><small>曲库尚未接入，不生成搜索结果。</small></section><p class="global-search-foot">影视来源失败 '+Number(vodResult.failures||0)+' 项；只展示真实接口返回的数据。</p>'
+ panel.innerHTML='<div class="global-search-heading"><b>搜索结果</b><small>关键词：'+escapeHtml(query)+'</small><button type="button" data-global-search-close aria-label="关闭搜索结果">关闭</button></div><section><h3>电视直播</h3>'+channelHtml+'</section><section><h3>影视点播 · 含短剧</h3>'+vodHtml+'</section><section><h3>已验证戏曲</h3>'+operaHtml+'</section><section class="global-search-external"><h3>YouTube</h3><p>使用 YouTube 官方搜索查看公开视频。</p><button type="button" data-global-youtube>在 YouTube 搜索“'+escapeHtml(query)+'”</button></section><section class="global-search-locked"><b>KTV授权曲库暂未上架</b><small>当前没有可公开提供的授权曲目；可从自己的云盘打开已授权伴奏。</small></section><p class="global-search-foot">影视来源失败 '+Number(vodResult.failures||0)+' 项；只展示真实接口返回的数据。</p>'
  panel.hidden=false;$('#search').setAttribute('aria-expanded','true')
 }
 async function runGlobalSearch(){
