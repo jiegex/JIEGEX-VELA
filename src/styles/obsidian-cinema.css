@@ -1475,3 +1475,6 @@ html.vela-low-effects #app #home-view .home-feature-card,html.vela-low-effects #
 #app #live-view #live-guide.vela-live-card .vela-live-channel-list{width:267px!important;min-width:267px!important;max-width:267px!important;height:436px!important;min-height:436px!important;max-height:436px!important}
 #app #live-view #live-guide.vela-live-card #channel-grid{width:267px!important;min-width:267px!important;max-width:267px!important;height:436px!important;min-height:436px!important;max-height:436px!important}
 #app #live-view #live-guide.vela-live-card .vela-live-card-cols::before{left:194px!important}
+
+/* The legacy topbar selector is more specific; keep the approved normal focus at 2px. */
+#app .shell>.topbar #home-settings:focus,#app .shell>.topbar #home-settings:focus-visible{outline:2px solid rgba(216,183,122,.78)!important;outline-offset:2px!important;box-shadow:none!important}
