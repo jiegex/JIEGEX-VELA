@@ -77,6 +77,19 @@ try{
  console.log('HOME_HERO_V2_AUDIT '+JSON.stringify(heroAudit))
  await page.screenshot({path:out+'/1920x1080-home-screen-final-normal.png',fullPage:false})
  console.log('PASS screenshot 1920x1080-home-screen-final-normal.png')
+
+ // True 4K raster preview: 1920x1080 CSS viewport at devicePixelRatio 2.
+ // Evidence capture only; existing unit-test and DOM-gate assertions remain unchanged.
+ const page4k=await browser.newPage({viewport:{width:1920,height:1080},deviceScaleFactor:2})
+ await page4k.route('http://127.0.0.1:4175/vod-source/**',async route=>{try{const target=new URL(route.request().url());target.protocol='https:';target.host='vela.jiegex.workers.dev';target.port='';const response=await route.fetch({url:target.href,timeout:20000});return await route.fulfill({response})}catch{try{await route.abort('failed')}catch{}}})
+ await page4k.goto('http://127.0.0.1:4175',{waitUntil:'domcontentloaded'})
+ await page4k.waitForFunction(()=>document.querySelectorAll('#home-featured .home-feature-card').length>0||!!document.querySelector('#home-featured .home-featured-empty'),{timeout:30000})
+ await page4k.waitForFunction(()=>{const arts=[...document.querySelectorAll('#home-featured .home-feature-art')];return arts.length===0||arts.every(a=>['loaded','fallback'].includes(a.dataset.posterState))},{timeout:15000}).catch(()=>{})
+ const fourKAudit=await page4k.evaluate(()=>({devicePixelRatio:devicePixelRatio,cssViewport:{width:innerWidth,height:innerHeight},raster:{width:Math.round(innerWidth*devicePixelRatio),height:Math.round(innerHeight*devicePixelRatio)},cards:[...document.querySelectorAll('#home-featured .home-feature-card')].map(card=>({title:card.querySelector('.home-feature-copy b')?.textContent.trim(),width:Math.round(card.getBoundingClientRect().width),height:Math.round(card.getBoundingClientRect().height),posterWidth:card.querySelector('img')?.naturalWidth||0,posterHeight:card.querySelector('img')?.naturalHeight||0})),dock:[...document.querySelectorAll('#floating-dock button b')].map(n=>n.textContent.trim())}))
+ console.log('HOME_4K_DOM_AUDIT '+JSON.stringify(fourKAudit))
+ await page4k.screenshot({path:out+'/3840x2160-home-screen-final-normal.png',fullPage:false})
+ console.log('PASS screenshot 3840x2160-home-screen-final-normal.png')
+ await page4k.close()
  const firstPosterTitle=await page.locator('#home-featured .home-feature-card').first().locator('.home-feature-copy b').innerText()
  await page.locator('#home-featured .home-feature-card').first().click()
  await page.locator('#catalog-view').waitFor({state:'visible',timeout:10000})
