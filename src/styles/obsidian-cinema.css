@@ -1386,3 +1386,6 @@ html.vela-user-low-motion #app #home-view .home-feature-card:hover,
 html.vela-user-low-motion #app #home-view .home-feature-card:focus-visible{transform:none!important}
 html.vela-user-low-motion #app .home-tool-popover{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#0c1119!important}
 @media(max-width:760px){#app .home-control-tools{gap:2px}#app .home-control-tools .home-tool{width:32px;height:32px;min-width:32px}#app .home-clock{font-size:11px;min-width:40px}}
+
+#app .home-control-tools .home-tool svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#app .home-control-tools .network-tool svg{width:19px;height:19px}
