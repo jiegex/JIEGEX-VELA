@@ -1372,8 +1372,6 @@ html.search-open #app .topbar .search.global-search{display:flex!important}
 #app #home-view .home-feature-card{border-color:rgba(231,220,196,.09)!important;border-radius:17px!important}
 #app #home-view .home-feature-card:hover,#app #home-view .home-feature-card:focus-visible{border-color:rgba(225,194,137,.55)!important;outline:2px solid rgba(225,194,137,.48)!important;outline-offset:2px}
 #app #home-view .home-discovery-grid button{border-radius:17px!important;border-color:rgba(231,220,196,.08)!important}
-#app #home-view .home-live-quick{border-radius:20px!important;border-color:rgba(231,220,196,.10)!important}
-#app #home-view .home-live-quick button{border-radius:12px!important;border-color:rgba(255,255,255,.055)!important}
 #app .floating-dock{border-radius:22px!important;border-color:rgba(231,220,196,.12)!important}
 #app .floating-dock button{border-radius:14px!important}
 html.vela-ambient-muted #app #home-view .hero-backdrop{background:linear-gradient(110deg,rgba(5,8,13,.99),rgba(9,14,22,.97))!important}
