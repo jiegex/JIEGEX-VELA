@@ -224,8 +224,8 @@ test("web live card uses the exact V2 CLEAN DOM and crescent geometry", () => {
   assert.ok(web.includes('id="velaCrescentBloom"'));
   assert.ok(web.includes('class="vela-live-card-edge-glow"'));
   assert.ok(web.includes('stroke="rgba(216,183,122,0.18)" stroke-width="1"'));
-  assert.ok(web.includes('stroke-width="1" stroke-opacity="0.88"'));
-  assert.ok(web.includes('stroke="#D8B77A" stroke-width="1" stroke-opacity="0.88" stroke-linecap="round"'));
+  assert.ok(web.includes('stroke="#070B12" stroke-width="3" stroke-opacity="0.38"'));
+  assert.ok(web.includes('stroke="url(#velaCrescentGold)" stroke-width="1" stroke-linecap="round"'));
   assert.ok(web.includes('id="velaCrescentBloom" cx="88%" cy="20%" r="56%"'));
   assert.ok(web.includes('stop-opacity="0.30"'));
   assert.ok(web.includes('stop-opacity="0.11"'));
