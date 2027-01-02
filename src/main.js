@@ -119,7 +119,7 @@ app.innerHTML = `
 <button class="glass-tool home-tool network-tool" id="home-network" type="button" aria-label="联网状态" title="联网状态"><span id="home-network-glyph">◉</span></button>
 <time class="home-clock" id="home-clock" aria-label="系统本地时间">--:--</time>
 </div>
-<label class="search global-search" id="global-search-control" hidden>⌕ <input id="search" placeholder="搜索频道、影视与戏曲…" aria-label="全局搜索频道、影视、戏曲" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="global-search-results"></label>
+<label class="search global-search" id="global-search-control" hidden>⌕ <input id="search" placeholder="让好内容，自然呈现。" aria-label="全局搜索频道、影视、戏曲" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="global-search-results"></label>
 <section id="home-tool-popover" class="home-tool-popover" hidden aria-live="polite"></section>
 <section id="global-search-results" class="global-search-results" hidden aria-label="全局搜索结果" role="region"></section>
 </header>
