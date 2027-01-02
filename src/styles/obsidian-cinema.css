@@ -1456,3 +1456,6 @@ html.vela-low-effects #app #home-view .home-feature-card,html.vela-low-effects #
  #app #home-view .home-discovery-grid button>b{font-size:16px!important}
  #app #home-view .home-resume-shelf:not([hidden]){top:476px!important;left:5vw!important;width:90vw!important;height:68px!important}
 }
+
+/* Keep the five-icon control rail aligned to the topbar safe area. */
+#app .home-control-tools{margin-right:0!important}

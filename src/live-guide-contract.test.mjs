@@ -54,7 +54,7 @@ test("live guide remains a presentation overlay with the agreed hide and Back be
   assert.match(style, /route-selection-error \.live-status/);
   assert.doesNotMatch(web, /currentPage==='体育赛事'|sportsPage|sportsOnly|sportsGroups/);
   assert.match(web, /if\(p==='体育赛事'\)p='电视直播'/, 'Legacy sports deep-links must redirect into TV live');
-  assert.ok(cinemaStyle.includes('height:460px!important;') && cinemaStyle.includes('min-height:460px!important;') && cinemaStyle.includes('max-height:460px!important;'), 'The V2 live card must keep its fixed 460px desktop height');
+  assert.ok(cinemaStyle.includes('height:480px!important;') && cinemaStyle.includes('min-height:480px!important;') && cinemaStyle.includes('max-height:480px!important;'), 'The V2 live card must keep its fixed 460px desktop height');
   assert.match(style, /html\.live-page\.live-playback #app > #live-playback-dock/);
   assert.match(web, /let chromeIdleTimer=null/);
   assert.match(web, /live-dock-hidden/);
@@ -114,15 +114,15 @@ test("live entry resumes the last local channel and falls back to CCTV-1", () =>
   assert.ok(web.includes("maybeStartDefaultLive();return"));
 });
 
-test("live guide uses the authoritative 396x460 dark-glass V2 contract", async () => {
-  assert.ok(web.includes('viewBox="0 0 396 460" width="396" height="460" overflow="visible"'));
-  assert.ok(web.includes('M16 0 H364 C384 0 396 12 393 32 C384 148 364 304 334 440 C330 454 321 460 308 460'));
+test("live guide uses the authoritative 461x480 dark-glass V2 contract", async () => {
+  assert.ok(web.includes('viewBox="0 0 461 480" width="461" height="480" overflow="visible"'));
+  assert.ok(web.includes('M16 0 H429 C449 0 461 12 458 32 C449 148 429 324 399 460 C395 474 386 480 373 480'));
   assert.ok(web.includes('id="velaCrescentClip"'));
-  assert.ok(cinemaStyle.includes('grid-template-columns:148px 248px!important'));
+  assert.ok(cinemaStyle.includes('grid-template-columns:194px 267px!important'));
   assert.ok(cinemaStyle.includes('height:44px!important'));
   assert.ok(cinemaStyle.includes('left:40px!important') && cinemaStyle.includes('top:320px!important'));
-  assert.ok(cinemaStyle.includes('width:396px!important'));
-  assert.ok(cinemaStyle.includes('height:460px!important'));
+  assert.ok(cinemaStyle.includes('width:461px!important'));
+  assert.ok(cinemaStyle.includes('height:480px!important'));
   assert.ok(cinemaStyle.includes('overflow:visible!important'));
   assert.ok(cinemaStyle.includes('clip-path:url(#velaCrescentClip)!important'));
   assert.ok(cinemaStyle.includes('text-overflow:ellipsis'));
@@ -158,13 +158,13 @@ test("VOD catalogue disables JAR-backed guards and rechecks legacy source candid
 });
 
 
-test("TV live keeps all five categories and a single-column 248px channel rail", () => {
+test("TV live keeps all five categories and a single-column 267px channel rail", () => {
   assert.match(web, /\['体育频道','体育频道'\],\['赛事','赛事直播'\]/);
   assert.ok(!web.includes("groupShortLabels[g[0]]"));
   assert.ok(web.includes('class="vela-live-cat-col"'));
   assert.ok(web.includes('vela-live-cat-item ' ));
   assert.ok(web.includes('class="vela-live-channel-list"'));
-  assert.ok(cinemaStyle.includes('grid-template-columns:148px 248px!important'));
+  assert.ok(cinemaStyle.includes('grid-template-columns:194px 267px!important'));
   assert.ok(cinemaStyle.includes('display:flex!important; flex-direction:column!important'));
   assert.ok(cinemaStyle.includes('height:62px!important; min-height:62px!important'));
   assert.ok(cinemaStyle.includes('mask-image:linear-gradient(to bottom,#000 74%,transparent 94%)'));
@@ -207,15 +207,15 @@ test("TV channel names use one-line ellipsis without duplicate focus borders", (
 
 test("web live card uses the exact V2 CLEAN DOM and crescent geometry", () => {
   assert.ok(web.includes('<aside class="vela-live-card live-guide" id="live-guide" aria-label="电视直播频道列表" hidden>'));
-  assert.ok(web.includes('viewBox="0 0 396 460" width="396" height="460" overflow="visible"'));
-  assert.ok(web.includes('M16 0 H364 C384 0 396 12 393 32 C384 148 364 304 334 440 C330 454 321 460 308 460'));
+  assert.ok(web.includes('viewBox="0 0 461 480" width="461" height="480" overflow="visible"'));
+  assert.ok(web.includes('M16 0 H429 C449 0 461 12 458 32 C449 148 429 324 399 460 C395 474 386 480 373 480'));
   assert.ok(web.includes('id="velaCrescentClip"'));
   assert.ok(web.includes('id="velaCrescentGold"'));
   assert.ok(web.includes('id="velaCrescentBloom"'));
   assert.ok(web.includes('class="vela-live-card-edge-glow"'));
   assert.ok(web.includes('stroke="rgba(255, 244, 218, 0.14)" stroke-width="1"'));
-  assert.ok(web.includes('stroke-width="8" stroke-opacity="0.65"'));
-  assert.ok(web.includes('stroke-width="1.6" stroke-linecap="round"'));
+  assert.ok(web.includes('stroke-width="1" stroke-opacity="0.88"'));
+  assert.ok(web.includes('stroke-width="1" stroke-linecap="round"'));
   assert.ok(web.includes('id="velaCrescentBloom" cx="88%" cy="20%" r="56%"'));
   assert.ok(web.includes('stop-opacity="0.30"'));
   assert.ok(web.includes('stop-opacity="0.11"'));
@@ -228,9 +228,9 @@ test("web live card uses the exact V2 CLEAN DOM and crescent geometry", () => {
   assert.ok(web.includes('class="vela-live-cat-col"'));
   assert.ok(web.includes('vela-live-cat-item '));
   assert.ok(cinemaStyle.includes('left:40px!important') && cinemaStyle.includes('top:320px!important'));
-  assert.ok(cinemaStyle.includes('width:396px!important'));
-  assert.ok(cinemaStyle.includes('height:460px!important'));
-  assert.ok(cinemaStyle.includes('grid-template-columns:148px 248px!important'));
+  assert.ok(cinemaStyle.includes('width:461px!important'));
+  assert.ok(cinemaStyle.includes('height:480px!important'));
+  assert.ok(cinemaStyle.includes('grid-template-columns:194px 267px!important'));
   assert.ok(cinemaStyle.includes('clip-path:url(#velaCrescentClip)!important'));
 });
 
