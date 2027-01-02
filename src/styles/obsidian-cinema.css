@@ -1464,3 +1464,14 @@ html.vela-low-effects #app #home-view .home-feature-card,html.vela-low-effects #
 #app .home-control-tools{margin-right:0!important}
 
 /* Lock the approved live guide footprint against legacy min/max sizing. */
+
+/* B+ top controls: one equal 36px icon rhythm; clock remains display-only. */
+#app .home-control-tools{margin-right:clamp(18px,3vw,42px)!important}
+#app .shell>.topbar #home-settings{position:static!important;top:auto!important;right:auto!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;margin:0!important;padding:0!important;border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;color:#d7c7a7!important;font-size:18px!important;line-height:1!important}
+#app #live-view #live-guide.vela-live-card .vela-live-card-cols{display:grid!important;grid-template-columns:194px 267px!important;gap:0!important;width:461px!important;min-width:461px!important;max-width:461px!important;height:436px!important;min-height:436px!important;max-height:436px!important;overflow:visible!important}
+#app #live-view #live-guide.vela-live-card #live-sidebar{display:flex!important;width:194px!important;min-width:194px!important;max-width:194px!important;height:436px!important;min-height:436px!important;max-height:436px!important}
+#app #live-view #live-guide.vela-live-card #group-list{width:100%!important;min-width:0!important;max-width:100%!important}
+#app #live-view #live-guide.vela-live-card .vela-live-cat-col{width:194px!important;min-width:194px!important;max-width:194px!important}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-list{width:267px!important;min-width:267px!important;max-width:267px!important;height:436px!important;min-height:436px!important;max-height:436px!important}
+#app #live-view #live-guide.vela-live-card #channel-grid{width:267px!important;min-width:267px!important;max-width:267px!important;height:436px!important;min-height:436px!important;max-height:436px!important}
+#app #live-view #live-guide.vela-live-card .vela-live-card-cols::before{left:194px!important}
