@@ -1790,9 +1790,7 @@ html.live-page #app > #live-playback-dock .route-option-row{
 html.live-page #live-view:not(.sports-view) .route-option-row .route-chip{
   min-width:64px!important;min-height:30px!important;padding:5px 12px!important;
 }
-html.live-page #app > #live-playback-dock .route-options:not([hidden]){display:flex!important;flex-direction:column!important;gap:6px!important;width:max-content!important;min-width:0!important;padding:7px!important}
-html.live-page #app > #live-playback-dock .route-option-row{display:flex!important;align-items:center!important;gap:0!important;width:max-content!important;min-width:0!important;padding:0!important;border:0!important;background:transparent!important}
-html.live-page #live-view:not(.sports-view) .route-option-row .route-chip{min-width:64px!important;min-height:30px!important;padding:5px 12px!important}
+
 
 
 /* VELA VOD: sea-mist light browsing skin; player remains independently immersive. */
@@ -1931,3 +1929,24 @@ html.live-page #app #floating-dock button{
 #opera-view .opera-assist-primary small{font-size:11px;color:rgba(243,223,178,.72)}
 #opera-view .opera-assist button:focus-visible{outline:2px solid #E89B2D;outline-offset:3px}
 @media(max-width:560px){#opera-view .opera-assist{align-items:stretch;flex-direction:column-reverse}#opera-view .opera-assist-primary{width:100%}#opera-view .opera-assist-secondary{align-self:center}}
+
+/* 2027-01-02 visual integration: preserve the five-item VELA dock and compact playback controls. */
+html.live-page #app #floating-dock{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+html.live-page #app #floating-dock button{min-width:0!important;white-space:nowrap!important}
+html.live-page.live-playback #app > #live-playback-dock{flex-direction:row!important;flex-wrap:nowrap!important;align-items:center!important;gap:7px!important;width:max-content!important;max-width:calc(100vw - 24px)!important;min-height:0!important;height:44px!important;padding:4px 9px!important}
+html.live-page.live-playback #app > #live-playback-dock #fit-mode-dock,
+html.live-page.live-playback #app > #live-playback-dock #play-toggle,
+html.live-page.live-playback #app > #live-playback-dock .live-status,
+html.live-page.live-playback #app > #live-playback-dock #live-volume-slider,
+html.live-page.live-playback #app > #live-playback-dock #live-volume-value,
+html.live-page.live-playback #app > #live-playback-dock #route-mode,
+html.live-page.live-playback #app > #live-playback-dock #retry-playback,
+html.live-page.live-playback #app > #live-playback-dock #back-to-vod-detail,
+html.live-page.live-playback #app > #live-playback-dock #player-message{display:none!important}
+html.live-page.live-playback #app > #live-playback-dock #live-dock-channel{display:inline-flex!important;align-items:center!important;max-width:min(160px,26vw)!important;font-size:12px!important;white-space:nowrap!important}
+html.live-page.live-playback #app > #live-playback-dock .route-bar{display:flex!important;flex:0 1 auto!important;min-width:0!important;width:auto!important;max-width:180px!important;overflow:visible!important}
+html.live-page.live-playback #app > #live-playback-dock .route-summary,
+html.live-page.live-playback #app > #live-playback-dock #live-volume-toggle,
+html.live-page.live-playback #app > #live-playback-dock #live-home-button,
+html.live-page.live-playback #app > #live-playback-dock #choose-other-channel{display:inline-flex!important;align-items:center!important;justify-content:center!important;flex:0 0 auto!important;height:30px!important;min-height:30px!important;padding:0 9px!important;border:0!important;border-radius:8px!important;background:rgba(255,255,255,.065)!important;box-shadow:none!important;font-size:11px!important;white-space:nowrap!important}
+#ktv-view .ktv-empty{border-style:solid!important}
