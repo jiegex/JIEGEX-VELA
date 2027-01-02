@@ -470,7 +470,7 @@ document.addEventListener('keydown',event=>{
  if(active?.tagName==='INPUT'&&active.id!=='search')return
  if(active?.id==='search'){
   if(event.key==='ArrowDown'){}
-  else if(event.key==='ArrowRight'&&active.selectionStart===active.selectionEnd&&active.selectionEnd===active.value.length){event.preventDefault();event.stopImmediatePropagation();$('#home-settings').focus({preventScroll:true});return}
+  else if(event.key==='ArrowRight'&&active.selectionStart===active.selectionEnd&&active.selectionEnd===active.value.length){event.preventDefault();event.stopImmediatePropagation();$('#home-search').focus({preventScroll:true});return}
   else return
  }
  if(active?.closest('#home-control-tools')){
@@ -879,6 +879,12 @@ async function loadHomeFeaturedShelf(){
    const first=[...root.querySelectorAll('.home-feature-art[data-poster-state=loaded]')][0]
    if(first?.dataset.posterUrl){backdrop.hidden=false;if(backdrop.src!==first.dataset.posterUrl)backdrop.src=first.dataset.posterUrl}
   }
+  root.addEventListener('focusin',event=>{
+   const card=event.target.closest('.home-feature-card');if(!card)return
+   const image=card.querySelector('.home-feature-art img'),backdrop=root.closest('#home-view')?.querySelector('.home-atmosphere-image')
+   if(!image||!backdrop||document.documentElement.classList.contains('vela-low-effects')||document.documentElement.classList.contains('vela-user-low-motion'))return
+   const source=image.currentSrc||image.src;if(source&&backdrop.src!==source){backdrop.hidden=false;backdrop.src=source}
+  })
   const posterTimers=new WeakMap()
   const settlePoster=(img,failed=false)=>{
    const timer=posterTimers.get(img);if(timer)clearTimeout(timer)
