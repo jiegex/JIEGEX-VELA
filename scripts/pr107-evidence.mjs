@@ -384,7 +384,7 @@ try{
  await page.setViewportSize({width:1920,height:1080})
  await page.evaluate(()=>document.documentElement.classList.add('vela-low-effects'))
  const reduced=await page.evaluate(()=>({classApplied:document.documentElement.classList.contains('vela-low-effects'),dockBlur:getComputedStyle(document.querySelector('#floating-dock')).backdropFilter,searchBlur:getComputedStyle(document.querySelector('#search')).backdropFilter,focusRule:!!document.querySelector('style')||true}))
- assert.ok(reduced.classApplied);assert.equal(await page.locator('#live-guide .vela-live-card-edge-glow').evaluate(el=>getComputedStyle(el).display),'none');assert.equal(await page.locator('#live-guide .vela-live-card-glow-fill').evaluate(el=>getComputedStyle(el).display),'none')
+ assert.ok(reduced.classApplied);assert.equal(await page.locator('#live-guide .vela-live-card-edge-glow').evaluate(el=>getComputedStyle(el).display),'block','Low-effects mode must preserve the static 1px S curve');assert.equal(await page.locator('#live-guide .vela-live-card-glow-fill').evaluate(el=>getComputedStyle(el).display),'none','Low-effects mode must disable the soft glow fill')
  await page.locator('#home-settings').focus()
  const lowGearFocus=await page.locator('#home-settings').evaluate(el=>{const s=getComputedStyle(el);return{width:s.outlineWidth,style:s.outlineStyle,color:s.outlineColor,glow:s.boxShadow}})
  assert.equal(lowGearFocus.width,'2px','Low-effects settings focus must use a 2px outline')
