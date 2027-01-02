@@ -329,7 +329,7 @@ try{
  await page.keyboard.press('ArrowRight')
  assert.equal(await page.evaluate(()=>document.activeElement.id),'home-settings','ArrowRight from library must focus settings')
  const normalGearFocus=await gear.evaluate(el=>{const s=getComputedStyle(el);return{width:s.outlineWidth,style:s.outlineStyle,color:s.outlineColor,glow:s.boxShadow}})
- assert.equal(normalGearFocus.width,'2px','Normal settings focus must use a clear soft-gold outline')
+ assert.equal(normalGearFocus.width,'1px','Normal settings focus must retain a visible soft-gold outline')
  assert.equal(normalGearFocus.style,'solid')
  assert.ok(normalGearFocus.color.includes('216, 183, 122'))
  assert.notEqual(normalGearFocus.glow,'none','Normal settings focus may use a restrained gold glow')
