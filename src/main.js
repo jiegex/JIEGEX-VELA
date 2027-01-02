@@ -145,7 +145,7 @@ app.innerHTML = `
 <filter id="velaCrescentGlow" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="6" /></filter>
 <clipPath id="velaCrescentClip"><path d="M16 0 H429 C449 0 461 12 458 32 C449 148 429 324 399 460 C395 474 386 480 373 480 H16 A16 16 0 0 1 0 464 V16 A16 16 0 0 1 16 0 Z" /></clipPath>
 </defs>
-<path d="M16 0 H429 C449 0 461 12 458 32 C449 148 429 324 399 460 C395 474 386 480 373 480 H16 A16 16 0 0 1 0 464 V16 A16 16 0 0 1 16 0 Z" class="vela-live-card-base" fill="rgba(18, 16, 14, 0.42)" stroke="rgba(255, 244, 218, 0.14)" stroke-width="1" />
+<path d="M16 0 H429 C449 0 461 12 458 32 C449 148 429 324 399 460 C395 474 386 480 373 480 H16 A16 16 0 0 1 0 464 V16 A16 16 0 0 1 16 0 Z" class="vela-live-card-base" fill="rgba(18, 16, 14, 0.42)" stroke="rgba(216,183,122,0.18)" stroke-width="1" />
 <path class="vela-live-card-glow-fill" d="M16 0 H429 C449 0 461 12 458 32 C449 148 429 324 399 460 C395 474 386 480 373 480 H16 A16 16 0 0 1 0 464 V16 A16 16 0 0 1 16 0 Z" fill="url(#velaCrescentBloom)" />
 <path class="vela-live-card-edge-glow" d="M429 0 C449 0 461 12 458 32 C449 148 429 324 399 460 C395 474 386 480 373 480" fill="none" stroke="#D8B77A" stroke-width="1" stroke-opacity="0.88" stroke-linecap="round" vector-effect="non-scaling-stroke" />
 

@@ -131,7 +131,7 @@ test("live guide uses the authoritative 461x480 dark-glass V2 contract", async (
   assert.ok(cinemaStyle.includes('backdrop-filter:blur(18px)'));
   assert.ok(cinemaStyle.includes('rgba(245,241,230,.08)'));
   assert.ok(cinemaStyle.includes('backdrop-filter:blur(18px)'));
-  assert.ok(web.includes('stroke="rgba(255, 244, 218, 0.14)" stroke-width="1"'));
+  assert.ok(web.includes('stroke="rgba(216,183,122,0.18)" stroke-width="1"'));
   assert.ok(!style.includes('.live-guide{width:22vw'));
   assert.ok(!style.includes('M16 0 H370 C385 0 395 10 392 25'));
 });
@@ -213,7 +213,7 @@ test("web live card uses the exact V2 CLEAN DOM and crescent geometry", () => {
   assert.ok(web.includes('id="velaCrescentGold"'));
   assert.ok(web.includes('id="velaCrescentBloom"'));
   assert.ok(web.includes('class="vela-live-card-edge-glow"'));
-  assert.ok(web.includes('stroke="rgba(255, 244, 218, 0.14)" stroke-width="1"'));
+  assert.ok(web.includes('stroke="rgba(216,183,122,0.18)" stroke-width="1"'));
   assert.ok(web.includes('stroke-width="1" stroke-opacity="0.88"'));
   assert.ok(web.includes('stroke="#D8B77A" stroke-width="1" stroke-opacity="0.88" stroke-linecap="round"'));
   assert.ok(web.includes('id="velaCrescentBloom" cx="88%" cy="20%" r="56%"'));
