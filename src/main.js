@@ -864,7 +864,7 @@ function renderHomeCategoryThumbs(items,featured){
  const used=new Set();
  for(const button of buttons){
   const kind=button.dataset.homeCategory;
-  const candidate=(items||[]).filter(item=>item?.kind===kind&&item.poster&&Array.isArray(item.episodes)&&item.episodes.some(ep=>/^https?:\\/\\//i.test(String(ep?.url||'')))&&!excluded.has(String(item.poster))&&!used.has(String(item.poster))).sort((a,b)=>(Number(b.popularity)||0)-(Number(a.popularity)||0))[0];
+  const candidate=(items||[]).filter(item=>item?.kind===kind&&item.poster&&Array.isArray(item.episodes)&&item.episodes.some(ep=>/^https?:\/\//i.test(String(ep?.url||'')))&&!excluded.has(String(item.poster))&&!used.has(String(item.poster))).sort((a,b)=>(Number(b.popularity)||0)-(Number(a.popularity)||0))[0];
   button.querySelector('.home-category-art')?.remove();
   if(!candidate)continue;
   used.add(String(candidate.poster));
@@ -1228,10 +1228,10 @@ function renderHomeResumeShelf(){
  }
  const toTime=value=>{
   const raw=String(value??'').trim();if(!raw)return 0;
-  if(/^\\d{10,13}$/.test(raw)){const n=Number(raw);return raw.length===10?n*1000:n}
+  if(/^\d{10,13}$/.test(raw)){const n=Number(raw);return raw.length===10?n*1000:n}
   const parsed=Date.parse(raw);return Number.isFinite(parsed)?parsed:0;
  };
- const recent=(homeFeaturedCatalogItems||[]).filter(item=>item?.poster&&Array.isArray(item.episodes)&&item.episodes.some(ep=>/^https?:\\/\\//i.test(String(ep?.url||'')))&&toTime(item.updatedAt)>0).sort((a,b)=>toTime(b.updatedAt)-toTime(a.updatedAt)).slice(0,5);
+ const recent=(homeFeaturedCatalogItems||[]).filter(item=>item?.poster&&Array.isArray(item.episodes)&&item.episodes.some(ep=>/^https?:\/\//i.test(String(ep?.url||'')))&&toTime(item.updatedAt)>0).sort((a,b)=>toTime(b.updatedAt)-toTime(a.updatedAt)).slice(0,5);
  if(!recent.length){shelf.hidden=true;shelf.innerHTML='';return}
  shelf.hidden=false;
  shelf.innerHTML='<div class="home-resume-head"><b>最近更新</b></div><div class="home-resume-cards">'+recent.map((item,index)=>'<button type="button" class="home-resume-card recent-update-card" data-home-updated="'+index+'"><span class="resume-art"><img src="'+escapeHtml(item.poster)+'" alt="" loading="lazy"></span><span class="resume-copy"><b>'+escapeHtml(item.title)+'</b><small>'+escapeHtml(item.kind||'影视')+(item.year?' · '+escapeHtml(item.year):'')+'</small><em>查看更新 →</em></span></button>').join('')+'</div>';
