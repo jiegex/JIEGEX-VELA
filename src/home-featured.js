@@ -4,12 +4,13 @@ import { fetchTextCached, readSourceCacheEntry } from './source-cache.js'
 const LIST_TTL = 6 * 60 * 60 * 1000
 const DETAIL_TTL = 24 * 60 * 60 * 1000
 const CACHE_PREFIX = 'vela-home-featured-v1:'
-const ALLOWED_KINDS = ['电影', '电视剧', '综艺', '动漫']
+const ALLOWED_KINDS = ['电影', '电视剧', '综艺', '动漫', '短剧']
 const EDGE_CATEGORY = /伦理|福利|限制级|成人|情色|三级片|AV片|18\+|色情/i
 
 export function classifyHomeCategory(name = '') {
   const value = String(name || '').trim()
   if (!value || EDGE_CATEGORY.test(value)) return ''
+  if (/短剧/.test(value)) return '短剧'
   if (/动漫|动画/.test(value)) return '动漫'
   if (/综艺/.test(value)) return '综艺'
   if (/电视剧|连续剧|剧集/.test(value)) return '电视剧'
@@ -18,7 +19,7 @@ export function classifyHomeCategory(name = '') {
 }
 
 export function selectHomeFeatured(items = [], limit = 5) {
-  const quotas = { '电影': 2, '电视剧': 1, '综艺': 1, '动漫': 1 }
+  const quotas = { '电影': 1, '电视剧': 1, '综艺': 1, '动漫': 1, '短剧': 1 }
   const selected = []
   const used = new Set()
   for (const kind of ALLOWED_KINDS) {
@@ -179,6 +180,7 @@ export async function loadHomeFeatured({ sources = BUILTIN_BROWSE_SOURCES, now =
             poster, posterField: posterField?.url ? posterField.field : portraitField?.field, posterOriginalSrc:poster,
             portrait, backdrop: poster || portrait, popularity: Number(detail.vod_hits ?? row.vod_hits ?? 0) || 0,
             source: source.name, sourceApi: source.api, episodes: extractEpisodes(detail),
+            updatedAt: String(detail.vod_time ?? row.vod_time ?? detail.vod_time_add ?? row.vod_time_add ?? detail.update_time ?? row.update_time ?? ''),
             description: String(detail.vod_content ?? detail.vod_blurb ?? ''),
             rating: String(detail.vod_score ?? '')
           }]
