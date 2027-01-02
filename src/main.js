@@ -112,11 +112,11 @@ app.innerHTML = `
 <a class="brand" href="#" aria-label="VELA"><img class="brand-logo" src="./brand/vela-app-icon.svg" alt=""><span class="brand-wordmark">VELA</span></a>
 <nav class="nav">${pages.map(([p,icon,label=p],i)=>'<button class="nav-item '+(i===0?'active':'')+'" data-page="'+p+'"><span class="nav-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></button>').join('')}</nav>
 <div class="home-control-tools" id="home-control-tools" aria-label="快捷控制">
-<button class="glass-tool home-tool" id="home-search" type="button" aria-label="全局搜索" title="全局搜索">⌕</button>
-<button class="glass-tool home-tool" id="home-palette" type="button" aria-label="主题氛围与低动效" title="主题氛围与低动效">◐</button>
-<button class="glass-tool home-tool" id="home-library" type="button" aria-label="我的资源与最近观看" title="我的资源与最近观看">▱</button>
-<button class="glass-tool home-tool" id="home-settings" type="button" aria-label="设置" title="设置">⬡</button>
-<button class="glass-tool home-tool network-tool" id="home-network" type="button" aria-label="联网状态" title="联网状态"><span id="home-network-glyph">◉</span></button>
+<button class="glass-tool home-tool" id="home-search" type="button" aria-label="全局搜索" title="全局搜索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.5 4.5"/></svg></button>
+<button class="glass-tool home-tool" id="home-palette" type="button" aria-label="主题氛围与低动效" title="主题氛围与低动效"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17h1.2a2.3 2.3 0 0 0 1.7-3.8 1.6 1.6 0 0 1 1.2-2.7H18a2.8 2.8 0 0 0 2.8-2.8A7.7 7.7 0 0 0 12 3.5Z"/><path d="M7.5 10h.01M10.5 7.5h.01M15 8.5h.01"/></svg></button>
+<button class="glass-tool home-tool" id="home-library" type="button" aria-label="我的资源与最近观看" title="我的资源与最近观看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v9.8a1.7 1.7 0 0 1-1.7 1.7H4.7A1.7 1.7 0 0 1 3 19.3Z"/><path d="M3 7.5V5.7A1.7 1.7 0 0 1 4.7 4h5.1l2 2H19a2 2 0 0 1 2 2v1.5"/></svg></button>
+<button class="glass-tool home-tool" id="home-settings" type="button" aria-label="设置" title="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 8 4.6v9.2l-8 4.6-8-4.6V7.4Z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+<button class="glass-tool home-tool network-tool" id="home-network" type="button" aria-label="联网状态" title="联网状态"><span id="home-network-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 8.8a14.2 14.2 0 0 1 19 0M5.8 12.2a9.2 9.2 0 0 1 12.4 0M9.2 15.6a4.2 4.2 0 0 1 5.6 0"/><path d="M12 19.2h.01"/></svg></span></button>
 <time class="home-clock" id="home-clock" aria-label="系统本地时间">--:--</time>
 </div>
 <label class="search global-search" id="global-search-control" hidden>⌕ <input id="search" placeholder="让好内容，自然呈现。" aria-label="全局搜索频道、影视、戏曲" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="global-search-results"></label>
@@ -505,6 +505,13 @@ $('#home-search').addEventListener('click',()=>openHomeGlobalSearch())
 $('#home-palette').addEventListener('click',event=>openHomeToolPopover(event.currentTarget,'palette'))
 $('#home-library').addEventListener('click',event=>openHomeToolPopover(event.currentTarget,'library'))
 $('#home-network').addEventListener('click',event=>openHomeToolPopover(event.currentTarget,'network'))
+homeToolPopover.addEventListener('keydown',event=>{
+ if(!['ArrowDown','ArrowUp'].includes(event.key))return
+ const items=[...homeToolPopover.querySelectorAll('button:not(:disabled)')];if(!items.length)return
+ event.preventDefault();const index=items.indexOf(document.activeElement),step=event.key==='ArrowDown'?1:-1
+ items[(index+step+items.length)%items.length].focus({preventScroll:true})
+})
+document.addEventListener('pointerdown',event=>{if(!homeToolPopover.hidden&&!homeToolPopover.contains(event.target)&&!event.target.closest('#home-control-tools'))closeHomeToolPopover(false)})
 homeToolPopover.addEventListener('click',event=>{
  const button=event.target.closest('button');if(!button)return
  if(button.hasAttribute('data-home-ambient')){const enabled=document.documentElement.classList.toggle('vela-ambient-muted');try{localStorage.setItem('vela-home-ambient-muted',enabled?'1':'0')}catch{}openHomeToolPopover($('#home-palette'),'palette');return}
@@ -518,7 +525,7 @@ $('#global-search-control').addEventListener('keydown',event=>{if(event.key==='E
 document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!homeToolPopover.hidden){event.preventDefault();event.stopImmediatePropagation();closeHomeToolPopover();return}},true)
 function syncHomeClock(){const clock=$('#home-clock');if(!clock)return;const now=new Date();clock.textContent=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',hour12:false}).format(now)}
 syncHomeClock();setInterval(syncHomeClock,1000)
-function syncHomeNetwork(){const online=navigator.onLine,button=$('#home-network'),glyph=$('#home-network-glyph');if(button){button.dataset.online=online?'true':'false';button.setAttribute('aria-label',online?'联网状态：浏览器报告已联网':'联网状态：浏览器报告离线')}if(glyph)glyph.textContent=online?'◉':'⊘'}
+function syncHomeNetwork(){const online=navigator.onLine,button=$('#home-network');if(button){button.dataset.online=online?'true':'false';button.setAttribute('aria-label',online?'联网状态：浏览器报告已联网':'联网状态：浏览器报告离线')}}
 window.addEventListener('online',()=>{networkLastChange=Date.now();syncHomeNetwork()});window.addEventListener('offline',()=>{networkLastChange=Date.now();syncHomeNetwork()});syncHomeNetwork()
 if(localStorage.getItem('vela-home-ambient-muted')==='1')document.documentElement.classList.add('vela-ambient-muted')
 if(localStorage.getItem('vela-home-low-motion')==='1')document.documentElement.classList.add('vela-user-low-motion')
