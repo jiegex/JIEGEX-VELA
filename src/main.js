@@ -104,7 +104,7 @@ function normalizeGroup(value,name=''){
  return ''
 }
 
-const pages = [['电视直播','◫'],['影视点播','▱'],['戏曲','🎭'],['YouTube','▶'],['K歌','♫','KTV']]
+const pages = [['电视直播','◫'],['影视点播','▱'],['戏曲','🎭'],['YouTube','▶'],['KTV','♫','K歌']]
 const app = document.querySelector('#app')
 app.innerHTML = `
 <div class="shell">
