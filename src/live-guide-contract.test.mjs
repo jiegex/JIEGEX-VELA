@@ -119,6 +119,9 @@ test("live guide uses the authoritative 461x480 dark-glass V2 contract", async (
   assert.ok(web.includes('M16 0 H429 C449 0 461 12 458 32 C449 148 429 324 399 460 C395 474 386 480 373 480'));
   assert.ok(web.includes('id="velaCrescentClip"'));
   assert.ok(cinemaStyle.includes('grid-template-columns:194px 267px!important'));
+  assert.ok(cinemaStyle.includes('width:28px!important;height:2px!important;'));
+  assert.ok(cinemaStyle.includes('background:#D8B77A!important;'));
+  assert.ok(cinemaStyle.includes('.vela-live-cat-item.vela-live-cat-active::after'));
   assert.ok(cinemaStyle.includes('height:44px!important'));
   assert.ok(cinemaStyle.includes('left:40px!important') && cinemaStyle.includes('top:320px!important'));
   assert.ok(cinemaStyle.includes('width:461px!important'));
@@ -252,9 +255,3 @@ test("web live channel list retains P1 marker and single champagne focus ring", 
   assert.ok(cinemaStyle.includes('.vela-live-active-dot.is-playing'));
 });
 
-
-test('active live category uses only a short champagne underline', () => {
-  assert.ok(cinemaStyle.includes('width:28px!important;height:2px!important;'));
-  assert.ok(cinemaStyle.includes('background:#D8B77A!important;'));
-  assert.ok(cinemaStyle.includes('.vela-live-cat-item.vela-live-cat-active::after'));
-});
