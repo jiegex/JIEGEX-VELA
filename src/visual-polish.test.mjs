@@ -7,17 +7,17 @@ import sourceCatalog from '../sources/vod.json' with { type: 'json' }
 
 const read = path => readFile(new URL(path, import.meta.url), 'utf8')
 
-test('live guide uses the VELA 396x460 V2 CLEAN crescent card', async () => {
+test('live guide uses the VELA 461x480 V2 CLEAN crescent card', async () => {
  const [shell,cinema]=await Promise.all([read('./main.js'),read('./styles/obsidian-cinema.css')])
  assert.doesNotMatch(shell,/live-guide-edge/)
- assert.match(shell,/viewBox="0 0 396 460" width="396" height="460" overflow="visible"/)
- assert.match(shell,/M16 0 H364 C384 0 396 12 393 32 C384 148 364 304 334 440/)
+ assert.match(shell,/viewBox="0 0 461 480" width="461" height="480" overflow="visible"/)
+ assert.match(shell,/M16 0 H429 C449 0 461 12 458 32 C449 148 429 324 399 460/)
  assert.match(shell,/<ul class="vela-live-channel-list" id="channel-grid">/)
  assert.match(cinema,/left:40px!important/)
  assert.match(cinema,/top:320px!important/)
- assert.match(cinema,/width:396px!important/)
- assert.match(cinema,/height:460px!important/)
- assert.match(cinema,/grid-template-columns:148px 248px!important/)
+ assert.match(cinema,/width:461px!important/)
+ assert.match(cinema,/height:480px!important/)
+ assert.match(cinema,/grid-template-columns:194px 267px!important/)
  assert.match(cinema,/clip-path:url\(#velaCrescentClip\)!important/)
  assert.match(cinema,/overflow:visible!important/)
  assert.match(cinema,/text-overflow:ellipsis/)
@@ -191,10 +191,10 @@ test('LAN NAS live-source reservation stays disabled, empty and local-only', asy
 test('live guide V2 preserves the compact crescent card and independent playback Dock', async () => {
   const [shell, styles] = await Promise.all([read('./main.js'), read('./styles/obsidian-cinema.css')])
   assert.doesNotMatch(shell, /live-guide-edge/)
-  assert.match(styles, /grid-template-columns:148px 248px!important/)
-  assert.match(styles, /grid-template-columns:148px 248px!important/)
+  assert.match(styles, /grid-template-columns:194px 267px!important/)
+  assert.match(styles, /grid-template-columns:194px 267px!important/)
   assert.match(styles, /height:44px!important/)
-  assert.match(styles, /height:460px!important/)
+  assert.match(styles, /height:480px!important/)
   assert.match(styles, /\.vela-live-channel-row \{/)
   assert.match(styles, /\.vela-live-active-dot\.is-playing/)
   assert.ok(styles.includes('html:not(.live-page) #app > #floating-dock{') && styles.includes('width:min(820px,calc(100vw - 64px))'))

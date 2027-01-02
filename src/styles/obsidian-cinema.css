@@ -1323,3 +1323,168 @@ html,body{background:#0B0E14!important}
 #app #opera-view .opera-assist button{min-height:66px;align-content:center;justify-content:center}
 @media(max-width:1050px){#app #opera-view .opera-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){#app #opera-view .opera-cards{grid-template-columns:1fr}#app #cloud-view .cloud-qr-card{align-items:flex-start;flex-direction:column}#app #cloud-view .cloud-qr-placeholder{align-self:flex-end;min-height:104px;flex-basis:104px;width:104px}}
+
+
+/* Living-room refinement: keep the approved 1920x1080 geometry while improving
+   poster presence, category-card height and three-metre text legibility. */
+@media(min-width:761px){
+ #app #home-view .home-feature-art img{
+  width:110%!important;height:110%!important;max-width:none!important;max-height:none!important;
+  object-fit:contain!important;object-position:center!important;
+ }
+ #app #home-view .home-feature-copy small{font-size:12px!important;line-height:1.3!important}
+ #app #home-view .home-feature-copy b{font-size:16px!important;line-height:1.3!important}
+ #app #home-view .home-discovery{height:204px!important}
+ #app #home-view .home-discovery-grid{height:156px!important}
+ #app #home-view .home-discovery-grid button{height:156px!important;padding:18px 22px!important;gap:8px!important}
+ #app #home-view .home-discovery-grid button>b{font-size:21px!important}
+ #app #home-view .home-discovery-grid button>small{font-size:12px!important;line-height:1.4!important}
+ #app #home-view .home-live-quick button{font-size:16px!important}
+ #app .shell>.topbar .search.global-search input{font-size:16px!important}
+ #app .floating-dock button svg{width:28px!important;height:28px!important}
+ #app .floating-dock button b{font-size:15px!important;line-height:1.3!important}
+}
+@media(max-width:1600px) and (max-height:850px) and (min-width:761px){
+ #app #home-view .home-discovery{height:156px!important}
+ #app #home-view .home-discovery-grid{height:108px!important}
+ #app #home-view .home-discovery-grid button{height:108px!important;padding:10px 14px!important;gap:5px!important}
+}
+
+
+/* Compact top-right control rail: search is on demand, never a permanent center field. */
+#app .topbar{position:relative!important;justify-content:space-between!important;min-height:64px!important;padding-right:clamp(18px,3vw,42px)!important}
+#app .topbar .search.global-search{display:none!important;position:absolute!important;left:auto!important;right:clamp(18px,3vw,42px)!important;top:calc(100% + 9px)!important;transform:none!important;width:min(430px,calc(100vw - 40px))!important;height:44px!important;z-index:130!important}
+html.search-open #app .topbar .search.global-search{display:flex!important}
+#app .home-control-tools{margin-left:auto;margin-right:clamp(18px,3vw,42px);display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0}
+#app .home-control-tools .home-tool{width:36px;height:36px;min-width:36px;border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#d7c7a7!important;font-size:18px!important;box-shadow:none!important;transition:background .16s ease,color .16s ease}
+#app .home-control-tools .home-tool:hover,#app .home-control-tools .home-tool:focus,#app .home-control-tools .home-tool:focus-visible{background:rgba(216,183,122,.10)!important;border-color:rgba(216,183,122,.28)!important;color:#f2d7a4!important;outline:2px solid rgba(216,183,122,.72)!important;outline-offset:2px!important}
+#app .home-control-tools .network-tool[data-online="false"]{color:#d68b82!important}
+#app .home-clock{display:block;min-width:48px;margin-left:5px;color:rgba(237,231,218,.76);font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.05em;text-align:right}
+#app .home-tool-popover{position:absolute;z-index:150;right:clamp(18px,3vw,42px);top:calc(100% + 8px);width:min(280px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:15px;border:1px solid rgba(216,183,122,.18);border-radius:18px;background:rgba(12,17,25,.97);box-shadow:0 18px 52px rgba(0,0,0,.46);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#eee9df}
+#app .home-tool-popover[hidden],#app .topbar .search.global-search[hidden]{display:none!important}
+#app .home-tool-popover>b{color:#e4c58f;font-size:13px;letter-spacing:.04em}
+#app .home-tool-popover>button{min-height:40px;padding:9px 12px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.035);color:#eee9df;text-align:left}
+#app .home-tool-popover>button:hover,#app .home-tool-popover>button:focus-visible{border-color:rgba(216,183,122,.42);background:rgba(216,183,122,.09);outline:2px solid rgba(216,183,122,.7);outline-offset:2px}
+#app .home-tool-popover>small,#app .home-tool-popover>p{margin:0;color:rgba(225,222,214,.62);font-size:11px;line-height:1.5}
+#app .home-tool-popover .home-network-state{color:#d9c59e;font-size:13px}
+#app #home-view .home-atmosphere-image{filter:blur(30px) saturate(.72);opacity:.20;transform:scale(1.08);transition:opacity .25s ease,filter .25s ease}
+#app #home-view .hero-backdrop:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 70% 32%,rgba(8,12,19,.14),rgba(8,12,19,.82) 68%)}
+#app #home-view .home-feature-card{border-color:rgba(231,220,196,.09)!important;border-radius:17px!important}
+#app #home-view .home-feature-card:hover,#app #home-view .home-feature-card:focus-visible{border-color:rgba(225,194,137,.55)!important;outline:2px solid rgba(225,194,137,.48)!important;outline-offset:2px}
+#app .floating-dock{border-radius:22px!important;border-color:rgba(231,220,196,.12)!important}
+#app .floating-dock button{border-radius:14px!important}
+html.vela-ambient-muted #app #home-view .hero-backdrop{background:linear-gradient(110deg,rgba(5,8,13,.99),rgba(9,14,22,.97))!important}
+html.vela-ambient-muted #app #home-view .home-atmosphere-image{opacity:.06!important;filter:blur(38px) saturate(.45)!important}
+html.vela-user-low-motion #app #home-view .home-atmosphere-image{display:none!important}
+html.vela-user-low-motion #app #home-view .home-feature-card,
+html.vela-user-low-motion #app #home-view .home-feature-art img,
+html.vela-user-low-motion #app .home-control-tools .home-tool{transition:none!important}
+html.vela-user-low-motion #app #home-view .home-feature-card:hover,
+html.vela-user-low-motion #app #home-view .home-feature-card:focus-visible{transform:none!important}
+html.vela-user-low-motion #app .home-tool-popover{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#0c1119!important}
+@media(max-width:760px){#app .home-control-tools{gap:2px}#app .home-control-tools .home-tool{width:32px;height:32px;min-width:32px}#app .home-clock{font-size:11px;min-width:40px}}
+
+#app .home-control-tools .home-tool svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+#app .home-control-tools .network-tool svg{width:19px;height:19px}
+
+html.secondary-page #app .home-control-tools{display:none!important}
+html.secondary-page #app .topbar .search.global-search{display:none!important}
+#app .home-control-tools .home-tool:focus-visible{box-shadow:0 0 0 3px rgba(216,183,122,.10)!important}
+
+html.vela-user-low-motion #app #home-view,
+html.vela-user-low-motion #app #home-view .hero-backdrop{background:#0b1119!important}
+html.vela-user-low-motion #app #home-view .hero-backdrop:after{display:none!important}
+
+/* Approved 2027-01-02 living-room layout: compact category channels and the 461x480 live guide. */
+#app #home-view .home-featured{top:164px!important;bottom:auto!important;left:64px!important;right:calc(64px + 220px + 18px)!important;width:auto!important;max-width:none!important;height:420px!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px!important}
+#app #home-view .home-feature-card{transform:none!important;flex:1 1 0!important;width:auto!important;max-width:none!important;min-width:0!important;min-height:0!important}
+#app #home-view .home-feature-card:hover,#app #home-view .home-feature-card:focus-visible{transform:none!important}
+#app #home-view .home-live-quick{top:164px!important;bottom:auto!important;right:64px!important;left:auto!important;transform:none!important;width:210px!important;height:420px!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;justify-content:center!important;gap:12px!important;padding:18px!important;border:1px solid rgba(216,183,122,.16)!important;border-radius:16px!important;background:#0B1119!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;box-shadow:none!important}
+#app #home-view .home-live-quick>b{margin:0 0 8px!important;color:#D8B77A!important;font-size:14px!important}
+#app #home-view .home-live-quick button{min-height:48px!important;padding:10px 12px!important;border:1px solid rgba(216,183,122,.12)!important;border-radius:9px!important;background:#202A36!important;color:#EAE6DF!important;font-size:15px!important;text-align:left!important}
+#app #home-view .home-live-quick button:hover,#app #home-view .home-live-quick button:focus-visible{border-color:#D8B77A!important;background:#202A36!important;outline:1px solid #D8B77A!important;outline-offset:0!important}
+#app #home-view .home-discovery{top:620px!important;height:104px!important;left:64px!important;width:calc(100% - 128px)!important;margin:0!important;padding:0!important}
+#app #home-view .home-discovery-head{height:26px!important;line-height:26px!important;font-size:18px!important;color:#EAE6DF!important}
+#app #home-view .home-discovery-grid{position:absolute!important;top:34px!important;left:0!important;right:0!important;height:68px!important;display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important}
+#app #home-view .home-discovery-grid button{position:relative!important;isolation:isolate!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;height:68px!important;min-height:68px!important;padding:0 18px!important;overflow:hidden!important;border:1px solid rgba(216,183,122,.13)!important;border-radius:11px!important;background:#202A36!important;color:#EAE6DF!important;box-shadow:none!important;transition:none!important;transform:none!important}
+#app #home-view .home-discovery-grid button::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgba(11,17,25,.94) 0%,rgba(11,17,25,.72) 44%,rgba(11,17,25,.42) 100%)}
+#app #home-view .home-discovery-grid button .home-category-art{position:absolute;inset:0;z-index:0;width:100%;height:100%;object-fit:cover;object-position:center;opacity:.54;filter:brightness(.64) saturate(.72);pointer-events:none}
+#app #home-view .home-discovery-grid button>b{position:relative;z-index:2;font-size:20px!important;line-height:1.2!important;font-weight:600!important;color:#EAE6DF!important}
+#app #home-view .home-discovery-grid button:hover,#app #home-view .home-discovery-grid button:focus-visible{border:1px solid #D8B77A!important;outline:1px solid rgba(216,183,122,.35)!important;outline-offset:0!important;background:#202A36!important;box-shadow:none!important;transform:none!important}
+#app #home-view .home-resume-shelf:not([hidden]){top:744px!important;left:64px!important;width:calc(100% - 128px)!important;height:76px!important;padding:8px 12px!important;gap:14px!important;border:1px solid rgba(216,183,122,.16)!important;border-radius:11px!important;background:#0B1119!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#app #home-view .home-resume-head{flex:0 0 104px!important}
+#app #home-view .home-resume-head>b{color:#D8B77A!important;font-size:14px!important}
+#app #home-view .home-resume-card{min-width:0!important;max-width:260px!important;padding:4px 8px!important;border:1px solid rgba(216,183,122,.10)!important;border-radius:8px!important;background:#202A36!important;color:#EAE6DF!important;box-shadow:none!important;transition:none!important}
+#app #home-view .home-resume-card:hover,#app #home-view .home-resume-card:focus-visible{border-color:#D8B77A!important;transform:none!important}
+#app #home-view .resume-art{width:48px!important;height:48px!important;flex:0 0 48px!important;border-radius:6px!important}
+#app #home-view .resume-copy b{color:#EAE6DF!important;font-size:13px!important}
+#app #home-view .resume-copy small{color:rgba(234,230,223,.68)!important;font-size:10px!important}
+#app #home-view .resume-copy em{color:#D8B77A!important;font-size:10px!important}
+#app .home-control-tools #home-search{position:relative!important}
+#app .home-control-tools #home-search:focus::after{content:"搜索";position:absolute;left:50%;top:calc(100% + 5px);transform:translateX(-50%);padding:3px 8px;border:1px solid rgba(216,183,122,.24);border-radius:6px;background:#0B1119;color:#EAE6DF;font-size:11px;line-height:1.2;white-space:nowrap;pointer-events:none}
+#app .home-control-tools #home-settings:focus,#app .home-control-tools #home-settings:focus-visible{outline:2px solid rgba(216,183,122,.78)!important;outline-offset:2px!important;box-shadow:none!important}
+#app .home-control-tools .home-tool:focus-visible{outline:2px solid rgba(216,183,122,.72)!important;outline-offset:2px!important}
+#app #live-view #live-guide.vela-live-card{left:40px!important;top:320px!important;width:461px!important;min-width:461px!important;max-width:461px!important;height:480px!important;min-height:480px!important;max-height:480px!important;border:1px solid transparent!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;overflow:visible!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#app #live-view #live-guide.vela-live-card .vela-live-card-bg{display:block!important;position:absolute!important;inset:0!important;z-index:2!important;width:461px!important;height:480px!important;overflow:visible!important;pointer-events:none!important}
+#app #live-view #live-guide.vela-live-card .vela-live-card-base{fill:none!important;stroke:rgba(216,183,122,.18)!important;stroke-width:1!important}
+#app #live-view #live-guide.vela-live-card .vela-live-card-body{position:relative!important;z-index:1!important;width:461px!important;min-width:461px!important;max-width:461px!important;height:480px!important;clip-path:url(#velaCrescentClip)!important;-webkit-clip-path:url(#velaCrescentClip)!important;overflow:hidden!important;border-radius:0!important;background:#0B1119!important;backdrop-filter:blur(18px) saturate(1.05)!important;-webkit-backdrop-filter:blur(18px) saturate(1.05)!important}
+.vela-live-card-cols{width:461px!important;min-width:461px!important;max-width:461px!important;grid-template-columns:194px 267px!important}
+.vela-live-card-cols::before{left:194px!important}
+.vela-live-cat-col{width:194px!important}
+.vela-live-channel-list{width:267px!important;min-width:267px!important;max-width:267px!important}
+.vela-live-card-edge-shadow{display:block!important;stroke:#070B12!important;stroke-width:3px!important;filter:none!important;opacity:.38!important}
+.vela-live-card-edge-glow{display:block!important;stroke:url(#velaCrescentGold)!important;stroke-width:1px!important;filter:none!important;opacity:1!important}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-row{padding-right:20px!important}
+#app #live-view #live-guide.vela-live-card .vela-live-active-dot{right:21px!important}
+html.vela-low-effects #app #live-view #live-guide.vela-live-card .vela-live-card-body{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+html.vela-low-effects #app #live-view #live-guide.vela-live-card .vela-live-card-edge-shadow{display:block!important;stroke:#070B12!important;stroke-width:3px!important;filter:none!important;opacity:.38!important}
+html.vela-low-effects #app #live-view #live-guide.vela-live-card .vela-live-card-edge-glow{display:block!important;stroke:url(#velaCrescentGold)!important;stroke-width:1px!important;filter:none!important;opacity:1!important}
+html.vela-low-effects #app #live-view #live-guide.vela-live-card .vela-live-card-glow-fill{display:none!important}
+html.vela-low-effects #app #home-view .home-discovery-grid button .home-category-art{filter:none!important;opacity:.38!important}
+html.vela-low-effects #app #home-view .home-feature-card,html.vela-low-effects #app #home-view .home-discovery-grid button,html.vela-low-effects #app #home-view .home-resume-card{box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;transition:none!important;transform:none!important}
+@media(max-width:1600px) and (max-height:850px) and (min-width:761px){
+ #app #home-view .home-featured{top:112px!important;height:300px!important}
+ #app #home-view .home-live-quick{top:112px!important;height:300px!important}
+ #app #home-view .home-live-quick button{min-height:36px!important;padding:6px 9px!important;font-size:12px!important}
+ #app #home-view .home-discovery{top:430px!important;height:104px!important}
+ #app #home-view .home-discovery-head{height:24px!important;line-height:24px!important;font-size:16px!important}
+ #app #home-view .home-discovery-grid{top:30px!important;height:68px!important}
+ #app #home-view .home-discovery-grid button{height:68px!important;min-height:68px!important;padding:0 12px!important}
+ #app #home-view .home-discovery-grid button>b{font-size:17px!important}
+ #app #home-view .home-resume-shelf:not([hidden]){top:542px!important;height:68px!important}
+}
+@media(max-width:760px){
+ #app #home-view .home-featured{top:112px!important;left:5vw!important;right:5vw!important;height:190px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #app #home-view .home-feature-card:nth-child(n+3){display:none!important}
+ #app #home-view .home-live-quick{display:none!important}
+ #app #home-view .home-discovery{top:318px!important;left:5vw!important;width:90vw!important;height:148px!important}
+ #app #home-view .home-discovery-grid{top:32px!important;height:110px!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #app #home-view .home-discovery-grid button{height:50px!important;min-height:50px!important}
+ #app #home-view .home-discovery-grid button>b{font-size:16px!important}
+ #app #home-view .home-resume-shelf:not([hidden]){top:476px!important;left:5vw!important;width:90vw!important;height:68px!important}
+}
+
+/* Keep the five-icon control rail aligned to the topbar safe area. */
+#app .home-control-tools{margin-right:0!important}
+
+/* Lock the approved live guide footprint against legacy min/max sizing. */
+
+/* B+ top controls: one equal 36px icon rhythm; clock remains display-only. */
+#app .home-control-tools{margin-right:clamp(18px,3vw,42px)!important}
+#app .shell>.topbar #home-settings{position:static!important;top:auto!important;right:auto!important;width:36px!important;height:36px!important;min-width:36px!important;min-height:36px!important;margin:0!important;padding:0!important;border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;color:#d7c7a7!important;font-size:18px!important;line-height:1!important}
+#app #live-view #live-guide.vela-live-card .vela-live-card-cols{display:grid!important;grid-template-columns:194px 267px!important;gap:0!important;width:461px!important;min-width:461px!important;max-width:461px!important;height:436px!important;min-height:436px!important;max-height:436px!important;overflow:visible!important}
+#app #live-view #live-guide.vela-live-card #live-sidebar{display:flex!important;width:194px!important;min-width:194px!important;max-width:194px!important;height:436px!important;min-height:436px!important;max-height:436px!important}
+#app #live-view #live-guide.vela-live-card #group-list{width:100%!important;min-width:0!important;max-width:100%!important}
+#app #live-view #live-guide.vela-live-card .vela-live-cat-col{width:194px!important;min-width:194px!important;max-width:194px!important}
+#app #live-view #live-guide.vela-live-card .vela-live-channel-list{width:267px!important;min-width:267px!important;max-width:267px!important;height:436px!important;min-height:436px!important;max-height:436px!important}
+#app #live-view #live-guide.vela-live-card #channel-grid{width:267px!important;min-width:267px!important;max-width:267px!important;height:436px!important;min-height:436px!important;max-height:436px!important}
+#app #live-view #live-guide.vela-live-card .vela-live-card-cols::before{left:194px!important}
+
+/* The legacy topbar selector is more specific; keep the approved normal focus at 2px. */
+#app .shell>.topbar #home-settings:focus,#app .shell>.topbar #home-settings:focus-visible{outline:2px solid rgba(216,183,122,.78)!important;outline-offset:2px!important;box-shadow:none!important}
+
+/* Active live category: a short champagne underline, never a filled pill. */
+#app #live-view #live-guide.vela-live-card .vela-live-cat-item{position:relative!important;height:42px!important;min-height:42px!important;padding:0 10px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:rgba(234,230,223,.78)!important;outline:none!important}
+#app #live-view #live-guide.vela-live-card .vela-live-cat-item.vela-live-cat-active{border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#EAE6DF!important}
+#app #live-view #live-guide.vela-live-card .vela-live-cat-item.vela-live-cat-active::after,#app #live-view #live-guide.vela-live-card .vela-live-cat-item:focus-visible::after{content:""!important;position:absolute!important;left:50%!important;bottom:1px!important;width:28px!important;height:2px!important;transform:translateX(-50%)!important;border:0!important;border-radius:2px!important;background:#D8B77A!important;box-shadow:0 0 6px rgba(216,183,122,.22)!important;pointer-events:none!important}
+html.vela-low-effects #app #live-view #live-guide.vela-live-card .vela-live-cat-item.vela-live-cat-active::after,html.vela-low-effects #app #live-view #live-guide.vela-live-card .vela-live-cat-item:focus-visible::after{box-shadow:none!important}

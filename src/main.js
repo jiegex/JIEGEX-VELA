@@ -12,6 +12,7 @@ import { createRouteFailureGuard, createRouteRetryPlan, createLiveRoutePlan } fr
 import { DEFAULT_PUBLIC_LIVE_URL, DEFAULT_LIVE_FALLBACK_URL, DEFAULT_SPORTS_URL, buildLiveSourceUrls } from './live-source-config.mjs'
 let vodCatalogModulePromise
 let homeFeaturedItems=[]
+let homeFeaturedCatalogItems=[]
 let homeFeaturedLoadPromise=null
 import { clearSourceCache, fetchTextCached, readSourceCacheEntry } from './source-cache.js'
 import { hydrateChannelLogos } from './channel-logo-cache.js'
@@ -111,20 +112,30 @@ app.innerHTML = `
 <header class="topbar">
 <a class="brand" href="#" aria-label="VELA"><img class="brand-logo" src="./brand/vela-app-icon.svg" alt=""><span class="brand-wordmark">VELA</span></a>
 <nav class="nav">${pages.map(([p,icon,label=p],i)=>'<button class="nav-item '+(i===0?'active':'')+'" data-page="'+p+'"><span class="nav-icon" aria-hidden="true">'+icon+'</span><span>'+label+'</span></button>').join('')}</nav>
-<label class="search global-search">⌕ <input id="search" placeholder="让好内容，自然呈现。" aria-label="全局搜索频道、影视、戏曲" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="global-search-results"></label><button class="glass-tool" id="home-settings" type="button" aria-label="设置">⚙</button><section id="global-search-results" class="global-search-results" hidden aria-label="全局搜索结果" role="region"></section>
+<div class="home-control-tools" id="home-control-tools" aria-label="快捷控制">
+<button class="glass-tool home-tool" id="home-search" type="button" aria-label="全局搜索" title="搜索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"/><path d="m16 16 4.5 4.5"/></svg></button>
+<button class="glass-tool home-tool" id="home-palette" type="button" aria-label="主题氛围与低动效" title="主题氛围与低动效"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5a8.5 8.5 0 1 0 0 17h1.2a2.3 2.3 0 0 0 1.7-3.8 1.6 1.6 0 0 1 1.2-2.7H18a2.8 2.8 0 0 0 2.8-2.8A7.7 7.7 0 0 0 12 3.5Z"/><path d="M7.5 10h.01M10.5 7.5h.01M15 8.5h.01"/></svg></button>
+<button class="glass-tool home-tool" id="home-library" type="button" aria-label="我的资源与最近观看" title="我的资源与最近观看"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7.5h7l2 2h9v9.8a1.7 1.7 0 0 1-1.7 1.7H4.7A1.7 1.7 0 0 1 3 19.3Z"/><path d="M3 7.5V5.7A1.7 1.7 0 0 1 4.7 4h5.1l2 2H19a2 2 0 0 1 2 2v1.5"/></svg></button>
+<button class="glass-tool home-tool" id="home-settings" type="button" aria-label="设置" title="设置"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 2.8 8 4.6v9.2l-8 4.6-8-4.6V7.4Z"/><circle cx="12" cy="12" r="2.8"/></svg></button>
+<button class="glass-tool home-tool network-tool" id="home-network" type="button" aria-label="联网状态" title="联网状态"><span id="home-network-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 8.8a14.2 14.2 0 0 1 19 0M5.8 12.2a9.2 9.2 0 0 1 12.4 0M9.2 15.6a4.2 4.2 0 0 1 5.6 0"/><path d="M12 19.2h.01"/></svg></span></button>
+<time class="home-clock" id="home-clock" aria-label="系统本地时间">--:--</time>
+</div>
+<label class="search global-search" id="global-search-control" hidden>⌕ <input id="search" placeholder="让好内容，自然呈现。" aria-label="全局搜索频道、影视、戏曲" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="global-search-results"></label>
+<section id="home-tool-popover" class="home-tool-popover" hidden aria-live="polite"></section>
+<section id="global-search-results" class="global-search-results" hidden aria-label="全局搜索结果" role="region"></section>
 </header>
 <main>
-<section class="hero" id="home-view"><div class="hero-backdrop" aria-hidden="true"><img class="home-atmosphere-image" alt=""></div><div class="hero-copy"><h1>让好内容，<br><em>自然呈现。</em></h1><p class="hero-note">电影、电视剧、综艺与动漫，精选呈现。</p><button class="discover" id="go-live">▶ 立即观看精选</button></div><section class="home-featured" id="home-featured" aria-label="精选影视海报"><div class="home-featured-loading">正在读取真实精选内容…</div></section><div class="home-tools"><button class="glass-tool" id="home-search" aria-label="搜索">⌕</button></div><aside class="home-live-quick" id="home-live-quick" aria-label="直播分类快切"><b>直播快切</b><button data-live-quick="央视频道">央视频道</button><button data-live-quick="卫视频道">卫视频道</button><button data-live-quick="国际频道">国际频道</button><button data-live-quick="体育频道">体育频道</button><button data-live-quick="赛事">赛事直播</button></aside><section class="home-discovery" aria-label="按类型探索"><h2 class="home-discovery-head">按类型探索</h2><div class="home-discovery-grid"><button type="button" data-home-category="电影"><span>01</span><b>电影</b><small>进入电影片单</small></button><button type="button" data-home-category="电视剧"><span>02</span><b>电视剧</b><small>进入电视剧片单</small></button><button type="button" data-home-category="综艺"><span>03</span><b>综艺</b><small>进入综艺片单</small></button><button type="button" data-home-category="动漫"><span>04</span><b>动漫</b><small>进入动漫片单</small></button><button type="button" data-home-category="短剧"><span>05</span><b>短剧</b><small>进入短剧片单</small></button></div></section><section class="home-resume-shelf" id="home-resume-shelf" aria-label="继续观看与最近观看" hidden></section></section>
+<section class="hero" id="home-view"><div class="hero-backdrop" aria-hidden="true"><img class="home-atmosphere-image" alt=""></div><div class="hero-copy"><h1>让好内容，<br><em>自然呈现。</em></h1><p class="hero-note">电影、电视剧、综艺与动漫，精选呈现。</p><button class="discover" id="go-live">▶ 立即观看精选</button></div><section class="home-featured" id="home-featured" aria-label="精选影视海报"><div class="home-featured-loading">正在读取真实精选内容…</div></section><aside class="home-live-quick" id="home-live-quick" aria-label="直播分类快切"><b>直播快切</b><button data-live-quick="央视频道">央视频道</button><button data-live-quick="卫视频道">卫视频道</button><button data-live-quick="国际频道">国际频道</button><button data-live-quick="体育频道">体育频道</button><button data-live-quick="赛事">赛事直播</button></aside><section class="home-discovery" aria-label="按类型探索"><h2 class="home-discovery-head">按类型探索</h2><div class="home-discovery-grid"><button type="button" data-home-category="电影" aria-label="电影"><b>电影</b></button><button type="button" data-home-category="电视剧" aria-label="电视剧"><b>电视剧</b></button><button type="button" data-home-category="综艺" aria-label="综艺"><b>综艺</b></button><button type="button" data-home-category="动漫" aria-label="动漫"><b>动漫</b></button><button type="button" data-home-category="短剧" aria-label="短剧"><b>短剧</b></button></div></section><section class="home-resume-shelf" id="home-resume-shelf" aria-label="继续观看与最近观看" hidden></section></section>
 <section class="section home-spacer" id="quick-view" aria-label="VELA 主导航区域"></section>
 <section class="section live-cinema" id="live-view" hidden><button class="live-hotzone" id="live-hotzone" aria-label="打开频道节目单"></button><div class="live-empty" id="live-empty"><span>选择一个频道，开始观看</span><button class="choose-channel" id="choose-channel" type="button">选择频道</button></div><aside class="vela-live-card live-guide" id="live-guide" aria-label="电视直播频道列表" hidden>
-<svg class="vela-live-card-bg" viewBox="0 0 396 460" width="396" height="460" overflow="visible" aria-hidden="true">
+<svg class="vela-live-card-bg" viewBox="0 0 461 480" width="461" height="480" overflow="visible" aria-hidden="true">
 <defs>
-<linearGradient id="velaCrescentGold" x1="0.96" y1="0" x2="0.80" y2="1">
-<stop offset="0%" stop-color="#f7e7be" stop-opacity="0" />
-<stop offset="12%" stop-color="#fff0c8" stop-opacity="1.0" />
-<stop offset="38%" stop-color="#e3c17d" stop-opacity="0.78" />
-<stop offset="74%" stop-color="#d8c18f" stop-opacity="0.34" />
-<stop offset="100%" stop-color="#d8c18f" stop-opacity="0" />
+<linearGradient id="velaCrescentGold" x1="0" y1="0" x2="0" y2="1">
+<stop offset="0%" stop-color="#D8B77A" stop-opacity="0" />
+<stop offset="18%" stop-color="#D8B77A" stop-opacity="0.42" />
+<stop offset="52%" stop-color="#D8B77A" stop-opacity="0.72" />
+<stop offset="82%" stop-color="#D8B77A" stop-opacity="0.38" />
+<stop offset="100%" stop-color="#D8B77A" stop-opacity="0" />
 </linearGradient>
 <radialGradient id="velaCrescentBloom" cx="88%" cy="20%" r="56%">
 <stop offset="0%" stop-color="#f5e2b3" stop-opacity="0.30" />
@@ -132,12 +143,13 @@ app.innerHTML = `
 <stop offset="100%" stop-color="#14110d" stop-opacity="0" />
 </radialGradient>
 <filter id="velaCrescentGlow" x="-50%" y="-10%" width="200%" height="120%"><feGaussianBlur stdDeviation="6" /></filter>
-<clipPath id="velaCrescentClip"><path d="M16 0 H364 C384 0 396 12 393 32 C384 148 364 304 334 440 C330 454 321 460 308 460 H16 A16 16 0 0 1 0 444 V16 A16 16 0 0 1 16 0 Z" /></clipPath>
+<clipPath id="velaCrescentClip"><path d="M16 0 H429 C449 0 461 12 458 32 C449 148 429 324 399 460 C395 474 386 480 373 480 H16 A16 16 0 0 1 0 464 V16 A16 16 0 0 1 16 0 Z" /></clipPath>
 </defs>
-<path d="M16 0 H364 C384 0 396 12 393 32 C384 148 364 304 334 440 C330 454 321 460 308 460 H16 A16 16 0 0 1 0 444 V16 A16 16 0 0 1 16 0 Z" class="vela-live-card-base" fill="rgba(18, 16, 14, 0.42)" stroke="rgba(255, 244, 218, 0.14)" stroke-width="1" />
-<path class="vela-live-card-glow-fill" d="M16 0 H364 C384 0 396 12 393 32 C384 148 364 304 334 440 C330 454 321 460 308 460 H16 A16 16 0 0 1 0 444 V16 A16 16 0 0 1 16 0 Z" fill="url(#velaCrescentBloom)" />
-<path class="vela-live-card-edge-glow" d="M364 0 C384 0 396 12 393 32 C384 148 364 304 334 440 C330 454 321 460 308 460" fill="none" stroke="url(#velaCrescentGold)" stroke-width="8" stroke-opacity="0.65" stroke-linecap="round" filter="url(#velaCrescentGlow)" vector-effect="non-scaling-stroke" />
-<path d="M364 0 C384 0 396 12 393 32 C384 148 364 304 334 440 C330 454 321 460 308 460" fill="none" stroke="url(#velaCrescentGold)" stroke-width="1.6" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+<path d="M16 0 H429 C449 0 461 12 458 32 C449 148 429 324 399 460 C395 474 386 480 373 480 H16 A16 16 0 0 1 0 464 V16 A16 16 0 0 1 16 0 Z" class="vela-live-card-base" fill="rgba(18, 16, 14, 0.42)" stroke="rgba(216,183,122,0.18)" stroke-width="1" />
+<path class="vela-live-card-glow-fill" d="M16 0 H429 C449 0 461 12 458 32 C449 148 429 324 399 460 C395 474 386 480 373 480 H16 A16 16 0 0 1 0 464 V16 A16 16 0 0 1 16 0 Z" fill="url(#velaCrescentBloom)" />
+<path class="vela-live-card-edge-shadow" d="M429 0 C449 0 461 12 458 32 C451 150 435 304 404 440 C400 462 389 480 373 480" fill="none" stroke="#070B12" stroke-width="3" stroke-opacity="0.38" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+<path class="vela-live-card-edge-glow" d="M429 0 C449 0 461 12 458 32 C451 150 435 304 404 440 C400 462 389 480 373 480" fill="none" stroke="url(#velaCrescentGold)" stroke-width="1" stroke-linecap="round" vector-effect="non-scaling-stroke" />
+
 </svg>
 <div class="vela-live-card-body">
 <header class="vela-live-card-header live-guide-head"><span class="vela-live-brand">VELA</span><span class="vela-live-sep"> | </span><span class="vela-live-title">电视直播</span><span id="live-updated" hidden></span><span id="group-title" hidden></span><span id="channel-count" hidden></span><button id="refresh-live" class="glass-tool" aria-label="刷新频道">↻</button></header>
@@ -460,15 +472,16 @@ document.addEventListener('keydown',event=>{
  if(active?.tagName==='INPUT'&&active.id!=='search')return
  if(active?.id==='search'){
   if(event.key==='ArrowDown'){}
-  else if(event.key==='ArrowRight'&&active.selectionStart===active.selectionEnd&&active.selectionEnd===active.value.length){event.preventDefault();event.stopImmediatePropagation();$('#home-settings').focus({preventScroll:true});return}
+  else if(event.key==='ArrowRight'&&active.selectionStart===active.selectionEnd&&active.selectionEnd===active.value.length){event.preventDefault();event.stopImmediatePropagation();$('#home-search').focus({preventScroll:true});return}
   else return
  }
- if(active?.id==='home-settings'){
-  if(event.key==='ArrowLeft'){event.preventDefault();event.stopImmediatePropagation();$('#search').focus({preventScroll:true});return}
+ if(active?.closest('#home-control-tools')){
+  const tools=[...document.querySelectorAll('#home-control-tools button')],index=tools.indexOf(active)
+  if(event.key==='ArrowLeft'||event.key==='ArrowRight'){event.preventDefault();event.stopImmediatePropagation();tools[Math.max(0,Math.min(tools.length-1,index+(event.key==='ArrowRight'?1:-1)))]?.focus({preventScroll:true});return}
   if(event.key==='ArrowDown'){event.preventDefault();event.stopImmediatePropagation();const quick=[...document.querySelectorAll('#home-live-quick button:not(:disabled)')].find(el=>el.getClientRects().length);const fallback=[...document.querySelectorAll('#floating-dock button:not(:disabled)')].find(el=>el.getClientRects().length);(quick||fallback)?.focus({preventScroll:true});return}
-  if(event.key==='ArrowRight'||event.key==='ArrowUp'){event.preventDefault();event.stopImmediatePropagation();return}
+  if(event.key==='ArrowUp'){event.preventDefault();event.stopImmediatePropagation();return}
  }
- const selector='#search,#home-settings,#home-featured .home-feature-card,#home-live-quick button,.home-discovery-grid button,#home-resume-shelf:not([hidden]) button,#floating-dock button'
+ const selector='#home-control-tools button,#search,#home-featured .home-feature-card,#home-live-quick button,.home-discovery-grid button,#home-resume-shelf:not([hidden]) button,#floating-dock button'
  const nodes=[...document.querySelectorAll(selector)].filter(el=>!el.disabled&&!el.closest('[hidden]')&&getComputedStyle(el).display!=='none'&&el.getClientRects().length)
  if(!nodes.includes(active))return
  const a=active.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2
@@ -480,7 +493,44 @@ document.addEventListener('keydown',event=>{
 
 attachActivityListeners(document,showBrand)
 setTimeout(()=>document.documentElement.classList.add('brand-idle'),3500)
-$('#home-search').addEventListener('click',()=>{const search=$('.topbar .search');search.style.display='flex';$('#search').focus()})
+const homeToolPopover=$('#home-tool-popover')
+let homeToolReturnFocus=null,networkLastChange=Date.now()
+function closeHomeToolPopover(restore=true){if(homeToolPopover.hidden)return;homeToolPopover.hidden=true;homeToolPopover.innerHTML='';if(restore&&homeToolReturnFocus?.isConnected)homeToolReturnFocus.focus({preventScroll:true});homeToolReturnFocus=null}
+function openHomeToolPopover(trigger,kind){closeHomeToolPopover(false);homeToolReturnFocus=trigger;const history=readLocalPlaybackHistory();let html=''
+ if(kind==='palette'){html='<b>主题氛围</b><button type="button" data-home-ambient>'+((document.documentElement.classList.contains('vela-ambient-muted'))?'恢复暖调环境光':'收敛暖调环境光')+'</button><button type="button" data-home-motion>'+((document.documentElement.classList.contains('vela-user-low-motion'))?'关闭低动效':'开启低动效')+'</button><small>只调整背景氛围与动效，不改变品牌配色。</small>'}
+ if(kind==='library'){html='<b>我的资源</b><button type="button" data-home-cloud>设置 → 我的资源 → 云盘</button><button type="button" data-home-recent>最近观看'+(history.length?' · '+history.length:'')+'</button><small>最近观看仅读取本机播放历史。</small>'}
+ if(kind==='network'){const online=navigator.onLine;const connection=navigator.connection||navigator.mozConnection||navigator.webkitConnection;html='<b>网络诊断</b><p class="home-network-state">'+(online?'● 浏览器报告已联网':'● 浏览器报告离线')+'</p><small>连接类型：'+(connection?.effectiveType||connection?.type||'系统未提供')+' · RTT：'+(Number.isFinite(connection?.rtt)?connection.rtt+' ms':'未知')+'</small><small>此状态来自浏览器网络 API，不等同于 VELA 服务端可用性。</small><button type="button" data-home-network-refresh>重新读取状态</button>'}
+ homeToolPopover.innerHTML=html;homeToolPopover.dataset.kind=kind;homeToolPopover.hidden=false;requestAnimationFrame(()=>homeToolPopover.querySelector('button')?.focus({preventScroll:true}))
+}
+function openHomeGlobalSearch(){const control=$('#global-search-control');control.hidden=false;document.documentElement.classList.add('search-open');$('#search').focus({preventScroll:true})}
+$('#home-search').addEventListener('click',()=>openHomeGlobalSearch())
+$('#home-palette').addEventListener('click',event=>openHomeToolPopover(event.currentTarget,'palette'))
+$('#home-library').addEventListener('click',event=>openHomeToolPopover(event.currentTarget,'library'))
+$('#home-network').addEventListener('click',event=>openHomeToolPopover(event.currentTarget,'network'))
+homeToolPopover.addEventListener('keydown',event=>{
+ if(!['ArrowDown','ArrowUp'].includes(event.key))return
+ const items=[...homeToolPopover.querySelectorAll('button:not(:disabled)')];if(!items.length)return
+ event.preventDefault();const index=items.indexOf(document.activeElement),step=event.key==='ArrowDown'?1:-1
+ items[(index+step+items.length)%items.length].focus({preventScroll:true})
+})
+document.addEventListener('pointerdown',event=>{if(!homeToolPopover.hidden&&!homeToolPopover.contains(event.target)&&!event.target.closest('#home-control-tools'))closeHomeToolPopover(false)})
+homeToolPopover.addEventListener('click',event=>{
+ const button=event.target.closest('button');if(!button)return
+ if(button.hasAttribute('data-home-ambient')){const enabled=document.documentElement.classList.toggle('vela-ambient-muted');try{localStorage.setItem('vela-home-ambient-muted',enabled?'1':'0')}catch{}openHomeToolPopover($('#home-palette'),'palette');return}
+ if(button.hasAttribute('data-home-motion')){const enabled=document.documentElement.classList.toggle('vela-user-low-motion');try{localStorage.setItem('vela-home-low-motion',enabled?'1':'0')}catch{}openHomeToolPopover($('#home-palette'),'palette');return}
+ if(button.hasAttribute('data-home-cloud')){closeHomeToolPopover(false);homeSettingsReturnFocus=$('#home-library');void page('设置').then(()=>requestAnimationFrame(()=>{const entry=document.querySelector('#settings-my-resources + .extension-grid [data-home-page="云盘"]');entry?.focus({preventScroll:true});entry?.click()}));return}
+ if(button.hasAttribute('data-home-recent')){closeHomeToolPopover(false);void page('首页').then(()=>requestAnimationFrame(()=>{renderHomeResumeShelf();const shelf=$('#home-resume-shelf'),first=shelf?.querySelector('button');if(first){shelf.scrollIntoView({block:'nearest',behavior:document.documentElement.classList.contains('vela-user-low-motion')?'auto':'smooth'});first.focus({preventScroll:true})}else{$('#home-featured .home-feature-card')?.focus({preventScroll:true});}}));return}
+ if(button.hasAttribute('data-home-network-refresh')){openHomeToolPopover($('#home-network'),'network');return}
+})
+$('#home-settings').addEventListener('click',()=>{closeHomeToolPopover(false);homeSettingsReturnFocus=$('#home-settings');void page('设置').then(()=>requestAnimationFrame(()=>$('#source-settings')?.focus({preventScroll:true})))})
+$('#global-search-control').addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();closeGlobalSearch();$('#global-search-control').hidden=true;document.documentElement.classList.remove('search-open');$('#home-search').focus({preventScroll:true})}})
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!homeToolPopover.hidden){event.preventDefault();event.stopImmediatePropagation();closeHomeToolPopover();return}},true)
+function syncHomeClock(){const clock=$('#home-clock');if(!clock)return;const now=new Date();clock.textContent=new Intl.DateTimeFormat(undefined,{hour:'2-digit',minute:'2-digit',hour12:false}).format(now)}
+syncHomeClock();setInterval(syncHomeClock,1000)
+function syncHomeNetwork(){const online=navigator.onLine,button=$('#home-network');if(button){button.dataset.online=online?'true':'false';button.setAttribute('aria-label',online?'联网状态：浏览器报告已联网':'联网状态：浏览器报告离线')}}
+window.addEventListener('online',()=>{networkLastChange=Date.now();syncHomeNetwork()});window.addEventListener('offline',()=>{networkLastChange=Date.now();syncHomeNetwork()});syncHomeNetwork()
+if(localStorage.getItem('vela-home-ambient-muted')==='1')document.documentElement.classList.add('vela-ambient-muted')
+if(localStorage.getItem('vela-home-low-motion')==='1')document.documentElement.classList.add('vela-user-low-motion')
 let globalSearchTimer=0,globalSearchItems=[],globalSearchOperaItems=[]
 function closeGlobalSearch(){const panel=$('#global-search-results');panel.hidden=true;$('#search').setAttribute('aria-expanded','false')}
 function renderGlobalSearchResults(query,liveMatches,vodResult){
@@ -489,7 +539,7 @@ function renderGlobalSearchResults(query,liveMatches,vodResult){
  const channelHtml=liveMatches.length?liveMatches.slice(0,8).map((channel,index)=>'<button type="button" class="global-search-result" data-global-channel="'+index+'"><span class="global-search-kind">直播</span><b>'+escapeHtml(channel.name)+'</b><small>'+escapeHtml(channel.group)+'</small></button>').join(''):'<p class="global-search-empty">没有匹配的直播频道</p>'
  const vodHtml=globalSearchItems.length?globalSearchItems.slice(0,12).map((item,index)=>'<button type="button" class="global-search-result" data-global-vod="'+index+'"><span class="global-search-kind">影视</span><b>'+escapeHtml(item.title)+'</b><small>'+escapeHtml(item.group||'影视点播')+(item.year?' · '+escapeHtml(item.year):'')+'</small></button>').join(''):'<p class="global-search-empty">影视点播暂无匹配的真实片目</p>'
  const operaHtml=globalSearchOperaItems.length?globalSearchOperaItems.slice(0,6).map((item,index)=>'<button type="button" class="global-search-result" data-global-opera="'+index+'"><span class="global-search-kind">戏曲</span><b>'+escapeHtml(item.title)+'</b><small>'+escapeHtml(item.group||'已验证戏曲')+'</small></button>').join(''):'<p class="global-search-empty">暂无通过播放验证的戏曲内容</p>'
- panel.innerHTML='<div class="global-search-heading"><b>搜索结果</b><small>关键词：'+escapeHtml(query)+'</small><button type="button" data-global-search-close aria-label="关闭搜索结果">关闭</button></div><section><h3>电视直播</h3>'+channelHtml+'</section><section><h3>影视点播 · 含短剧</h3>'+vodHtml+'</section><section><h3>已验证戏曲</h3>'+operaHtml+'</section><section class="global-search-external"><h3>YouTube</h3><p>使用 YouTube 官方搜索查看公开视频。</p><button type="button" data-global-youtube>在 YouTube 搜索“'+escapeHtml(query)+'”</button></section><section class="global-search-locked"><b>K歌暂未开放</b><small>曲库尚未接入，不生成搜索结果。</small></section><p class="global-search-foot">影视来源失败 '+Number(vodResult.failures||0)+' 项；只展示真实接口返回的数据。</p>'
+ panel.innerHTML='<div class="global-search-heading"><b>搜索结果</b><small>关键词：'+escapeHtml(query)+'</small><button type="button" data-global-search-close aria-label="关闭搜索结果">关闭</button></div><section><h3>电视直播</h3>'+channelHtml+'</section><section><h3>影视点播 · 含短剧</h3>'+vodHtml+'</section><section><h3>已验证戏曲</h3>'+operaHtml+'</section><section class="global-search-external"><h3>YouTube</h3><p>使用 YouTube 官方搜索查看公开视频。</p><button type="button" data-global-youtube>在 YouTube 搜索“'+escapeHtml(query)+'”</button></section><section class="global-search-locked"><b>K歌暂未开放</b><small>授权曲库尚未接入，不生成搜索结果；可从自己的云盘打开已授权伴奏。</small></section><p class="global-search-foot">影视来源失败 '+Number(vodResult.failures||0)+' 项；只展示真实接口返回的数据。</p>'
  panel.hidden=false;$('#search').setAttribute('aria-expanded','true')
 }
 async function runGlobalSearch(){
@@ -501,7 +551,7 @@ async function runGlobalSearch(){
  catch(error){renderGlobalSearchResults(query,liveMatches,{items:[],operaItems:[],failures:1,groups:0});panel.insertAdjacentHTML('beforeend','<p class="global-search-error">影视搜索暂时失败：'+escapeHtml(error?.message||String(error))+'</p>');console.error('[VELA] Global VOD search failed',error)}
 }
 $('#search').addEventListener('input',()=>{clearTimeout(globalSearchTimer);const query=$('#search').value.trim();if(!query){closeGlobalSearch();if(!$('#live-view').hidden)render();return}globalSearchTimer=setTimeout(runGlobalSearch,260)})
-$('#search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();clearTimeout(globalSearchTimer);void runGlobalSearch()}if(event.key==='Escape')closeGlobalSearch()})
+$('#search').addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();clearTimeout(globalSearchTimer);void runGlobalSearch()}if(event.key==='Escape'){closeGlobalSearch();$('#global-search-control').hidden=true;document.documentElement.classList.remove('search-open');$('#home-search').focus({preventScroll:true})}})
 $('#global-search-results').addEventListener('click',event=>{
  if(event.target.closest('[data-global-search-close]')){closeGlobalSearch();return}
  if(event.target.closest('[data-global-youtube]')){const query=$('#search').value.trim();window.open('https://www.youtube.com/results?search_query='+encodeURIComponent(query),'_blank','noopener,noreferrer');return}
@@ -809,19 +859,45 @@ $('#cloud-list').addEventListener('click',async event=>{
 })
 window.addEventListener('beforeunload',()=>{if(webDavSessionToken&&window.velaWindow?.webDavClose)void window.velaWindow.webDavClose({token:webDavSessionToken})})
 $('#go-live').addEventListener('click',()=>{const first=$('#home-featured [data-home-vod]');if(first)first.click();else page('精选')})
+function renderHomeCategoryThumbs(items,featured){
+ const buttons=[...document.querySelectorAll('#home-view .home-discovery-grid [data-home-category]')];
+ const excluded=new Set((featured||[]).map(item=>String(item?.poster||'')));
+ const used=new Set();
+ for(const button of buttons){
+  const kind=button.dataset.homeCategory;
+  const candidate=(items||[]).filter(item=>item?.kind===kind&&item.poster&&Array.isArray(item.episodes)&&item.episodes.some(ep=>/^https?:\/\//i.test(String(ep?.url||'')))&&!excluded.has(String(item.poster))&&!used.has(String(item.poster))).sort((a,b)=>(Number(b.popularity)||0)-(Number(a.popularity)||0))[0];
+  button.querySelector('.home-category-art')?.remove();
+  if(!candidate)continue;
+  used.add(String(candidate.poster));
+  const img=document.createElement('img');img.className='home-category-art';img.alt='';img.loading='lazy';img.decoding='async';img.src=candidate.poster;
+  button.prepend(img);
+ }
+}
 async function loadHomeFeaturedShelf(){
  const root=$('#home-featured');if(!root||homeFeaturedLoadPromise)return homeFeaturedLoadPromise
  homeFeaturedLoadPromise=(async()=>{try{
   const vodModule=await import('./vod-catalog.js')
   await syncExternalProxyAllowlist(vodModule)
   const {loadHomeFeatured,selectHomeFeatured}=await import('./home-featured.js')
+  const selectLivingRoomFeatured=items=>selectHomeFeatured((items||[]).filter(item=>{
+   const title=String(item?.title||'')
+   const unsuitable=/中国梦·我的梦|年度盛典|提姆[·・ ]?迪伦|Tim Dillon|我是你的妈|脱口秀|stand[ -]?up|几近成年/i.test(title)
+   const playable=Array.isArray(item?.episodes)&&item.episodes.some(episode=>/^https?:\/\//i.test(String(episode?.url||'')))
+   return !unsuitable&&playable&&!!item?.poster
+  }),5)
   const items=await loadHomeFeatured({onUpdate:partial=>{
    if(currentPage!=='首页'||!partial.length)return
-   homeFeaturedItems=selectHomeFeatured(partial,5)
+   homeFeaturedCatalogItems=partial.slice()
+   homeFeaturedItems=selectLivingRoomFeatured(partial)
+   renderHomeCategoryThumbs(homeFeaturedCatalogItems,homeFeaturedItems)
+   renderHomeResumeShelf()
    root.innerHTML=homeFeaturedItems.map((item,index)=>'<button type="button" class="home-feature-card" data-home-vod="'+index+'" aria-label="查看影片详情 '+escapeHtml(item.title)+'"><span class="home-feature-art" data-poster-state="pending"><img data-vela-original-src="'+escapeHtml(item.posterOriginalSrc||item.poster)+'" src="'+escapeHtml(item.poster)+'" alt="" loading="eager" decoding="async"></span><span class="home-feature-copy"><small>'+escapeHtml(item.kind)+(item.year?' · '+escapeHtml(item.year):'')+'</small><b>'+escapeHtml(item.title)+'</b><em>查看详情</em></span></button>').join('')
   }})
   if(currentPage!=='首页')return
-  homeFeaturedItems=selectHomeFeatured(items,5)
+  homeFeaturedCatalogItems=items.slice()
+  homeFeaturedItems=selectLivingRoomFeatured(items)
+  renderHomeCategoryThumbs(homeFeaturedCatalogItems,homeFeaturedItems)
+  renderHomeResumeShelf()
   root.innerHTML=homeFeaturedItems.length?homeFeaturedItems.map((item,index)=>'<button type="button" class="home-feature-card" data-home-vod="'+index+'" aria-label="查看影片详情 '+escapeHtml(item.title)+'"><span class="home-feature-art" data-poster-state="pending"><img data-vela-original-src="'+escapeHtml(item.posterOriginalSrc||item.poster)+'" src="'+escapeHtml(item.poster)+'" alt="" loading="eager" decoding="async"></span><span class="home-feature-copy"><small>'+escapeHtml(item.kind)+(item.year?' · '+escapeHtml(item.year):'')+'</small><b>'+escapeHtml(item.title)+'</b><em>查看详情</em></span></button>').join(''):'<div class="home-featured-empty"><b>热门影视正在准备中</b><span>网络恢复后自动显示真实海报</span></div>'
   root.classList.remove('has-posters','no-posters');root.classList.add('is-settling')
   const backdrop=root.closest('#home-view')?.querySelector('.home-atmosphere-image')
@@ -832,6 +908,12 @@ async function loadHomeFeaturedShelf(){
    const first=[...root.querySelectorAll('.home-feature-art[data-poster-state=loaded]')][0]
    if(first?.dataset.posterUrl){backdrop.hidden=false;if(backdrop.src!==first.dataset.posterUrl)backdrop.src=first.dataset.posterUrl}
   }
+  root.addEventListener('focusin',event=>{
+   const card=event.target.closest('.home-feature-card');if(!card)return
+   const image=card.querySelector('.home-feature-art img'),backdrop=root.closest('#home-view')?.querySelector('.home-atmosphere-image')
+   if(!image||!backdrop||document.documentElement.classList.contains('vela-low-effects')||document.documentElement.classList.contains('vela-user-low-motion'))return
+   const source=image.currentSrc||image.src;if(source&&backdrop.src!==source){backdrop.hidden=false;backdrop.src=source}
+  })
   const posterTimers=new WeakMap()
   const settlePoster=(img,failed=false)=>{
    const timer=posterTimers.get(img);if(timer)clearTimeout(timer)
@@ -1133,19 +1215,28 @@ function renderHomeResumeShelf(){
  if(currentPage!=='首页'){shelf.hidden=true;shelf.innerHTML='';return;}
  const history=readLocalPlaybackHistory();
  const vod=history.find(row=>row.kind==='vod'&&row.position>30&&(!row.duration||row.position<row.duration-20));
- const live=history.filter(row=>row.kind==='live').sort((a,b)=>(Number(b.updatedAt)||0)-(Number(a.updatedAt)||0)).slice(0,5);
- if(!vod&&!live.length){shelf.hidden=true;shelf.innerHTML='';return}
- shelf.hidden=false;
- const vodCard=vod?'<button type="button" class="home-resume-card continue-card" data-home-resume="vod"><span class="resume-art">'+(vod.poster?'<img src="'+escapeHtml(vod.poster)+'" alt="">':'<i>▶</i>')+'</span><span class="resume-copy"><b>'+escapeHtml(vod.title||'继续观看')+'</b><small>'+escapeHtml(vod.episode||'上次播放')+' · '+(vod.duration?Math.min(100,Math.round(vod.position/vod.duration*100))+'%':'已开始播放')+'</small><em>继续播放 →</em></span></button>':'';
- const liveCards=live.map((record,index)=>'<button type="button" class="home-resume-card recent-live-card" data-home-resume="live" data-home-history-index="'+index+'"><span class="resume-art"><i>◉</i></span><span class="resume-copy"><b>最近常看频道</b><small>'+escapeHtml(record.title||'电视直播')+'</small><em>回到频道 →</em></span></button>').join('');
- shelf.innerHTML='<div class="home-resume-head"><b>继续观看</b></div><div class="home-resume-cards">'+vodCard+liveCards+'</div>';
- shelf.querySelectorAll('[data-home-resume]').forEach(button=>button.addEventListener('click',()=>{
-  if(button.dataset.homeResume==='live'){const record=live[Number(button.dataset.homeHistoryIndex)];if(record){page('电视直播');play(record.url,record.title,[record.url],'live')}return}
-  if(!vod)return;
+ const openVod=(item,button)=>{
   window.velaVodDetailOriginPage='首页';window.velaVodDetailReturnFocus=button;
-  window.velaPendingVodDetail={title:vod.title,year:vod.year,poster:vod.poster,source:vod.source,episodes:Array.isArray(vod.episodes)&&vod.episodes.length?vod.episodes:[{name:vod.episode||'继续观看',url:vod.url}],resumeUrl:vod.url,resumePosition:vod.position};
+  window.velaPendingVodDetail={title:item.title,year:item.year,poster:item.poster,source:item.source,episodes:Array.isArray(item.episodes)&&item.episodes.length?item.episodes:[{name:item.episode||'最近更新',url:item.url}],resumeUrl:item.url||'',resumePosition:Number(item.position)||0};
   page('精选');
- }));
+ };
+ if(vod){
+  shelf.hidden=false;
+  const progress=vod.duration?Math.min(100,Math.round(vod.position/vod.duration*100))+'%':'已开始播放';
+  shelf.innerHTML='<div class="home-resume-head"><b>继续观看</b></div><div class="home-resume-cards"><button type="button" class="home-resume-card continue-card" data-home-resume="vod"><span class="resume-art">'+(vod.poster?'<img src="'+escapeHtml(vod.poster)+'" alt="">':'<i>▶</i>')+'</span><span class="resume-copy"><b>'+escapeHtml(vod.title||'继续观看')+'</b><small>'+escapeHtml(vod.episode||'上次播放')+' · '+progress+'</small><em>继续播放 →</em></span></button></div>';
+  shelf.querySelector('[data-home-resume="vod"]')?.addEventListener('click',event=>openVod({title:vod.title,year:vod.year,poster:vod.poster,source:vod.source,episodes:Array.isArray(vod.episodes)&&vod.episodes.length?vod.episodes:[{name:vod.episode||'继续观看',url:vod.url}],url:vod.url,position:vod.position},event.currentTarget));
+  return;
+ }
+ const toTime=value=>{
+  const raw=String(value??'').trim();if(!raw)return 0;
+  if(/^\d{10,13}$/.test(raw)){const n=Number(raw);return raw.length===10?n*1000:n}
+  const parsed=Date.parse(raw);return Number.isFinite(parsed)?parsed:0;
+ };
+ const recent=(homeFeaturedCatalogItems||[]).filter(item=>item?.poster&&Array.isArray(item.episodes)&&item.episodes.some(ep=>/^https?:\/\//i.test(String(ep?.url||'')))&&toTime(item.updatedAt)>0).sort((a,b)=>toTime(b.updatedAt)-toTime(a.updatedAt)).slice(0,5);
+ if(!recent.length){shelf.hidden=true;shelf.innerHTML='';return}
+ shelf.hidden=false;
+ shelf.innerHTML='<div class="home-resume-head"><b>最近更新</b></div><div class="home-resume-cards">'+recent.map((item,index)=>'<button type="button" class="home-resume-card recent-update-card" data-home-updated="'+index+'"><span class="resume-art"><img src="'+escapeHtml(item.poster)+'" alt="" loading="lazy"></span><span class="resume-copy"><b>'+escapeHtml(item.title)+'</b><small>'+escapeHtml(item.kind||'影视')+(item.year?' · '+escapeHtml(item.year):'')+'</small><em>查看更新 →</em></span></button>').join('')+'</div>';
+ shelf.querySelectorAll('[data-home-updated]').forEach(button=>button.addEventListener('click',()=>openVod(recent[Number(button.dataset.homeUpdated)],button)));
 }
 $('#video').addEventListener('timeupdate',()=>{const video=$('#video');if(!currentPlaybackMeta||video.paused||!Number.isFinite(video.currentTime)||video.currentTime<1)return;const segment=(currentPlaybackMeta.adSegments||[]).find(item=>Number.isFinite(item.start)&&Number.isFinite(item.end)&&video.currentTime>=item.start&&video.currentTime<item.end&&classifyAdEvidence({confirmedAd:item.confirmedAd===true,independentSegment:item.independentSegment===true,confidence:Number(item.confidence)||0}).action==='skip-independent-ad');if(segment&&Number.isFinite(segment.end)&&segment.end>video.currentTime){video.currentTime=segment.end;$('#player-message').textContent='已跳过经确认的独立广告片段。';}const now=Date.now();if(now-lastHistoryWrite<5000)return;lastHistoryWrite=now;const history=readLocalPlaybackHistory(),key=currentPlaybackMeta.kind+'|'+currentPlaybackMeta.url,record={...currentPlaybackMeta,position:video.currentTime,duration:Number.isFinite(video.duration)?video.duration:0,updatedAt:now};writeLocalPlaybackHistory([record,...history.filter(row=>row.kind+'|'+row.url!==key)])})
 renderHomeResumeShelf()
