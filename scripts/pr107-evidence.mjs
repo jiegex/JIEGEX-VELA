@@ -287,6 +287,8 @@ try{
  await page.screenshot({path:out+'/1920x1080-vod-poster-network-audit.png',fullPage:false})
  await page.keyboard.press('Home')
  await page.locator('#home-view').waitFor({state:'visible',timeout:5000})
+ await page.locator('#home-search').click()
+ await page.locator('#search').waitFor({state:'visible',timeout:3000})
  await page.waitForTimeout(350)
  await page.locator('#search').fill('CCTV-5')
  await page.waitForFunction(()=>{const panel=document.querySelector('#global-search-results');return !!panel&&!panel.hidden&&/CCTV-5/.test(panel.innerText)},{timeout:20000})
