@@ -1349,3 +1349,40 @@ html,body{background:#0B0E14!important}
  #app #home-view .home-discovery-grid{height:108px!important}
  #app #home-view .home-discovery-grid button{height:108px!important;padding:10px 14px!important;gap:5px!important}
 }
+
+
+/* Compact top-right control rail: search is on demand, never a permanent center field. */
+#app .topbar{position:relative!important;justify-content:space-between!important;min-height:64px!important;padding-right:clamp(18px,3vw,42px)!important}
+#app .topbar .search.global-search{display:none!important;position:absolute!important;left:auto!important;right:clamp(18px,3vw,42px)!important;top:calc(100% + 9px)!important;transform:none!important;width:min(430px,calc(100vw - 40px))!important;height:44px!important;z-index:130!important}
+html.search-open #app .topbar .search.global-search{display:flex!important}
+#app .home-control-tools{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0}
+#app .home-control-tools .home-tool{width:36px;height:36px;min-width:36px;border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#d7c7a7!important;font-size:18px!important;box-shadow:none!important;transition:background .16s ease,color .16s ease}
+#app .home-control-tools .home-tool:hover,#app .home-control-tools .home-tool:focus-visible{background:rgba(216,183,122,.10)!important;border-color:rgba(216,183,122,.28)!important;color:#f2d7a4!important;outline:2px solid rgba(216,183,122,.72)!important;outline-offset:2px!important}
+#app .home-control-tools .network-tool[data-online="false"]{color:#d68b82!important}
+#app .home-clock{display:block;min-width:48px;margin-left:5px;color:rgba(237,231,218,.76);font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.05em;text-align:right}
+#app .home-tool-popover{position:absolute;z-index:150;right:clamp(18px,3vw,42px);top:calc(100% + 8px);width:min(280px,calc(100vw - 32px));display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:15px;border:1px solid rgba(216,183,122,.18);border-radius:18px;background:rgba(12,17,25,.97);box-shadow:0 18px 52px rgba(0,0,0,.46);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);color:#eee9df}
+#app .home-tool-popover[hidden],#app .topbar .search.global-search[hidden]{display:none!important}
+#app .home-tool-popover>b{color:#e4c58f;font-size:13px;letter-spacing:.04em}
+#app .home-tool-popover>button{min-height:40px;padding:9px 12px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:rgba(255,255,255,.035);color:#eee9df;text-align:left}
+#app .home-tool-popover>button:hover,#app .home-tool-popover>button:focus-visible{border-color:rgba(216,183,122,.42);background:rgba(216,183,122,.09);outline:2px solid rgba(216,183,122,.7);outline-offset:2px}
+#app .home-tool-popover>small,#app .home-tool-popover>p{margin:0;color:rgba(225,222,214,.62);font-size:11px;line-height:1.5}
+#app .home-tool-popover .home-network-state{color:#d9c59e;font-size:13px}
+#app #home-view .home-atmosphere-image{filter:blur(30px) saturate(.72);opacity:.20;transform:scale(1.08);transition:opacity .25s ease,filter .25s ease}
+#app #home-view .hero-backdrop:after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 70% 32%,rgba(8,12,19,.14),rgba(8,12,19,.82) 68%)}
+#app #home-view .home-feature-card{border-color:rgba(231,220,196,.09)!important;border-radius:17px!important}
+#app #home-view .home-feature-card:hover,#app #home-view .home-feature-card:focus-visible{border-color:rgba(225,194,137,.55)!important;outline:2px solid rgba(225,194,137,.48)!important;outline-offset:2px}
+#app #home-view .home-discovery-grid button{border-radius:17px!important;border-color:rgba(231,220,196,.08)!important}
+#app #home-view .home-live-quick{border-radius:20px!important;border-color:rgba(231,220,196,.10)!important}
+#app #home-view .home-live-quick button{border-radius:12px!important;border-color:rgba(255,255,255,.055)!important}
+#app .floating-dock{border-radius:22px!important;border-color:rgba(231,220,196,.12)!important}
+#app .floating-dock button{border-radius:14px!important}
+html.vela-ambient-muted #app #home-view .hero-backdrop{background:linear-gradient(110deg,rgba(5,8,13,.99),rgba(9,14,22,.97))!important}
+html.vela-ambient-muted #app #home-view .home-atmosphere-image{opacity:.06!important;filter:blur(38px) saturate(.45)!important}
+html.vela-user-low-motion #app #home-view .home-atmosphere-image{display:none!important}
+html.vela-user-low-motion #app #home-view .home-feature-card,
+html.vela-user-low-motion #app #home-view .home-feature-art img,
+html.vela-user-low-motion #app .home-control-tools .home-tool{transition:none!important}
+html.vela-user-low-motion #app #home-view .home-feature-card:hover,
+html.vela-user-low-motion #app #home-view .home-feature-card:focus-visible{transform:none!important}
+html.vela-user-low-motion #app .home-tool-popover{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;background:#0c1119!important}
+@media(max-width:760px){#app .home-control-tools{gap:2px}#app .home-control-tools .home-tool{width:32px;height:32px;min-width:32px}#app .home-clock{font-size:11px;min-width:40px}}
