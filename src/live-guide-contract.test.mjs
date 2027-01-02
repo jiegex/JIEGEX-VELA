@@ -135,6 +135,13 @@ test("live guide uses the authoritative 461x480 dark-glass V2 contract", async (
   assert.ok(cinemaStyle.includes('rgba(245,241,230,.08)'));
   assert.ok(cinemaStyle.includes('backdrop-filter:blur(18px)'));
   assert.ok(web.includes('stroke="rgba(216,183,122,0.18)" stroke-width="1"'));
+  assert.ok(web.includes('x1="0" y1="0" x2="0" y2="1"'));
+  assert.ok(web.includes('stop-opacity="0.72"'));
+  assert.ok(web.includes('class="vela-live-card-edge-shadow"'));
+  assert.ok(web.includes('stroke="url(#velaCrescentGold)" stroke-width="1"'));
+  assert.ok(cinemaStyle.includes('stroke:url(#velaCrescentGold)!important'));
+  assert.ok(cinemaStyle.includes('right:21px!important'));
+  assert.ok(cinemaStyle.includes('padding-right:20px!important'));
   assert.ok(!style.includes('.live-guide{width:22vw'));
   assert.ok(!style.includes('M16 0 H370 C385 0 395 10 392 25'));
 });
@@ -252,6 +259,7 @@ test("web live channel list retains P1 marker and single champagne focus ring", 
   assert.ok(cinemaStyle.includes('.vela-live-channel-row {'));
   assert.ok(cinemaStyle.includes('background:transparent!important; box-shadow:none!important'));
   assert.ok(cinemaStyle.includes('right:14px;'));
+  assert.ok(cinemaStyle.includes('right:21px!important'));
   assert.ok(cinemaStyle.includes('.vela-live-active-dot.is-playing'));
 });
 
