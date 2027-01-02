@@ -1355,7 +1355,7 @@ html,body{background:#0B0E14!important}
 #app .topbar{position:relative!important;justify-content:space-between!important;min-height:64px!important;padding-right:clamp(18px,3vw,42px)!important}
 #app .topbar .search.global-search{display:none!important;position:absolute!important;left:auto!important;right:clamp(18px,3vw,42px)!important;top:calc(100% + 9px)!important;transform:none!important;width:min(430px,calc(100vw - 40px))!important;height:44px!important;z-index:130!important}
 html.search-open #app .topbar .search.global-search{display:flex!important}
-#app .home-control-tools{margin-left:auto;display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0}
+#app .home-control-tools{margin-left:auto;margin-right:clamp(18px,3vw,42px);display:flex;align-items:center;justify-content:flex-end;gap:7px;min-width:0}
 #app .home-control-tools .home-tool{width:36px;height:36px;min-width:36px;border:1px solid transparent!important;border-radius:12px!important;background:transparent!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;color:#d7c7a7!important;font-size:18px!important;box-shadow:none!important;transition:background .16s ease,color .16s ease}
 #app .home-control-tools .home-tool:hover,#app .home-control-tools .home-tool:focus-visible{background:rgba(216,183,122,.10)!important;border-color:rgba(216,183,122,.28)!important;color:#f2d7a4!important;outline:2px solid rgba(216,183,122,.72)!important;outline-offset:2px!important}
 #app .home-control-tools .network-tool[data-online="false"]{color:#d68b82!important}
